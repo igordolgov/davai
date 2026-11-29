@@ -430,7 +430,8 @@ export const TEMPLATES: Template[] = [
       const group = esNp(fill, 'np', { bare: true })
       if (kind === 'neg') return `${subj}no ${ser} ${group}.`
       const start = skip ? capitalize(ser) : capitalize(subj + ser)
-      return kind === 'yesno' ? `¿${subj}${ser} ${group}?` : `${start} ${group}.`
+      const subjQ = skip ? '' : capitalize(subj)
+      return kind === 'yesno' ? `¿${subjQ}${ser} ${group}?` : `${start} ${group}.`
     },
   ),
 

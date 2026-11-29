@@ -1,0 +1,113 @@
+<script setup lang="ts">
+// ============================================================
+// pages/words.vue — словарь: фильтры по частям речи, поиск,
+// статусы и проекции «выучишь — узнаешь».
+// ============================================================
+import { computed, onMounted, ref, watch } from 'vue'
+import { useT, useLocale } from '~/composables/useI18n'
+import { useProgress } from '~/composables/useProgress'
+import { ALL_WORDS, POS_LABELS } from '#shared/data/words'
+import { knownSet, opportunityFor } from '#shared/stats'
+import { isWordKnown } from '#shared/types'
+import type { PartOfSpeech } from '#shared/types'
+import WordCard from '~/components/WordCard.vue'
+import EmptyState from '~/components/EmptyState.vue'
+
+const t = useT()
+const locale = useLocale()
+const {progress, ensureLoaded, setWordStar} = useProgress()
+onMounted(() => {
+  void ensureLoaded()
+})
+
+const search = ref('')
+const posFilter = ref<PartOfSpeech | 'all'>('all')
+
+// Показываем словарь порциями: все 384 карточки сразу тяжёлые
+// для мобильного рендера — остальные открываются по «Показать ещё»
+const WORDS_PAGE = 60
+const limit = ref(WORDS_PAGE)
+watch([search, posFilter], () => {
+  limit.value = WORDS_PAGE
+})
+
+const posOptions = (Object.keys(POS_LABELS) as PartOfSpeech[]).map((pos) => ({
+  pos,
+  label: `${POS_LABELS[pos].emoji} ${POS_LABELS[pos][locale.value === 'es' ? 'es' : 'ru']}`,
+}))
+
+const known = computed(() => knownSet(progress.value))
+
+const filtered = computed(() =>
+  ALL_WORDS.filter((w) => {
+    if (posFilter.value !== 'all' && w.pos !== posFilter.value) return false
+    if (search.value) {
+      const q = search.value.toLowerCase()
+      const haystack = [w.es, w.esAlt?.join(' ') ?? '', w.ru.join(' ')].join(' ').toLowerCase()
+      if (!haystack.includes(q)) return false
+    }
+    return true
+  }),
+)
+
+const cards = computed(() =>
+  filtered.value.slice(0, limit.value).map((w) => {
+    const wp = progress.value.words[w.id]
+    // «Уже знал» — пользователь подтвердил знание: слово выучено
+    const status = wp && isWordKnown(wp)
+      ? ('known' as const)
+      : wp?.correct
+        ? ('progress' as const)
+        : ('new' as const)
+    const opp = opportunityFor(progress.value, w.id)
+    return { word: w, status, unlock: opp ? opp.newPhrases : null, starred: !!wp?.star }
+  }),
+)
+
+// «Уже знал» из словаря: пометка знания слова. Слово считается
+// выученным — включается во фразы, как пройденное в уроках
+function toggleStar(id: string, starred: boolean) {
+  setWordStar(id, starred)
+  if (starred) {
+    const w = window as unknown as { __vamosToast?: (text: string, icon?: string) => void }
+    w.__vamosToast?.(t('practice.starToast'), '✨')
+  }
+}
+</script>
+
+<template lang="pug">
+h1.text-2xl.font-bold.text-primary {{ t('words.title') }}
+p(class="text-base-content/60 mb-2") {{ t('words.subtitle', { n: ALL_WORDS.length }) }}
+
+// Фильтры
+.flex.flex-wrap.gap-2.mb-2
+  input.input.input-bordered.input-sm.w-40(
+    v-model="search"
+    :placeholder="t('words.search')"
+    type="search"
+  )
+  select.select.select-bordered.select-sm.w-56(v-model="posFilter")
+    option(value="all") {{ t('words.filterAll') }}
+    option(v-for="o in posOptions" :key="o.pos" :value="o.pos") {{ o.label }}
+
+// Карточки
+.grid.grid-cols-1(class="md:grid-cols-2 lg:grid-cols-3 gap-2 lg:gap-3")
+  WordCard(
+    v-for="card in cards"
+    :key="card.word.id"
+    :word="card.word"
+    :status="card.status"
+    :unlock="card.unlock"
+    :starred="card.starred"
+    @toggle-star="toggleStar(card.word.id, !card.starred)"
+  )
+
+// «Показать ещё» — когда фильтр находит больше карточек, чем показано
+.w-full.mt-2(v-if="filtered.length > limit")
+  p(class="text-xs text-base-content/50 mb-1")
+    | {{ t('words.shownOf', { shown: cards.length, total: filtered.length }) }}
+  button.btn.btn-outline.btn-sm.w-full(@click="limit += WORDS_PAGE")
+    | {{ t('words.showMore') }}
+
+EmptyState(v-if="cards.length === 0" :text="t('words.empty')" icon="🔍")
+</template>

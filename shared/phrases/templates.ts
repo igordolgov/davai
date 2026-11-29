@@ -1,0 +1,2499 @@
+// ============================================================
+// shared/phrases/templates.ts — комбинаторные шаблоны фраз.
+//
+// Настоящее время, латиноамериканский испанский: утверждения,
+// отрицания (no перед глаголом) и вопросы (¿…?), включая
+// вопросительные слова. Русские переводы собираются с учётом
+// падежей и согласования (см. ru-morph.ts и данные слов).
+// ============================================================
+
+import type { GramNumber, VerbPerson, Word } from '../types'
+import { getWord } from '../data/words'
+import { ALL_WORDS, wordsByPos } from '../data/words'
+import { capitalize, conjugate, gerundOf, joinPrepNP } from './es'
+import { ruAdjForNoun, ruAdjForm, ruArticleHint, ruDetForm, ruGustarForm, ruNounCaseWithDet, ruNounForm, ruNounPhrase } from './ru'
+import { ruAccusative, ruAdjGenitive, ruDetGenitive, ruGenitive, ruGenitivePlural, ruNominative, ruPlural } from './ru-morph'
+import { initEngine, npEs, npNumber, npRu, verbPrepRuKey, adjCompatible } from './engine'
+import { NEG_BEFORE_ADVERB_RU, TENER_NOUN_IDS, TENER_PLURAL_IDS, adjPersonCompatible, verbObjAllowedNouns } from './collocations'
+import type { Fill, PhraseKind, Template } from './schema'
+
+// ============================================================
+// Пулы слов для шаблонов
+// ============================================================
+
+/** Местоимения-подлежащие */
+export const SUBJECT_PRONOUNS: Word[] = ALL_WORDS.filter((w) => w.pronoun?.role === 'subject')
+
+/** Местоимения косвенного дополнения (для gustar) */
+export const IO_PRONOUNS: Word[] = ALL_WORDS.filter((w) => w.pronoun?.role === 'object' && w.pronoun?.io)
+
+/** Переходные глаголы с семантикой дополнения (говорить стол — исключено) */
+export const TRANSITIVE_VERBS: Word[] = wordsByPos('verb').filter((v) => v.verb?.transitive && (v.verb?.objClasses?.length ?? 0) > 0)
+
+/** Глаголы, звучащие естественно и без дополнения: «Я работаю», «Они не пишут»,
+ *  «¿Tú vives?». Именно с них начинаются фразы — достаточно уроков 1 и 4 */
+export const BARE_VERBS: Word[] = [
+  'v-hablar', 'v-comer', 'v-vivir', 'v-trabajar', 'v-estudiar', 'v-leer', 'v-escribir', 'v-beber',
+].map(getWord)
+
+/** Глаголы с прямым дополнением — лицом (личное «a») */
+export const PERSON_VERBS: Word[] = ['v-ver', 'v-ayudar', 'v-llamar', 'v-conocer', 'v-esperar', 'v-buscar'].map(getWord)
+
+/** Ключ русской падежной формы для глаголов с личным «a» */
+const PERSON_VERB_RU_CASE: Record<string, 'a' | 'dat'> = {
+  'v-ver': 'a',
+  'v-conocer': 'a',
+  'v-esperar': 'a',
+  'v-buscar': 'a',
+  'v-ayudar': 'dat',
+  'v-llamar': 'dat',
+}
+
+/** Глаголы, работающие с языками без предлога (hablo español) */
+export const LANGUAGE_VERBS: Word[] = ['v-hablar', 'v-aprender', 'v-estudiar', 'v-saber'].map(getWord)
+
+/** Модальные глаголы (сочетаются с инфинитивом) */
+export const MODAL_VERBS: Word[] = wordsByPos('verb').filter((v) => v.verb?.modal)
+
+/** Глаголы-места (сочетающиеся с aquí/allí) */
+export const PLACE_ADV_VERBS: Word[] = wordsByPos('verb').filter((v) => v.verb?.placeAdv)
+
+/** Все глаголы с русскими формами (ser/estar обрабатываются отдельно) */
+export const CONJUGATED_VERBS: Word[] = wordsByPos('verb').filter((v) => !!v.verb?.ruForms)
+
+/** Глаголы с предлогами (estar исключён — есть отдельный шаблон) */
+export const PREP_VERBS: Word[] = wordsByPos('verb').filter((v) => !!v.verb?.withPrep && v.id !== 'v-estar')
+
+/** Существительные по классам */
+/** Дни недели, месяцы, день рождения: календарные слова — ТОЛЬКО
+ *  в своих шаблонах (t-dia-el/los, t-hoy-es-dia, t-cumpleanos-mes):
+ *  «Hay miércoles», «Tengo el lunes», «¿Cuál es el enero?» — не генерируем */
+export const CALENDAR_NOUN_IDS: ReadonlySet<string> = new Set([
+  'n-lunes', 'n-martes', 'n-miercoles', 'n-jueves', 'n-viernes', 'n-sabado', 'n-domingo',
+  'n-enero', 'n-febrero', 'n-marzo', 'n-abril', 'n-mayo', 'n-junio',
+  'n-julio', 'n-agosto', 'n-septiembre', 'n-octubre', 'n-noviembre', 'n-diciembre',
+  'n-cumpleanos',
+])
+
+/** Погода (урок 38): слова ТОЛЬКО в своих шаблонах (t-hace-clima,
+ *  t-tiempo-bueno, t-esta-nublado, t-llueve-nieva, t-hace-grados):
+ *  «Tengo sol», «Hay nieve», «Quiero lluvia», «¿Cuál es el clima?» —
+ *  не генерируем (солнце не «имеют», а «жарко» — не предмет) */
+export const WEATHER_NOUN_IDS: ReadonlySet<string> = new Set([
+  'n-clima', 'n-calor', 'n-frio', 'n-sol', 'n-viento', 'n-fresco',
+  'n-lluvia', 'n-nieve', 'n-nube', 'n-grado',
+])
+
+/** Сценарные слова (урок 39 «В кафе и магазине») ТОЛЬКО в своих шаблонах:
+ *  «Busco la cuenta», «Hay menú», «Tengo cuenta» — не генерируем;
+ *  cuenta живёт в фиксированной фразе «La cuenta, por favor»,
+ *  menú — в заказе «Quiero un menú», «¿Tiene menú?» */
+export const SCENARIO_NOUN_IDS: ReadonlySet<string> = new Set(['n-cuenta', 'n-menu'])
+
+/** Исключить слова погоды и сценарных уроков из общего пула (как календарные) */
+function notSpecialNoun(w: Word): boolean {
+  return !CALENDAR_NOUN_IDS.has(w.id) && !WEATHER_NOUN_IDS.has(w.id) && !SCENARIO_NOUN_IDS.has(w.id)
+}
+
+/** Общие существительные (без календарных, погодных и сценарных): для шаблонов предметов и дополнений */
+export const GENERIC_NOUNS: Word[] = ALL_WORDS.filter((w) => w.pos === 'noun' && notSpecialNoun(w))
+
+export const PERSON_NOUNS: Word[] = ALL_WORDS.filter((w) => w.nounClass === 'person' || w.nounClass === 'family')
+/** Люди для сер-профессий: без собирательных — «Она — семья», «Сестра — семья»
+ *  не генерируем (familia — не профессия и не качество, жалоба пользователя) */
+export const PROF_NOUNS: Word[] = PERSON_NOUNS.filter((w) => w.id !== 'n-familia')
+export const THING_NOUNS: Word[] = ALL_WORDS.filter(
+  (w) =>
+    notSpecialNoun(w) &&
+    (w.nounClass === 'thing' || w.nounClass === 'food' || w.nounClass === 'drink' || w.nounClass === 'abstract' || w.nounClass === 'language'),
+)
+export const PLACE_NOUNS: Word[] = ALL_WORDS.filter((w) => w.nounClass === 'place')
+export const HUMAN_PLACE_NOUNS: Word[] = PLACE_NOUNS.filter((w) => !!w.ruCases?.en)
+export const SURFACE_NOUNS: Word[] = ALL_WORDS.filter((w) => !!w.ruCases?.en && (w.nounClass === 'thing' || w.nounClass === 'food' || w.nounClass === 'drink' || w.nounClass === 'person' || w.nounClass === 'family'))
+
+/** Числа 2–4 (для «dos hermanos», «hace dos años») */
+export const NUMBERS_2_4: Word[] = ['num-dos', 'num-tres', 'num-cuatro'].map(getWord)
+
+/** Числа 2–100 (без cero/uno): для «Tengo veinte libros», «Cuesta treinta pesos».
+ *  Числовое значение на оси фраз ограничивает только русский согласование —
+ *  оно считается по NUM_VALUE ниже */
+export const NUMBERS_ALL: Word[] = [
+  'num-dos', 'num-tres', 'num-cuatro', 'num-cinco', 'num-seis', 'num-siete', 'num-ocho',
+  'num-nueve', 'num-diez', 'num-once', 'num-doce', 'num-trece', 'num-catorce', 'num-quince',
+  'num-dieciseis', 'num-diecisiete', 'num-dieciocho', 'num-diecinueve', 'num-veinte',
+  'num-veintiuno', 'num-veintidos', 'num-veintitres', 'num-veinticuatro', 'num-veinticinco',
+  'num-veintiseis', 'num-veintisiete', 'num-veintiocho', 'num-veintinueve',
+  'num-treinta', 'num-cuarenta', 'num-cincuenta', 'num-sesenta', 'num-setenta',
+  'num-ochenta', 'num-noventa', 'num-cien',
+].map(getWord)
+
+/** Числовое значение числительного (для русского согласования: 2–4/5+) */
+const NUM_VALUE: Record<string, number> = {
+  'num-cero': 0, 'num-uno': 1, 'num-dos': 2, 'num-tres': 3, 'num-cuatro': 4,
+  'num-cinco': 5, 'num-seis': 6, 'num-siete': 7, 'num-ocho': 8, 'num-nueve': 9, 'num-diez': 10,
+  'num-once': 11, 'num-doce': 12, 'num-trece': 13, 'num-catorce': 14, 'num-quince': 15,
+  'num-dieciseis': 16, 'num-diecisiete': 17, 'num-dieciocho': 18, 'num-diecinueve': 19,
+  'num-veinte': 20, 'num-veintiuno': 21, 'num-veintidos': 22, 'num-veintitres': 23,
+  'num-veinticuatro': 24, 'num-veinticinco': 25, 'num-veintiseis': 26, 'num-veintisiete': 27,
+  'num-veintiocho': 28, 'num-veintinueve': 29, 'num-treinta': 30, 'num-cuarenta': 40,
+  'num-cincuenta': 50, 'num-sesenta': 60, 'num-setenta': 70, 'num-ochenta': 80,
+  'num-noventa': 90, 'num-cien': 100,
+}
+
+/** Часы 1–12 (для «Son las tres»): часы по-русски и по-испански — только до двенадцати */
+const HOURS_1_12: Word[] = [
+  'num-uno', 'num-dos', 'num-tres', 'num-cuatro', 'num-cinco', 'num-seis',
+  'num-siete', 'num-ocho', 'num-nueve', 'num-diez', 'num-once', 'num-doce',
+].map(getWord)
+
+/** Дни недели (урок 35) */
+const DAYS: Word[] = [
+  'n-lunes', 'n-martes', 'n-miercoles', 'n-jueves', 'n-viernes', 'n-sabado', 'n-domingo',
+].map(getWord)
+
+/** Русские формы дня: вин.п. («в понедельник») и дат.мн. («по понедельникам») */
+const DAY_RU: Record<string, { acc: string; datPl: string }> = {
+  'n-lunes': { acc: 'понедельник', datPl: 'понедельникам' },
+  'n-martes': { acc: 'вторник', datPl: 'вторникам' },
+  'n-miercoles': { acc: 'среду', datPl: 'средам' },
+  'n-jueves': { acc: 'четверг', datPl: 'четвергам' },
+  'n-viernes': { acc: 'пятницу', datPl: 'пятницам' },
+  'n-sabado': { acc: 'субботу', datPl: 'субботам' },
+  'n-domingo': { acc: 'воскресенье', datPl: 'воскресеньям' },
+}
+
+/** Глаголы для «El lunes trabajo» — действие без дополнения */
+const DAY_VERBS: Word[] = [
+  'v-trabajar', 'v-estudiar', 'v-leer', 'v-escribir', 'v-comer', 'v-hablar', 'v-vivir',
+].map(getWord)
+
+/** Месяцы (урок 36) */
+const MONTHS: Word[] = [
+  'n-enero', 'n-febrero', 'n-marzo', 'n-abril', 'n-mayo', 'n-junio',
+  'n-julio', 'n-agosto', 'n-septiembre', 'n-octubre', 'n-noviembre', 'n-diciembre',
+].map(getWord)
+
+/** Русская форма месяца (предл.п.): en mayo → «в мае» */
+const MONTH_RU_PREP: Record<string, string> = {
+  'n-enero': 'январе', 'n-febrero': 'феврале', 'n-marzo': 'марте', 'n-abril': 'апреле',
+  'n-mayo': 'мае', 'n-junio': 'июне', 'n-julio': 'июле', 'n-agosto': 'августе',
+  'n-septiembre': 'сентябре', 'n-octubre': 'октябре', 'n-noviembre': 'ноябре', 'n-diciembre': 'декабре',
+}
+
+/** Товары с ценой («¿Cuánto cuesta?»): еда, вещи, не абстракция и не вода
+ *  (проверка «una leche / un agua» запрещена QA-маской BAD_ES) */
+const PRICE_NOUNS: Word[] = [
+  'n-pan', 'n-cafe', 'n-cerveza', 'n-jugo', 'n-vino', 'n-queso', 'n-manzana',
+  'n-libro', 'n-camisa', 'n-carro', 'n-casa', 'n-telefono', 'n-computadora',
+].map(getWord)
+
+/** Деньги (урок 37): «Cuesta veinte pesos» */
+const MONEY_NOUNS: Word[] = ['n-peso', 'n-dolar'].map(getWord)
+
+/** Существительные времени (hace dos años) */
+export const TIME_NOUNS: Word[] = ['n-ano', 'n-mes', 'n-dia', 'n-semana', 'n-hora', 'n-minuto'].map(getWord)
+
+// ============================================================
+// ПОГОДА (урок 38)
+// ============================================================
+
+/** Состояния «hace + …»: жарко/холодно/ветрено/солнечно/прохладно */
+const WEATHER_HACE: Word[] = ['n-calor', 'n-frio', 'n-viento', 'n-sol', 'n-fresco'].map(getWord)
+
+/** Русские безличные состояния: hace calor → «Жарко» */
+const WEATHER_HACE_RU: Record<string, string> = {
+  'n-calor': 'жарко',
+  'n-frio': 'холодно',
+  'n-viento': 'ветрено',
+  'n-sol': 'солнечно',
+  'n-fresco': 'прохладно',
+}
+
+/** Небо: облачно/ясно (estar + прилагательное, безлично) */
+const WEATHER_SKY: Word[] = ['a-nublado', 'a-despejado'].map(getWord)
+
+/** Русские состояния неба: está nublado → «Облачно» */
+const WEATHER_SKY_RU: Record<string, string> = {
+  'a-nublado': 'Облачно',
+  'a-despejado': 'Ясно',
+}
+
+/** Осадки: llueve / nieva */
+const WEATHER_PRECIP: Word[] = ['v-llover', 'v-nevar'].map(getWord)
+
+/** Русские осадки: llueve → «Идёт дождь» */
+const WEATHER_PRECIP_RU: Record<string, { aff: string; neg: string }> = {
+  'v-llover': { aff: 'идёт дождь', neg: 'дождя нет' },
+  'v-nevar': { aff: 'идёт снег', neg: 'снега нет' },
+}
+
+/** Температуры (0–40): «Hace veinte grados» — реальная погода,
+ *  десятки 50+ и cien для температуры не нужны */
+const WEATHER_TEMPS: Word[] = [
+  getWord('num-cero'),
+  getWord('num-uno'),
+  ...NUMBERS_ALL.filter((n) => !['num-cincuenta', 'num-sesenta', 'num-setenta', 'num-ochenta', 'num-noventa', 'num-cien'].includes(n.id)),
+]
+
+// ============================================================
+// КАФЕ И МАГАЗИН (урок 39)
+// ============================================================
+
+/** Еда и напитки — заказ: «Quiero un café», «¿Tiene agua?».
+ *  Плюс menú из урока 39 («Quiero un menú» — комплексный обед).
+ *  Слова из НЕПРОЙДЕННЫХ уроков движок сам не берёт: перечисление
+ *  идёт только по выученному словарю */
+export const CAFE_ORDER_NOUNS: Word[] = [
+  ...ALL_WORDS.filter((w) => w.nounClass === 'food' || w.nounClass === 'drink'),
+  getWord('n-menu'),
+]
+
+/** Наречия перед глаголом, допускающие «no + наречие»: только siempre
+ *  («No siempre trabajo» = «не всегда работаю») — см. collocations.ts */
+export const PREVERB_ADVERBS_NEG_OK: Word[] = ['adv-siempre'].map(getWord)
+/** Наречия перед глаголом БЕЗ корректного «no + наречие»:
+ *  отрицание строится иначе (también → tampoco, ya/todavía → «ya no») */
+export const PREVERB_ADVERBS_NO_NEG: Word[] = [
+  'adv-tambien', 'adv-ya', 'adv-todavia', 'adv-casi', 'adv-apenas', 'adv-ahora',
+].map(getWord)
+/** Наречия с особым отрицанием «наречие + no» («Ya no trabajo») */
+export const NEG_ADV_ADVERBS: Word[] = ['adv-ya', 'adv-todavia'].map(getWord)
+
+/** Наречия места и образа действия */
+export const PLACE_ADVERBS: Word[] = ['adv-aqui', 'adv-alli'].map(getWord)
+export const MANNER_ADVERBS: Word[] = ['adv-despacio', 'adv-rapido', 'adv-bien', 'adv-mal', 'adv-juntos'].map(getWord)
+
+/** Прилагательные состояния: для людей (с краткой формой) и для предметов */
+export const STATE_ADJ_PEOPLE: Word[] = ALL_WORDS.filter((w) => w.adjState && !!w.ruShort)
+export const STATE_ADJ_THINGS: Word[] = ALL_WORDS.filter((w) => w.adjState && !w.ruShort)
+
+/** Прилагательные качества (не состояния) */
+export const QUALITY_ADJECTIVES: Word[] = ALL_WORDS.filter((w) => w.pos === 'adjective' && !w.adjState)
+
+/** Все прилагательные */
+export const ALL_ADJECTIVES: Word[] = wordsByPos('adjective')
+
+/** Качественные прилагательные, естественно описывающие людей:
+ *  «Я — молодой/богатый», но не «Я — дешёвый», «Молоко — трудное» */
+export const PERSON_QUALITY_ADJECTIVES: Word[] = QUALITY_ADJECTIVES.filter(adjPersonCompatible)
+
+/** Глаголы, естественно звучащие в «estar + герундий»:
+ *  «Estoy comiendo» — да, «Estoy teniendo/queriendo» — нет */
+export const ESTAR_GERUND_VERBS: Word[] = [
+  'v-comer', 'v-estudiar', 'v-leer', 'v-escribir', 'v-ver', 'v-hacer', 'v-abrir', 'v-cerrar',
+  'v-buscar', 'v-esperar', 'v-pagar', 'v-pedir', 'v-poner', 'v-decir', 'v-llevar', 'v-usar',
+  'v-dejar', 'v-terminar', 'v-empezar', 'v-recordar',
+].map(getWord)
+
+/**
+ * Глаголы с ОБОИМИ формами (простой + estar+герундий): в русской фразе
+ * после глагола ставим маркер времени, какую форму собрать:
+ * простое время → «(вообще)», estar + герундий → «(сейчас)».
+ * У глаголов без герундия маркеров нет — путаться не с чем.
+ * Подсказки в скобках интерфейс показывает серым (splitRuPrompt).
+ */
+export const BOTH_FORM_VERB_IDS: Set<string> = new Set(
+  ESTAR_GERUND_VERBS
+    .filter((v) => TRANSITIVE_VERBS.some((t) => t.id === v.id))
+    .map((v) => v.id),
+)
+
+function timeHint(v: Word, now = false): string {
+  return BOTH_FORM_VERB_IDS.has(v.id) ? (now ? ' (сейчас)' : ' (вообще)') : ''
+}
+
+/** Немонодальные глаголы с русскими формами: инфинитив после модального —
+ *  только действие: «puedo comer», но не «puedo poder», «quiero necesitar» */
+export const NON_MODAL_CONJ_VERBS: Word[] = CONJUGATED_VERBS.filter((v) => !v.verb?.modal)
+
+/**
+ * Глаголы, полные и без дополнения в нейтральном контексте: «Я работаю»,
+ * «Ya entiendo», «Nunca llegas», «Hay que comer», «¿Quién habla?».
+ *
+ * Переходные глаголы (tener, hacer, dar, ver, decir, saber, querer,
+ * conocer, buscar, esperar, poner, llevar, dejar, pagar, pedir…)
+ * без объекта «повисают в воздухе»: «Tú no conoces bien» — кого/что?
+ * (жалоба пользователя). Они допускаются только в осях с дополнением
+ * (verbObj, лицо с личным «a», язык, «no … nada») и в вопросе
+ * «¿Qué haces?», где вопросительное слово и есть дополнение.
+ *
+ * Модальные (poder/querer/necesitar — «Siempre puedo», «Voy a poder»)
+ * и pensar (требует «en …», иначе меняется смысл) тоже не звучат
+ * без дополнения — в «голых» осях их нет.
+ */
+const BARE_OK_IDS = new Set([
+  'v-hablar', 'v-comer', 'v-beber', 'v-vivir', 'v-trabajar', 'v-estudiar',
+  'v-leer', 'v-escribir', 'v-dormir', 'v-entender',
+  'v-ir', 'v-venir', 'v-llegar', 'v-salir', 'v-volver',
+])
+
+/** Слова пула «полных без дополнения» глаголов (для шаблонов и тестов) */
+export const BARE_OK_VERBS: Word[] = [...BARE_OK_IDS].map(getWord)
+
+/**
+ * Глаголы «голых» осей с местоимением-подлежащим (наречия siempre/ya/
+ * también, отрицания ya no/tampoco/nunca, вопросы ¿Cuándo/¿Por qué/
+ * ¿Quién?): pasar исключён — «Они всегда происхожу» / «¿Quién pasas?»;
+ * necesitar — «нуждаюсь» без дополнения не звучит; остальные переходные
+ * тоже («Siempre conoces», «¿Quién tiene?» — неполны). Остаются только
+ * глаголы, полные без дополнения
+ */
+export const PRONOUN_CONJ_VERBS: Word[] = CONJUGATED_VERBS.filter((v) => BARE_OK_IDS.has(v.id))
+
+/** Глаголы обстоятельств образа действия: «работаю быстро», «сплю плохо».
+ *  Только полные без дополнения: conocer/ver/decir/hacer/recordar
+ *  переходные и требуют объекта — «Tú no conoces bien» не генерируем */
+export const MANNER_VERBS: Word[] = [
+  'v-hablar', 'v-comer', 'v-vivir', 'v-trabajar', 'v-estudiar', 'v-leer',
+  'v-escribir', 'v-beber', 'v-ir', 'v-dormir', 'v-entender',
+].map(getWord)
+
+/** Определители, корректные с hay: неопределённые и количество.
+ *  «Hay comida / mucha comida», «Hay una idea» — да;
+ *  «No hay una comida» — нет (comida — массовое, см. NO_INDEFINITE_NOUNS);
+ *  «No hay la comida», «Hay mi comida» — нет */
+const HAY_DET_OK = (d: Word): boolean => !!d.det?.indefinite || !!d.det?.quantity
+
+// Регистрируем прилагательные и существительные в движке
+initEngine(ALL_ADJECTIVES, ALL_WORDS.filter((w) => w.pos === 'noun'))
+
+// ============================================================
+// Хелперы рендеринга
+// ============================================================
+
+/**
+ * Русское местоимение-подлежащее С УТОЧНЕНИЕМ в скобках:
+ * «вы (вежл.)», «вы (мн. ч.)», «они (муж.)», «они (жен.)».
+ * Скобочная часть — подсказка, отличающая омоничные формы
+ * (usted/ustedes → «Вы», ellos/ellas → «Они»); интерфейс показывает
+ * скобки серым (splitRuPrompt) — как подсказки артиклей.
+ */
+function ruPron(pron: Word): string {
+  return pron.ru[0] ?? pron.es
+}
+
+/** Индекс русской формы [я, ты, он, мы, вы, они] для местоимения-подлежащего */
+const RU_INDEX: Record<string, number> = {
+  'p-yo': 0, 'p-tu': 1, 'p-usted': 4, 'p-el': 2, 'p-ella': 2,
+  'p-nosotros': 3, 'p-ustedes': 4, 'p-ellos': 5, 'p-ellas': 5,
+}
+function ruIndexFor(pron: Word): number {
+  return RU_INDEX[pron.id] ?? 2
+}
+
+/** Русский субъект во мн.ч. или вежливый «вы» (для должны/будут) */
+function ruPluralSubject(pron: Word): boolean {
+  return pron.id === 'p-usted' || pron.id === 'p-ustedes' ||
+    pron.pronoun?.impliedNumber === 'pl'
+}
+
+/** Форма русского глагола для местоимения-подлежащего */
+function ruVerbP(verb: Word, pron: Word): string {
+  return verb.verb?.ruForms?.[ruIndexFor(pron)] ?? (verb.verb?.ruInf ?? verb.ru[0] ?? verb.es)
+}
+
+/** Форма русского глагола по индексу */
+function ruVerbI(verb: Word, idx: number): string {
+  return verb.verb?.ruForms?.[idx] ?? (verb.verb?.ruInf ?? verb.ru[0] ?? verb.es)
+}
+
+/** Русские формы «глагол + прямое дополнение»: estudiar с объектом —
+ *  «изучаю», без объекта — «учусь» (жалоба: «Они не учатся русский язык») */
+const RU_OBJ_FORMS: Record<string, string[]> = {
+  'v-estudiar': ['изучаю', 'изучаешь', 'изучает', 'изучаем', 'изучаете', 'изучают'],
+}
+
+/** Форма русского глагола с прямым дополнением по индексу */
+function ruVerbObjI(verb: Word, idx: number): string {
+  return RU_OBJ_FORMS[verb.id]?.[idx] ?? ruVerbI(verb, idx)
+}
+
+/** Форма русского глагола с прямым дополнением для местоимения */
+function ruVerbObjP(verb: Word, pron: Word): string {
+  return ruVerbObjI(verb, ruIndexFor(pron))
+}
+
+/** Русский предлог при прямом дополнении: «платить ЗА хлеб» —
+ *  по-русски pagar требует «за», по-испански дополнение голое */
+const RU_OBJ_PREP: Record<string, string> = { 'v-pagar': 'за' }
+
+/** Дополнение с глагольным предлогом: «за хлеб» для pagar */
+function ruObjNP(verb: Word, np: string): string {
+  const prep = RU_OBJ_PREP[verb.id]
+  return prep ? `${prep} ${np}` : np
+}
+
+/** «нужен/нужна/нужно/нужны» по роду/числу существительного
+ *  (necesitar + NP: «Necesito una cama» → «Мне нужна кровать»);
+ *  с количеством всегда «нужно»: «нужно много хлеба» */
+function ruNecesoForm(noun: Word, num: 'sg' | 'pl', quantity: boolean): string {
+  if (quantity) return 'нужно'
+  if (num === 'pl' || noun.ruPluralOnly) return 'нужны'
+  const g = noun.ruGender ?? 'm'
+  return g === 'f' ? 'нужна' : g === 'n' ? 'нужно' : 'нужен'
+}
+
+/** Лицо местоимения-подлежащего */
+function pronPerson(pron: Word): VerbPerson {
+  return pron.pronoun?.person ?? '3s'
+}
+
+/** Род/число местоимения для согласования */
+function pronGender(pron: Word): 'm' | 'f' {
+  return pron.pronoun?.impliedGender ?? 'm'
+}
+function pronNumber(pron: Word): 'sg' | 'pl' {
+  return pron.pronoun?.impliedNumber ?? 'sg'
+}
+
+/** «по-испански»: испанский → по-испански (без слова «язык») */
+function ruLanguageAdverb(lang: Word): string {
+  const w = (lang.ru[0] ?? lang.es).split(' ')[0] ?? lang.es
+  return 'по-' + w.replace(/(ый|ий)$/, '') + 'и'
+}
+
+/** Согласованное русское прилагательное для местоимения */
+function ruAdjForPron(adj: Word, pron: Word): string {
+  return ruAdjForm(adj.ru[0] ?? adj.adj!.m, pronGender(pron), pronNumber(pron))
+}
+
+/** Краткая форма состояния (устал / устала / устали) для местоимения */
+function ruShortFor(adj: Word, pron: Word): string {
+  const s = adj.ruShort
+  if (!s) return adj.ru[0] ?? adj.adj!.m
+  if (ruPluralSubject(pron)) return s.pl
+  return pronGender(pron) === 'f' ? s.f : s.m
+}
+
+/** Русская именная группа в винительном падеже (вижу курицу).
+ *  Прилагательное и определитель согласуются и в падеже: дешёвую музыку,
+ *  мою машину; м.р./с.р./мн.ч. неодушевлённых совпадают с именительным. */
+export function npRuAcc(fill: Fill, role: string, articleHint = false): string {
+  const noun = fill[role + '#noun'] as Word
+  const det = fill[role + '#det'] as Word | null
+  const adj = fill[role + '#adj'] as Word | null
+  const numRaw = (fill[role + '#num'] as 'sg' | 'pl') ?? 'sg'
+  const isQuantity = !!det?.det?.quantity
+  const isArticle = !!det?.det?.definite || !!det?.det?.indefinite
+  // русские plural-only существительные (часы, деньги) согласуются во мн.ч.
+  const num = noun.ruPluralOnly ? 'pl' : numRaw
+  const g = noun.ruGender ?? 'm'
+  const parts: string[] = []
+  // подсказка артикля на месте артикля: «вижу (какую-то) учительницу»;
+  // hint с ведущим пробелом — обрезаем (join(' ') сам ставит пробелы)
+  if (articleHint) {
+    const hint = ruArticleHint(noun, det, numRaw, 'acc')
+    if (hint) parts.push(hint.trim())
+  }
+  if (det && !isArticle && !isQuantity) parts.push(ruDetForm(det, g, num, 'acc'))
+  if (adj && !isQuantity) {
+    const masc = adj.ruByClass?.[noun.nounClass ?? 'thing'] ?? (adj.ru[0] ?? adj.adj!.m)
+    parts.push(ruAdjForm(masc, g, num, 'acc'))
+  }
+  if (isQuantity) {
+    // «много/мало» + родительный: много работы
+    parts.push(det!.ru[0] ?? '', ruGenitive(noun))
+    return parts.join(' ')
+  }
+  // винительный: ж.р. -а→-у/-я→-ю, остальное = именительный
+  parts.push(ruAccusative(noun))
+  return parts.join(' ')
+}
+
+/**
+ * Испанская форма числа ПЕРЕД существительным: uno → un (м.р.)/una (ж.р.),
+ * veintiuno → veintiún (м.р.)/veintiuna (ж.р.) — апокопа (исп. apócope).
+ * Остальные числа перед существительным не меняются.
+ */
+function numEs(num: Word, noun: Word): string {
+  // uno/veintiuno → apócope перед м.р. ед.ч.: «un grado», «veintiún grados»
+  if (num.id === 'num-uno') return noun.gender === 'f' ? 'una' : 'un'
+  if (num.id === 'num-veintiuno') return noun.gender === 'f' ? 'veintiuna' : 'veintiún'
+  return num.es
+}
+
+/**
+ * Русская форма числительного по роду существительного:
+ * два/две, двадцать один/двадцать одна; для существительных,
+ * существующих только во мн.ч. (часы) — собирательные (двое/трое)
+ * или «двадцать одни».
+ */
+function ruNumForm(num: Word, noun: Word): string {
+  const ru = noun.ruGender ?? 'm'
+  const fem = ru === 'f'
+  const neut = ru === 'n'
+  if (noun.ruPluralOnly) {
+    const coll: Record<string, string> = { 'num-dos': 'двое', 'num-tres': 'трое', 'num-cuatro': 'четверо' }
+    if (num.id === 'num-veintiuno') return 'двадцать одни'
+    return coll[num.id] ?? (num.ru[0] ?? num.es)
+  }
+  if (num.id === 'num-dos') return fem ? 'две' : 'два'
+  if (num.id === 'num-veintiuno') {
+    if (fem) return 'двадцать одна'
+    if (neut) return 'двадцать одно'
+    return 'двадцать один'
+  }
+  if (num.id === 'num-veintidos') return fem ? 'двадцать две' : 'двадцать два'
+  return num.ru[0] ?? num.es
+}
+
+/**
+ * Существительное при числительном по-русски:
+ * 1, 21, 31… — им.п. ед.ч. («двадцать один стол», НО 11 → «одиннадцать столов»);
+ * 2–4, 22–24… — род.п. ед.ч. («два стола», «двадцать две книги»);
+ * 5+ (и 11–19) — род.п. мн.ч. («пять столов», «двадцать книг», «сто книг»).
+ * Существительные только во мн.ч.: при 1/21 — им.п. мн.ч. («двадцать одни часы»),
+ * при собирательных и 5+ — род.п. («двое часов», «пять часов»).
+ */
+function ruNounWithNum(num: Word, noun: Word): string {
+  if (noun.ruPluralOnly) {
+    const n = NUM_VALUE[num.id] ?? 5
+    if (n % 10 === 1 && n !== 11 && n !== 100) return ruPlural(noun)
+    return ruGenitive(noun)
+  }
+  const n = NUM_VALUE[num.id] ?? 5
+  const unit = n % 10
+  if (unit === 1 && n !== 11 && n !== 100) return ruNominative(noun)
+  if (unit >= 2 && unit <= 4 && (n < 11 || n > 14)) return ruGenitive(noun)
+  return ruGenitivePlural(noun)
+}
+
+/** Числительное + существительное: «два стола», «двадцать один стол», «пять столов» */
+function ruNumPhrase(num: Word, noun: Word): string {
+  return `${ruNumForm(num, noun)} ${ruNounWithNum(num, noun)}`
+}
+
+// ============================================================
+// Общие render-хелперы для утверждение/отрицание/вопрос
+// ============================================================
+
+// ============================================================
+// Шаблоны
+// ============================================================
+
+/** Родительная группа при «нет»: [мой/этот] [прилагательное] существительное.
+ *  Точный перевод для neg-tener: «нет моего ключа», «нет хорошей одежды» —
+ *  иначе эти слова выпадают из перевода и ответ не восстановить
+ *  из промпта (жалоба «La hija no tiene poco tiempo»: «мало/много»
+ *  и «el/la» с tener вообще не сочетаются — см. engine.objDetsForVerb).
+ *  Артикль un/una не передаётся: счётное отвечает «un/una» по правилу
+ *  урока 5, масса остаётся голой (см. tip шаблона tener) */
+function ruTenerGenitive(noun: Word, det: Word | null, adj: Word | null): string {
+  const parts: string[] = []
+  const detGen = det ? ruDetGenitive(det, noun) : null
+  if (detGen) parts.push(detGen)
+  if (adj) parts.push(ruAdjGenitive(adj, noun))
+  parts.push(ruGenitive(noun))
+  return parts.join(' ')
+}
+
+export const TEMPLATES: Template[] = [
+  // ==========================================================
+  // СЕР: профессии и качества (безглагольный русский перевод)
+  // ==========================================================
+  {
+    id: 't-pron-ser-prof',
+    lesson: 3,
+    group: 'ser/estar',
+    requires: ['v-ser'],
+    // Якорь — местоимение, зависимость — профессия того же рода
+    units: [
+      {
+        kind: 'anchorDep',
+        anchorRole: 's',
+        anchors: SUBJECT_PRONOUNS,
+        depRole: 'n',
+        deps: PROF_NOUNS,
+        compat: (a, d) => !a.pronoun?.impliedGender || a.pronoun.impliedGender === d.gender,
+      },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const n = fill.n as Word
+      // Мн.ч. подлежащего: Ellos son hermanas (не «son hermana»)
+      const noun = pronNumber(p) === 'pl' ? (n.nounPlural ?? n.es) : n.es
+      const core = `${p.es} ${conjugate(getWord('v-ser'), pronPerson(p))} ${noun}`
+      if (kind === 'neg') return capitalize(`${p.es} no ${conjugate(getWord('v-ser'), pronPerson(p))} ${noun}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${conjugate(getWord('v-ser'), pronPerson(p))} ${noun}`)}?`
+      return capitalize(core)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const n = fill.n as Word
+      // Согласование в числе: «Они — сёстры» (не «Они — сестра»)
+      const ruNoun = ruNounForm(n, pronNumber(p))
+      const core = `${capitalize(ruPron(p))} — ${ruNoun}`
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruNoun}`
+      return kind === 'yesno' ? `${capitalize(ruPron(p))} — ${ruNoun}?` : core
+    },
+  },
+  {
+    id: 't-pron-ser-adj',
+    lesson: 13,
+    group: 'ser/estar',
+    requires: ['v-ser'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'adj', words: PERSON_QUALITY_ADJECTIVES },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const a = fill.adj as Word
+      const adjForm = a.adj![pronGender(p) === 'f' ? (pronNumber(p) === 'pl' ? 'fp' : 'f') : pronNumber(p) === 'pl' ? 'mp' : 'm']
+      const verb = conjugate(getWord('v-ser'), pronPerson(p))
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${adjForm}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${adjForm}`)}?`
+      return capitalize(`${p.es} ${verb} ${adjForm}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const a = fill.adj as Word
+      const adj = ruAdjForPron(a, p)
+      const core = `${capitalize(ruPron(p))} — ${adj}`
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${adj}`
+      return kind === 'yesno' ? `${capitalize(ruPron(p))} — ${adj}?` : core
+    },
+  },
+  {
+    id: 't-noun-ser-prof',
+    lesson: 7,
+    group: 'ser/estar',
+    requires: ['v-ser'],
+    // Подлежащее + профессия того же рода («El hombre es maestro»)
+    units: [
+      {
+        kind: 'npDep',
+        role: 's',
+        nouns: PROF_NOUNS,
+        number: 'sg',
+        detSet: 'subject',
+        bareAuto: false,
+        depRole: 'n',
+        deps: PROF_NOUNS,
+        compat: (noun, dep) => noun.gender === dep.gender && noun.id !== dep.id,
+      },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 's')
+      const n = fill.n as Word
+      const verb = conjugate(getWord('v-ser'), npNumber(fill, 's') === 'pl' ? '3p' : '3s')
+      if (kind === 'neg') return capitalize(`${np} no ${verb} ${n.es}`)
+      if (kind === 'yesno') return `¿${capitalize(`${np} ${verb} ${n.es}`)}?`
+      return capitalize(`${np} ${verb} ${n.es}`)
+    },
+    ru: (fill, kind) => {
+      const np = npRu(fill, 's', { articleHint: true })
+      const n = fill.n as Word
+      const core = `${capitalize(np)} — ${n.ru[0]}`
+      if (kind === 'neg') return `${capitalize(np)} не ${n.ru[0]}`
+      return kind === 'yesno' ? `${capitalize(np)} — ${n.ru[0]}?` : core
+    },
+  },
+  {
+    id: 't-noun-ser-adj',
+    lesson: 13,
+    group: 'ser/estar',
+    requires: ['v-ser'],
+    // Прилагательное согласуется с существительным и по форме, и по смыслу:
+    // «Молоко — вкусное» — да, «Молоко — трудное», «Кровать — лёгкая» — нет
+    units: [
+      {
+        kind: 'npDep',
+        role: 's',
+        nouns: GENERIC_NOUNS,
+        number: 'sg',
+        detSet: 'subject',
+        bareAuto: false,
+        depRole: 'adj',
+        deps: QUALITY_ADJECTIVES,
+        compat: (noun, dep) => adjCompatible(dep, noun),
+      },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 's')
+      const a = fill.adj as Word
+      const num = npNumber(fill, 's')
+      const g = (fill['s#noun'] as Word).gender ?? 'm'
+      const adjForm = a.adj![num === 'pl' ? (g === 'm' ? 'mp' : 'fp') : g === 'm' ? 'm' : 'f']
+      const verb = conjugate(getWord('v-ser'), num === 'pl' ? '3p' : '3s')
+      if (kind === 'neg') return capitalize(`${np} no ${verb} ${adjForm}`)
+      if (kind === 'yesno') return `¿${capitalize(`${np} ${verb} ${adjForm}`)}?`
+      return capitalize(`${np} ${verb} ${adjForm}`)
+    },
+    ru: (fill, kind) => {
+      const np = npRu(fill, 's', { articleHint: true })
+      // прилагательное целиком, согласованное с существительным
+      // (раньше здесь был split(' ')[0] — он резал «очень вкусное» и ломался
+      //  на пояснениях в скобках: «Молоко — дорогой»)
+      const adj = ruAdjForNoun(fill['s#noun'] as Word, fill.adj as Word)
+      const core = `${capitalize(np)} — ${adj}`
+      if (kind === 'neg') return `${capitalize(np)} не ${adj}`
+      return kind === 'yesno' ? `${capitalize(np)} — ${adj}?` : core
+    },
+  },
+
+  // ==========================================================
+  // ЭСТАР: место и состояние
+  // ==========================================================
+  {
+    id: 't-pron-estar-place',
+    lesson: 17,
+    group: 'ser/estar',
+    requires: ['v-estar', 'prep-en'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'np', role: 'o', nouns: HUMAN_PLACE_NOUNS, number: 'sg', detSet: 'subject', bareAuto: true, withAdj: false },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const verb = conjugate(getWord('v-estar'), pronPerson(p))
+      const np = npEs(fill, 'o')
+      const noun = fill['o#noun'] as Word
+      // «en casa» — без артикля; «en la escuela» — с артиклем
+      const place = noun.id === 'n-casa' ? 'casa' : np
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} en ${place}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} en ${place}`)}?`
+      return capitalize(`${p.es} ${verb} en ${place}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const noun = fill['o#noun'] as Word
+      const detO = fill['o#det'] as Word | null
+      // «en casa» — всегда голая форма («дома»), без подсказки и без
+      // определителя; остальные места — с определителем («в моей школе»)
+      // или подсказкой артикля («в (какой-то) школе»)
+      const loc = noun.id === 'n-casa'
+        ? noun.ruCases?.en ?? `в ${ruNounPhrase(noun)}`
+        : ruNounCaseWithDet(noun, detO, 'en', noun.ruCases?.en ?? `в ${ruNounPhrase(noun)}`)
+      const core = `${capitalize(ruPron(p))} ${loc}`
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${loc}`
+      return kind === 'yesno' ? `${capitalize(ruPron(p))} ${loc}?` : core
+    },
+  },
+  {
+    id: 't-pron-estar-state',
+    lesson: 14,
+    group: 'ser/estar',
+    requires: ['v-estar'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'adj', words: STATE_ADJ_PEOPLE },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const a = fill.adj as Word
+      const verb = conjugate(getWord('v-estar'), pronPerson(p))
+      const adjForm = a.adj![pronGender(p) === 'f' ? (pronNumber(p) === 'pl' ? 'fp' : 'f') : pronNumber(p) === 'pl' ? 'mp' : 'm']
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${adjForm}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${adjForm}`)}?`
+      return capitalize(`${p.es} ${verb} ${adjForm}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const a = fill.adj as Word
+      const adj = ruShortFor(a, p)
+      const core = `${capitalize(ruPron(p))} ${adj}`
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${adj}`
+      return kind === 'yesno' ? `${capitalize(ruPron(p))} ${adj}?` : core
+    },
+  },
+  {
+    id: 't-noun-estar-place',
+    lesson: 8,
+    group: 'ser/estar',
+    requires: ['v-estar', 'prep-en'],
+    units: [
+      { kind: 'np', role: 's', nouns: SURFACE_NOUNS, number: 'sg', detSet: 'subject', bareAuto: false, withAdj: false },
+      { kind: 'np', role: 'o', nouns: HUMAN_PLACE_NOUNS, number: 'sg', detSet: 'subject', bareAuto: true, withAdj: false },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 's')
+      const verb = conjugate(getWord('v-estar'), npNumber(fill, 's') === 'pl' ? '3p' : '3s')
+      const noun = fill['o#noun'] as Word
+      const place = noun.id === 'n-casa' ? 'casa' : npEs(fill, 'o')
+      if (kind === 'neg') return capitalize(`${np} no ${verb} en ${place}`)
+      if (kind === 'yesno') return `¿${capitalize(`${np} ${verb} en ${place}`)}?`
+      return capitalize(`${np} ${verb} en ${place}`)
+    },
+    ru: (fill, kind) => {
+      const np = npRu(fill, 's', { articleHint: true })
+      const noun = fill['o#noun'] as Word
+      const detO = fill['o#det'] as Word | null
+      // casa — ES всегда голая форма («en casa»), подсказки нет
+      const loc = noun.id === 'n-casa'
+        ? noun.ruCases?.en ?? `в ${ruNounPhrase(noun)}`
+        : ruNounCaseWithDet(noun, detO, 'en', noun.ruCases?.en ?? `в ${ruNounPhrase(noun)}`)
+      const core = `${capitalize(np)} ${loc}`
+      if (kind === 'neg') return `${capitalize(np)} не ${loc}`
+      return kind === 'yesno' ? `${capitalize(np)} ${loc}?` : core
+    },
+  },
+
+  // ==========================================================
+  // ИМЕТЬ: tener + существительное
+  // ==========================================================
+  {
+    id: 't-pron-tener-noun',
+    lesson: 5,
+    group: 'глагол + дополнение',
+    requires: ['v-tener'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      {
+        kind: 'np',
+        role: 'o',
+        nouns: GENERIC_NOUNS,
+        number: 'sg',
+        detSet: 'object',
+        bareAuto: true,
+        withAdj: false,
+        // «У меня есть семья/время/машина», но не «мало курицы», «есть музыка»
+        nounFilter: (n) => TENER_NOUN_IDS.includes(n.id),
+        // Детерминированная пара ES/RU (жалоба «нет времени» ↔ poco tiempo):
+        // «мало/много» запрещены — «No tiene poco tiempo» читается
+        // «у него НЕ мало времени», а русский промпт «нет времени»
+        // отвечает «No tiene tiempo»;
+        // определённый артикль тоже запрещён: «У меня есть ключ» тогда
+        // отвечает ровно одна фраза — «Tengo una llave» (как учит tip
+        // шаблона), а неисчисляемое остаётся голым: «Tengo tiempo»;
+        // мой/этот исключаем — «У меня есть мой папа» неучительно и
+        // неуклюже по-русски, у конструкции «есть X» нет места определителю
+        detFilter: (d) => !d.det?.quantity && !d.det?.definite && !d.pronoun?.role,
+      },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const verb = conjugate(getWord('v-tener'), pronPerson(p))
+      const np = npEs(fill, 'o')
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${np}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${np}`)}?`
+      return capitalize(`${p.es} ${verb} ${np}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const det = fill['o#det'] as Word | null
+      const noun = fill['o#noun'] as Word
+      const gen = ruTenerGenitive(noun, det, null)
+      // «У меня есть…» / «У меня нет…»
+      if (kind === 'neg') return `У ${p.pronoun?.ruGen} нет ${gen}`
+      // tener — детерминированная пара ES/RU (tip урока 5): un у счётных
+      // и голая форма у массы — БЕЗ выбора (определённый артикль и
+      // количество запрещены), поэтому подсказка артикля не нужна
+      if (kind === 'yesno') return `У ${p.pronoun?.ruGen} есть ${npRu(fill, 'o')}?`
+      return `У ${p.pronoun?.ruGen} есть ${npRu(fill, 'o')}`
+    },
+  },
+  {
+    id: 't-pron-tener-num',
+    lesson: 23,
+    group: 'числа и время',
+    requires: ['v-tener'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'num', words: NUMBERS_ALL },
+      {
+        kind: 'np',
+        role: 'o',
+        nouns: GENERIC_NOUNS,
+        number: 'pl',
+        detSet: 'none',
+        bareAuto: false,
+        withAdj: false,
+        // «два брата», «три книги» — да; «три отца», «трое денег» — нет;
+        // год/месяц/день исключены: «Tengo veinte años» — возраст,
+        // по-русски «Мне двадцать лет» (другая конструкция)
+        nounFilter: (n) => TENER_PLURAL_IDS.includes(n.id),
+      },
+    ],
+    variants: ['aff', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const num = fill.num as Word
+      const noun = fill['o#noun'] as Word
+      const verb = conjugate(getWord('v-tener'), pronPerson(p))
+      const core = `${p.es} ${verb} ${numEs(num, noun)} ${noun.nounPlural}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : capitalize(core)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const num = fill.num as Word
+      const noun = fill['o#noun'] as Word
+      const core = `У ${p.pronoun?.ruGen} есть ${ruNumPhrase(num, noun)}`
+      return kind === 'yesno' ? `${core}?` : core
+    },
+  },
+
+  // ==========================================================
+  // HAY: есть/имеется
+  // ==========================================================
+  {
+    id: 't-hay-noun',
+    lesson: 26,
+    group: 'there is/are (hay)',
+    requires: ['cstr-hay'],
+    units: [
+      {
+        kind: 'np',
+        role: 'o',
+        // языки не бывают «hay»: «Hay español» — нет; только вещи/еда/напитки/абстрактные
+        nouns: THING_NOUNS.filter((n) => n.nounClass !== 'language'),
+        number: 'sg',
+        detSet: 'object',
+        bareAuto: true,
+        withAdj: false,
+        detFilter: HAY_DET_OK,
+      },
+    ],
+    variants: ['aff', 'neg'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 'o')
+      return kind === 'neg' ? `No hay ${np}` : capitalize(`hay ${np}`)
+    },
+    ru: (fill, kind) => {
+      const noun = fill['o#noun'] as Word
+      const det = fill['o#det'] as Word | null
+      const np = npRu(fill, 'o', { articleHint: true })
+      // «мало/много» уже согласуются внутри npRu; un/una → «(какой-то)»
+      return kind === 'neg' ? capitalize(`нет ${ruGenitive(noun)}`) : capitalize(`есть ${np}`)
+    },
+  },
+  {
+    id: 't-hay-place',
+    lesson: 26,
+    group: 'there is/are (hay)',
+    requires: ['cstr-hay', 'prep-en'],
+    units: [
+      {
+        kind: 'np',
+        role: 's',
+        // языки не бывают «hay» — только вещи/еда/напитки/абстрактные
+        nouns: THING_NOUNS.filter((n) => n.nounClass !== 'language'),
+        number: 'sg',
+        detSet: 'object',
+        bareAuto: true,
+        withAdj: false,
+        detFilter: HAY_DET_OK,
+      },
+      { kind: 'np', role: 'o', nouns: HUMAN_PLACE_NOUNS, number: 'sg', detSet: 'subject', bareAuto: true, withAdj: false },
+    ],
+    variants: ['aff', 'neg'],
+    render: (fill, kind) => {
+      const noun = fill['o#noun'] as Word
+      const npS = npEs(fill, 's')
+      const place = noun.id === 'n-casa' ? 'casa' : npEs(fill, 'o')
+      const core = `hay ${npS} en ${place}`
+      return kind === 'neg' ? `No ${core}` : capitalize(core)
+    },
+    ru: (fill, kind) => {
+      const placeN = fill['o#noun'] as Word
+      const thingN = fill['s#noun'] as Word
+      const detP = fill['o#det'] as Word | null
+      const loc = placeN.id === 'n-casa'
+        ? placeN.ruCases?.en ?? `в ${ruNounPhrase(placeN)}`
+        : ruNounCaseWithDet(placeN, detP, 'en', placeN.ruCases?.en ?? `в ${ruNounPhrase(placeN)}`)
+      return kind === 'neg'
+        ? capitalize(`${loc} нет ${ruGenitive(thingN)}`)
+        : capitalize(`${loc} есть ${npRu(fill, 's', { articleHint: true })}`)
+    },
+  },
+
+  // ==========================================================
+  // ГЛАГОЛ БЕЗ ДОПОЛНЕНИЯ: местоимение-подлежащее + глагол
+  // ==========================================================
+  {
+    // «Я работаю», «Они не пишут», «¿Tú vives?» — самые простые фразы:
+    // открываются уже после уроков 1 (местоимения) и 4 (базовые глаголы)
+    id: 't-pron-v-bare',
+    lesson: 4,
+    group: 'глагол + дополнение',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: BARE_VERBS },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb}`)}?`
+      return capitalize(`${p.es} ${verb}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruVerbP(v, p)}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${ruVerbP(v, p)}?`
+      return `${capitalize(ruPron(p))} ${ruVerbP(v, p)}`
+    },
+  },
+
+  // ==========================================================
+  // ГЛАГОЛ + ДОПОЛНЕНИЕ: местоимение-подлежащее
+  // ==========================================================
+  {
+    id: 't-pron-v-do',
+    lesson: 4,
+    group: 'глагол + дополнение',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'verbObj', verbRole: 'v', verbs: TRANSITIVE_VERBS, nounRole: 'o', nouns: THING_NOUNS, number: 'sg', detSet: 'object', bareAuto: true, withAdj: false },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      const np = npEs(fill, 'o')
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${np}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${np}`)}?`
+      return capitalize(`${p.es} ${verb} ${np}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      // tener → «У меня есть…»: после «есть» — именительный падеж
+      if (v.id === 'v-tener') {
+        const det = fill['o#det'] as Word | null
+        const noun = fill['o#noun'] as Word
+        if (kind === 'neg') return `У ${p.pronoun?.ruGen} нет ${ruTenerGenitive(noun, det, null)}`
+        // после «есть» — именительный падеж. Подсказка артикля НЕ нужна:
+        // objDetsForVerb с tener допускает только un/una — пара
+        // детерминирована (правило урока 5)
+        const npNom = npRu(fill, 'o')
+        if (kind === 'yesno') return `У ${p.pronoun?.ruGen} есть ${npNom}?`
+        return `У ${p.pronoun?.ruGen} есть ${npNom}`
+      }
+      // necesitar → «Мне нужна машина» (не «Я нуждаюсь машина»)
+      if (v.id === 'v-necesitar') {
+        const det = fill['o#det'] as Word | null
+        const noun = fill['o#noun'] as Word
+        const need = ruNecesoForm(noun, npNumber(fill, 'o'), !!det?.det?.quantity)
+        const np = npRu(fill, 'o', { articleHint: true })
+        const dat = capitalize(p.pronoun?.ruDat ?? '')
+        if (kind === 'neg') return `${dat} не ${need} ${np}`
+        return kind === 'yesno' ? `${dat} ${need} ${np}?` : `${dat} ${need} ${np}`
+      }
+      const np = ruObjNP(v, npRuAcc(fill, 'o', true))
+      // «(вообще)» — маркер простого времени у глаголов, которые есть и
+      // в estar+герундии: промпт «Он ищет (вообще) телефон» → «Busca…»,
+      // а «Он ищет (сейчас) телефон» → «Está buscando…»
+      const hint = timeHint(v)
+      const core = `${capitalize(ruPron(p))} ${ruVerbObjP(v, p)}${hint} ${np}`
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruVerbObjP(v, p)}${hint} ${np}`
+      return kind === 'yesno' ? `${capitalize(ruPron(p))} ${ruVerbObjP(v, p)}${hint} ${np}?` : core
+    },
+  },
+  {
+    id: 't-pron-v-do-adj',
+    lesson: 13,
+    group: 'глагол + дополнение',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'verbObj', verbRole: 'v', verbs: TRANSITIVE_VERBS, nounRole: 'o', nouns: THING_NOUNS, number: 'sg', detSet: 'object', bareAuto: true, withAdj: true },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      const np = npEs(fill, 'o')
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${np}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${np}`)}?`
+      return capitalize(`${p.es} ${verb} ${np}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      if (v.id === 'v-tener') {
+        const det = fill['o#det'] as Word | null
+        const adj = fill['o#adj'] as Word | null
+        const noun = fill['o#noun'] as Word
+        if (kind === 'neg') return `У ${p.pronoun?.ruGen} нет ${ruTenerGenitive(noun, det, adj)}`
+        // после «есть» — именительный падеж (объект при tener — только
+        // un/una, пара детерминирована — подсказка не нужна)
+        const npNom = npRu(fill, 'o')
+        if (kind === 'yesno') return `У ${p.pronoun?.ruGen} есть ${npNom}?`
+        return `У ${p.pronoun?.ruGen} есть ${npNom}`
+      }
+      // necesitar → «Мне нужна маленькая кровать»
+      if (v.id === 'v-necesitar') {
+        const det = fill['o#det'] as Word | null
+        const noun = fill['o#noun'] as Word
+        const need = ruNecesoForm(noun, npNumber(fill, 'o'), !!det?.det?.quantity)
+        const np = npRu(fill, 'o', { articleHint: true })
+        const dat = capitalize(p.pronoun?.ruDat ?? '')
+        if (kind === 'neg') return `${dat} не ${need} ${np}`
+        return kind === 'yesno' ? `${dat} ${need} ${np}?` : `${dat} ${need} ${np}`
+      }
+      const np = ruObjNP(v, npRuAcc(fill, 'o', true))
+      const hint = timeHint(v)
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruVerbObjP(v, p)}${hint} ${np}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${ruVerbObjP(v, p)}${hint} ${np}?`
+      return `${capitalize(ruPron(p))} ${ruVerbObjP(v, p)}${hint} ${np}`
+    },
+  },
+  {
+    // Глагол + дополнение-лицо (личное «a»): Veo a mi madre
+    id: 't-pron-v-person',
+    lesson: 6,
+    group: 'глагол + дополнение',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: PERSON_VERBS },
+      { kind: 'np', role: 'o', nouns: PERSON_NOUNS, number: 'sg', detSet: 'subject', bareAuto: false, withAdj: false },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      const noun = fill['o#noun'] as Word
+      const det = fill['o#det'] as Word | null
+      // Личное «a» + именная группа; contraction a+el → al
+      const np = npEs(fill, 'o')
+      const withA = joinPrepNP('a', np)
+      const hasDet = !!det
+      if (!hasDet) return capitalize(`${p.es} ${verb} ${withA}`)
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${withA}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${withA}`)}?`
+      return capitalize(`${p.es} ${verb} ${withA}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const noun = fill['o#noun'] as Word
+      const detO = fill['o#det'] as Word | null
+      const ruCaseKey = PERSON_VERB_RU_CASE[v.id] ?? 'a'
+      // подсказка артикля: «Veo a una maestra» → «вижу (какую-то) учительницу»;
+      // мой/этот артикль заменяют собой и склоняются: «вижу мою мать»,
+      // «помогаю моей маме» (dat у ayudar/llamar)
+      const caseForm = noun.ruCases?.[ruCaseKey] ?? ruAccusative(noun)
+      const ruNoun = ruNounCaseWithDet(noun, detO, ruCaseKey, caseForm)
+      const ruCore = `${capitalize(ruPron(p))} ${ruVerbP(v, p)} ${ruNoun}`
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruVerbP(v, p)} ${ruNoun}`
+      return kind === 'yesno' ? `${ruCore}?` : ruCore
+    },
+  },
+  {
+    // Глагол + язык без предлога: hablo español
+    id: 't-pron-v-lang',
+    lesson: 32,
+    group: 'глагол + дополнение',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: LANGUAGE_VERBS },
+      {
+        kind: 'np',
+        role: 'o',
+        nouns: ALL_WORDS.filter((w) => w.nounClass === 'language'),
+        number: 'sg',
+        detSet: 'none',
+        bareAuto: false,
+        withAdj: false,
+      },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const lang = fill['o#noun'] as Word
+      const verb = conjugate(v, pronPerson(p))
+      const core = `${p.es} ${verb} ${lang.es}`
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${lang.es}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${lang.es}`)}?`
+      return capitalize(core)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const lang = fill['o#noun'] as Word
+      // hablar/saber → «по-испански», aprender/estudiar → «испанский»
+      const langRu = v.id === 'v-hablar' || v.id === 'v-saber' ? ruLanguageAdverb(lang) : ruAccusative(lang)
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruVerbObjP(v, p)} ${langRu}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${ruVerbObjP(v, p)} ${langRu}?`
+      return `${capitalize(ruPron(p))} ${ruVerbObjP(v, p)} ${langRu}`
+    },
+  },
+  {
+    // Отрицание + nada: «No veo nada» — Я ничего не вижу
+    id: 't-pron-v-nada',
+    lesson: 25,
+    group: 'глагол + дополнение',
+    requires: ['p-nada'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: TRANSITIVE_VERBS },
+    ],
+    variants: ['neg'],
+    render: (fill) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      return capitalize(`${p.es} no ${conjugate(v, pronPerson(p))} nada`)
+    },
+    ru: (fill) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      // necesitar: «No necesito nada» → «Мне ничего не нужно»
+      if (v.id === 'v-necesitar') return `${capitalize(p.pronoun?.ruDat ?? '')} ничего не нужно`
+      return `${capitalize(ruPron(p))} ничего не ${ruVerbObjP(v, p)}`
+    },
+  },
+
+  // ==========================================================
+  // ГЛАГОЛ + ДОПОЛНЕНИЕ: существительное-подлежащее
+  // ==========================================================
+  {
+    id: 't-noun-v-do',
+    lesson: 6,
+    group: 'глагол + дополнение',
+    requires: [],
+    units: [
+      { kind: 'np', role: 's', nouns: PERSON_NOUNS, number: 'any', detSet: 'subject', bareAuto: false, withAdj: false },
+      // necesitar исключён: дательного падежа подлежащего во мн.ч. нет
+      // («Дочкам нужна вода» не собрать — «Дочери нужна вода» не восстановить)
+      { kind: 'verbObj', verbRole: 'v', verbs: TRANSITIVE_VERBS.filter((x) => x.id !== 'v-necesitar'), nounRole: 'o', nouns: THING_NOUNS, number: 'sg', detSet: 'object', bareAuto: true, withAdj: false },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 's')
+      const v = fill.v as Word
+      const verb = conjugate(v, npNumber(fill, 's') === 'pl' ? '3p' : '3s')
+      const npO = npEs(fill, 'o')
+      if (kind === 'neg') return capitalize(`${np} no ${verb} ${npO}`)
+      if (kind === 'yesno') return `¿${capitalize(`${np} ${verb} ${npO}`)}?`
+      return capitalize(`${np} ${verb} ${npO}`)
+    },
+    ru: (fill, kind) => {
+      const np = npRu(fill, 's', { articleHint: true })
+      const v = fill.v as Word
+      const subj = fill['s#noun'] as Word
+      const ruForm = npNumber(fill, 's') === 'pl' ? ruVerbObjI(v, 5) : ruVerbObjI(v, 2)
+      const npO = ruObjNP(v, npRuAcc(fill, 'o', true))
+      if (v.id === 'v-tener') {
+        const det = fill['o#det'] as Word | null
+        const noun = fill['o#noun'] as Word
+        // Подлежащее-существительное: род мн.ч. («у родителей») и его
+        // определитель («той девочки», «(известных) родителей») —
+        // раньше мн.ч. и det терялись («Los padres tienen…» → «У отца есть…»).
+        // Объект при tener — только un/una (objDetsForVerb) — без подсказки
+        const sDet = fill['s#det'] as Word | null
+        const subjNum = npNumber(fill, 's')
+        const subjGen = subjNum === 'pl' ? ruGenitivePlural(subj) : ruGenitive(subj)
+        const subjRu = ruNounCaseWithDet(subj, sDet, 'de', subjGen, subjNum)
+        if (kind === 'neg') return `У ${subjRu} нет ${ruTenerGenitive(noun, det, null)}`
+        const npNom = npRu(fill, 'o')
+        return kind === 'yesno' ? `У ${subjRu} есть ${npNom}?` : `У ${subjRu} есть ${npNom}`
+      }
+      if (kind === 'neg') return `${capitalize(np)} не ${ruForm} ${npO}`
+      if (kind === 'yesno') return `${capitalize(np)} ${ruForm} ${npO}?`
+      return `${capitalize(np)} ${ruForm} ${npO}`
+    },
+  },
+  {
+    id: 't-noun-v-do-adj',
+    lesson: 13,
+    group: 'глагол + дополнение',
+    requires: [],
+    units: [
+      { kind: 'np', role: 's', nouns: PERSON_NOUNS, number: 'sg', detSet: 'subject', bareAuto: false, withAdj: false },
+      // necesitar исключён — как в t-noun-v-do (нет дат. падежа подлежащего)
+      { kind: 'verbObj', verbRole: 'v', verbs: TRANSITIVE_VERBS.filter((x) => x.id !== 'v-necesitar'), nounRole: 'o', nouns: THING_NOUNS, number: 'sg', detSet: 'object', bareAuto: true, withAdj: true },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 's')
+      const v = fill.v as Word
+      const verb = conjugate(v, '3s')
+      const npO = npEs(fill, 'o')
+      if (kind === 'neg') return capitalize(`${np} no ${verb} ${npO}`)
+      if (kind === 'yesno') return `¿${capitalize(`${np} ${verb} ${npO}`)}?`
+      return capitalize(`${np} ${verb} ${npO}`)
+    },
+    ru: (fill, kind) => {
+      const np = npRu(fill, 's', { articleHint: true })
+      const v = fill.v as Word
+      const npO = ruObjNP(v, npRuAcc(fill, 'o', true))
+      const ruForm = ruVerbObjI(v, 2)
+      if (v.id === 'v-tener') {
+        const subj = fill['s#noun'] as Word
+        const det = fill['o#det'] as Word | null
+        const adj = fill['o#adj'] as Word | null
+        const noun = fill['o#noun'] as Word
+        // после «есть» — именительный падеж (объект при tener — только
+        // un/una, детерминировано). Определитель ПОДЛЕЖАЩЕГО виден
+        // в промпте: «У той девочки есть …» ↔ «Esa niña tiene…»
+        const sDet = fill['s#det'] as Word | null
+        const subjRu = ruNounCaseWithDet(subj, sDet, 'de', ruGenitive(subj), 'sg')
+        const npNom = npRu(fill, 'o')
+        if (kind === 'neg') return `У ${subjRu} нет ${ruTenerGenitive(noun, det, adj)}`
+        return kind === 'yesno' ? `У ${subjRu} есть ${npNom}?` : `У ${subjRu} есть ${npNom}`
+      }
+      if (kind === 'neg') return `${capitalize(np)} не ${ruForm} ${npO}`
+      if (kind === 'yesno') return `${capitalize(np)} ${ruForm} ${npO}?`
+      return `${capitalize(np)} ${ruForm} ${npO}`
+    },
+  },
+  {
+    // Существительное-подлежащее + глагол с лицом: El niño ve a la maestra.
+    // Подлежащее и дополнение не совпадают: «Una maestra ve a la maestra» — не генерируем
+    id: 't-noun-v-person',
+    lesson: 7,
+    group: 'глагол + дополнение',
+    requires: [],
+    units: [
+      { kind: 'np', role: 's', nouns: PERSON_NOUNS, number: 'sg', detSet: 'subject', bareAuto: false, withAdj: false },
+      { kind: 'free', role: 'v', words: PERSON_VERBS },
+      { kind: 'np', role: 'o', nouns: PERSON_NOUNS, number: 'sg', detSet: 'subject', bareAuto: false, withAdj: false, notSameNounAs: 's' },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 's')
+      const v = fill.v as Word
+      const verb = conjugate(v, '3s')
+      const npO = joinPrepNP('a', npEs(fill, 'o'))
+      if (kind === 'neg') return capitalize(`${np} no ${verb} ${npO}`)
+      if (kind === 'yesno') return `¿${capitalize(`${np} ${verb} ${npO}`)}?`
+      return capitalize(`${np} ${verb} ${npO}`)
+    },
+    ru: (fill, kind) => {
+      const np = npRu(fill, 's', { articleHint: true })
+      const v = fill.v as Word
+      const noun = fill['o#noun'] as Word
+      const detO = fill['o#det'] as Word | null
+      const ruCaseKey = PERSON_VERB_RU_CASE[v.id] ?? 'a'
+      // артикль → подсказка «(какую-то)»; мой/этот — склоняются:
+      // «знает эту женщину», «зовёт моего брата»
+      const caseForm = noun.ruCases?.[ruCaseKey] ?? ruAccusative(noun)
+      const ruNoun = ruNounCaseWithDet(noun, detO, ruCaseKey, caseForm)
+      const ruForm = ruVerbI(v, 2)
+      if (kind === 'neg') return `${capitalize(np)} не ${ruForm} ${ruNoun}`
+      if (kind === 'yesno') return `${capitalize(np)} ${ruForm} ${ruNoun}?`
+      return `${capitalize(np)} ${ruForm} ${ruNoun}`
+    },
+  },
+
+  // ==========================================================
+  // ГЛАГОЛ + ПРЕДЛОГ + СУЩЕСТВИТЕЛЬНОЕ
+  // ==========================================================
+  {
+    id: 't-pron-v-prep-np',
+    lesson: 17,
+    group: 'глагол + предлог',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'verbPrep', verbRole: 'v', verbs: PREP_VERBS, prepRole: 'prep', preps: wordsByPos('preposition'), nounRole: 'o', nouns: GENERIC_NOUNS, number: 'sg' },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const prep = fill.prep as Word
+      const verb = conjugate(v, pronPerson(p))
+      const noun = fill['o#noun'] as Word
+      // «casa» — голая форма с любым предлогом (en casa, a casa, de casa)
+      const np = noun.id === 'n-casa' ? 'casa' : npEs(fill, 'o')
+      const es = joinPrepNP(prep.es, np)
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${es}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${es}`)}?`
+      return capitalize(`${p.es} ${verb} ${es}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const prep = fill.prep as Word
+      const noun = fill['o#noun'] as Word
+      const detO = fill['o#det'] as Word | null
+      // Русская падежная форма по предлогу (с учётом pensar en → «о»):
+      // артикль → «в (какой-то) школе», мой/этот → «в моей школе»
+      const ruKey = verbPrepRuKey(v.id, prep.id)
+      const ruNoun = ruNounCaseWithDet(
+        noun,
+        detO,
+        ruKey,
+        noun.ruCases?.[ruKey as import('../types').RuCaseKey] ?? `? ${noun.ru[0] ?? noun.es}`,
+      )
+      // estar → без глагола: «Я в школе»
+      if (v.id === 'v-estar') {
+        if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruNoun}`
+        if (kind === 'yesno') return `${capitalize(ruPron(p))} ${ruNoun}?`
+        return `${capitalize(ruPron(p))} ${ruNoun}`
+      }
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruVerbP(v, p)} ${ruNoun}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${ruVerbP(v, p)} ${ruNoun}?`
+      return `${capitalize(ruPron(p))} ${ruVerbP(v, p)} ${ruNoun}`
+    },
+  },
+
+  // ==========================================================
+  // МОДАЛЬНЫЕ ГЛАГОЛЫ И КОНСТРУКЦИИ + ИНФИНИТИВ
+  // ==========================================================
+  {
+    id: 't-pron-modal-inf',
+    lesson: 5,
+    group: 'модальные глаголы',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: MODAL_VERBS },
+      // «puede comer» — да; «puede poder», «quiero necesitar»,
+      // «quiero conocer» (без объекта висит) — нет
+      { kind: 'free', role: 'v2', words: BARE_OK_VERBS },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const v2 = fill.v2 as Word
+      const verb = conjugate(v, pronPerson(p))
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${v2.es}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${v2.es}`)}?`
+      return capitalize(`${p.es} ${verb} ${v2.es}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const v2 = fill.v2 as Word
+      const inf = v2.verb?.ruInf ?? v2.ru[0]
+      // necesitar → «Мне нужно…», остальные → «Я могу/хочу…»
+      let core: string
+      if (v.id === 'v-necesitar') {
+        core = `${capitalize(p.pronoun?.ruDat ?? '')} нужно ${inf}`
+        if (kind === 'neg') core = `${capitalize(p.pronoun?.ruDat ?? '')} не нужно ${inf}`
+      } else {
+        core = `${capitalize(ruPron(p))} ${ruVerbP(v, p)} ${inf}`
+        if (kind === 'neg') core = `${capitalize(ruPron(p))} не ${ruVerbP(v, p)} ${inf}`
+      }
+      return kind === 'yesno' ? `${core.replace('?', '')}?`.replace('..', '.') : core
+    },
+  },
+  {
+    id: 't-pron-tener-que-inf',
+    lesson: 26,
+    group: 'модальные глаголы',
+    requires: ['v-tener', 'cstr-tener-que'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      // «должен работать», но не «должен мочь», «должен знать (кого?)»
+      { kind: 'free', role: 'v2', words: BARE_OK_VERBS },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v2 = fill.v2 as Word
+      const verb = conjugate(getWord('v-tener'), pronPerson(p))
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} que ${v2.es}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} que ${v2.es}`)}?`
+      return capitalize(`${p.es} ${verb} que ${v2.es}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v2 = fill.v2 as Word
+      const inf = v2.verb?.ruInf ?? v2.ru[0]
+      // должны (мн.ч. и вежливое «вы») / должен / должна
+      const must = ruPluralSubject(p) ? 'должны' : pronGender(p) === 'f' ? 'должна' : 'должен'
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${must} ${inf}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${must} ${inf}?`
+      return `${capitalize(ruPron(p))} ${must} ${inf}`
+    },
+  },
+  {
+    id: 't-pron-ir-a-inf',
+    lesson: 26,
+    group: 'модальные глаголы',
+    requires: ['v-ir', 'cstr-ir-a'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      // «буду изучать», но не «буду мочь», «буду знать» — инфинитив
+      // без дополнения не звучит (переходные и модальные исключены)
+      { kind: 'free', role: 'v2', words: BARE_OK_VERBS },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v2 = fill.v2 as Word
+      const verb = conjugate(getWord('v-ir'), pronPerson(p))
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} a ${v2.es}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} a ${v2.es}`)}?`
+      return capitalize(`${p.es} ${verb} a ${v2.es}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v2 = fill.v2 as Word
+      const inf = v2.verb?.ruInf ?? v2.ru[0]
+      // ir a + инфинитив = будущее время: «Я буду есть»
+      const fut = ruFuture(p)
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${fut} ${inf}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${fut} ${inf}?`
+      return `${capitalize(ruPron(p))} ${fut} ${inf}`
+    },
+  },
+  {
+    id: 't-hay-que-inf',
+    lesson: 26,
+    group: 'модальные глаголы',
+    requires: ['cstr-hay-que'],
+    // «надо работать», но не «надо мочь», «надо узнать (что?)»
+    units: [{ kind: 'free', role: 'v2', words: BARE_OK_VERBS }],
+    variants: ['aff', 'neg'],
+    render: (fill, kind) => {
+      const v2 = fill.v2 as Word
+      return kind === 'neg' ? `No hay que ${v2.es}` : capitalize(`hay que ${v2.es}`)
+    },
+    ru: (fill, kind) => {
+      const v2 = fill.v2 as Word
+      const inf = v2.verb?.ruInf ?? v2.ru[0]
+      return kind === 'neg' ? capitalize(`не нужно ${inf}`) : capitalize(`нужно ${inf}`)
+    },
+  },
+
+  // ==========================================================
+  // GUSTAR: нравиться
+  // ==========================================================
+  {
+    id: 't-pron-gustar-np',
+    lesson: 26,
+    group: 'gustar',
+    requires: ['v-gustar'],
+    units: [
+      { kind: 'free', role: 'io', words: IO_PRONOUNS },
+      {
+        kind: 'np',
+        role: 'o',
+        nouns: THING_NOUNS,
+        number: 'any',
+        detSet: 'object',
+        bareAuto: false,
+        withAdj: false,
+        // «Me gustan los libros» — да; «Нам нравится мало риса» — количество
+        // с gustar не сочетаем; неопределённый артикль тоже: «Me gusta una
+        // cama» — редкий/странный испанский, а в переводе «una» не видно
+        detFilter: (d) => !d.det?.quantity && !d.det?.indefinite,
+      },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const io = fill.io as Word
+      const num = npNumber(fill, 'o')
+      const verb = conjugate(getWord('v-gustar'), num === 'pl' ? '3p' : '3s')
+      const np = npEs(fill, 'o')
+      if (kind === 'neg') return `No ${io.es} ${verb} ${np}`
+      if (kind === 'yesno') return `¿${capitalize(`${io.es} ${verb} ${np}`)}?`
+      return capitalize(`${io.es} ${verb} ${np}`)
+    },
+    ru: (fill, kind) => {
+      const io = fill.io as Word
+      const det = fill['o#det'] as Word | null
+      const num = det?.det?.quantity ? 'sg' : npNumber(fill, 'o')
+      const np = npRu(fill, 'o')
+      const g = ruGustarForm(fill['o#noun'] as Word, num)
+      // el/la = «вообще» (еда/вещь в принципе): пометка в промпте — иначе
+      // «Me gusta el arroz» не отличить от «Me gusta arroz» (жалоба)
+      const general = det?.det?.definite ? ' (вообще)' : ''
+      if (kind === 'neg') return `${capitalize(io.ru[0] ?? '')} не ${g} ${np}${general}`
+      if (kind === 'yesno') return `${capitalize(io.ru[0] ?? '')} ${g} ${np}${general}?`
+      return `${capitalize(io.ru[0] ?? '')} ${g} ${np}${general}`
+    },
+  },
+
+  // ==========================================================
+  // LE/LES: получатель действия (dar, escribir, decir)
+  // Правило: кому? → le (мн.ч. les) ПЕРЕД глаголом. lo/la — прямые
+  // дополнения («что?») и получателем не бывают. Местоимение-получатель
+  // задаёт и подразумеваемое подлежащее: me → ты (Me das), te/le/les →
+  // я (Te/Le/Les doy), nos → вы (Nos dan).
+  // ==========================================================
+  ioDoTemplate('t-io-dar-np', 'v-dar'),
+  ioDoTemplate('t-io-escribir-np', 'v-escribir'),
+  ioDoTemplate('t-io-decir-np', 'v-decir'),
+
+  // ==========================================================
+  // НАРЕЧИЯ
+  // ==========================================================
+  {
+    // «No siempre trabajo» — единственное корректное «no» перед наречием;
+    // у остальных наречий отрицание строится отдельными шаблонами
+    // («tampoco», «ya no», «todavía no»), иначе получается
+    // «No también trabajan» / «Они не тоже работают»
+    id: 't-pron-v-adverb',
+    lesson: 19,
+    group: 'наречия',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'adv', words: PREVERB_ADVERBS_NEG_OK },
+      { kind: 'free', role: 'v', words: PRONOUN_CONJ_VERBS },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const adv = fill.adv as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      const neg = kind === 'neg' ? 'no ' : ''
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${adv.es} ${verb}`)}?`
+      return capitalize(`${p.es} ${neg}${adv.es} ${verb}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const adv = fill.adv as Word
+      const v = fill.v as Word
+      const ruForm = ruVerbP(v, p)
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${capitalize(ruPron(p))} ${neg}${adv.ru[0]} ${ruForm}`
+      return kind === 'yesno' ? `${core}?` : core
+    },
+  },
+  {
+    // Наречия, у которых нет формы «no + наречие»: только утверждение
+    // и вопрос («Ellos ya trabajan», «¿Todavía trabajan?»).
+    // Отрицание — в шаблоне t-pron-adv-no-v и t-pron-tampoco-v
+    id: 't-pron-v-adverb2',
+    lesson: 19,
+    group: 'наречия',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'adv', words: PREVERB_ADVERBS_NO_NEG },
+      { kind: 'free', role: 'v', words: PRONOUN_CONJ_VERBS },
+    ],
+    variants: ['aff', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const adv = fill.adv as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${adv.es} ${verb}`)}?`
+      return capitalize(`${p.es} ${adv.es} ${verb}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const adv = fill.adv as Word
+      const v = fill.v as Word
+      const core = `${capitalize(ruPron(p))} ${adv.ru[0]} ${ruVerbP(v, p)}`
+      return kind === 'yesno' ? `${core}?` : core
+    },
+  },
+  {
+    // «Ya no trabajo» / «Todavía no trabajo» — особое отрицание:
+    // наречие стоит ПЕРЕД «no» (уже не / ещё не)
+    id: 't-pron-adv-no-v',
+    lesson: 19,
+    group: 'наречия',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'adv', words: NEG_ADV_ADVERBS },
+      { kind: 'free', role: 'v', words: PRONOUN_CONJ_VERBS },
+    ],
+    variants: ['neg'],
+    render: (fill) => {
+      const p = fill.s as Word
+      const adv = fill.adv as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      return capitalize(`${p.es} ${adv.es} no ${verb}`)
+    },
+    ru: (fill) => {
+      const p = fill.s as Word
+      const adv = fill.adv as Word
+      const v = fill.v as Word
+      const negRu = NEG_BEFORE_ADVERB_RU[adv.id] ?? `${adv.ru[0]} не`
+      return `${capitalize(ruPron(p))} ${negRu} ${ruVerbP(v, p)}`
+    },
+  },
+  {
+    // «Ellos tampoco trabajan» — корректное отрицание для «también».
+    // Требует изученного tampoco: слово из урока 19
+    id: 't-pron-tampoco-v',
+    lesson: 19,
+    group: 'наречия',
+    requires: ['adv-tampoco'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: PRONOUN_CONJ_VERBS },
+    ],
+    variants: ['neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      const core = `${p.es} tampoco ${verb}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : capitalize(core)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const core = `${capitalize(ruPron(p))} тоже не ${ruVerbP(v, p)}`
+      return kind === 'yesno' ? `${core}?` : core
+    },
+  },
+  {
+    // «Nunca como» — никогда не ем (отдельно: никогда не сочетается с «no»)
+    id: 't-pron-nunca-v',
+    lesson: 19,
+    group: 'наречия',
+    requires: ['adv-nunca'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: PRONOUN_CONJ_VERBS },
+    ],
+    variants: ['aff', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const verb = conjugate(v, pronPerson(p))
+      const core = `${p.es} nunca ${verb}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : capitalize(core)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const core = `${capitalize(ruPron(p))} никогда не ${ruVerbP(v, p)}`
+      return kind === 'yesno' ? `${core}?` : core
+    },
+  },
+  {
+    id: 't-pron-v-place-adv',
+    lesson: 19,
+    group: 'наречия',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: PLACE_ADV_VERBS },
+      { kind: 'free', role: 'adv', words: PLACE_ADVERBS },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const adv = fill.adv as Word
+      const verb = conjugate(v, pronPerson(p))
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${adv.es}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${adv.es}`)}?`
+      return capitalize(`${p.es} ${verb} ${adv.es}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const adv = fill.adv as Word
+      // estar → «Я здесь» (без глагола)
+      if (v.id === 'v-estar') {
+        const core = `${capitalize(ruPron(p))} ${adv.ru[0]}`
+        if (kind === 'neg') return `${capitalize(ruPron(p))} не ${adv.ru[0]}`
+        return kind === 'yesno' ? `${core}?` : core
+      }
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruVerbP(v, p)} ${adv.ru[0]}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${ruVerbP(v, p)} ${adv.ru[0]}?`
+      return `${capitalize(ruPron(p))} ${ruVerbP(v, p)} ${adv.ru[0]}`
+    },
+  },
+  {
+    id: 't-pron-v-manner',
+    lesson: 19,
+    group: 'наречия',
+    requires: [],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'free', role: 'v', words: MANNER_VERBS },
+      { kind: 'free', role: 'adv', words: MANNER_ADVERBS },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const adv = fill.adv as Word
+      const verb = conjugate(v, pronPerson(p))
+      if (kind === 'neg') return capitalize(`${p.es} no ${verb} ${adv.es}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${verb} ${adv.es}`)}?`
+      return capitalize(`${p.es} ${verb} ${adv.es}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const adv = fill.adv as Word
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${ruVerbP(v, p)} ${adv.ru[0]}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${ruVerbP(v, p)} ${adv.ru[0]}?`
+      return `${capitalize(ruPron(p))} ${ruVerbP(v, p)} ${adv.ru[0]}`
+    },
+  },
+
+  // ==========================================================
+  // ЭСТАР + ГЕРУНДИЙ: «Я (сейчас) ем»
+  // ==========================================================
+  {
+    id: 't-pron-estar-gerund',
+    lesson: 26,
+    group: 'модальные глаголы',
+    requires: ['v-estar', 'cstr-estar-gerundio'],
+    units: [
+      { kind: 'free', role: 's', words: SUBJECT_PRONOUNS },
+      { kind: 'verbObj', verbRole: 'v', verbs: ESTAR_GERUND_VERBS, nounRole: 'o', nouns: THING_NOUNS, number: 'sg', detSet: 'object', bareAuto: true, withAdj: false },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const ger = gerundOf(v)
+      const np = npEs(fill, 'o')
+      const estar = conjugate(getWord('v-estar'), pronPerson(p))
+      if (kind === 'neg') return capitalize(`${p.es} no ${estar} ${ger} ${np}`)
+      if (kind === 'yesno') return `¿${capitalize(`${p.es} ${estar} ${ger} ${np}`)}?`
+      return capitalize(`${p.es} ${estar} ${ger} ${np}`)
+    },
+    ru: (fill, kind) => {
+      const p = fill.s as Word
+      const v = fill.v as Word
+      const np = ruObjNP(v, npRuAcc(fill, 'o', true))
+      // estar + герундий ≈ русское настоящее: «Я ем (сейчас) хлеб» —
+      // маркер отделяет от простого «Я ем (вообще) хлеб» (Busco…);
+      // estudiar — «изучаю»: «Я изучаю (сейчас) слово» (не «учусь слово»)
+      const form = ruVerbObjP(v, p)
+      const hint = timeHint(v, true)
+      if (kind === 'neg') return `${capitalize(ruPron(p))} не ${form}${hint} ${np}`
+      if (kind === 'yesno') return `${capitalize(ruPron(p))} ${form}${hint} ${np}?`
+      return `${capitalize(ruPron(p))} ${form}${hint} ${np}`
+    },
+  },
+
+  // ==========================================================
+  // ЧИСЛА И ВРЕМЯ
+  // ==========================================================
+  {
+    id: 't-hace-tiempo',
+    lesson: 30,
+    group: 'числа и время',
+    requires: ['cstr-hace-tiempo'],
+    units: [
+      { kind: 'free', role: 'num', words: NUMBERS_ALL },
+      { kind: 'np', role: 'o', nouns: TIME_NOUNS, number: 'pl', detSet: 'none', bareAuto: false, withAdj: false },
+    ],
+    variants: ['aff'],
+    render: (fill) => {
+      const num = fill.num as Word
+      const noun = fill['o#noun'] as Word
+      return capitalize(`hace ${numEs(num, noun)} ${noun.nounPlural}`)
+    },
+    ru: (fill) => {
+      const num = fill.num as Word
+      const noun = fill['o#noun'] as Word
+      return `${capitalize(ruNumPhrase(num, noun))} назад`
+    },
+  },
+
+  // ==========================================================
+  // ДНИ НЕДЕЛИ И МЕСЯЦЫ (уроки 35–36)
+  // ==========================================================
+  dayTemplate('t-dia-el', 'el'),
+  dayTemplate('t-dia-los', 'los'),
+  {
+    id: 't-hoy-es-dia',
+    lesson: 35,
+    group: 'дни и месяцы',
+    requires: [],
+    units: [{ kind: 'free', role: 'day', words: DAYS }],
+    variants: ['aff', 'qw'],
+    render: (fill, kind) =>
+      kind === 'qw' ? '¿Qué día es hoy?' : capitalize(`Hoy es ${(fill.day as Word).es}`),
+    ru: (fill, kind) =>
+      kind === 'qw' ? 'Какой сегодня день?' : `Сегодня ${(fill.day as Word).ru[0]}`,
+  },
+  {
+    id: 't-cumpleanos-mes',
+    lesson: 36,
+    group: 'дни и месяцы',
+    requires: ['n-cumpleanos'],
+    units: [{ kind: 'free', role: 'mes', words: MONTHS }],
+    variants: ['aff'],
+    render: (fill) => `Mi cumpleaños es en ${(fill.mes as Word).es}`,
+    ru: (fill) => `Мой день рождения в ${MONTH_RU_PREP[(fill.mes as Word).id] ?? (fill.mes as Word).ru[0]}`,
+  },
+  {
+    id: 't-qw-cuando-cumpleanos',
+    lesson: 36,
+    group: 'дни и месяцы',
+    requires: ['n-cumpleanos', 'qw-cuando'],
+    units: [],
+    variants: ['qw'],
+    render: () => '¿Cuándo es tu cumpleaños?',
+    ru: () => 'Когда твой день рождения?',
+  },
+
+  // ==========================================================
+  // ЦЕНЫ И ЧАСЫ (урок 37)
+  // ==========================================================
+  {
+    id: 't-qw-que-hora',
+    lesson: 37,
+    group: 'цены и часы',
+    requires: ['v-ser', 'qw-que'],
+    units: [],
+    variants: ['qw'],
+    render: () => '¿Qué hora es?',
+    ru: () => 'Сколько времени?',
+  },
+  {
+    id: 't-es-la-hora',
+    lesson: 37,
+    group: 'цены и часы',
+    // num-doce (урок 34): часы имеют смысл, когда числа 1–12 уже изучены
+    requires: ['num-doce'],
+    units: [{ kind: 'free', role: 'num', words: HOURS_1_12 }],
+    variants: ['aff'],
+    render: (fill) => {
+      const num = fill.num as Word
+      const h = NUM_VALUE[num.id] ?? 2
+      return h === 1 ? 'Es la una en punto' : `Son las ${num.es} en punto`
+    },
+    ru: (fill) => {
+      const num = fill.num as Word
+      const h = NUM_VALUE[num.id] ?? 2
+      // «Сейчас ровно час», «Сейчас ровно два часа», «…пять часов»
+      if (h === 1) return 'Сейчас ровно час'
+      const word = h <= 4 ? 'часа' : 'часов'
+      return `Сейчас ровно ${num.ru[0] ?? num.es} ${word}`
+    },
+  },
+  {
+    id: 't-qw-cuanto-cuesta',
+    lesson: 37,
+    group: 'цены и часы',
+    requires: ['v-costar'],
+    units: [
+      {
+        kind: 'np',
+        role: 's',
+        nouns: PRICE_NOUNS,
+        number: 'any',
+        detSet: 'subject',
+        bareAuto: false,
+        withAdj: false,
+      },
+    ],
+    variants: ['qw'],
+    render: (fill) => {
+      const verb = conjugate(getWord('v-costar'), npNumber(fill, 's') === 'pl' ? '3p' : '3s')
+      return `¿Cuánto ${verb} ${npEs(fill, 's')}?`
+    },
+    ru: (fill) => {
+      const noun = fill['s#noun'] as Word
+      const pl = npNumber(fill, 's') === 'pl' || noun.ruPluralOnly === true
+      const np = npRu(fill, 's', { articleHint: true })
+      return pl ? `Сколько стоят ${np}?` : `Сколько стоит ${np}?`
+    },
+  },
+  {
+    id: 't-cuesta-num',
+    lesson: 37,
+    group: 'цены и часы',
+    requires: ['v-costar'],
+    units: [
+      { kind: 'free', role: 'num', words: NUMBERS_ALL },
+      { kind: 'np', role: 'o', nouns: MONEY_NOUNS, number: 'pl', detSet: 'none', bareAuto: false, withAdj: false },
+    ],
+    variants: ['aff', 'yesno'],
+    render: (fill, kind) => {
+      const num = fill.num as Word
+      const noun = fill['o#noun'] as Word
+      const core = `Cuesta ${numEs(num, noun)} ${noun.nounPlural}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : capitalize(core)
+    },
+    ru: (fill, kind) => {
+      const num = fill.num as Word
+      const noun = fill['o#noun'] as Word
+      const core = `Стоит ${ruNumPhrase(num, noun)}`
+      return kind === 'yesno' ? `${core}?` : core
+    },
+  },
+
+  // ==========================================================
+  // ПОГОДА (урок 38): безличные фразы — «hace frío», «llueve»
+  // ==========================================================
+  {
+    // «¿Qué tiempo hace?» — главный вопрос о погоде. Испанский «hace»
+    // (hacer) — дословно «что время делает?», русская фраза без глагола
+    id: 't-qw-que-tiempo',
+    lesson: 38,
+    group: 'погода',
+    // погода открывается уроком 38 (n-clima), а не сразу после «времени»
+    requires: ['n-clima', 'v-hacer', 'n-tiempo'],
+    questionWord: getWord('qw-que'),
+    units: [],
+    variants: ['qw'],
+    render: () => '¿Qué tiempo hace?',
+    ru: () => 'Какая погода?',
+  },
+  {
+    // «Hace calor / frío / viento / sol / fresco» — безлично:
+    // по-испански «делает» погоду (hacer), по-русски — наречие на -о
+    id: 't-hace-clima',
+    lesson: 38,
+    group: 'погода',
+    requires: ['n-calor'],
+    units: [{ kind: 'free', role: 'wx', words: WEATHER_HACE }],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const wx = fill.wx as Word
+      const core = kind === 'neg' ? `No hace ${wx.es}` : `Hace ${wx.es}`
+      return kind === 'yesno' ? `¿${core}?` : core
+    },
+    ru: (fill, kind) => {
+      const wx = fill.wx as Word
+      const ru = WEATHER_HACE_RU[wx.id] ?? wx.ru[0] ?? ''
+      const core = kind === 'neg' ? `Не ${ru}` : capitalize(ru)
+      return kind === 'yesno' ? `${core}?` : core
+    },
+  },
+  {
+    // «Hace buen / mal tiempo» — самая частая оценка погоды.
+    // Ось — buen/mal (a-bueno/a-malo из урока 13), сам «tiempo» фиксирован:
+    // apócopa bueno → buen перед м.р. ед.ч. («buen tiempo»)
+    id: 't-tiempo-bueno',
+    lesson: 38,
+    group: 'погода',
+    requires: ['n-clima', 'v-hacer'],
+    units: [{ kind: 'free', role: 'wx', words: ['a-bueno', 'a-malo'].map(getWord) }],
+    variants: ['aff', 'yesno'],
+    render: (fill, kind) => {
+      const wx = fill.wx as Word
+      const core = `Hace ${wx.id === 'a-bueno' ? 'buen' : 'mal'} tiempo`
+      return kind === 'yesno' ? `¿${core}?` : core
+    },
+    ru: (fill, kind) => {
+      const wx = fill.wx as Word
+      const ru = wx.id === 'a-bueno' ? 'Хорошая погода' : 'Плохая погода'
+      return kind === 'yesno' ? `${ru}?` : ru
+    },
+  },
+  {
+    // «Está nublado / despejado» — небо (безлично): estar + прилагательное
+    id: 't-esta-nublado',
+    lesson: 38,
+    group: 'погода',
+    requires: ['v-estar', 'a-nublado'],
+    units: [{ kind: 'free', role: 'sky', words: WEATHER_SKY }],
+    variants: ['aff', 'yesno'],
+    render: (fill, kind) => {
+      const sky = fill.sky as Word
+      const core = kind === 'yesno' ? `¿Está ${sky.adj!.m}?` : `Está ${sky.adj!.m}`
+      return core
+    },
+    ru: (fill, kind) => {
+      const sky = fill.sky as Word
+      const ru = WEATHER_SKY_RU[sky.id] ?? sky.ru[0] ?? ''
+      return kind === 'yesno' ? `${ru}?` : ru
+    },
+  },
+  {
+    // «Llueve / Nieva» — осадки: безличные глаголы, только 3-е лицо.
+    // Русский тоже безличный: «идёт дождь», отрицание — «дождя нет»
+    id: 't-llueve-nieva',
+    lesson: 38,
+    group: 'погода',
+    requires: ['v-llover'],
+    units: [{ kind: 'free', role: 'v', words: WEATHER_PRECIP }],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const v = fill.v as Word
+      const form = v.verb!.forms['3s']
+      if (kind === 'neg') return `No ${form}`
+      if (kind === 'yesno') return `¿${capitalize(form)}?`
+      return capitalize(form)
+    },
+    ru: (fill, kind) => {
+      const v = fill.v as Word
+      const ru = WEATHER_PRECIP_RU[v.id] ?? { aff: v.ru[0] ?? '', neg: v.ru[0] ?? '' }
+      if (kind === 'neg') return capitalize(ru.neg)
+      if (kind === 'yesno') return `${capitalize(ru.aff)}?`
+      return capitalize(ru.aff)
+    },
+  },
+  {
+    // «Hace veinte grados» — температура (числа из урока 34).
+    // Русское согласование: двадцать один градус / два градуса / двадцать градусов
+    id: 't-hace-grados',
+    lesson: 38,
+    group: 'погода',
+    requires: ['n-grado'],
+    units: [{ kind: 'free', role: 'num', words: WEATHER_TEMPS }],
+    variants: ['aff', 'yesno'],
+    render: (fill, kind) => {
+      const num = fill.num as Word
+      const grado = getWord('n-grado')
+      // «Hace un grado» — при uno существительное в ед.ч. (0 и 2+ — мн.ч.)
+      const nounForm = num.id === 'num-uno' ? grado.es : grado.nounPlural
+      const core = `Hace ${numEs(num, grado)} ${nounForm}`
+      return kind === 'yesno' ? `¿${core}?` : core
+    },
+    ru: (fill, kind) => {
+      const num = fill.num as Word
+      const core = capitalize(ruNumPhrase(num, getWord('n-grado')))
+      return kind === 'yesno' ? `${core}?` : core
+    },
+  },
+
+  // ==========================================================
+  // КАФЕ И МАГАЗИН (урок 39): сценарные фразы заказа
+  // ==========================================================
+  {
+    // «Quiero un café» — заказ в кафе/магазине. Подлежащего нет
+    // (как в io-шаблонах: Te doy… / Я даю…), в вопросе — «ты»:
+    // «¿Quieres un café?» — предложение. Артикль — только un/una
+    // (правило урока 5; el/la в заказе не звучит, «Quiero el café» — нет)
+    id: 't-cafe-quiero',
+    lesson: 39,
+    group: 'кафе и магазин',
+    requires: ['n-cuenta'],
+    units: [
+      {
+        kind: 'np',
+        role: 'o',
+        nouns: CAFE_ORDER_NOUNS,
+        number: 'sg',
+        detSet: 'object',
+        bareAuto: false,
+        withAdj: false,
+        detFilter: (d) => !!d.det?.indefinite,
+      },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 'o')
+      if (kind === 'neg') return `No quiero ${np}`
+      if (kind === 'yesno') return `¿Quieres ${np}?`
+      return `Quiero ${np}`
+    },
+    ru: (fill, kind) => {
+      // hint=true: в плитках обязателен un/una — промпт помечает «(какой-то)»
+      const np = npRuAcc(fill, 'o', true)
+      if (kind === 'neg') return `Я не хочу ${np}`
+      if (kind === 'yesno') return `Хочешь ${np}?`
+      return `Я хочу ${np}`
+    },
+  },
+  {
+    // «Pido un menú» — pedir (e→i: pido/pides) — глагол заказа.
+    // Как quiero: без подлежащего, в вопросе «ты», артикль un/una
+    id: 't-cafe-pido',
+    lesson: 39,
+    group: 'кафе и магазин',
+    requires: ['n-cuenta'],
+    units: [
+      {
+        kind: 'np',
+        role: 'o',
+        nouns: CAFE_ORDER_NOUNS,
+        number: 'sg',
+        detSet: 'object',
+        bareAuto: false,
+        withAdj: false,
+        detFilter: (d) => !!d.det?.indefinite,
+      },
+    ],
+    variants: ['aff', 'neg'],
+    render: (fill, kind) => {
+      const np = npEs(fill, 'o')
+      return kind === 'neg' ? `No pido ${np}` : `Pido ${np}`
+    },
+    ru: (fill, kind) => {
+      const np = npRuAcc(fill, 'o', true) // hint: un/una обязателен в плитках
+      return kind === 'neg' ? `Я не заказываю ${np}` : `Я заказываю ${np}`
+    },
+  },
+  {
+    // «¿Tiene agua?» — вопрос продавцу/официанту (usted): «У вас есть …?».
+    // Без артикля — только еда/напитки и menú (mass/order-words):
+    // un/el в перевод не видны — неоднозначность в сборке (см. gustar)
+    id: 't-cafe-tiene',
+    lesson: 39,
+    group: 'кафе и магазин',
+    requires: ['n-cuenta'],
+    units: [
+      {
+        kind: 'np',
+        role: 'o',
+        nouns: CAFE_ORDER_NOUNS,
+        number: 'sg',
+        detSet: 'none',
+        bareAuto: false,
+        withAdj: false,
+      },
+    ],
+    variants: ['yesno'],
+    render: (fill) => `¿Tiene ${npEs(fill, 'o')}?`,
+    ru: (fill) => `У вас есть ${npRu(fill, 'o')}?`,
+  },
+  {
+    // «La cuenta, por favor» — фиксированная фраза (самая частая в кафе):
+    // по-русски тоже без глагола. Единственная фраза с cuenta
+    id: 't-cafe-cuenta',
+    lesson: 39,
+    group: 'кафе и магазин',
+    requires: ['n-cuenta'],
+    units: [],
+    variants: ['aff'],
+    render: () => 'La cuenta, por favor',
+    ru: () => 'Счёт, пожалуйста',
+  },
+
+  // ==========================================================
+  // ВОПРОСЫ С ВОПРОСИТЕЛЬНЫМИ СЛОВАМИ
+  // ==========================================================
+  // pagar исключён: «¿Qué pagas?» без дополнения не звучит
+  qwTemplate('t-qw-que', 'qw-que', 'что', TRANSITIVE_VERBS.filter((v) => v.id !== 'v-pagar')),
+  qwTemplate('t-qw-donde', 'qw-donde', 'где', PLACE_ADV_VERBS),
+  qwTemplate('t-qw-cuando', 'qw-cuando', 'когда', PRONOUN_CONJ_VERBS),
+  qwTemplate('t-qw-porque', 'qw-por-que', 'почему', PRONOUN_CONJ_VERBS),
+  {
+    id: 't-qw-quien',
+    lesson: 21,
+    group: 'вопросы',
+    // «Quién» — тоже слово: появляется только после изучения
+    requires: ['qw-quien'],
+    questionWord: getWord('qw-quien'),
+    units: [{ kind: 'free', role: 'v', words: PRONOUN_CONJ_VERBS }],
+    variants: ['qw'],
+    render: (fill) => `¿Quién ${(fill.v as Word).verb!.forms['3s']}?`,
+    ru: (fill) => `Кто ${(fill.v as Word).verb!.ruForms![2]}?`,
+  },
+  {
+    id: 't-qw-como-estar',
+    lesson: 3,
+    group: 'вопросы',
+    // без изученного «cómo» фраза не собирается (раньше «¿Cómo estás?»
+    // выдавалось до изучения вопросительного слова)
+    requires: ['v-estar', 'qw-como'],
+    questionWord: getWord('qw-como'),
+    units: [{ kind: 'free', role: 's', words: ['p-tu', 'p-usted'].map(getWord) }],
+    variants: ['qw'],
+    render: (fill) => `¿Cómo está${(fill.s as Word).id === 'p-tu' ? 's' : ''} ${(fill.s as Word).es}?`,
+    ru: (fill) => `Как ${ruPron(fill.s as Word)}?`,
+  },
+  {
+    id: 't-qw-cuantos-anos',
+    lesson: 30,
+    group: 'вопросы',
+    requires: ['v-tener', 'n-ano', 'qw-cuanto'],
+    questionWord: getWord('qw-cuanto'),
+    // ты / Вы (вежливо) / Вы (мн.ч.): форма глагола — по лицу
+    // местоимения (tienes / tiene / tienen)
+    units: [{ kind: 'free', role: 's', words: ['p-tu', 'p-usted', 'p-ustedes'].map(getWord) }],
+    variants: ['qw'],
+    render: (fill) =>
+      `¿Cuántos años ${conjugate(getWord('v-tener'), pronPerson(fill.s as Word))} ${(fill.s as Word).es}?`,
+    ru: (fill) => {
+      const p = fill.s as Word
+      // Вежливое обращение — «Вам» с большой буквы; у «вы» мн.ч. — пометка
+      // после слова: иначе «¿…tienen ustedes?» не отличить от «¿…tiene usted?»
+      if (p.id === 'p-tu') return 'Сколько тебе лет?'
+      if (p.id === 'p-ustedes') return 'Сколько Вам (мн. ч.) лет?'
+      return 'Сколько Вам лет?'
+    },
+  },
+  {
+    id: 't-qw-cual-es',
+    lesson: 21,
+    group: 'вопросы',
+    requires: ['v-ser', 'qw-cual'],
+    questionWord: getWord('qw-cual'),
+    units: [
+      {
+        kind: 'np',
+        role: 'o',
+        nouns: ALL_WORDS.filter((w) => notSpecialNoun(w) && (w.nounClass === 'thing' || w.nounClass === 'abstract')),
+        number: 'sg',
+        detSet: 'subject',
+        bareAuto: false,
+        withAdj: false,
+        // «¿Cuál es la respuesta?» — да; «¿Cuál es una tarde?» — нет:
+        // только определённый артикль, без времени суток
+        detFilter: (d) => !!d.det?.definite,
+        nounFilter: (n) => !['n-dia', 'n-noche', 'n-manana', 'n-tarde', 'n-hora', 'n-minuto', 'n-semana', 'n-mes', 'n-ano', 'n-tiempo', 'n-momento'].includes(n.id),
+      },
+    ],
+    variants: ['qw'],
+    render: (fill) => `¿Cuál es ${npEs(fill, 'o')}?`,
+    ru: (fill) => {
+      const noun = fill['o#noun'] as Word
+      const g = noun.ruGender ?? 'm'
+      // plural-only русские переводы: «Какие деньги?», «Какие часы?»
+      const num = noun.ruPluralOnly ? 'pl' : 'sg'
+      // «¿Cuál es el carro?» — выбор из конкретных предметов: «Которая машина?»;
+      // для абстрактного («¿Cuál es la respuesta?») — «Какой ответ?»
+      const q = ruAdjForm(noun.nounClass === 'abstract' ? 'какой' : 'который', g, num)
+      return capitalize(`${q} ${npRu(fill, 'o')}?`)
+    },
+  },
+]
+
+/**
+ * Шаблон «le/les + глагол дания/речи + вещь»: получатель действия.
+ * Урок 26 — с местоимениями-дополнениями; глагол везёт сам себя:
+ * decir (урок 29) добавит фразы только после его изучения (countTemplate).
+ */
+function ioDoTemplate(id: string, verbId: string): Template {
+  const verb = getWord(verbId)
+  const nouns = verbObjAllowedNouns(verb, GENERIC_NOUNS)
+  return {
+    id,
+    lesson: 26,
+    group: 'le/les (получатель)',
+    requires: [],
+    units: [
+      { kind: 'free', role: 'io', words: IO_PRONOUNS },
+      { kind: 'free', role: 'v', words: [verb] },
+      {
+        kind: 'np',
+        role: 'o',
+        nouns,
+        number: 'sg',
+        detSet: 'object',
+        bareAuto: true,
+        withAdj: false,
+        // «много/мало» здесь не генерируем: «le escribo mucho nombre» — нет
+        detFilter: (d) => !d.det?.quantity,
+      },
+    ],
+    variants: ['aff', 'neg', 'yesno'],
+    render: (fill, kind) => {
+      const io = fill.io as Word
+      const v = fill.v as Word
+      const verbForm = conjugate(v, ioSubjectFor(io).person)
+      const np = npEs(fill, 'o')
+      if (kind === 'neg') return `No ${io.es} ${verbForm} ${np}`
+      if (kind === 'yesno') return `¿${capitalize(`${io.es} ${verbForm} ${np}`)}?`
+      return capitalize(`${io.es} ${verbForm} ${np}`)
+    },
+    ru: (fill, kind) => {
+      const io = fill.io as Word
+      const v = fill.v as Word
+      const subj = ioSubjectFor(io)
+      const np = npRuAcc(fill, 'o', true)
+      const verbRu = ruVerbI(v, subj.ruIdx)
+      const ioRu = io.ru[0] ?? ''
+      // Вопрос с подразумеваемым «я» — предложение действия: «Дать ему книгу?»
+      // (а не «Я даю ему книгу?»). Отрицание — отдельный вариант (утверждение):
+      // «Я не даю ему книгу». С «ты»/«вы» — обычный вопрос
+      if (kind === 'yesno' && subj.ruSubj === 'Я') {
+        const inf = v.verb?.ruInf ?? v.ru[0] ?? v.es
+        return `${capitalize(inf)} ${ioRu} ${np}?`
+      }
+      if (kind === 'neg') return `${subj.ruSubj} не ${verbRu} ${ioRu} ${np}`
+      if (kind === 'yesno') return `${subj.ruSubj} ${verbRu} ${ioRu} ${np}?`
+      return `${subj.ruSubj} ${verbRu} ${ioRu} ${np}`
+    },
+  }
+}
+
+/**
+ * Подлежащее, подразумеваемое получателем: me → ты (Me das),
+ * te/le/les → я (Te/Le/Les doy), nos → вы (Nos dan). Форма глагола
+ * ставится под это лицо, и русский перевод начинается с того же субъекта.
+ */
+function ioSubjectFor(io: Word): { person: VerbPerson; ruSubj: string; ruIdx: number } {
+  switch (io.id) {
+    case 'p-me':
+      return { person: '2s', ruSubj: 'Ты', ruIdx: 1 }
+    case 'p-nos':
+      return { person: '3p', ruSubj: 'Вы', ruIdx: 4 }
+    case 'p-te':
+    case 'p-le':
+    case 'p-les':
+      return { person: '1s', ruSubj: 'Я', ruIdx: 0 }
+    default:
+      return { person: '1s', ruSubj: 'Я', ruIdx: 0 }
+  }
+}
+
+/** Вопросительный шаблон: ¿QW + глагол (2-е лицо ед.ч.)? */
+function qwTemplate(id: string, qwId: string, ruQw: string, verbs: Word[]): Template {
+  return {
+    id,
+    lesson: 21,
+    group: 'вопросы',
+    requires: [qwId],
+    questionWord: getWord(qwId),
+    units: [{ kind: 'free', role: 'v', words: verbs }],
+    variants: ['qw'],
+    render: (fill) => {
+      const qw = getWord(qwId)
+      const v = fill.v as Word
+      return `¿${capitalize(qw.es)} ${v.verb!.forms['2s']}?`
+    },
+    ru: (fill) => {
+      const v = fill.v as Word
+      // estar → «Где ты?» (в русском без глагола)
+      if (v.id === 'v-estar') return `${capitalize(ruQw)} ты?`
+      // necesitar → «Что тебе нужно?» (не «Что ты нуждаешься?»)
+      if (v.id === 'v-necesitar') return `${capitalize(ruQw)} тебе нужно?`
+      // «¿Qué estudias?» — вопрос про дополнение: «Что ты изучаешь?»
+      const form = qwId === 'qw-que' ? ruVerbObjI(v, 1) : ruVerbI(v, 1)
+      return `${capitalize(ruQw)} ты ${form}?`
+    },
+  }
+}
+
+/**
+ * Шаблон дня недели с определителем: el lunes = «в понедельник» (конкретный
+ * день), los lunes = «по понедельникам» (повторяемость). Глагол в 1-м лице
+ * (подлежащее «я» подразумевается): El lunes trabajo — В понедельник я работаю.
+ */
+function dayTemplate(id: string, art: 'el' | 'los'): Template {
+  const esArt = art === 'el' ? 'El' : 'Los'
+  const ruPre = (dayId: string) =>
+    art === 'el' ? `В ${DAY_RU[dayId]!.acc}` : `По ${DAY_RU[dayId]!.datPl}`
+  return {
+    id,
+    lesson: 35,
+    group: 'дни и месяцы',
+    requires: [],
+    units: [
+      { kind: 'free', role: 'day', words: DAYS },
+      { kind: 'free', role: 'v', words: DAY_VERBS },
+    ],
+    variants: ['aff', 'neg'],
+    render: (fill, kind) => {
+      const day = fill.day as Word
+      const v = fill.v as Word
+      const form = conjugate(v, '1s')
+      return capitalize(`${esArt} ${day.es}${kind === 'neg' ? ' no' : ''} ${form}`)
+    },
+    ru: (fill, kind) => {
+      const day = fill.day as Word
+      const v = fill.v as Word
+      return `${ruPre(day.id)} я ${kind === 'neg' ? 'не ' : ''}${ruVerbI(v, 0)}`
+    },
+  }
+}
+
+/** Русское будущее время: буду/будешь/будет/будем/будете/будут.
+ *  «он» (p-el) — тоже ЕДИНСТВЕННОЕ число («он будет жить»):
+ *  раньше он попадал в общий «будут» — «он будут жить» (ошибка). */
+function ruFuture(pron: Word): string {
+  const id = pron.id
+  if (id === 'p-yo') return 'буду'
+  if (id === 'p-tu') return 'будешь'
+  if (id === 'p-usted' || id === 'p-ustedes') return 'будете'
+  if (id === 'p-nosotros') return 'будем'
+  if (id === 'p-el' || id === 'p-ella') return 'будет'
+  return 'будут'
+}
+
+// Экспорт для тестов и страниц
+export function allTemplates(): Template[] {
+  return TEMPLATES
+}

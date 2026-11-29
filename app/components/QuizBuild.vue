@@ -28,6 +28,7 @@ import { computed, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
 import { targetedHint } from '#shared/phrases/diff-hint'
+import { POS_TILE_COLOR, tileKey } from '#shared/phrases/tile-colors'
 import type { PartOfSpeech } from '#shared/types'
 
 // withDefaults: Vue приводит отсутствующий boolean-проп к false —
@@ -87,29 +88,27 @@ const TILE = 'btn normal-case h-9 px-2.5 leading-none text-base sm:h-10 sm:px-3 
 
 // ============================================================
 // Цветовое кодирование: плитка окрашена по РОЛИ слова —
-// глагол красный, существительное синее, предлог/артикль серый,
-// местоимение янтарное, наречие зелёное (.word-tile--* в main.css).
+// глагол красный, существительное синее, местоимение янтарное,
+// наречие зелёное, определения (прилагательное, мой/этот, два)
+// фиолетовые, вопросительные бирюзовые, предлоги/союзы и
+// фразы-формулы серые (POS_TILE_COLOR в shared/phrases/tile-colors.ts,
+// .word-tile--* в main.css). Покрытие ПОЛНОЕ: у любой плитки из
+// словаря есть роль и цвет — раньше вопросительные слова и фразы
+// («Как дела?», «Спасибо») оставались бесцветными.
 // Так фраза учит структуре: кто? → что делает? → что/где.
 // ============================================================
-const POS_COLOR: Partial<Record<PartOfSpeech, string>> = {
-  verb: 'verb',
-  noun: 'noun',
-  preposition: 'prep',
-  determiner: 'prep',
-  pronoun: 'pronoun',
-  adverb: 'adverb',
-}
 
 /** Цветной режим: переключатель в шапке сессии (по умолчанию вкл),
  *  но в поэтапном режиме всегда выключен — цветная плитка среди
  *  нецветных отвлекающих выдавала бы верное слово */
 const colorOn = computed(() => props.colorTiles && !staged.value)
 
-/** Цветовой класс плитки по её роли (или '' — базовая) */
+/** Цветовой класс плитки по её роли (или '' — базовая). Ключ —
+ *  через tileKey: плитки несут ударение («дела́»), словарные формы — нет */
 function posClass(tile: string): string {
   if (!colorOn.value) return ''
-  const pos = props.tileWords?.[tile.toLowerCase()]
-  const color = pos ? POS_COLOR[pos] : undefined
+  const pos = props.tileWords?.[tileKey(tile)]
+  const color = pos ? POS_TILE_COLOR[pos] : undefined
   return color ? `word-tile--${color}` : ''
 }
 
@@ -253,40 +252,44 @@ const builtWords = computed<string[]>(() =>
 const built = computed(() => builtWords.value.join(' '))
 
 /** Класс плитки в собранной фразе (та же пилюля): до проверки —
- *  цвет по роли слова (глагол красный, сущ. синее…); слова без
- *  роли (прилагательные, числительные, вопросительные) — нейтрально
- *  серые (.word-tile--plain), а не терракотовый btn-primary;
+ *  цвет по роли слова (глагол красный, сущ. синее…); фразы-формулы
+ *  («спасибо», «пока») — нейтрально серые (.word-tile--plain);
+ *  сравнение с эталоном — через tileKey (ударение не должно красить
+ *  верно стоящую плитку в красный);
  *  после НЕверной проверки — подсветка позиций:
  *  зелёная плитка стоит на своём месте, красная — не на своём */
 function builtClass(pos: number): string {
   const word = builtWords.value[pos] ?? ''
   const base = `${TILE} word-tile`
   if (!revealed.value) return `${base} ${posClass(word) || 'word-tile--plain'}`
-  const expected = props.answerTiles[pos]?.toLowerCase()
-  return `${base} ${word.toLowerCase() === expected ? 'btn-success' : 'btn-error'}`
+  const expected = props.answerTiles[pos] !== undefined ? tileKey(props.answerTiles[pos]!) : ''
+  return `${base} ${tileKey(word) === expected ? 'btn-success' : 'btn-error'}`
 }
 
 /** Легенда цветного режима: какой цвет что обозначает. Показывается
  *  под кнопкой «Проверить», пока включён цветной режим (и не в
- *  поэтапном). Кружки — те же классы word-tile--*: цвета совпадают
- *  с плитками в обеих темах */
+ *  поэтапном). Кружки — СПЛОШНЫЕ залитые (.legend-dot--*): полупрозрачные
+ *  цвета плиток на кружках 10px почти не видны — просьба пользователя
+ *  «кружки более выраженные, заполненные». Палитра совпадает с плитками */
 const LEGEND: Array<{ cls: string; key: string }> = [
-  { cls: 'word-tile--verb', key: 'practice.legendVerb' },
-  { cls: 'word-tile--noun', key: 'practice.legendNoun' },
-  { cls: 'word-tile--pronoun', key: 'practice.legendPronoun' },
-  { cls: 'word-tile--adverb', key: 'practice.legendAdverb' },
-  { cls: 'word-tile--prep', key: 'practice.legendPrep' },
+  { cls: 'legend-dot--verb', key: 'practice.legendVerb' },
+  { cls: 'legend-dot--noun', key: 'practice.legendNoun' },
+  { cls: 'legend-dot--pronoun', key: 'practice.legendPronoun' },
+  { cls: 'legend-dot--adverb', key: 'practice.legendAdverb' },
+  { cls: 'legend-dot--attr', key: 'practice.legendAttr' },
+  { cls: 'legend-dot--question', key: 'practice.legendQuestion' },
+  { cls: 'legend-dot--prep', key: 'practice.legendPrep' },
 ]
 
 /** Озвучка собранной фразы — в шапке сессии (practice.vue, speakBuilt) */
 
-/** Верно, если собран полный ответ без учёта регистра — точный или
- *  без подлежащего-местоимения, когда форма глагола однозначна.
- *  ВАЖНО: toLowerCase() со скобками — сравнение функции со строкой
- *  всегда false (баг «съеденных скобок» ломал проверку сборки). */
+/** Верно, если собран полный ответ — сравнение БЕЗ учёта регистра И
+ *  ударений (tileKey): плитка «дела» и эталон «дела́» — одно слово.
+ *  ВАЖНО: сравнение функции со строкой всегда false (баг «съеденных
+ *  скобок» ломал проверку сборки) — кандидаты только строки. */
 const isCorrect = computed(() => {
   const candidates = [props.answerTiles.join(' '), ...(props.altAnswers ?? [])]
-  return candidates.some((c) => built.value.toLowerCase() === c.toLowerCase())
+  return candidates.some((c) => tileKey(built.value) === tileKey(c))
 })
 
 function check() {
@@ -439,6 +442,6 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
       class="gap-x-3 gap-y-0.5 pt-1 w-full text-xs text-base-content/60 select-none"
     )
       span.flex.items-center.gap-1(v-for="c in LEGEND" :key="c.key")
-        span.inline-block.rounded-full.border(class="w-2.5 h-2.5" :class="c.cls" aria-hidden="true")
+        span.legend-dot(:class="c.cls" aria-hidden="true")
         | {{ t(c.key) }}
 </template>

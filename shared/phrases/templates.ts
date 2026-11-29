@@ -398,7 +398,8 @@ export const TEMPLATES: Template[] = [
     [np('np', ALL_NOUNS, { dets: POSS, case: 'nom', detFilter: (d) => d.id !== 'det-etot' })],
     (fill, kind) => {
       const core = `Это ${ruNp(fill, 'np')}`
-      if (kind === 'neg') return `${core.slice(0, 2)} не ${core.slice(3)}.` // «Это не …»
+      // «Это» = 3 символа (раньше slice(0, 2) отрезал «о»: «Эт не …»)
+      if (kind === 'neg') return `${core.slice(0, 3)} не ${core.slice(3)}.` // «Это не …»
       return kind === 'yesno' ? `${core}?` : `${core}.`
     },
     (fill, kind) => {

@@ -27,7 +27,8 @@ import type { Fill } from './phrases/schema'
 import { WORD_TIPS, PHRASE_TIPS } from './data/word-tips'
 import type { WordTip } from './data/word-tips'
 import type { GramNumber, PartOfSpeech, RuCase } from './types'
-import { ruNounForm, stripAccent } from './phrases/ru-morph'
+import { ruNounForm, ruNumberForm, stripAccent } from './phrases/ru-morph'
+import { tileKey } from './phrases/tile-colors'
 
 // ============================================================
 // Авто-подсказка (на испанском — интерфейс и пояснения испанские)
@@ -492,11 +493,17 @@ function pronounDroppedVariants(fill: Fill, answerTiles: string[]): string[] {
 // Поэтапная сборка («Palabras por pasos»)
 // ============================================================
 
-/** Все русские формы слова в нижнем регистре: базовая форма,
- *  падежные формы существительного, спряжения глагола,
- *  род/число прилагательного, множественное число */
-function wordForms(w: Word): string[] {
-  const out = [w.ru, ...(w.ruAccent ? [stripAccent(w.ruAccent)] : [])]
+/** Все русские формы слова в НОРМАЛИЗОВАННОМ виде (tileKey: без
+ *  ударения, нижний регистр, ё → е): базовая форма, падежные формы
+ *  существительного, спряжения глагола, род/число прилагательного,
+ *  косвенные формы местоимения (меня, мне, у меня), согласованные
+ *  формы определителя (моего, этой, этих), множественное число.
+ *  Нормализация обязана совпадать с tileKey плиток — раньше плитки
+ *  с ударением («дела́») не находили словарную форму («дела») и
+ *  оставались бесцветными */
+export function wordForms(w: Word): string[] {
+  const out = [w.ru]
+  if (w.ruAccent) out.push(stripAccent(w.ruAccent))
   if (w.pos === 'noun') {
     const anim = w.animate ?? (w.nounClass === 'person' || w.nounClass === 'family' || w.nounClass === 'animal')
     for (const cas of RU_CASES as RuCase[]) {
@@ -507,8 +514,27 @@ function wordForms(w: Word): string[] {
   }
   if (w.verb) out.push(...Object.values(w.verb.forms))
   if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
+  // Родовые формы числительных 1/2 (одна/одно, две — «У неё две сумки»)
+  if (w.numValue !== undefined) out.push(ruNumberForm(w, 'm'), ruNumberForm(w, 'f'), ruNumberForm(w, 'n'))
   if (w.nounPlural) out.push(w.nounPlural)
-  return out.map((s) => s.toLowerCase()).filter(Boolean)
+  if (w.pronoun) {
+    out.push(w.pronoun.gen, w.pronoun.dat, w.pronoun.acc)
+    // hasForm — ДВА слова («у них»): в сборке они идут отдельными
+    // плитками («У них есть кофе?»), индексируем и по отдельности
+    if (w.pronoun.hasForm) {
+      out.push(w.pronoun.hasForm, ...w.pronoun.hasForm.split(/\s+/))
+    }
+  }
+  if (w.det) {
+    out.push(w.det.forms.m, w.det.forms.f, w.det.forms.n, w.det.forms.pl)
+    for (const c of Object.values(w.det.cases ?? {})) out.push(c.m, c.f, c.pl)
+  }
+  // Многословные фразы-формулы («до́брый день», «дайте, пожалуйста»):
+  // плитки сборки — ОТДЕЛЬНЫЕ слова без пунктуации, поэтому делим
+  // фразу по всем не-буквенным символам (запятая, пробел) — иначе
+  // «дайте,» не находила плитку «дайте» и та оставалась бесцветной
+  if (w.pos === 'phrase') out.push(...w.ru.split(/[^\p{L}\p{M}-]+/u))
+  return out.map(tileKey).filter(Boolean)
 }
 
 /** Индекс «форма слова → слова» (строится лениво один раз) */
@@ -536,10 +562,13 @@ export function buildStages(
   known?: Set<string>,
 ): string[][] {
   const answer = answerTiles.map((w) => w.toLowerCase())
+  /** Нормализованные токены для сопоставления со словарём (без ударения):
+   *  плитка «дела́» обязана найти форму «дела» */
+  const keys = answerTiles.map(tileKey)
   const source: (Word | null)[] = answer.map(() => null)
   const claimed = new Set<string>()
   for (let k = 0; k < answer.length; k++) {
-    const token = answer[k]!
+    const token = keys[k]!
     const free = Object.values(fill).filter(
       (v): v is Word => !!v && typeof v === 'object' && 'id' in v && !claimed.has(v.id),
     )
@@ -555,12 +584,17 @@ export function buildStages(
   const allowed = (w: Word) => w.lesson <= maxLesson && (!isQw(w) || (known?.has(w.id) ?? false))
   return answer.map((target, k) => {
     const src = source[k]
-    const usedBefore = answer.slice(0, k)
-    const remaining = answer.slice(k + 1)
-    const allowedDistractor = (w: string) =>
-      w !== target && (remaining.includes(w) || !usedBefore.includes(w))
+    const token = keys[k]!
+    const usedBefore = keys.slice(0, k)
+    const remaining = keys.slice(k + 1)
+    /** Сравнения — по нормализованным ключам (без ударения):
+     *  формы «дела́» и «дела» — одно и то же слово шага */
+    const allowedDistractor = (w: string) => {
+      const wk = tileKey(w)
+      return wk !== token && (remaining.includes(wk) || !usedBefore.includes(wk))
+    }
     const pools: string[][] = []
-    if (src) pools.push(shuffle(wordForms(src).filter((f) => f !== target), rand))
+    if (src) pools.push(shuffle(wordForms(src).filter((f) => f !== token), rand))
     const posList: PartOfSpeech[] = !src
       ? []
       : src.pos === 'pronoun'
@@ -582,18 +616,26 @@ export function buildStages(
       shuffle(ALL_WORDS.filter((w) => allowed(w)).map((w) => w.ru.toLowerCase()), rand),
     )
     const poolWords = [target]
-    const taken = new Set([target])
+    const taken = new Set([token])
     outer: for (const pool of pools) {
       for (const w of pool) {
         if (poolWords.length >= 5) break outer
         if (/\s/.test(w) || /[¿?¡!.,]/.test(w)) continue
-        if (taken.has(w) || !allowedDistractor(w)) continue
-        taken.add(w)
+        if (taken.has(tileKey(w)) || !allowedDistractor(w)) continue
+        taken.add(tileKey(w))
         poolWords.push(w)
       }
     }
     return shuffle(poolWords, rand)
   })
+}
+
+/** Литеральные слова шаблонов, которых нет в словаре (погодные
+ *  предикаты «дует», «идёт» — вписаны прямо в render): их роль для
+ *  цветного режима задаём вручную, иначе плитки оставались бы без цвета */
+const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
+  'дует': 'verb',
+  'идет': 'verb',
 }
 
 /** Роль слова для каждой плитки (цветовое кодирование «Construir») */
@@ -607,17 +649,20 @@ function tilePosMap(
   const fillWords = Object.values(fill).filter(
     (v): v is Word => !!v && typeof v === 'object' && 'id' in v,
   )
-  const resolve = (tile: string): Word | undefined => {
-    const key = tile.toLowerCase()
+  const resolve = (tile: string): { pos: PartOfSpeech } | undefined => {
+    const key = tileKey(tile)
     const free = fillWords.find((w) => !claimed.has(w.id) && wordForms(w).includes(key))
     if (free) {
       claimed.add(free.id)
       return free
     }
-    return formIndex().get(key)?.[0]
+    const hit = formIndex().get(key)?.[0]
+    if (hit) return hit
+    const pos = LITERAL_TILE_POS[key]
+    return pos ? { pos } : undefined
   }
   for (const tile of [...answerTiles, ...distractors]) {
-    const key = tile.toLowerCase()
+    const key = tileKey(tile)
     if (map[key]) continue
     const w = resolve(tile)
     if (w) map[key] = w.pos

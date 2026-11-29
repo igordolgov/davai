@@ -47,6 +47,11 @@ const correctCount = ref(0)
 const wrongCount = ref(0)
 const newWords = ref<Array<{ ru: string; es: string }>>([])
 const lastCorrect = ref<boolean | null>(null)
+/** Запрошена «Сборка фразы», но материал ещё не набирается (мало
+ *  известных слов) и сработал запасной тест-выбор: показываем честный
+ *  баннер — иначе пользователь видит вместо сборки тест и решает,
+ *  что режим «не работает» */
+const buildFallback = ref(false)
 
 // Пул практики — только уже встречавшийся материал (слова уроков и
 // предыдущих сессий). Если пользователь ещё не проходил ни одного урока
@@ -223,6 +228,11 @@ function nextExercise() {
     mode.value = 'result'
     return
   }
+  // Баннер — только в ЧИСТОЙ «Сборке фразы»: в «Миксе» отдельная сборка
+  // может законно сорваться (выпал шаблон без материала) — там баннер
+  // мигал бы ложно. Показываем, когда режим выбран целиком и всё равно
+  // не собирается: слов пока действительно мало
+  buildFallback.value = kind.value === 'build' && chosen === 'build' && current.value.kind !== 'build'
   // Автоозвучка аудио-упражнения — синхронно в контексте жеста
   // (клик по кнопке типа / «Дальше» / свайп). Отложенный по таймеру
   // speak() десктопные браузеры блокируют (строгая политика
@@ -422,6 +432,13 @@ div.mb-2(v-if="mode === 'menu'")
     //-   span(class="ml-2 font-bold text-error") {{ wrongCount }} ✗
 
   template(v-if="current")
+    // Сборка ещё не из чего собирать (новичок): сработал запасной
+    // тест-выбор — объясняем это прямо, а не молча показываем тест
+    .alert.mb-2(
+      v-if="buildFallback && current.kind === 'choice'"
+      class="bg-warning/10 py-2 border border-warning/40"
+    )
+      span.text-sm {{ t('practice.buildFallback') }}
     QuizChoice(
       v-if="current.kind === 'choice'"
       :key="seq"

@@ -139,3 +139,76 @@ describe('инвариант: любая фраза шаблона транск�
     expect(checked).toBeGreaterThan(20)
   })
 })
+
+// ============================================================
+// Латиница («читается как пишется», приоритет в приложении):
+// испаноговорящий читает её без знания кириллицы — сочетания
+// sh/ch/ts/j/y знакомы, ударный слог — острое ударение (á é í ó ú).
+// Мягкость не показывается (в испанском палатализации нет).
+// ============================================================
+describe('латинская транскрипция', () => {
+  it('базовые соответствия: оглушение, редукция, ударение акцентом', () => {
+    expect(transcribeWord('брат', 'lat')).toBe('brat') // односложное — без акцента
+    expect(transcribeWord('го́род', 'lat')).toBe('górat')
+    expect(transcribeWord('молоко́', 'lat')).toBe('malakó')
+    expect(transcribeWord('спаси́бо', 'lat')).toBe('spasíba')
+    expect(transcribeWord('футбол', 'lat')).toBe('fudból')
+  })
+
+  it('испанские сочетания: х→j, ш→sh, ч→ch, ц→ts, й→y', () => {
+    expect(transcribeWord('де́вушка', 'lat')).toBe('dévushka')
+    expect(transcribeWord('учи́ться', 'lat')).toBe('uchítsa')
+    expect(transcribeWord('лёгкий', 'lat')).toBe('lójkiy') // гк → хк → jk
+    expect(transcribeWord('юг', 'lat')).toBe('yuk') // йот в начале слова
+    expect(transcribeWord('моё', 'lat')).toBe('mayó') // йот после гласной
+  })
+
+  it('мягкость НЕ показывается, ы → i', () => {
+    expect(transcribeWord('нет', 'lat')).toBe('net')
+    expect(transcribeWord('ночь', 'lat')).toBe('noch')
+    expect(transcribeWord('жена́', 'lat')).toBe('zhiná')
+  })
+
+  it('частные слова — тоже латиницей', () => {
+    expect(transcribeWord('что', 'lat')).toBe('shto')
+    expect(transcribeWord('конечно', 'lat')).toBe('kanéshna')
+    expect(transcribeWord('здра́вствуйте', 'lat')).toBe('zdrástvuyte')
+  })
+
+  it('фразы: клитики и пунктуация — как в кириллице', () => {
+    expect(transcribeRu('с бра́том', 'lat')).toBe('zbrátam')
+    expect(transcribeRu('у меня́', 'lat')).toBe('u miná')
+    expect(transcribeRu('Нет, не хочу́.', 'lat')).toBe('net ni jachú')
+    expect(transcribeRu('hola', 'lat')).toBe('')
+  })
+
+  it('кириллица по умолчанию не изменилась', () => {
+    expect(transcribeRu('спаси́бо')).toBe('спасʼи́ба')
+    expect(transcribeWord('го́род')).toBe('го́рат')
+  })
+
+  it('инвариант: шаблоны транскрибируются латиницей (только латиница + акценты)', () => {
+    const known = new Set(ALL_WORDS.map((w) => w.id))
+    const templates = allTemplates().filter((t) => countTemplate(t, known) > 0)
+    let checked = 0
+    for (const t of templates) {
+      let fills = 0
+      for (let attempt = 0; attempt < 10 && fills < 2; attempt++) {
+        const fill = sampleFill(t, known, Math.random)
+        if (!fill) continue
+        fills++
+        for (const variant of t.variants) {
+          const ru = t.render(fill, variant)
+          const tr = transcribeRu(ru, 'lat')
+          expect(tr.length, `«${ru}» (${t.id}/${variant}) → пустая латиница`).toBeGreaterThan(0)
+          expect(
+            /^[a-záéíóú ,!?-]*$/u.test(tr),
+            `«${ru}» → «${tr}»: посторонние символы в латинице`,
+          ).toBe(true)
+          checked++
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(20)
+  })
+})

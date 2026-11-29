@@ -117,6 +117,18 @@ function toggleColor(e: Event) {
   setProgressSetting('colorTiles', (e.target as HTMLInputElement).checked)
 }
 
+// Письмо транскрипции русского слова: латиница «как читается» с
+// острым ударением (spasíba, górat) — ПРИОРИТЕТ и по умолчанию —
+// или учебная кириллица, как в книгах РКИ. Переключатель — в меню
+// практики, на экране выбора источника слов (рядом с «Palabras por
+// pasos»). Хранится в прогрессе (settings.transcriptionScript):
+// действует во всех упражнениях и карточках
+const transcScript = computed(() => progress.value.settings.transcriptionScript ?? 'lat')
+
+function setTranscScript(e: Event) {
+  setProgressSetting('transcriptionScript', (e.target as HTMLSelectElement).value)
+}
+
 // Закрепление урока: /practice?lesson=N (0 или мусор — весь словарь)
 const lessonFilter = computed(() => {
   const n = Number(route.query.lesson)
@@ -361,12 +373,25 @@ div.mb-2(v-if="mode === 'menu'")
   // Поэтапный режим «Сборки фразы»: усложнение по переключателю.
   // Плитки показываются не все сразу, а шаг за шагом — верное слово
   // среди похожих (вопросительные с вопросительными, формы глагола
-  // с формами того же глагола)
+  // с формами того же глагола). Ниже — переключатель письма
+  // транскрипции (латиница/кириллица): экран выбора источника слов
   .flex.flex-col.items-center.gap-1.mt-3.mb-2(v-if="hasMaterial || entry > 0" class="mx-auto max-w-2xl")
     label.flex.items-center.gap-2.cursor-pointer.select-none
       input.toggle.toggle-sm.toggle-primary(type="checkbox" :checked="stagedBuild" @change="toggleStaged($event)")
       span.text-sm.font-medium {{ t('practice.staged') }}
     p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.stagedHint') }}
+    // Письмо транскрипции: латиница (приоритет) / кириллица —
+    // действует во всех упражнениях, карточках и после проверки
+    label.flex.items-center.gap-2.cursor-pointer.select-none.mt-2
+      span.text-sm.font-medium {{ t('practice.transcLabel') }}
+      select.select.select-sm.select-bordered(
+        :value="transcScript"
+        :aria-label="t('practice.transcLabel')"
+        @change="setTranscScript($event)"
+      )
+        option(value="lat") {{ t('practice.transcLat') }}
+        option(value="cyr") {{ t('practice.transcCyr') }}
+    p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.transcHint') }}
 
 // Сессия: свайп после ответа листает к следующему упражнению
 .max-w-xl.mx-auto(
@@ -447,6 +472,7 @@ div.mb-2(v-if="mode === 'menu'")
       :options="current.options"
       :answer-index="current.answerIndex"
       :answer-es="current.answerEs"
+      :answer-ru="current.answerRu"
       :tip="current.tip"
       :option-notes="current.optionNotes"
       @answered="onAnswered"

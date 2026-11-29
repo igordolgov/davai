@@ -1,8 +1,11 @@
 // ============================================================
 // shared/phrases/transcription.ts — практическая русская
-// транскрипция кириллицей («школьный» стиль, как в учебниках
-// РКИ) — «¡Davai!» показывает её в [квадратных скобках] рядом с
-// русским словом/фразой.
+// транскрипция («¡Davai!» показывает её в [квадратных скобках]
+// рядом с русским словом/фразой). Два письма:
+//   'cyr' — «школьный» стиль кириллицей, как в учебниках РКИ;
+//   'lat' — латиница «читается как пишется» для испаноговорящих
+//           (приоритет в приложении): знакомые сочетания и ОСТРОЕ
+//           УДАРЕНИЕ на ударном слоге, как в испанском.
 //
 // Что учитывается (просьба пользователя):
 // 1. Редукция безударных гласных:
@@ -49,6 +52,32 @@ const SOFT_MARK = '\u02BC'
 
 /** Знак ударения (комбинирующий), как в данных словаря */
 const STRESS = '\u0301'
+
+// ============================================================
+// Латинская запись (восприятие испаноговорящего):
+//   х → j (jugar), ш → sh (show), ч → ch (chico), ж → zh,
+//   щ → shch, ц → ts, й → y (yo), ы → i, э → e.
+// Мягкость согласных НЕ показывается: в испанском палатализации
+// нет, а апострофы только мешают читать. Ударный гласный — с
+// острым ударением (á é í ó ú — precomposed, рендерится везде).
+// Фонетические правила те же, что у кириллической записи:
+// редукция безударных, оглушение/озвончение, йотация.
+// ============================================================
+const LAT_CONS: Record<string, string> = {
+  б: 'b', в: 'v', г: 'g', д: 'd', ж: 'zh', з: 'z', й: 'y', к: 'k',
+  л: 'l', м: 'm', н: 'n', п: 'p', р: 'r', с: 's', т: 't', ф: 'f',
+  х: 'j', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch',
+}
+/** ы звучит близко к испанскому i — отображаем в i */
+const LAT_VOWEL: Record<string, string> = {
+  а: 'a', э: 'e', ы: 'i', и: 'i', о: 'o', у: 'u',
+}
+/** Ударный гласный — с острым ударением */
+const LAT_STRESSED: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú' }
+
+/** Скрипт транскрипции: 'lat' — латиница (приоритет в приложении),
+ *  'cyr' — учебная кириллица */
+export type TranscriptionScript = 'lat' | 'cyr'
 
 const VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я'])
 /** Всегда твёрдые согласные (не смягчаются перед е/и/я/ё/ю/ь) */
@@ -330,13 +359,48 @@ function pretreat(w: string): string {
   return s
 }
 
-/** Запись фонем в строку: согласный + мягкость, гласный + ударение.
- *  showStress=false — метки ударения не выводятся (односложные слова) */
-function serialize(ph: Ph[], showStress = true): string {
+/** Запись фонем в строку: согласный + мягкость (кириллица),
+ *  гласный + ударение. showStress=false — метки ударения не
+ *  выводятся (односложные слова). Латиница: мягкость не показываем,
+ *  ударение — острый акцент на гласной букве */
+function serialize(ph: Ph[], showStress = true, script: TranscriptionScript = 'cyr'): string {
   let out = ''
   for (const p of ph) {
-    if (p.t === 'c') out += (p as Cons).c + ((p as Cons).soft ? SOFT_MARK : '')
-    else out += (p as Vowel).v + ((p as Vowel).stressed && showStress ? STRESS : '')
+    if (p.t === 'c') {
+      if (script === 'lat') {
+        out += LAT_CONS[(p as Cons).c] ?? (p as Cons).c
+        continue
+      }
+      out += (p as Cons).c + ((p as Cons).soft ? SOFT_MARK : '')
+    } else {
+      const mark = (p as Vowel).stressed && showStress
+      if (script === 'lat') {
+        const lat = LAT_VOWEL[(p as Vowel).v] ?? (p as Vowel).v
+        out += mark ? LAT_STRESSED[lat] ?? lat : lat
+      } else {
+        out += (p as Vowel).v + (mark ? STRESS : '')
+      }
+    }
+  }
+  return out
+}
+
+/** Латиница из ГОТОВОЙ фонетической записи кириллицей (частные
+ *  слова — «што», «канэ́шна»…): буква за буквой, метка ударения
+ *  переносится на предыдущую латинскую гласную, мягкость отбрасывается.
+ *  В частных записях встречаются и «буквенные» гласные (здра́вствуйте,
+ *  яи́шница) — их тоже отображаем: е→e, ю→yu, я→ya, ё→yo */
+const LAT_VOWEL_EXTRA: Record<string, string> = { е: 'e', ё: 'yo', ю: 'yu', я: 'ya' }
+
+function latFromPhonetic(s: string): string {
+  let out = ''
+  for (const ch of s) {
+    if (ch === STRESS) {
+      out = out.replace(/[aeiou]$/u, (m) => LAT_STRESSED[m] ?? m)
+      continue
+    }
+    if (ch === SOFT_MARK) continue
+    out += LAT_CONS[ch] ?? LAT_VOWEL[ch] ?? LAT_VOWEL_EXTRA[ch] ?? ch
   }
   return out
 }
@@ -345,17 +409,17 @@ function serialize(ph: Ph[], showStress = true): string {
  *  Ударение считается по УЖЕ обработанной строке (буквенные замены
  *  вств/лнц/гк/тся могут сдвинуть позиции). У односложных слов
  *  метка ударения не выводится (ударение очевидно), но на выбор
- *  гласной фонемы оно влияет: «нет» → [нʼэт], не [нʼит] */
-export function transcribeWord(raw: string): string {
+ *  гласной фонемы оно влияет: «нет» → [нʼэт] / [net], не [нʼит] */
+export function transcribeWord(raw: string, script: TranscriptionScript = 'cyr'): string {
   const bare = stripAccent(raw.toLowerCase().replace(/ё/g, 'е'))
   if (!/\p{Script=Cyrillic}/u.test(bare)) return ''
   const exc = EXCEPTIONS[tileKey(raw)]
-  if (exc) return exc
+  if (exc) return script === 'lat' ? latFromPhonetic(exc) : exc
   const normalized = pretreat(normalize(raw))
   const stressIdx = stressVowelIndex(normalized)
   const ph = graphemes(normalized, stressIdx)
   assimilate(ph)
-  return serialize(ph, stressIdx >= 0 && stressVowelCount(normalized) > 1)
+  return serialize(ph, stressIdx >= 0 && stressVowelCount(normalized) > 1, script)
 }
 
 /** Число гласных в слове (для решения о метке ударения) */
@@ -366,10 +430,12 @@ function stressVowelCount(w: string): number {
 }
 
 /** Транскрипция слова/фразы целиком (без квадратных скобок).
+ *  script='lat' — латиница для испаноговорящих (приоритет в
+ *  приложении), 'cyr' — учебная кириллица.
  *  Разделители — любые не-буквы; клитики на согласный сливаются со
  *  следующим словом: уподобление работает через пробел
- *  («с бра́том» → [збра́там], «о́т дру́га» → [аддру́га]) */
-export function transcribeRu(text: string): string {
+ *  («с бра́том» → [збра́там] / [zbrátam], «о́т дру́га» → [аддру́га]) */
+export function transcribeRu(text: string, script: TranscriptionScript = 'cyr'): string {
   const words = text.split(/[^\p{L}\p{M}]+/u).filter((w) => /\p{Script=Cyrillic}/u.test(w))
   const parts: string[] = []
   let pendingFusion: Ph[] | null = null
@@ -382,10 +448,10 @@ export function transcribeRu(text: string): string {
       // клитику сбрасываем отдельной частью
       if (pendingFusion) {
         assimilate(pendingFusion)
-        parts.push(serialize(pendingFusion))
+        parts.push(serialize(pendingFusion, true, script))
         pendingFusion = null
       }
-      parts.push(exc)
+      parts.push(script === 'lat' ? latFromPhonetic(exc) : exc)
       continue
     }
     const normalized = pretreat(normalize(w))
@@ -398,7 +464,7 @@ export function transcribeRu(text: string): string {
       ph = [...pendingFusion, ...ph]
       pendingFusion = null
       assimilate(ph)
-      const out = serialize(ph, stressVowelCount(normalized) > 1)
+      const out = serialize(ph, stressVowelCount(normalized) > 1, script)
       if (out) parts.push(out)
       continue
     } else if (FUSION.has(bare)) {
@@ -406,13 +472,13 @@ export function transcribeRu(text: string): string {
       continue
     }
     assimilate(ph)
-    const out = serialize(ph, stressVowelCount(normalized) > 1)
+    const out = serialize(ph, stressVowelCount(normalized) > 1, script)
     if (out) parts.push(out)
   }
   // Клитика в конце текста без последующего слова
   if (pendingFusion) {
     assimilate(pendingFusion)
-    parts.push(serialize(pendingFusion))
+    parts.push(serialize(pendingFusion, true, script))
   }
   return parts.join(' ')
 }

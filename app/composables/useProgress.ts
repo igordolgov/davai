@@ -20,7 +20,7 @@ import { bumpDaily, dailyGoal } from '#shared/daily'
 import { srsReviewWord } from '#shared/srs'
 import { authHeaders } from './useAuth'
 
-const LS_KEY = 'vamos.progress'
+const LS_KEY = 'davai.progress'
 
 let loaded = false
 const progressState = ref<Progress>(emptyProgress())
@@ -171,7 +171,7 @@ let syncTimer: ReturnType<typeof setTimeout> | null = null
 
 function scheduleSync(): void {
   if (typeof window === 'undefined') return
-  if (!window.localStorage.getItem('vamos.token')) return
+  if (!window.localStorage.getItem('davai.token')) return
   if (syncTimer) clearTimeout(syncTimer)
   syncTimer = setTimeout(flushSync, 800)
 }
@@ -179,7 +179,7 @@ function scheduleSync(): void {
 /** Отправить прогресс на сервер */
 export async function flushSync(): Promise<void> {
   if (typeof window === 'undefined') return
-  if (!window.localStorage.getItem('vamos.token')) return
+  if (!window.localStorage.getItem('davai.token')) return
   syncing.value = true
   try {
     await $fetch('/api/progress', {
@@ -191,8 +191,8 @@ export async function flushSync(): Promise<void> {
   } catch {
     syncError.value = 'offline'
     // Повтор при восстановлении сети
-    if (!window.__vamosOnlineHooked) {
-      window.__vamosOnlineHooked = true
+    if (!window.__davaiOnlineHooked) {
+      window.__davaiOnlineHooked = true
       window.addEventListener('online', () => void flushSync())
     }
   } finally {
@@ -300,7 +300,7 @@ export function dislikeExercise(ex: Exercise): string | null {
 
 /** Сохранить настройки в прогресс (и синхронизировать) */
 export function setProgressSetting(
-  key: 'locale' | 'theme' | 'fontSize' | 'stagedBuild' | 'colorTiles' | 'dailyGoal',
+  key: 'theme' | 'fontSize' | 'stagedBuild' | 'colorTiles' | 'dailyGoal',
   value: string | boolean | number,
 ): void {
   // dailyGoal приходит из select строкой/числом — храним числом
@@ -356,14 +356,14 @@ function exportDate(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
-/** JSON прогресса для файла экспорта (vamos-progress-YYYY-MM-DD.json) */
+/** JSON прогресса для файла экспорта (davai-progreso-YYYY-MM-DD.json) */
 export function exportProgressJson(): string {
   return JSON.stringify(progressState.value, null, 2)
 }
 
 /** Имя файла экспорта с сегодняшней датой */
 export function exportFileName(): string {
-  return `vamos-progress-${exportDate()}.json`
+  return `davai-progress-${exportDate()}.json`
 }
 
 /**
@@ -433,6 +433,6 @@ export function useProgress() {
 // Расширение окна для оффлайн-хука (избегаем any в типах)
 declare global {
   interface Window {
-    __vamosOnlineHooked?: boolean
+    __davaiOnlineHooked?: boolean
   }
 }

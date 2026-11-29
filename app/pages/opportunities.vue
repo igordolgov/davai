@@ -24,7 +24,7 @@ const stats = computed(() => phraseStats(progress.value))
 const keys = computed(() => unlockKeys(progress.value, 4))
 
 function fmt(n: number): string {
-  return n.toLocaleString('ru-RU')
+  return n.toLocaleString('es-ES')
 }
 
 // Групповые проекции: выучить всю часть речи целиком
@@ -84,7 +84,7 @@ EmptyState(v-if="list.length === 0" text="¡Felicidades! Все слова вы�
             th Открытых фраз
         tbody
           tr(v-for="g in groupOps" :key="g.pos")
-            td {{ g.label.emoji }} {{ g.label.ru }}
+            td {{ g.label.emoji }} {{ g.label.es }}
             td {{ g.count }}
             td(class="text-success font-bold") +{{ fmt(g.gain) }}
 </template>

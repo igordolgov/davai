@@ -1,23 +1,24 @@
 // ============================================================
 // shared/data/words/index.ts — сводный словарь приложения.
 //
-// Экспортирует все слова и быстрые индексы-словари для движка
-// фраз, страниц и статистики.
+// Экспортирует все слова и быстрые индексы для движка фраз,
+// страниц и статистики. Порядок уроков задаёт curriculum.ts.
 // ============================================================
 
 import type { PartOfSpeech, Word } from '../../types'
 import { LESSON_WORDS } from '../curriculum'
 import { ADJECTIVES } from './adjectives'
-import { CONJUNCTIONS, CONSTRUCTIONS, NUMBERS, ADVERBS, PREPOSITIONS, QUESTIONS } from './preps-adverbs-etc'
-import { DETERMINERS, PRONOUNS } from './pronouns-determiners'
+import { MISC } from './misc'
+import { DETERMINERS, PRONOUNS } from './pronouns'
+import { NUMBERS } from './numbers'
 import { NOUNS } from './nouns'
 import { VERBS } from './verbs'
 
 /**
- * Все слова приложения (384 слова, 39 уроков).
- * Порядок уроков задаёт curriculum.ts (частотность, не части речи):
- * здесь назначаем словам номера уроков по учебному плану и проверяем,
- * что план покрывает словарь целиком — без пропусков и дублей.
+ * Все слова приложения (~170 слов, 14 уроков).
+ * Порядок уроков задаёт curriculum.ts (частотность и разговорная
+ * полезность для кубинцев): здесь назначаем словам номера уроков
+ * и проверяем, что план покрывает словарь целиком — без пропусков и дублей.
  */
 function buildAllWords(): Word[] {
   const lessonOf = new Map<string, number>()
@@ -33,12 +34,8 @@ function buildAllWords(): Word[] {
     ...VERBS,
     ...NOUNS,
     ...ADJECTIVES,
-    ...PREPOSITIONS,
-    ...ADVERBS,
-    ...QUESTIONS,
-    ...CONJUNCTIONS,
     ...NUMBERS,
-    ...CONSTRUCTIONS,
+    ...MISC,
   ]
   return raw.map((w) => {
     const lesson = lessonOf.get(w.id)
@@ -79,17 +76,17 @@ export function wordsByLesson(lesson: number): Word[] {
   return ALL_WORDS.filter((w) => w.lesson === lesson)
 }
 
-/** Человеческое название части речи (для интерфейса) */
-export const POS_LABELS: Record<PartOfSpeech, { ru: string; es: string; emoji: string }> = {
-  pronoun: { ru: 'местоимения', es: 'pronombres', emoji: '👤' },
-  determiner: { ru: 'артикли', es: 'artículos', emoji: '🅰️' },
-  verb: { ru: 'глаголы', es: 'verbos', emoji: '🏃' },
-  noun: { ru: 'существительные', es: 'sustantivos', emoji: '📦' },
-  adjective: { ru: 'прилагательные', es: 'adjetivos', emoji: '🎨' },
-  preposition: { ru: 'предлоги', es: 'preposiciones', emoji: '🧭' },
-  adverb: { ru: 'наречия', es: 'adverbios', emoji: '⏱️' },
-  question: { ru: 'вопросы', es: 'preguntas', emoji: '❓' },
-  conjunction: { ru: 'союзы', es: 'conjunciones', emoji: '🔗' },
-  number: { ru: 'числа', es: 'números', emoji: '🔢' },
-  construction: { ru: 'конструкции', es: 'construcciones', emoji: '🏗️' },
+/** Человеческое название части речи (интерфейс — испанский) */
+export const POS_LABELS: Record<PartOfSpeech, { es: string; emoji: string }> = {
+  pronoun: { es: 'pronombres', emoji: '👤' },
+  possessive: { es: 'posesivos', emoji: '🤝' },
+  verb: { es: 'verbos', emoji: '🏃' },
+  noun: { es: 'sustantivos', emoji: '📦' },
+  adjective: { es: 'adjetivos', emoji: '🎨' },
+  preposition: { es: 'preposiciones', emoji: '🧭' },
+  adverb: { es: 'adverbios', emoji: '⏱️' },
+  question: { es: 'preguntas', emoji: '❓' },
+  conjunction: { es: 'conjunciones', emoji: '🔗' },
+  number: { es: 'números', emoji: '🔢' },
+  phrase: { es: 'frases', emoji: '💬' },
 }

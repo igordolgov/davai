@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   const token = bearerOf(headers.authorization)
   const profileId = token ? resolveToken(getDb(useRuntimeConfig(event).dbPath).db, token) : null
   if (!profileId) {
-    throw createError({ statusCode: 401, statusMessage: 'Требуется вход' })
+    throw createError({ statusCode: 401, statusMessage: 'Se requiere sesión' })
   }
   const body = await readBody(event)
   try {

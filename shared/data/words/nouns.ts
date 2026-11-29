@@ -1,355 +1,278 @@
 // ============================================================
 // shared/data/words/nouns.ts — существительные.
-//
-// Классы (nounClass) используются движком фраз для отбора слов
-// в шаблоны: «ехать В школу» (place), «разговаривать С мамой» (family).
-// Артикль запоминается вместе со словом — род важен для фраз.
+// Головное слово — русское; es — испанский глосс с артиклем.
+// Нерегулярные падежи — в sgCases/plCases; ударение — ruAccent.
 // ============================================================
 
-import type { RuCaseKey, Word } from '../../types'
-import { n } from './helpers'
+import type { NounClass, Word } from '../../types'
+import { n, acc } from './helpers'
 
-/**
- * Русский род перевода, если он не совпадает с испанским родом:
- * problema (м.р.) — «проблема» (ж.р.), computadora (ж.р.) — «компьютер» (м.р.).
- * Нужен для согласования русских прилагательных: «белая машина».
- */
-const RU_GENDER: Record<string, 'm' | 'f' | 'n'> = {
-  'n-dia': 'm',          // день — м.р. (нарушает правило «ь → ж.р.»)
-  'n-maestro': 'm',      // учитель — м.р. (нарушает правило «ь → ж.р.»)
-  'n-hombre': 'm',       // мужчина — м.р. (нарушает правило «а → ж.р.»)
-  'n-cafe': 'm',         // кофе — м.р. (нарушает правило «е → с.р.»)
-  'n-tarde': 'm',        // «день (после обеда)» — м.р.
-  'n-hotel': 'm',        // отель — м.р. (нарушает правило «ь → ж.р.»)
-  'n-tiempo': 'n',       // время — с.р. (нарушает «я → ж.р.»)
-  'n-nombre': 'n',       // имя — с.р.
-  'n-manana': 'n',       // утро — с.р. (совпадает с правилом, для ясности)
-  // месяцы на -рь/-т: все м.р. (нарушают «ь → ж.р.»)
-  'n-enero': 'm', 'n-febrero': 'm', 'n-abril': 'm', 'n-septiembre': 'm',
-  'n-octubre': 'm', 'n-noviembre': 'm', 'n-diciembre': 'm',
-  'n-cumpleanos': 'm',   // «день рождения» — м.р. (нарушает «я → ж.р.»)
-  'n-peso': 'm',         // песо — несклоняемое м.р.
-  'n-lluvia': 'm',       // «дождь» — м.р. (нарушает «ь → ж.р.»)
-  'n-menu': 'n',         // меню — несклоняемое с.р. (нарушает правило «ю → м.р.»;
-                         // мн.ч. тоже «меню», падежи не меняются)
-}
+// --- семья (урок 3) ---
+export const NOUNS_FAMILY: Word[] = [
+  acc(n('n-semya', 'семья', 'la familia', 'f', 3, 'family', { ruAccent: 'се́мья' }), 'се́мья'),
+  acc(n('n-mama', 'мама', 'la mamá', 'f', 3, 'family', { ruAccent: 'ма́ма' }), 'ма́ма'),
+  n('n-papa', 'папа', 'el papá', 'm', 3, 'family', { ruAccent: 'па́па' }),
+  acc(n('n-mat', 'мать', 'la madre', 'f', 3, 'family', {
+    sgCases: { gen: 'матери', dat: 'матери', acc: 'мать', instr: 'матерью', prep: 'матери' },
+    plCases: { nom: 'матери', gen: 'матерей', dat: 'матерям', acc: 'матерей', instr: 'матерями', prep: 'матерях' },
+    ruAccent: 'мать',
+  }), 'мать'),
+  acc(n('n-otets', 'отец', 'el padre', 'm', 3, 'family', {
+    plCases: { nom: 'отцы', gen: 'отцов', dat: 'отцам', acc: 'отцов', instr: 'отцами', prep: 'отцах' },
+    ruAccent: 'оте́ц',
+  }), 'оте́ц'),
+  acc(n('n-brat', 'брат', 'el hermano', 'm', 3, 'family', {
+    plCases: { nom: 'братья', gen: 'братьев', dat: 'братьям', acc: 'братьев', instr: 'братьями', prep: 'братьях' },
+    ruAccent: 'брат',
+  }), 'брат'),
+  acc(n('n-sestra', 'сестра', 'la hermana', 'f', 3, 'family', {
+    plCases: { nom: 'сёстры', gen: 'сестёр', dat: 'сёстрам', acc: 'сестёр', instr: 'сёстрами', prep: 'сёстрах' },
+    ruAccent: 'сестра́',
+  }), 'сестра́'),
+  acc(n('n-syn', 'сын', 'el hijo', 'm', 3, 'family', {
+    plCases: { nom: 'сыновья', gen: 'сыновей', dat: 'сыновьям', acc: 'сыновей', instr: 'сыновьями', prep: 'сыновьях' },
+    ruAccent: 'сын',
+  }), 'сын'),
+  acc(n('n-doch', 'дочь', 'la hija', 'f', 3, 'family', {
+    sgCases: { gen: 'дочери', dat: 'дочери', acc: 'дочь', instr: 'дочерью', prep: 'дочери' },
+    plCases: { nom: 'дочери', gen: 'дочерей', dat: 'дочерям', acc: 'дочерей', instr: 'дочерями', prep: 'дочерях' },
+    ruAccent: 'до́чь',
+  }), 'до́чь'),
+  acc(n('n-zhena', 'жена', 'la esposa', 'f', 3, 'family', {
+    plCases: { nom: 'жёны', gen: 'жён', dat: 'жёнам', acc: 'жён', instr: 'жёнами', prep: 'жёнах' },
+    ruAccent: 'жена́',
+  }), 'жена́'),
+  acc(n('n-muzh', 'муж', 'el esposo', 'm', 3, 'family', {
+    plCases: { nom: 'мужья', gen: 'мужей', dat: 'мужьям', acc: 'мужей', instr: 'мужьями', prep: 'мужьях' },
+    ruAccent: 'муж',
+  }), 'муж'),
+  acc(n('n-rebenok', 'ребёнок', 'el niño / la niña', 'm', 3, 'family', {
+    animate: true,
+    plCases: { nom: 'дети', gen: 'детей', dat: 'детям', acc: 'детей', instr: 'детьми', prep: 'детях' },
+    ruAccent: 'ребёнок',
+  }), 'ребёнок'),
+  acc(n('n-drug', 'друг', 'el amigo', 'm', 3, 'family', {
+    plCases: { nom: 'друзья', gen: 'друзей', dat: 'друзьям', acc: 'друзей', instr: 'друзьями', prep: 'друзьях' },
+    ruAccent: 'друг',
+  }), 'друг'),
+  acc(n('n-podruga', 'подруга', 'la amiga', 'f', 3, 'family', { ruAccent: 'подру́га' }), 'подру́га'),
+]
 
-/** Механический род русского слова: consonant/й → м.р., а/я/ь → ж.р., о/е → с.р. */
-function ruGenderFromWord(ru: string): 'm' | 'f' | 'n' {
-  const w = ru.replace(/\s*\(.*\)\s*/, '')
-  if (/[ое]$/.test(w) && w.length > 1) return 'n'
-  if (/[аяь]$/.test(w)) return 'f'
-  return 'm'
-}
-
-/** Русские переводы, существующие только во мн.ч.: «часы», «деньги» */
-const RU_PLURAL_ONLY = new Set(['n-reloj', 'n-dinero'])
-
-/**
- * Русские падежные формы для переводов с предлогами.
- * Пример: «voy a la escuela» → «иду в школу» (n-espanol.a — не нужно,
- * а n-escuela.a = «в школу»), «sin azúcar» → «без сахара».
- * Существительные без аннотации исключаются из шаблонов с этим предлогом.
- */
-const RU_CASES: Record<string, Partial<Record<RuCaseKey, string>>> = {
-  // --- Места: a / en / de / desde / hasta / cerca de ---
-  'n-escuela': { a: 'в школу', en: 'в школе', de: 'из школы', desde: 'из школы', hasta: 'до школы', sobre: 'о школе' },
-  'n-casa': { a: 'домой', en: 'дома', de: 'из дома', desde: 'из дома', hasta: 'до дома', sobre: 'о доме' },
-  'n-trabajo': { a: 'на работу', en: 'на работе', de: 'с работы', desde: 'с работы', hasta: 'до работы', sobre: 'о работе' },
-  'n-tienda': { a: 'в магазин', en: 'в магазине', de: 'из магазина' },
-  'n-mercado': { a: 'на рынок', en: 'на рынке', de: 'с рынка' },
-  'n-parque': { a: 'в парк', en: 'в парке', de: 'из парка' },
-  'n-playa': { a: 'на пляж', en: 'на пляже', de: 'с пляжа' },
-  'n-ciudad': { a: 'в город', en: 'в городе', de: 'из города', desde: 'из города', hasta: 'до города' },
-  'n-banco': { a: 'в банк', en: 'в банке', de: 'из банка' },
-  'n-hotel': { a: 'в отель', en: 'в отеле', de: 'из отеля' },
-  'n-hospital': { a: 'в больницу', en: 'в больнице', de: 'из больницы' },
-  'n-restaurante': { a: 'в ресторан', en: 'в ресторане', de: 'из ресторана' },
-  'n-calle': { a: 'на улицу', en: 'на улице', de: 'с улицы' },
-  'n-cocina': { a: 'на кухню', en: 'на кухне', de: 'с кухни' },
-  'n-cuarto': { a: 'в комнату', en: 'в комнате', de: 'из комнаты' },
-  'n-bano': { a: 'в ванную', en: 'в ванной', de: 'из ванной' },
-
-  // --- Люди и семья: con (творительный), dat (кому), a (кого) ---
-  'n-amigo': { con: 'с другом', dat: 'другу', a: 'друга' },
-  'n-amiga': { con: 'с подругой', dat: 'подруге', a: 'подругу' },
-  'n-familia': { con: 'с семьёй', dat: 'семье', a: 'семью', para: 'для семьи' },
-  'n-madre': { con: 'с мамой', dat: 'маме', a: 'маму', para: 'для мамы' },
-  'n-padre': { con: 'с папой', dat: 'папе', a: 'папу', para: 'для папы' },
-  'n-hermano': { con: 'с братом', dat: 'брату', a: 'брата' },
-  'n-hermana': { con: 'с сестрой', dat: 'сестре', a: 'сестру' },
-  'n-hijo': { con: 'с сыном', dat: 'сыну', a: 'сына' },
-  'n-hija': { con: 'с дочкой', dat: 'дочке', a: 'дочку' },
-  'n-nino': { con: 'с ребёнком', dat: 'ребёнку', a: 'ребёнка' },
-  'n-nina': { con: 'с девочкой', dat: 'девочке', a: 'девочку' },
-  'n-hombre': { con: 'с мужчиной', dat: 'мужчине', a: 'мужчину' },
-  'n-mujer': { con: 'с женщиной', dat: 'женщине', a: 'женщину' },
-  'n-persona': { con: 'с человеком', dat: 'человеку', a: 'человека' },
-  'n-senor': { con: 'с господином', dat: 'господину', a: 'господина' },
-  'n-maestro': { con: 'с учителем', dat: 'учителю', a: 'учителя' },
-  'n-maestra': { con: 'с учительницей', dat: 'учительнице', a: 'учительницу' },
-  'n-medico': { con: 'с врачом', dat: 'врачу', a: 'врача' },
-  'n-estudiante': { con: 'со студентом', dat: 'студенту', a: 'студента' },
-
-  // --- Поверхности и предметы: en / sobre (на…) ---
-  'n-mesa': { en: 'на столе', sobre: 'на столе' },
-  'n-silla': { en: 'на стуле', sobre: 'на стуле' },
-  'n-cama': { en: 'на кровати', sobre: 'на кровати' },
-  'n-bolsa': { en: 'в сумке', sobre: 'в сумке' },
-  'n-carro': { en: 'в машине' },
-  'n-papel': { sobre: 'на бумаге', en: 'на бумаге' },
-
-  // --- Еда/абстрактное: sin (родительный), de, sobre (о…) ---
-  'n-azucar': { sin: 'без сахара' },
-  'n-sal': { sin: 'без соли' },
-  'n-cafe': { sin: 'без кофе' },
-  'n-musica': { sin: 'без музыки', sobre: 'о музыке' },
-  'n-dinero': { sin: 'без денег' },
-  'n-problema': { sin: 'без проблем', sobre: 'о проблеме' },
-  'n-pregunta': { sin: 'без вопросов', sobre: 'о вопросе' },
-  'n-comida': { sobre: 'о еде' },
-  'n-libro': { sobre: 'о книге' },
-  'n-pelicula': { sobre: 'о фильме' },
-  'n-vida': { sobre: 'о жизни' },
-  'n-amor': { sobre: 'о любви' },
-  'n-mundo': { sobre: 'о мире' },
-  'n-tiempo': { sin: 'без времени', sobre: 'о времени' },
-  'n-historia': { sobre: 'об истории' },
-  'n-idea': { sobre: 'об идее' },
-}
-
-/**
- * Применяем русские переопределения к списку существительных
- * (по умолчанию род русского перевода = испанский род).
- */
-function withRuMeta(words: Word[]): Word[] {
-  return words.map((w) => ({
-    ...w,
-    ruGender: RU_GENDER[w.id] ?? ruGenderFromWord(w.ru[0] ?? w.es),
-    ruPluralOnly: RU_PLURAL_ONLY.has(w.id) || undefined,
-    ruCases: RU_CASES[w.id],
-  }))
-}
-
-export const NOUNS: Word[] = withRuMeta([
-
-  // ===== Урок 6: семья =====
-  n('n-padre', 'padre', 'm', 'padres', ['отец', 'папа'], 6, 'family', { esAlt: ['papá'] }),
-  n('n-madre', 'madre', 'f', 'madres', ['мать', 'мама'], 6, 'family', { esAlt: ['mamá'] }),
-  n('n-hijo', 'hijo', 'm', 'hijos', ['сын'], 6, 'family'),
-  n('n-hija', 'hija', 'f', 'hijas', ['дочь'], 6, 'family'),
-  n('n-hermano', 'hermano', 'm', 'hermanos', ['брат'], 6, 'family'),
-  n('n-hermana', 'hermana', 'f', 'hermanas', ['сестра'], 6, 'family'),
-  n('n-familia', 'familia', 'f', 'familias', ['семья'], 6, 'family'),
-  n('n-amigo', 'amigo', 'm', 'amigos', ['друг'], 6, 'family'),
-  n('n-amiga', 'amiga', 'f', 'amigas', ['подруга', 'подруга (жен.)'], 6, 'family'),
-  n('n-nino', 'niño', 'm', 'niños', ['ребёнок', 'мальчик'], 6, 'person'),
-  n('n-nina', 'niña', 'f', 'niñas', ['девочка'], 6, 'person'),
-
-  // ===== Урок 7: люди и профессии =====
-  n('n-hombre', 'hombre', 'm', 'hombres', ['мужчина'], 7, 'person'),
-  n('n-mujer', 'mujer', 'f', 'mujeres', ['женщина'], 7, 'person'),
-  n('n-persona', 'persona', 'f', 'personas', ['человек', 'личность'], 7, 'person'),
-  n('n-senor', 'señor', 'm', 'señores', ['господин', 'мистер'], 7, 'person', { esAlt: ['señora (ж.р.)'] }),
-  n('n-maestro', 'maestro', 'm', 'maestros', ['учитель'], 7, 'person'),
-  n('n-maestra', 'maestra', 'f', 'maestras', ['учительница'], 7, 'person'),
-  n('n-medico', 'médico', 'm', 'médicos', ['врач'], 7, 'person'),
-  n('n-estudiante', 'estudiante', 'm', 'estudiantes', ['студент', 'ученик'], 7, 'person', {
-    ruHint: 'Род определяется по полу: el estudiante / la estudiante',
+// --- люди и профессии (урок 4) ---
+export const NOUNS_PEOPLE: Word[] = [
+  acc(n('n-chelovek', 'человек', 'la persona', 'm', 4, 'person', {
+    animate: true,
+    plCases: { nom: 'люди', gen: 'людей', dat: 'людям', acc: 'людей', instr: 'людьми', prep: 'людях' },
+    ruAccent: 'челове́к',
+  }), 'челове́к'),
+  acc(n('n-muzhchina', 'мужчина', 'el hombre', 'm', 4, 'person', { ruAccent: 'мужчи́на' }), 'мужчи́на'),
+  acc(n('n-zhenshchina', 'женщина', 'la mujer', 'f', 4, 'person', { ruAccent: 'же́нщина' }), 'же́нщина'),
+  acc(n('n-student', 'студент', 'el estudiante', 'm', 4, 'person', { ruAccent: 'студе́нт' }), 'студе́нт'),
+  acc(n('n-studentka', 'студентка', 'la estudiante', 'f', 4, 'person', { ruAccent: 'студе́нтка' }), 'студе́нтка'),
+  acc(n('n-vrach', 'врач', 'el médico', 'm', 4, 'person', { ruAccent: 'врач' }), 'врач'),
+  acc(n('n-uchitel', 'учитель', 'el maestro', 'm', 4, 'person', { ruAccent: 'учи́тель' }), 'учи́тель'),
+  acc(n('n-uchitelnitsa', 'учительница', 'la maestra', 'f', 4, 'person', { ruAccent: 'учи́тельница' }), 'учи́тельница'),
+  acc(n('n-kubinets', 'кубинец', 'el cubano', 'm', 4, 'person', { ruAccent: 'куби́нец' }), 'куби́нец'),
+  acc(n('n-kubinka', 'кубинка', 'la cubana', 'f', 4, 'person', { ruAccent: 'куби́нка' }), 'куби́нка'),
+  n('n-russkiy', 'русский', 'el ruso', 'm', 4, 'person', {
+    sgCases: { gen: 'русского', dat: 'русскому', acc: 'русского', instr: 'русским', prep: 'русском' },
+    plCases: { nom: 'русские', gen: 'русских', dat: 'русским', acc: 'русских', instr: 'русскими', prep: 'русских' },
+    ruAccent: 'ру́сский',
   }),
+  n('n-russkaya', 'русская', 'la rusa', 'f', 4, 'person', {
+    sgCases: { gen: 'русской', dat: 'русской', acc: 'русскую', instr: 'русской', prep: 'русской' },
+    plCases: { nom: 'русские', gen: 'русских', dat: 'русским', acc: 'русских', instr: 'русскими', prep: 'русских' },
+    ruAccent: 'ру́сская',
+  }),
+]
 
-  // ===== Урок 8: дом =====
-  n('n-casa', 'casa', 'f', 'casas', ['дом'], 8, 'place', { ruHint: 'en casa — дома (без артикля)' }),
-  n('n-cuarto', 'cuarto', 'm', 'cuartos', ['комната'], 8, 'place'),
-  n('n-cocina', 'cocina', 'f', 'cocinas', ['кухня'], 8, 'place'),
-  n('n-mesa', 'mesa', 'f', 'mesas', ['стол'], 8, 'thing'),
-  n('n-silla', 'silla', 'f', 'sillas', ['стул'], 8, 'thing'),
-  n('n-puerta', 'puerta', 'f', 'puertas', ['дверь'], 8, 'thing'),
-  n('n-ventana', 'ventana', 'f', 'ventanas', ['окно'], 8, 'thing'),
-  n('n-cama', 'cama', 'f', 'camas', ['кровать'], 8, 'thing'),
-  n('n-bano', 'baño', 'm', 'baños', ['ванная', 'туалет'], 8, 'place'),
+// --- еда и напитки (урок 5) ---
+export const NOUNS_FOOD: Word[] = [
+  acc(n('n-khleb', 'хлеб', 'el pan', 'm', 5, 'food', { singularOnly: true, ruAccent: 'хлеб' }), 'хлеб'),
+  acc(n('n-voda', 'вода', 'el agua', 'f', 5, 'drink', { esGen: 'f',
+    singularOnly: true,
+    esHint: 'agua — femenino: «el agua», pero agua fresca',
+    plCases: { nom: 'воды', gen: 'вод', dat: 'водам', acc: 'воды', instr: 'водами', prep: 'водах' },
+    ruAccent: 'вода́',
+  }), 'вода́'),
+  acc(n('n-moloko', 'молоко', 'la leche', 'n', 5, 'drink', { singularOnly: true, ruAccent: 'молоко́' }), 'молоко́'),
+  acc(n('n-kofe', 'кофе', 'el café', 'm', 5, 'drink', {
+    singularOnly: true,
+    sgCases: { gen: 'кофе', dat: 'кофе', acc: 'кофе', instr: 'кофе', prep: 'кофе' },
+    plCases: { nom: 'кофе', gen: 'кофе', dat: 'кофе', acc: 'кофе', instr: 'кофе', prep: 'кофе' },
+    esHint: 'en ruso «кофе» no se declina: quiero café, sin café',
+    ruAccent: 'ко́фе',
+  }), 'ко́фе'),
+  acc(n('n-chay', 'чай', 'el té', 'm', 5, 'drink', { singularOnly: true, ruAccent: 'чай' }), 'чай'),
+  acc(n('n-sakhar', 'сахар', 'el azúcar', 'm', 5, 'food', { singularOnly: true, ruAccent: 'са́хар' }), 'са́хар'),
+  acc(n('n-sol', 'соль', 'la sal', 'f', 5, 'food', {
+    singularOnly: true,
+    plCases: { nom: 'соли', gen: 'солей', dat: 'солям', acc: 'соли', instr: 'солями', prep: 'солях' },
+    ruAccent: 'соль',
+  }), 'соль'),
+  acc(n('n-sup', 'суп', 'la sopa', 'm', 5, 'food', { ruAccent: 'суп' }), 'суп'),
+  acc(n('n-myaso', 'мясо', 'la carne', 'n', 5, 'food', { singularOnly: true, ruAccent: 'мя́со' }), 'мя́со'),
+  acc(n('n-ryba', 'рыба', 'el pescado', 'f', 5, 'food', { ruAccent: 'ры́ба' }), 'ры́ба'),
+  acc(n('n-syr', 'сыр', 'el queso', 'm', 5, 'food', { ruAccent: 'сыр' }), 'сыр'),
+  acc(n('n-yaytso', 'яйцо', 'el huevo', 'n', 5, 'food', {
+    plCases: { nom: 'яйца', gen: 'яиц', dat: 'яйцам', acc: 'яйца', instr: 'яйцами', prep: 'яйцах' },
+    ruAccent: 'яйцо́',
+  }), 'яйцо́'),
+  acc(n('n-yabloko', 'яблоко', 'la manzana', 'n', 5, 'food', {
+    plCases: { nom: 'яблоки', gen: 'яблок', dat: 'яблокам', acc: 'яблоки', instr: 'яблоками', prep: 'яблоках' },
+    ruAccent: 'я́блоко',
+  }), 'я́блоко'),
+  acc(n('n-frukt', 'фрукт', 'la fruta', 'm', 5, 'food', {
+    plCases: { nom: 'фрукты', gen: 'фруктов', dat: 'фруктам', acc: 'фрукты', instr: 'фруктами', prep: 'фруктах' },
+    ruAccent: 'фру́кт',
+  }), 'фру́кт'),
+  acc(n('n-ris', 'рис', 'el arroz', 'm', 5, 'food', { singularOnly: true, ruAccent: 'рис' }), 'рис'),
+  acc(n('n-kuritsa', 'курица', 'el pollo', 'f', 5, 'food', { ruAccent: 'ку́рица' }), 'ку́рица'),
+  acc(n('n-maslo', 'масло', 'la mantequilla', 'n', 5, 'food', { singularOnly: true, ruAccent: 'ма́сло' }), 'ма́сло'),
+]
 
-  // ===== Урок 9: места в городе =====
-  n('n-escuela', 'escuela', 'f', 'escuelas', ['школа'], 9, 'place'),
-  n('n-trabajo', 'trabajo', 'm', 'trabajos', ['работа'], 9, 'place', { ruHint: 'trabajo — и «работа», и место работы' }),
-  n('n-ciudad', 'ciudad', 'f', 'ciudades', ['город'], 9, 'place'),
-  n('n-calle', 'calle', 'f', 'calles', ['улица'], 9, 'place'),
-  n('n-tienda', 'tienda', 'f', 'tiendas', ['магазин'], 9, 'place'),
-  n('n-restaurante', 'restaurante', 'm', 'restaurantes', ['ресторан'], 9, 'place'),
-  n('n-mercado', 'mercado', 'm', 'mercados', ['рынок'], 9, 'place'),
-  n('n-parque', 'parque', 'm', 'parques', ['парк'], 9, 'place'),
-  n('n-playa', 'playa', 'f', 'playas', ['пляж'], 9, 'place'),
-  n('n-hotel', 'hotel', 'm', 'hoteles', ['отель'], 9, 'place'),
-  n('n-banco', 'banco', 'm', 'bancos', ['банк'], 9, 'place'),
-  n('n-hospital', 'hospital', 'm', 'hospitales', ['больница'], 9, 'place'),
+// --- город и места (урок 7) ---
+export const NOUNS_PLACES: Word[] = [
+  acc(n('n-dom', 'дом', 'la casa', 'm', 7, 'place', {
+    plCases: { nom: 'дома', gen: 'домов', dat: 'домам', acc: 'дома', instr: 'домами', prep: 'домах' },
+    ruAccent: 'дом',
+  }), 'дом'),
+  acc(n('n-rabota', 'работа', 'el trabajo', 'f', 7, 'place', { singularOnly: true, ruAccent: 'рабо́та' }), 'рабо́та'),
+  acc(n('n-shkola', 'школа', 'la escuela', 'f', 7, 'place', { ruAccent: 'шко́ла' }), 'шко́ла'),
+  acc(n('n-magazin', 'магазин', 'la tienda', 'm', 7, 'place', { ruAccent: 'магази́н' }), 'магази́н'),
+  acc(n('n-restoran', 'ресторан', 'el restaurante', 'm', 7, 'place', { ruAccent: 'рестора́н' }), 'рестора́н'),
+  acc(n('n-gorod', 'город', 'la ciudad', 'm', 7, 'place', {
+    plCases: { nom: 'города', gen: 'городов', dat: 'городам', acc: 'города', instr: 'городами', prep: 'городах' },
+    ruAccent: 'го́род',
+  }), 'го́род'),
+  acc(n('n-ulitsa', 'улица', 'la calle', 'f', 7, 'place', { ruAccent: 'у́лица' }), 'у́лица'),
+  acc(n('n-park', 'парк', 'el parque', 'm', 7, 'place', { ruAccent: 'парк' }), 'парк'),
+  acc(n('n-bolnitsa', 'больница', 'el hospital', 'f', 7, 'place', { ruAccent: 'больни́ца' }), 'больни́ца'),
+  acc(n('n-kafe', 'кафе', 'el café (bar)', 'n', 7, 'place', {
+    singularOnly: true,
+    sgCases: { gen: 'кафе', dat: 'кафе', acc: 'кафе', instr: 'кафе', prep: 'кафе' },
+    plCases: { nom: 'кафе', gen: 'кафе', dat: 'кафе', acc: 'кафе', instr: 'кафе', prep: 'кафе' },
+    esHint: '«кафе» — no se declina: en el café = «в кафе»',
+    ruAccent: 'кафе́',
+  }), 'кафе́'),
+]
 
-  // ===== Урок 10: еда и напитки =====
-  n('n-agua', 'agua', 'f', 'aguas', ['вода'], 10, 'drink', {
-    articleGender: 'm',
-    ruHint: 'Женский род, но артикль «el»: el agua fría',
-  }),
-  n('n-comida', 'comida', 'f', 'comidas', ['еда', 'еда (приём пищи)'], 10, 'food'),
-  n('n-pan', 'pan', 'm', 'panes', ['хлеб'], 10, 'food'),
-  n('n-leche', 'leche', 'f', 'leches', ['молоко'], 10, 'drink'),
-  n('n-queso', 'queso', 'm', 'quesos', ['сыр'], 10, 'food'),
-  n('n-huevo', 'huevo', 'm', 'huevos', ['яйцо'], 10, 'food'),
-  n('n-carne', 'carne', 'f', 'carnes', ['мясо'], 10, 'food'),
-  n('n-pollo', 'pollo', 'm', 'pollos', ['курица', 'курятина'], 10, 'food'),
-  n('n-pescado', 'pescado', 'm', 'pescados', ['рыба (блюдо)'], 10, 'food'),
-  n('n-arroz', 'arroz', 'm', 'arroces', ['рис'], 10, 'food'),
-  n('n-fruta', 'fruta', 'f', 'frutas', ['фрукт', 'фрукты'], 10, 'food'),
-  n('n-manzana', 'manzana', 'f', 'manzanas', ['яблоко'], 10, 'food'),
-  n('n-platano', 'plátano', 'm', 'plátanos', ['банан'], 10, 'food', {
-    esAlt: ['banana', 'banano'],
-    ruHint: 'В Латинской Америке чаще banana / banano (plátano — крупный зелёный)',
-  }),
-  n('n-tomate', 'tomate', 'm', 'tomates', ['помидор'], 10, 'food'),
-  n('n-cafe', 'café', 'm', 'cafés', ['кофе'], 10, 'drink'),
-  n('n-cerveza', 'cerveza', 'f', 'cervezas', ['пиво'], 10, 'drink'),
-  n('n-jugo', 'jugo', 'm', 'jugos', ['сок'], 10, 'drink', { esAlt: ['zumo (Испания)'] }),
-  n('n-vino', 'vino', 'm', 'vinos', ['вино'], 10, 'drink'),
-  n('n-azucar', 'azúcar', 'm', 'azúcares', ['сахар'], 10, 'food', { ruHint: 'café sin azúcar — кофе без сахара' }),
-  n('n-sal', 'sal', 'f', 'sales', ['соль'], 10, 'food', { ruHint: 'sin sal — без соли' }),
+// --- время (урок 10) ---
+export const NOUNS_TIME: Word[] = [
+  acc(n('n-vremya', 'время', 'el tiempo', 'n', 10, 'abstract', {
+    singularOnly: true,
+    sgCases: { gen: 'времени', dat: 'времени', acc: 'время', instr: 'временем', prep: 'времени' },
+    plCases: { nom: 'времена', gen: 'времён', dat: 'временам', acc: 'времена', instr: 'временами', prep: 'временах' },
+    ruAccent: 'вре́мя',
+  }), 'вре́мя'),
+  acc(n('n-den', 'день', 'el día', 'm', 10, 'abstract', {
+    sgCases: { gen: 'дня', dat: 'дню', acc: 'день', instr: 'днём', prep: 'дне' },
+    plCases: { nom: 'дни', gen: 'дней', dat: 'дням', acc: 'дни', instr: 'днями', prep: 'днях' },
+    ruAccent: 'день',
+  }), 'день'),
+  acc(n('n-noch', 'ночь', 'la noche', 'f', 10, 'abstract', {
+    singularOnly: true,
+    plCases: { nom: 'ночи', gen: 'ночей', dat: 'ночам', acc: 'ночи', instr: 'ночами', prep: 'ночах' },
+    ruAccent: 'ночь',
+  }), 'ночь'),
+  acc(n('n-utro', 'утро', 'la mañana', 'n', 10, 'abstract', {
+    plCases: { nom: 'утра', gen: 'утр', dat: 'утрам', acc: 'утра', instr: 'утрами', prep: 'утрах' },
+    ruAccent: 'у́тро',
+  }), 'у́тро'),
+  acc(n('n-vecher', 'вечер', 'la tarde', 'm', 10, 'abstract', {
+    plCases: { nom: 'вечера', gen: 'вечеров', dat: 'вечерам', acc: 'вечера', instr: 'вечерами', prep: 'вечерах' },
+    ruAccent: 'ве́чер',
+  }), 'ве́чер'),
+  acc(n('n-nedelya', 'неделя', 'la semana', 'f', 10, 'abstract', { ruAccent: 'неде́ля' }), 'неде́ля'),
+  acc(n('n-mesyats', 'месяц', 'el mes', 'm', 10, 'abstract', { ruAccent: 'ме́сяц' }), 'ме́сяц'),
+  acc(n('n-chas', 'час', 'la hora', 'm', 10, 'abstract', { ruAccent: 'час' }), 'час'),
+  acc(n('n-minuta', 'минута', 'el minuto', 'f', 10, 'abstract', { ruAccent: 'мину́та' }), 'мину́та'),
+  acc(n('n-god', 'год', 'el año', 'm', 10, 'abstract', {
+    plCases: { nom: 'года', gen: 'лет', dat: 'годам', acc: 'года', instr: 'годами', prep: 'годах' },
+    ruAccent: 'год',
+  }), 'год'),
+  acc(n('n-zhizn', 'жизнь', 'la vida', 'f', 10, 'abstract', {
+    singularOnly: true,
+    plCases: { nom: 'жизни', gen: 'жизней', dat: 'жизням', acc: 'жизни', instr: 'жизнями', prep: 'жизнях' },
+    ruAccent: 'жизнь',
+  }), 'жизнь'),
+]
 
-  // ===== Урок 11: вещи I =====
-  n('n-libro', 'libro', 'm', 'libros', ['книга'], 11, 'thing'),
-  n('n-telefono', 'teléfono', 'm', 'teléfonos', ['телефон'], 11, 'thing', {
-    esAlt: ['celular'],
-    ruHint: 'Мобильный телефон — celular',
-  }),
-  n('n-computadora', 'computadora', 'f', 'computadoras', ['компьютер'], 11, 'thing', {
-    esAlt: ['computador'],
-    ruHint: 'В Латинской Америке — computadora (в Испании — ordenador)',
-  }),
-  n('n-dinero', 'dinero', 'm', 'dineros', ['деньги'], 11, 'abstract'),
-  n('n-llave', 'llave', 'f', 'llaves', ['ключ'], 11, 'thing'),
-  n('n-reloj', 'reloj', 'm', 'relojes', ['часы'], 11, 'thing'),
-  n('n-ropa', 'ropa', 'f', 'ropas', ['одежда'], 11, 'thing'),
-  n('n-camisa', 'camisa', 'f', 'camisas', ['рубашка'], 11, 'thing'),
-  n('n-zapato', 'zapato', 'm', 'zapatos', ['ботинок', 'туфля'], 11, 'thing'),
-  n('n-bolsa', 'bolsa', 'f', 'bolsas', ['сумка', 'пакет'], 11, 'thing'),
+// --- вещи и предметы (урок 13) ---
+export const NOUNS_THINGS: Word[] = [
+  acc(n('n-kniga', 'книга', 'el libro', 'f', 13, 'thing', { ruAccent: 'кни́га' }), 'кни́га'),
+  acc(n('n-muzyka', 'музыка', 'la música', 'f', 13, 'abstract', { singularOnly: true, ruAccent: 'му́зыка' }), 'му́зыка'),
+  acc(n('n-kino', 'кино', 'el cine', 'n', 13, 'place', {
+    singularOnly: true,
+    sgCases: { gen: 'кино', dat: 'кино', acc: 'кино', instr: 'кино', prep: 'кино' },
+    plCases: { nom: 'кино', gen: 'кино', dat: 'кино', acc: 'кино', instr: 'кино', prep: 'кино' },
+    esHint: '«кино» — no se declina: en el cine = «в кино»',
+    ruAccent: 'кино́',
+  }), 'кино́'),
+  acc(n('n-futbol', 'футбол', 'el fútbol', 'm', 13, 'abstract', { singularOnly: true, ruAccent: 'футбо́л' }), 'футбо́л'),
+  acc(n('n-sport', 'спорт', 'el deporte', 'm', 13, 'abstract', { singularOnly: true, ruAccent: 'спорт' }), 'спорт'),
+  acc(n('n-pesnya', 'песня', 'la canción', 'f', 13, 'thing', {
+    plCases: { nom: 'песни', gen: 'песен', dat: 'песням', acc: 'песни', instr: 'песнями', prep: 'песнях' },
+    ruAccent: 'пе́сня',
+  }), 'пе́сня'),
+  acc(n('n-telefon', 'телефон', 'el teléfono', 'm', 13, 'thing', { ruAccent: 'телефо́н' }), 'телефо́н'),
+  acc(n('n-kompyuter', 'компьютер', 'la computadora', 'm', 13, 'thing', { ruAccent: 'компью́тер' }), 'компью́тер'),
+  acc(n('n-dengi', 'деньги', 'el dinero', 'f', 13, 'money', {
+    pluralOnly: true,
+    plCases: { nom: 'деньги', gen: 'денег', dat: 'деньгам', acc: 'деньги', instr: 'деньгами', prep: 'деньгах' },
+    ruAccent: 'де́ньги',
+  }), 'де́ньги'),
+  acc(n('n-peso', 'песо', 'el peso', 'n', 13, 'money', {
+    sgCases: { gen: 'песо', dat: 'песо', acc: 'песо', instr: 'песо', prep: 'песо' },
+    plCases: { nom: 'песо', gen: 'песо', dat: 'песо', acc: 'песо', instr: 'песо', prep: 'песо' },
+    ruAccent: 'пе́со',
+  }), 'пе́со'),
+  acc(n('n-rubli', 'рубль', 'el rublo', 'm', 13, 'money', {
+    plCases: { nom: 'рубли', gen: 'рублей', dat: 'рублям', acc: 'рубли', instr: 'рублями', prep: 'рублях' },
+    ruAccent: 'ру́бль',
+  }), 'ру́бль'),
+]
 
-  // ===== Урок 12: вещи II =====
-  n('n-pelicula', 'película', 'f', 'películas', ['фильм'], 12, 'thing'),
-  n('n-musica', 'música', 'f', 'músicas', ['музыка'], 12, 'abstract'),
-  n('n-cancion', 'canción', 'f', 'canciones', ['песня'], 12, 'abstract'),
-  n('n-foto', 'foto', 'f', 'fotos', ['фотография'], 12, 'thing', { es: 'foto', ruHint: 'От fotografía, артикль женский' }),
-  n('n-regalo', 'regalo', 'm', 'regalos', ['подарок'], 12, 'thing'),
-  n('n-carta', 'carta', 'f', 'cartas', ['письмо'], 12, 'thing'),
-  n('n-papel', 'papel', 'm', 'papeles', ['бумага'], 12, 'thing'),
-  n('n-lapiz', 'lápiz', 'm', 'lápices', ['карандаш'], 12, 'thing'),
-  n('n-pluma', 'pluma', 'f', 'plumas', ['ручка'], 12, 'thing', {
-    esAlt: ['bolígrafo'],
-    ruHint: 'В Латинской Америке — pluma (в Испании — bolígrafo)',
-  }),
-  n('n-carro', 'carro', 'm', 'carros', ['машина'], 12, 'thing', {
-    esAlt: ['auto'],
-    ruHint: 'В Латинской Америке — carro / auto (в Испании — coche)',
-  }),
+// --- кафе и магазин (урок 14) ---
+export const NOUNS_CAFE: Word[] = [
+  acc(n('n-menu', 'меню', 'el menú', 'n', 14, 'thing', {
+    singularOnly: true,
+    sgCases: { gen: 'меню', dat: 'меню', acc: 'меню', instr: 'меню', prep: 'меню' },
+    plCases: { nom: 'меню', gen: 'меню', dat: 'меню', acc: 'меню', instr: 'меню', prep: 'меню' },
+    esHint: '«меню» — neutro en ruso, no se declina',
+    ruAccent: 'меню́',
+  }), 'меню́'),
+  acc(n('n-schet', 'счёт', 'la cuenta', 'm', 14, 'thing', {
+    plCases: { nom: 'счета', gen: 'счетов', dat: 'счетам', acc: 'счета', instr: 'счетами', prep: 'счетах' },
+    ruAccent: 'счёт',
+  }), 'счёт'),
+  acc(n('n-chashka', 'чашка', 'la taza', 'f', 14, 'thing', { ruAccent: 'ча́шка' }), 'ча́шка'),
+  acc(n('n-stakan', 'стакан', 'el vaso', 'm', 14, 'thing', { ruAccent: 'стака́н' }), 'стака́н'),
+  acc(n('n-sumka', 'сумка', 'la bolsa', 'f', 14, 'thing', { ruAccent: 'су́мка' }), 'су́мка'),
+]
 
-  // ===== Урок 30: время =====
-  n('n-dia', 'día', 'm', 'días', ['день'], 30, 'abstract'),
-  n('n-noche', 'noche', 'f', 'noches', ['ночь'], 30, 'abstract'),
-  n('n-manana', 'mañana', 'f', 'mañanas', ['утро'], 30, 'abstract'),
-  n('n-tarde', 'tarde', 'f', 'tardes', ['день (после обеда)'], 30, 'abstract'),
-  n('n-ano', 'año', 'm', 'años', ['год'], 30, 'abstract'),
-  n('n-mes', 'mes', 'm', 'meses', ['месяц'], 30, 'abstract'),
-  n('n-semana', 'semana', 'f', 'semanas', ['неделя'], 30, 'abstract'),
-  n('n-hora', 'hora', 'f', 'horas', ['час'], 30, 'abstract'),
-  n('n-minuto', 'minuto', 'm', 'minutos', ['минута'], 30, 'abstract'),
-  n('n-tiempo', 'tiempo', 'm', 'tiempos', ['время'], 30, 'abstract', { ruHint: 'No tengo tiempo — У меня нет времени' }),
-  n('n-momento', 'momento', 'm', 'momentos', ['момент'], 30, 'abstract'),
-  n('n-vida', 'vida', 'f', 'vidas', ['жизнь'], 30, 'abstract'),
+// --- погода (урок 12) ---
+export const NOUNS_WEATHER: Word[] = [
+  acc(n('n-pogoda', 'погода', 'el tiempo (clima)', 'f', 12, 'abstract', { singularOnly: true, ruAccent: 'пого́да' }), 'пого́да'),
+  acc(n('n-solntse', 'солнце', 'el sol', 'n', 12, 'abstract', { singularOnly: true, ruAccent: 'со́лнце' }), 'со́лнце'),
+  acc(n('n-dozhd', 'дождь', 'la lluvia', 'm', 12, 'abstract', { singularOnly: true, ruAccent: 'дождь' }), 'дождь'),
+  acc(n('n-sneg', 'снег', 'la nieve', 'm', 12, 'abstract', { singularOnly: true, ruAccent: 'снег' }), 'снег'),
+  acc(n('n-veter', 'ветер', 'el viento', 'm', 12, 'abstract', {
+    singularOnly: true,
+    sgCases: { gen: 'ветра', dat: 'ветру', acc: 'ветер', instr: 'ветром', prep: 'ветре' },
+    ruAccent: 'ве́тер',
+  }), 'ве́тер'),
+]
 
-  // ===== Урок 31: абстрактные понятия =====
-  n('n-mundo', 'mundo', 'm', 'mundos', ['мир'], 31, 'abstract'),
-  n('n-amor', 'amor', 'm', 'amores', ['любовь'], 31, 'abstract'),
-  n('n-problema', 'problema', 'm', 'problemas', ['проблема'], 31, 'abstract', { ruHint: 'Несмотря на окончание -a, слово мужского рода' }),
-  n('n-pregunta', 'pregunta', 'f', 'preguntas', ['вопрос'], 31, 'abstract'),
-  n('n-respuesta', 'respuesta', 'f', 'respuestas', ['ответ'], 31, 'abstract'),
-  n('n-palabra', 'palabra', 'f', 'palabras', ['слово'], 31, 'abstract'),
-  n('n-nombre', 'nombre', 'm', 'nombres', ['имя'], 31, 'abstract'),
-  n('n-cosa', 'cosa', 'f', 'cosas', ['вещь', 'штука'], 31, 'thing'),
-  n('n-lugar', 'lugar', 'm', 'lugares', ['место'], 31, 'place'),
-  n('n-parte', 'parte', 'f', 'partes', ['часть'], 31, 'abstract'),
-  n('n-manera', 'manera', 'f', 'maneras', ['способ', 'манера'], 31, 'abstract'),
-  n('n-razon', 'razón', 'f', 'razones', ['причина', 'правота'], 31, 'abstract'),
-  n('n-verdad', 'verdad', 'f', 'verdades', ['правда'], 31, 'abstract'),
-  n('n-idea', 'idea', 'f', 'ideas', ['идея'], 31, 'abstract'),
-  n('n-historia', 'historia', 'f', 'historias', ['история', 'рассказ'], 31, 'abstract'),
+export const NOUNS: Word[] = [
+  ...NOUNS_FAMILY,
+  ...NOUNS_PEOPLE,
+  ...NOUNS_FOOD,
+  ...NOUNS_PLACES,
+  ...NOUNS_TIME,
+  ...NOUNS_THINGS,
+  ...NOUNS_WEATHER,
+  ...NOUNS_CAFE,
+]
 
-  // ===== Урок 32: языки =====
-  n('n-espanol', 'español', 'm', 'españoles', ['испанский язык'], 32, 'language'),
-  n('n-ruso', 'ruso', 'm', 'rusos', ['русский язык'], 32, 'language'),
-  n('n-ingles', 'inglés', 'm', 'ingleses', ['английский язык'], 32, 'language'),
-
-  // ===== Урок 35: дни недели (с маленькой буквы; el lunes = в понедельник) =====
-  n('n-lunes', 'lunes', 'm', 'lunes', ['понедельник'], 35, 'abstract', {
-    ruHint: 'el lunes — в понедельник; los lunes — по понедельникам',
-  }),
-  n('n-martes', 'martes', 'm', 'martes', ['вторник'], 35, 'abstract'),
-  n('n-miercoles', 'miércoles', 'm', 'miércoles', ['среда'], 35, 'abstract'),
-  n('n-jueves', 'jueves', 'm', 'jueves', ['четверг'], 35, 'abstract'),
-  n('n-viernes', 'viernes', 'm', 'viernes', ['пятница'], 35, 'abstract'),
-  n('n-sabado', 'sábado', 'm', 'sábados', ['суббота'], 35, 'abstract'),
-  n('n-domingo', 'domingo', 'm', 'domingos', ['воскресенье'], 35, 'abstract'),
-
-  // ===== Урок 36: месяцы и день рождения (en mayo = в мае) =====
-  n('n-enero', 'enero', 'm', 'eneros', ['январь'], 36, 'abstract'),
-  n('n-febrero', 'febrero', 'm', 'febreros', ['февраль'], 36, 'abstract'),
-  n('n-marzo', 'marzo', 'm', 'marzos', ['март'], 36, 'abstract'),
-  n('n-abril', 'abril', 'm', 'abriles', ['апрель'], 36, 'abstract'),
-  n('n-mayo', 'mayo', 'm', 'mayos', ['май'], 36, 'abstract'),
-  n('n-junio', 'junio', 'm', 'junios', ['июнь'], 36, 'abstract'),
-  n('n-julio', 'julio', 'm', 'julios', ['июль'], 36, 'abstract'),
-  n('n-agosto', 'agosto', 'm', 'agostos', ['август'], 36, 'abstract'),
-  n('n-septiembre', 'septiembre', 'm', 'septiembres', ['сентябрь'], 36, 'abstract', { esAlt: ['setiembre'] }),
-  n('n-octubre', 'octubre', 'm', 'octubres', ['октябрь'], 36, 'abstract'),
-  n('n-noviembre', 'noviembre', 'm', 'noviembres', ['ноябрь'], 36, 'abstract'),
-  n('n-diciembre', 'diciembre', 'm', 'diciembres', ['декабрь'], 36, 'abstract'),
-  n('n-cumpleanos', 'cumpleaños', 'm', 'cumpleaños', ['день рождения'], 36, 'abstract', {
-    ruHint: 'М.р., хотя по-русски кончается на «-я»: el cumpleaños',
-  }),
-
-  // ===== Урок 37: цены — ¿Cuánto cuesta? =====
-  n('n-peso', 'peso', 'm', 'pesos', ['песо'], 37, 'thing', {
-    ruHint: 'Валюта Мексики, Аргентины, Колумбии, Кубы, Чили; не склоняется: двадцать песо',
-  }),
-  n('n-dolar', 'dólar', 'm', 'dólares', ['доллар'], 37, 'thing'),
-
-  // ===== Урок 38: погода — ¿Qué tiempo hace? =====
-  // Слова погоды ТОЛЬКО в своих шаблонах (WEATHER_NOUN_IDS):
-  // «Tengo sol», «Hay nieve», «Quiero lluvia» — не генерируем
-  n('n-clima', 'clima', 'm', 'climas', ['погода'], 38, 'abstract', {
-    ruHint: 'El clima — погода, климат. В Латинской Америке «Как погода?» — «¿Cómo es el clima?»',
-  }),
-  n('n-calor', 'calor', 'm', 'calores', ['жара'], 38, 'abstract', {
-    ruHint: 'Hace calor — Жарко. Tengo calor — Мне жарко',
-  }),
-  n('n-frio', 'frío', 'm', 'fríos', ['холод'], 38, 'abstract', {
-    ruHint: 'Hace frío — Холодно. Не путай с «frío»-прилагательным: agua fría — холодная вода',
-  }),
-  n('n-sol', 'sol', 'm', 'soles', ['солнце'], 38, 'abstract'),
-  n('n-viento', 'viento', 'm', 'vientos', ['ветер'], 38, 'abstract', {
-    ruHint: 'Hace viento — Ветрено',
-  }),
-  n('n-fresco', 'fresco', 'm', 'frescos', ['прохлада'], 38, 'abstract', {
-    ruHint: 'Hace fresco — Прохладно (не холодно, но и не тепло)',
-  }),
-  n('n-lluvia', 'lluvia', 'f', 'lluvias', ['дождь'], 38, 'abstract'),
-  n('n-nieve', 'nieve', 'f', 'nieves', ['снег'], 38, 'abstract'),
-  n('n-nube', 'nube', 'f', 'nubes', ['облако'], 38, 'abstract'),
-  n('n-grado', 'grado', 'm', 'grados', ['градус'], 38, 'abstract', {
-    ruHint: 'Hace veinte grados — Двадцать (двадцати) градусов',
-  }),
-
-  // ===== Урок 39: в кафе и магазине — Quiero un café, ¿Tiene…? =====
-  // Слова сценария ТОЛЬКО в своих шаблонах (SCENARIO_NOUN_IDS):
-  // «Busco la cuenta», «Hay menú» — не генерируем
-  n('n-cuenta', 'cuenta', 'f', 'cuentas', ['счёт'], 39, 'abstract', {
-    ruHint: 'La cuenta, por favor — Счёт, пожалуйста (в кафе и ресторане)',
-  }),
-  n('n-menu', 'menú', 'm', 'menús', ['меню'], 39, 'abstract', {
-    ruHint: 'El menú — меню. В Латинской Америке «menú» — также комплексный обед',
-  }),
-])
+export type { NounClass }

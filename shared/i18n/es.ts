@@ -1,13 +1,12 @@
 // ============================================================
-// shared/i18n/es.ts — интерфейс на испанском (полное погружение).
-// Ключи идентичны ru.ts — проверяется тестом.
+// shared/i18n/es.ts — единственный словарь интерфейса DAVAI:
+// приложение для испаноговорящих, всё на испанском.
+// Канонический источник ключей (Dict выводится отсюда).
 // ============================================================
 
-import type { Dict } from './ru'
-
-export const ES: Dict = {
-  'app.name': '¡Vamos!',
-  'app.tagline': 'aprendemos español latinoamericano',
+export const ES = {
+  'app.name': '¡Davai!',
+  'app.tagline': 'aprendemos ruso',
   'nav.dashboard': 'Inicio',
   'nav.lessons': 'Lecciones',
   'nav.words': 'Palabras',
@@ -49,7 +48,7 @@ export const ES: Dict = {
   'lessons.unlockHint': 'Lo que esto abre',
 
   'words.title': 'Diccionario',
-  'words.subtitle': '{n} palabras más frecuentes',
+  'words.subtitle': '{n} palabras rusas más útiles',
   'words.search': 'Buscar...',
   'words.filterAll': 'Todas las partes del habla',
   'words.known': 'aprendida',
@@ -64,7 +63,7 @@ export const ES: Dict = {
   'words.shownOf': 'Mostrando {shown} de {total}',
 
   'phrases.title': 'Frases',
-  'phrases.subtitle': 'Motor combinatorio: {known} de {total} frases disponibles',
+  'phrases.subtitle': 'Motor combinatorio: {known} de {total} frases rusas disponibles',
   'phrases.groupAll': 'Todos los grupos',
   'phrases.kindAll': 'Todas las variantes',
   'phrases.onlyKnown': 'Solo con palabras aprendidas',
@@ -80,8 +79,8 @@ export const ES: Dict = {
   'practice.audio': 'Audio',
   'practice.mixed': 'Mixto',
   'practice.active': 'Traducción activa',
-  'practice.activeHint': 'Recuerda la palabra en español y escríbela. Sin tilde no es un error: telefono = teléfono',
-  'practice.typeHere': 'en español…',
+  'practice.activeHint': 'Recuerda la palabra en ruso y escríbela en cirílico. Sin «ё» no es un error: ел = ёл',
+  'practice.typeHere': 'en ruso…',
   'practice.like': 'Me gusta',
   'practice.dislike': 'No mostrar',
   'practice.likeToast': 'En tu colección — esta frase aparecerá más a menudo',
@@ -94,7 +93,7 @@ export const ES: Dict = {
   'practice.micUnavailable': 'El micrófono no está disponible en este navegador',
   'practice.source': 'Fuente de palabras',
   'practice.staged': 'Palabras por pasos',
-  'practice.stagedHint': 'Modo difícil de «Construir frases»: las palabras se abren paso a paso, junto a otras parecidas (cómo entre qué y cuál, llamas entre llamo y llamar)',
+  'practice.stagedHint': 'Modo difícil de «Construir frases»: las palabras se abren paso a paso, junto a otras parecidas (хочу entre хотим и хочет, работу entre работы и работе)',
   'practice.stagedStep': 'Paso {n} de {total}',
   'practice.colorTilesHint': 'Fichas en color: verbo, objeto, pronombre, adverbio y preposición, cada uno de su color',
   'practice.legendVerb': 'verbo',
@@ -110,7 +109,7 @@ export const ES: Dict = {
   'practice.weakMode': 'Refuerzo de palabras débiles ({n})',
   'practice.repeat': 'Repaso',
   'practice.question': '¿Cómo se traduce?',
-  'practice.questionRuEs': '¿Cómo se dice en español?',
+  'practice.questionRuEs': '¿Cómo se dirá en ruso?',
   'practice.listen': 'Escucha y elige la traducción',
   'practice.check': 'Comprobar',
   'practice.next': 'Siguiente',
@@ -140,7 +139,7 @@ export const ES: Dict = {
   'review.allDone': 'Todo listo por hoy — las tarjetas volverán según el horario',
   'review.empty': 'Las tarjetas aparecerán después de las primeras palabras aprendidas — completa una lección',
   'review.progress': 'Tarjeta {n} de {total}',
-  'review.front': '¿Cómo se dice en español?',
+  'review.front': '¿Recuerdas la traducción?',
   'review.flip': 'Toca la tarjeta',
   'review.know': 'Lo sé',
   'review.dontKnow': 'Estudiar más',
@@ -203,9 +202,9 @@ export const ES: Dict = {
   'set.import': 'Importar',
   'set.importConfirm': '¿Sustituir el progreso actual por los datos del archivo «{file}»?',
   'set.importOk': 'Progreso restaurado desde el archivo',
-  'set.importBad': 'El archivo no parece un progreso de ¡Vamos! — se necesita un JSON exportado',
+  'set.importBad': 'El archivo no parece un progreso de ¡Davai! — se necesita un JSON exportado',
   'set.about': 'Sobre la aplicación',
-  'set.aboutText': '¡Vamos! — aplicación para aprender español latinoamericano: 318 palabras frecuentes, motor combinatorio de frases (millones de oraciones en presente, con «mi/este» y estar + gerundio), colección personal de frases, traducción activa y proyecciones «aprendes — sabrás».',
+  'set.aboutText': '¡Davai! — ruso para hispanohablantes: 182 palabras frecuentes del ruso de cada día, motor combinatorio con declinaciones y conjugaciones (decenas de miles de frases), colección personal de frases, traducción activa en cirílico y proyecciones «aprendes — sabrás».',
   'set.dailyGoal': 'Meta diaria',
   'set.dailyGoalHint': 'Las respuestas de la práctica y las tarjetas cuentan para la meta — el anillo de progreso está en la pantalla principal',
   'set.install': 'Instalar como aplicación',
@@ -222,6 +221,6 @@ export const ES: Dict = {
   'common.error': 'Error',
   'common.today': 'hoy',
   'common.of': 'de',
-  'footer.tagline': '¡Vamos! — español latinoamericano · Nuxt 4 + PWA',
+  'footer.tagline': '¡Davai! — ruso para hispanohablantes · Nuxt 4 + PWA',
   'footer.stats': '{words} palabras · {templates} plantillas · {mln} millones de frases',
 }

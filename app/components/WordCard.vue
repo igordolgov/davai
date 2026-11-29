@@ -1,15 +1,15 @@
 <script setup lang="ts">
 // ============================================================
-// WordCard.vue — карточка слова: испанское слово, перевод,
-// грамматические данные, статус и озвучка. Пилюля статуса
-// («выучено»/«в процессе»/«новое») — крайний правый элемент строки;
-// кнопка «Уже знал» видна, пока слово НЕ выучено (слово считается
-// выученным и включается во фразы, как пройденное в уроках).
+// WordCard.vue — карточка слова DAVAI: русское слово (крупно),
+// испанский глосс, грамматические данные, статус и озвучка
+// (русский TTS). Пилюля статуса («aprendida»/«en progreso»/«nueva»)
+// — крайний правый элемент строки; кнопка «Ya lo sabía» видна,
+// пока слово НЕ выучено.
 // ============================================================
 import { computed } from 'vue'
 import type { PartOfSpeech, Word } from '#shared/types'
 import { POS_LABELS } from '#shared/data/words'
-import { useT, useLocale } from '~/composables/useI18n'
+import { useT } from '~/composables/useI18n'
 import { phrasesWord } from '#shared/i18n/plural'
 import SpeakButton from './SpeakButton.vue'
 
@@ -26,7 +26,6 @@ const props = defineProps<{
 const emit = defineEmits<{ 'toggle-star': [] }>()
 
 const t = useT()
-const locale = useLocale()
 const posLabel = computed(() => POS_LABELS[props.word.pos])
 const statusBadge = computed(() => {
   if (props.status === 'known') return 'badge-success'
@@ -39,25 +38,24 @@ const statusText = computed(() => {
   return t('words.new')
 })
 
-/** Часть речи в единственном числе — для мета-строки карточки */
-const POS_SINGULAR: Record<PartOfSpeech, { ru: string; es: string }> = {
-  pronoun: { ru: 'местоимение', es: 'pronombre' },
-  determiner: { ru: 'артикль', es: 'artículo' },
-  verb: { ru: 'глагол', es: 'verbo' },
-  noun: { ru: 'существительное', es: 'sustantivo' },
-  adjective: { ru: 'прилагательное', es: 'adjetivo' },
-  preposition: { ru: 'предлог', es: 'preposición' },
-  adverb: { ru: 'наречие', es: 'adverbio' },
-  question: { ru: 'вопрос', es: 'pregunta' },
-  conjunction: { ru: 'союз', es: 'conjunción' },
-  number: { ru: 'числительное', es: 'número' },
-  construction: { ru: 'конструкция', es: 'construcción' },
+/** Часть речи в единственном числе — для мета-строки карточки (испанский) */
+const POS_SINGULAR: Record<PartOfSpeech, string> = {
+  pronoun: 'pronombre',
+  possessive: 'posesivo',
+  verb: 'verbo',
+  noun: 'sustantivo',
+  adjective: 'adjetivo',
+  preposition: 'preposición',
+  adverb: 'adverbio',
+  question: 'pregunta',
+  conjunction: 'conjunción',
+  number: 'número',
+  phrase: 'frase',
 }
-const posSingular = computed(() => POS_SINGULAR[props.word.pos][locale.value === 'es' ? 'es' : 'ru'])
+const posSingular = computed(() => POS_SINGULAR[props.word.pos])
 
-/** Полная парадигма лица: yo, tú, él/ella/Ud., nosotros, vosotros, ellos/ellas/Uds.
- *  (usted спрягается как él/ella, ustedes — как ellos: подпись показывает это) */
-const persons = ['yo', 'tú', 'él/ella/Ud.', 'nosotros', 'vosotros', 'ellos/ellas/Uds.'] as const
+/** Полная парадигма лица: я, ты, он/она, мы, вы, они */
+const persons = ['я', 'ты', 'он/она', 'мы', 'вы', 'они'] as const
 
 /** Спряжение глагола в настоящем времени */
 const conjugationRows = computed(() => {
@@ -70,23 +68,24 @@ const conjugationRows = computed(() => {
   }))
 })
 
-/** Формы прилагательного / определителя */
+/** Формы прилагательного (им. падеж) */
 const adjForms = computed(() => {
   if (!props.word.adj) return null
   return [
     props.word.adj!.m,
     props.word.adj!.f,
-    props.word.adj!.mp,
-    props.word.adj!.fp,
+    props.word.adj!.n,
+    props.word.adj!.pl,
   ]
 })
 
-/** Род и мн.ч. существительного */
+/** Род и мн.ч. существительного (род русского слова + род исп. глосса) */
 const nounInfo = computed(() => {
   if (props.word.pos !== 'noun') return null
+  const ru = props.word.gender === 'f' ? 'fem.' : props.word.gender === 'n' ? 'neutro' : 'masc.'
   return {
-    gender: props.word.gender === 'f' ? 'ж.р. (la)' : 'м.р. (el)',
-    plural: props.word.nounPlural,
+    gender: ru,
+    plural: props.word.pluralOnly ? '—' : props.word.nounPlural ?? null,
   }
 })
 </script>
@@ -96,42 +95,40 @@ const nounInfo = computed(() => {
   class="hover:shadow-md hover:border-primary/40 transition-all duration-200"
 )
   .card-body.p-3(class="gap-1.5")
-    // Заголовок: слово, озвучка и пилюли статуса — в одной строке
+    // Заголовок: русское слово (с ударением), озвучка и пилюли статуса
     .flex.flex-wrap.items-center(class="gap-x-2 gap-y-1")
-      h3.font-bold.text-xl.leading-tight.text-primary(class="break-words") {{ word.es }}
-      SpeakButton(:text="word.es")
+      h3.font-bold.text-xl.leading-tight.text-primary(class="break-words") {{ word.ruAccent || word.ru }}
+      SpeakButton(:text="word.ruAccent || word.ru")
       .flex.items-center.gap-1(class="ml-auto shrink-0")
-        // «Уже знал»: пометка знания слова прямо из словаря — только пока
-        // слово НЕ выучено (у выученного кнопка не нужна и не показывается).
-        // Повторный клик снимает пометку (случайный клик не лишает контроля)
         button.btn.btn-xs.px-2(
           v-if="status !== 'known'"
           :class="starred ? 'btn-success btn-outline font-medium' : 'btn-ghost text-base-content/45'"
           :aria-pressed="!!starred"
-          :aria-label="t('words.markKnown') + ': ' + word.es"
+          :aria-label="t('words.markKnown') + ': ' + (word.ruAccent || word.ru)"
           @click.stop="emit('toggle-star')"
         )
           | {{ starred ? '✓' : '✨' }} {{ t('words.markKnown') }}
-        // Пилюля степени выученности — крайний правый элемент строки
         span.badge.badge-sm.font-medium(:class="statusBadge") {{ statusText }}
 
-    // Перевод (+ альтернативные испанские варианты, если есть)
+    // Испанский перевод (+ альтернативные, если есть)
     p.font-medium(class="text-base-content/85")
-      | {{ word.ru.join(', ') }}
+      | {{ word.es }}
       span(
         v-if="word.esAlt && word.esAlt.length"
         class="ml-1.5 font-normal text-[0.8125rem] text-base-content/45"
       )
         | = {{ word.esAlt.join(', ') }}
 
-    // Подсказка
-    p(v-if="word.ruHint" class="text-[0.8125rem] leading-snug text-base-content/55") {{ word.ruHint }}
+    // Примечание на испанском
+    p(v-if="word.esHint" class="text-[0.8125rem] leading-snug text-base-content/55") {{ word.esHint }}
 
     // Часть речи + грамматика существительного (род, мн.ч.)
     p(class="text-[0.8125rem] text-base-content/60")
       | {{ posLabel.emoji }} {{ posSingular }}
       template(v-if="nounInfo")
-        | &nbsp;· {{ nounInfo.gender }} · мн.ч.: {{ nounInfo.plural }}
+        | &nbsp;· {{ nounInfo.gender }}
+        template(v-if="nounInfo.plural")
+          | &nbsp;· plural: {{ nounInfo.plural }}
 
     // Прилагательное: формы
     p(v-if="adjForms" class="text-[0.8125rem] text-base-content/60")
@@ -147,5 +144,5 @@ const nounInfo = computed(() => {
 
     // Проекция «выучишь — узнаешь»
     p(v-if="unlock && unlock > 0" class="mt-0.5 text-[0.8125rem] text-secondary")
-      | ⚡ {{ t('words.youLearn', { n: unlock.toLocaleString('ru-RU'), w: phrasesWord(unlock, locale) }) }}
+      | ⚡ {{ t('words.youLearn', { n: unlock.toLocaleString('es-ES'), w: phrasesWord(unlock) }) }}
 </template>

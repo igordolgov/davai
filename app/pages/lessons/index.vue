@@ -26,10 +26,7 @@ p(class="text-base-content/60 mb-2") {{ t('lessons.subtitle') }}
   LessonCard(
     v-for="lesson in lessons"
     :key="lesson.number"
-    :number="lesson.number"
-    :title-ru="lesson.titleRu"
-    :title-es="lesson.titleEs"
-    :hint-ru="lesson.hintRu"
+    :number="lesson.number"      :title="lesson.titleEs"      :hint="lesson.hintEs"
     :known="lesson.known"
     :total="lesson.total"
   )

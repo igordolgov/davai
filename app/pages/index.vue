@@ -20,7 +20,7 @@ import { dailyAnswers, dailyGoal } from '#shared/daily'
 import { srsDueCount } from '#shared/srs'
 import { WORD_COUNT } from '#shared/data/words'
 import { LESSONS } from '#shared/data/lessons'
-import { phrasesWord, pluralRu } from '#shared/i18n/plural'
+import { phrasesWord, pluralEs } from '#shared/i18n/plural'
 import { ACHIEVEMENTS } from '#shared/achievements'
 import StatRing from '~/components/StatRing.vue'
 import GoalRing from '~/components/GoalRing.vue'
@@ -29,7 +29,6 @@ import OpportunityCard from '~/components/OpportunityCard.vue'
 import BadgeCard from '~/components/BadgeCard.vue'
 
 const t = useT()
-const locale = useLocale()
 const {progress, ensureLoaded} = useProgress()
 const {canInstall, isIOS, isStandalone, install} = useInstall()
 onMounted(() => {
@@ -45,13 +44,13 @@ const posProgress = computed(() => progressByPos(progress.value))
 const opps = computed(() => opportunities(progress.value, 3))
 
 // «Ты уже можешь сказать N фраз» — динамически от выученных слов
-const phrasesYou = computed(() => phrases.value.known.toLocaleString('ru-RU'))
-const phrasesYouWord = computed(() => phrasesWord(phrases.value.known, locale.value))
+const phrasesYou = computed(() => phrases.value.known.toLocaleString('es-ES'))
+const phrasesYouWord = computed(() => phrasesWord(phrases.value.known))
 
 // «Повторить сегодня»: слова, начатые, но ещё не выученные —
 // их повторение закрывает хвосты уроков
 const reviewCount = computed(() => inProgressWords(progress.value).length)
-const reviewWord = computed(() => pluralRu(reviewCount.value, ['слово', 'слова', 'слов']))
+const reviewWord = computed(() => pluralEs(reviewCount.value, 'palabra', 'palabras'))
 
 // Карточки «Повторения» к сегодняшнему показу (просроченные + новые
 // карточки выученных слов)
@@ -88,7 +87,7 @@ div(class="lg:gap-2 lg:grid lg:grid-cols-2")
         h1.font-bold.text-primary(class="text-2xl sm:text-3xl") {{ t('dash.greeting') }}
         p.mt-1(class="text-base-content/60")
           | {{ t('dash.stats.wordsTotal', { n: WORD_COUNT }) }} ·
-          | {{ t('dash.stats.phrasesTotal', { n: phrases.total.toLocaleString('ru-RU') }) }}
+          | {{ t('dash.stats.phrasesTotal', { n: phrases.total.toLocaleString('es-ES') }) }}
         // Личный счётчик: сколько фраз ТЫ уже можешь сказать от выученных слов.
         // Скрывается до первой выученной фразы — «0 фраз» не мотивирует
         p(class="mt-0.5 font-semibold text-secondary" v-if="phrases.known > 0")
@@ -130,7 +129,7 @@ section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2
         :key="p.pos"
         :value="p.known"
         :total="p.total"
-        :label="locale === 'es' ? p.label.es : p.label.ru"
+        :label="p.label.es"
         size="size-20 lg:size-16"
       )
 

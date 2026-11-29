@@ -44,8 +44,8 @@ const cards = computed(() =>
 function toggleStar(id: string, starred: boolean) {
   setWordStar(id, starred)
   if (starred) {
-    const win = window as unknown as { __vamosToast?: (text: string, icon?: string) => void }
-    win.__vamosToast?.(t('practice.starToast'), '✨')
+    const win = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
+    win.__davaiToast?.(t('practice.starToast'), '✨')
   }
 }
 </script>
@@ -58,9 +58,9 @@ function toggleStar(id: string, starred: boolean) {
     | 🎯 {{ t('lessons.practice') }}
 
 template(v-if="lesson")
-  h1.text-2xl.font-bold.text-primary № {{ lesson.number }} — {{ lesson.titleRu }}
+  h1.text-2xl.font-bold.text-primary № {{ lesson.number }} — {{ lesson.titleEs }}
   p(class="text-base-content/60 mb-3")
-    | {{ lesson.titleEs }} · {{ lesson.hintRu }} ·
+    | {{ lesson.titleEs }} · {{ lesson.hintEs }} ·
     | {{ t('lessons.knownOf', { known: knownCount, total: words.length }) }}
 
   // Что этот урок откроет

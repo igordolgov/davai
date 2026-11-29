@@ -4,7 +4,7 @@
 // статусы и проекции «выучишь — узнаешь».
 // ============================================================
 import { computed, onMounted, ref, watch } from 'vue'
-import { useT, useLocale } from '~/composables/useI18n'
+import { useT } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
 import { ALL_WORDS, POS_LABELS } from '#shared/data/words'
 import { knownSet, opportunityFor } from '#shared/stats'
@@ -14,7 +14,6 @@ import WordCard from '~/components/WordCard.vue'
 import EmptyState from '~/components/EmptyState.vue'
 
 const t = useT()
-const locale = useLocale()
 const {progress, ensureLoaded, setWordStar} = useProgress()
 onMounted(() => {
   void ensureLoaded()
@@ -33,7 +32,7 @@ watch([search, posFilter], () => {
 
 const posOptions = (Object.keys(POS_LABELS) as PartOfSpeech[]).map((pos) => ({
   pos,
-  label: `${POS_LABELS[pos].emoji} ${POS_LABELS[pos][locale.value === 'es' ? 'es' : 'ru']}`,
+  label: `${POS_LABELS[pos].emoji} ${POS_LABELS[pos].es}`,
 }))
 
 const known = computed(() => knownSet(progress.value))
@@ -43,7 +42,7 @@ const filtered = computed(() =>
     if (posFilter.value !== 'all' && w.pos !== posFilter.value) return false
     if (search.value) {
       const q = search.value.toLowerCase()
-      const haystack = [w.es, w.esAlt?.join(' ') ?? '', w.ru.join(' ')].join(' ').toLowerCase()
+      const haystack = [w.ru, w.ruAccent ?? '', w.es, w.esAlt?.join(' ') ?? ''].join(' ').toLowerCase()
       if (!haystack.includes(q)) return false
     }
     return true
@@ -69,8 +68,8 @@ const cards = computed(() =>
 function toggleStar(id: string, starred: boolean) {
   setWordStar(id, starred)
   if (starred) {
-    const w = window as unknown as { __vamosToast?: (text: string, icon?: string) => void }
-    w.__vamosToast?.(t('practice.starToast'), '✨')
+    const w = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
+    w.__davaiToast?.(t('practice.starToast'), '✨')
   }
 }
 </script>

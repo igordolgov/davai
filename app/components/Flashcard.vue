@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // ============================================================
-// Flashcard.vue — карточка интервального повторения.
-// Лицо — русский перевод: нужно вспомнить слово по-испански,
-// перевернуть карточку (озвучка — в жесте клика, браузеры не
-// блокируют) и честно оценить себя: «Знаю» / «Учить ещё».
+// Flashcard.vue — карточка интервального повторения DAVAI.
+// Лицо — русское слово (изучаемый язык): нужно вспомнить перевод,
+// перевернуть карточку (озвучка русского слова — в жесте клика)
+// и честно оценить себя: «Lo sé» / «Estudiar más».
 // Оценка двигает карточку по уровням Лейтнера (shared/srs.ts),
 // поэтому важна честность — подсказки на лице нет.
 //
@@ -18,7 +18,6 @@ import { computed, ref } from 'vue'
 import type { Word } from '#shared/types'
 import { useT } from '~/composables/useI18n'
 import { speakEs } from '~/composables/useSpeech'
-import { splitRuPrompt } from '#shared/phrases/ru'
 import SpeakButton from './SpeakButton.vue'
 
 const props = defineProps<{
@@ -31,14 +30,14 @@ const emit = defineEmits<{ rate: [ok: boolean] }>()
 const t = useT()
 const flipped = ref(false)
 
-/** Подсказки в скобках русского промпта («Вы (вежл.)») — серым */
-const frontParts = computed(() => splitRuPrompt(props.word.ru[0] ?? ''))
+/** Русское слово с ударением — на лице карточки */
+const front = computed(() => props.word.ruAccent || props.word.ru)
 
 function flip() {
   if (flipped.value) return
   flipped.value = true
-  // Озвучка внутри жеста клика — не блокируется политикой активации
-  void speakEs(props.word.es)
+  // Озвучка русского слова внутри жеста клика — не блокируется
+  void speakEs(props.word.ruAccent || props.word.ru)
 }
 
 // ============================================================
@@ -156,12 +155,7 @@ div
   )
     .card-body.items-center.justify-center(class="gap-1 p-4")
       p(class="text-sm text-base-content/60") {{ t('review.front') }}
-      h2.font-bold.text-base-content(class="text-3xl sm:text-4xl")
-        span(
-          v-for="(p, i) in frontParts"
-          :key="i"
-          :class="p.hint ? 'font-normal text-xl text-base-content/50 sm:text-2xl' : ''"
-        ) {{ p.text }}
+      h2.font-bold.text-base-content(class="text-3xl sm:text-4xl") {{ front }}
       p.mt-2(class="text-xs text-base-content/40") {{ t('review.flip') }}
 
   // Оборот: испанское слово + листание (влево «Знаю», вправо «Учить ещё»)
@@ -191,11 +185,8 @@ div
       @keydown="onKey"
     )
       .card-body.items-center.justify-center(class="gap-1 p-4")
-        .flex.items-center.justify-center.gap-2
-          h2.font-bold.text-primary(class="text-3xl sm:text-4xl") {{ word.es }}
-          SpeakButton(:text="word.es")
-        p.font-medium(class="text-base-content/80") {{ word.ru.join(', ') }}
-        p(v-if="word.ruHint" class="text-sm text-base-content/55") {{ word.ruHint }}
+        h2.font-bold.text-primary(class="text-3xl sm:text-4xl") {{ word.es }}
+        p(v-if="word.esHint" class="text-sm text-base-content/55") {{ word.esHint }}
 
   // Самооценка — только после переворота; порядок кнопок = направлению
   // свайпа: слева «Знаю», справа «Учить ещё» (крупные — главные кнопки экрана)

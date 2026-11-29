@@ -6,7 +6,7 @@
 // ============================================================
 import { POS_LABELS } from '#shared/data/words'
 import type { Word } from '#shared/types'
-import { useT, useLocale } from '~/composables/useI18n'
+import { useT } from '~/composables/useI18n'
 import { phrasesWord } from '#shared/i18n/plural'
 
 const props = defineProps<{
@@ -16,7 +16,6 @@ const props = defineProps<{
 }>()
 
 const t = useT()
-const locale = useLocale()
 </script>
 
 <template lang="pug">
@@ -25,15 +24,15 @@ NuxtLink.block(:to="'/lessons/' + word.lesson")
     .card-body.p-3.gap-1
       .flex.items-center.gap-2
         span.text-xl {{ POS_LABELS[word.pos].emoji }}
-        span.font-bold.text-primary.text-lg {{ word.es }}
-        span.text-sm(class="text-base-content/60") — {{ word.ru[0] }}
+        span.font-bold.text-primary.text-lg {{ word.ruAccent || word.ru }}
+        span.text-sm(class="text-base-content/60") — {{ word.es }}
         // Куда ведёт клик: урок с этим словом
         span.badge.badge-secondary.badge-outline.badge-sm(class="ml-auto shrink-0")
           | {{ t('opps.lesson', { n: word.lesson }) }}
       p.text-sm
-        | {{ t('opps.learn', { es: word.es }) }}
+        | {{ t('opps.learn', { es: word.ruAccent || word.ru }) }}
         span.text-success.font-bold
-          |  — {{ t('opps.newPhrases', { n: newPhrases.toLocaleString('ru-RU'), w: phrasesWord(newPhrases, locale) }) }}
+          |  — {{ t('opps.newPhrases', { n: newPhrases.toLocaleString('es-ES'), w: phrasesWord(newPhrases) }) }}
       p.text-xs(class="text-base-content/50")
-        | {{ t('opps.willKnow', { n: totalAfter.toLocaleString('ru-RU') }) }}
+        | {{ t('opps.willKnow', { n: totalAfter.toLocaleString('es-ES') }) }}
 </template>

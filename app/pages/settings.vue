@@ -6,16 +6,13 @@
 // профиля (панель AuthPanel удалена по просьбе пользователя)
 // ============================================================
 import { onMounted, ref } from 'vue'
-import { useT, setLocale, useLocale } from '~/composables/useI18n'
+import { useT } from '~/composables/useI18n'
 import { setTheme, useTheme, readTheme } from '~/composables/useTheme'
 import { applyFontSize, setProgressSetting, useProgress } from '~/composables/useProgress'
-import { pluralRu } from '#shared/i18n/plural'
 import { useInstall } from '~/composables/useInstall'
-import type { Locale } from '#shared/i18n'
 import type { Theme } from '~/composables/useTheme'
 
 const t = useT()
-const locale = useLocale()
 const theme = useTheme()
 const {progress, resetProgress, ensureLoaded, exportProgressJson, exportFileName, importProgressJson} = useProgress()
 const {canInstall, isIOS, isStandalone, install} = useInstall()
@@ -35,10 +32,10 @@ const importName = ref('')
 let pendingRaw: string | null = null
 
 function toast(text: string, icon = '💾'): void {
-  ;(window as unknown as { __vamosToast?: (text: string, icon?: string) => void }).__vamosToast?.(text, icon)
+  ;(window as unknown as { __davaiToast?: (text: string, icon?: string) => void }).__davaiToast?.(text, icon)
 }
 
-/** Экспорт: скачать прогресс файлом vamos-progress-YYYY-MM-DD.json */
+/** Экспорт: скачать прогресс файлом davai-progress-YYYY-MM-DD.json */
 function onExport() {
   const blob = new Blob([exportProgressJson()], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -109,12 +106,6 @@ onMounted(() => {
   dailyGoal.value = progress.value.settings.dailyGoal ?? 20
 })
 
-function onLocale(e: Event) {
-  const value = (e.target as HTMLSelectElement).value as Locale
-  setLocale(value)
-  setProgressSetting('locale', value)
-}
-
 function onTheme(e: Event) {
   const value = (e.target as HTMLSelectElement).value as Theme
   setTheme(value)
@@ -134,9 +125,7 @@ const GOAL_OPTIONS = [10, 20, 30, 50, 100]
 
 /** Подпись опции с плюрализацией: «20 ответов» / ES «20 respuestas» */
 function goalOption(n: number): string {
-  return locale.value === 'es'
-    ? `${n} respuestas`
-    : `${n} ${pluralRu(n, ['ответ', 'ответа', 'ответов'])}`
+  return `${n} respuestas`
 }
 
 function onDailyGoal(e: Event) {
@@ -158,12 +147,6 @@ h1.text-2xl.font-bold.text-primary.mb-2 {{ t('set.title') }}
 .card.bg-base-100.shadow-sm.border.border-base-300.mb-2
   .card-body(class="p-3 sm:p-4 gap-2 sm:gap-3")
     .grid.grid-cols-1(class="sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3")
-      label.form-control
-        .label
-          span.label-text {{ t('set.interface') }}
-        select.select.select-bordered.select-sm(v-model="locale" @change="onLocale")
-          option(value="ru") Русский (RU)
-          option(value="es") Español (ES)
       label.form-control
         .label
           span.label-text {{ t('set.theme') }}

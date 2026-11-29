@@ -10,7 +10,7 @@ export default defineEventHandler((event) => {
   const token = bearerOf(getHeader(event, 'authorization'))
   const profileId = token ? resolveToken(getDb(useRuntimeConfig(event).dbPath).db, token) : null
   if (!profileId) {
-    throw createError({ statusCode: 401, statusMessage: 'Требуется вход' })
+    throw createError({ statusCode: 401, statusMessage: 'Se requiere sesión' })
   }
   const progress = getProgress(getDb(useRuntimeConfig(event).dbPath).db, profileId)
   return { ok: true, progress }

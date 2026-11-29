@@ -4,7 +4,6 @@
 // ============================================================
 import { useT } from '~/composables/useI18n'
 import ThemeSwitch from './ThemeSwitch.vue'
-import LocaleSwitch from './LocaleSwitch.vue'
 
 const t = useT()
 </script>
@@ -42,7 +41,6 @@ header.navbar.shadow-sm.sticky.top-0.z-40(class="px-2 min-h-12! sm:px-4 sm:min-h
   // Переключатели (правая часть)
   .navbar-end(class="gap-0.5")
     ThemeSwitch
-    LocaleSwitch
 
   // Нижняя навигация (мобильная) — рисуется отдельно в layout
 </template>

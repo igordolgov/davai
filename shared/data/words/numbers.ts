@@ -1,26 +1,30 @@
 // ============================================================
-// shared/data/words/numbers.ts — числительные 1–10.
-//
-// «Оди́н/одна́/одно́» и «два/две» согласуются с существительным
-// в роде; 3–10 — неизменяемые. С существительным числительное
-// требует особого падежа (шаблон «число + существительное»):
-//   1  → именительный ед.ч.  (оди́н во́прос)
-//   2–4 → родительный ед.ч.  (два сы́ра, две во́ды)
-//   5+ → родительный мн.ч.   (пять сыро́в)
+// shared/data/words/numbers.ts — числительные 1–10 + возраст.
+// Согласование: один/одна/одно, два/две (ruNumberForm);
+// с существительным: 1 → им.ед., 2–4 → род.ед., 5+ → род.мн.
 // ============================================================
 
 import type { Word } from '../../types'
-import { num } from './helpers'
+import { num, acc } from './helpers'
 
 export const NUMBERS: Word[] = [
-  num('num-odin', { m: 'оди́н', f: 'одна́', n: 'одно́', es: 'uno' }, ['uno', 'una'], 5),
-  num('num-dva', { m: 'два', f: 'две', es: 'dos' }, ['dos'], 5),
-  num('num-tri', { m: 'три', es: 'tres' }, ['tres'], 5),
-  num('num-chetyre', { m: 'четы́ре', es: 'cuatro' }, ['cuatro'], 5),
-  num('num-pyat', { m: 'пять', es: 'cinco' }, ['cinco'], 5),
-  num('num-shest', { m: 'шесть', es: 'seis' }, ['seis'], 5),
-  num('num-sem', { m: 'семь', es: 'siete' }, ['siete'], 5),
-  num('num-vosem', { m: 'во́семь', es: 'ocho' }, ['ocho'], 5),
-  num('num-devyat', { m: 'де́вять', es: 'nueve' }, ['nueve'], 5),
-  num('num-desyat', { m: 'де́сять', es: 'diez' }, ['diez'], 5),
+  acc(num('num-odin', 'один', 'uno', 6, { numValue: 1,
+    esHint: 'согласуется: один стол, одна школа, одно море',
+    ruAccent: 'оди́н',
+  }), 'оди́н'),
+  acc(num('num-dva', 'два', 'dos', 6, { numValue: 2,
+    esHint: 'два стола (m), две школы (f)',
+    ruAccent: 'два',
+  }), 'два'),
+  acc(num('num-tri', 'три', 'tres', 6, { numValue: 3, ruAccent: 'три' }), 'три'),
+  acc(num('num-chetyre', 'четыре', 'cuatro', 6, { numValue: 4, ruAccent: 'четы́ре' }), 'четы́ре'),
+  acc(num('num-pyat', 'пять', 'cinco', 6, { numValue: 5,
+    esHint: 'после 5 — родительный мн.ч.: пять столов',
+    ruAccent: 'пять',
+  }), 'пять'),
+  acc(num('num-shest', 'шесть', 'seis', 6, { numValue: 6, ruAccent: 'шесть' }), 'шесть'),
+  acc(num('num-sem', 'семь', 'siete', 6, { numValue: 7, ruAccent: 'семь' }), 'семь'),
+  acc(num('num-vosem', 'восемь', 'ocho', 6, { numValue: 8, ruAccent: 'во́семь' }), 'во́семь'),
+  acc(num('num-devyat', 'девять', 'nueve', 6, { numValue: 9, ruAccent: 'де́вять' }), 'де́вять'),
+  acc(num('num-desyat', 'десять', 'diez', 6, { numValue: 10, ruAccent: 'де́сять' }), 'де́сять'),
 ]

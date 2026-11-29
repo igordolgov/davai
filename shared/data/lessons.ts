@@ -1,11 +1,9 @@
 // ============================================================
 // shared/data/lessons.ts — уроки приложения.
 //
-// Порядок уроков задаётся curriculum.ts (частотность и разговорная
-// полезность, а не части речи): местоимения и ser/estar, вопросительные
-// слова уже на 3-м уроке — сразу можно спрашивать «¿Qué es?»,
-// «¿Dónde está?» — затем глаголы, семья, числа, время и тематические
-// блоки. Здесь — только заголовки и описания для интерфейса.
+// Курс русского для испаноговоорящих: заголовки и описания —
+// на испанском (интерфейс DAVAI — испанский). Порядок задаёт
+// curriculum.ts.
 // ============================================================
 
 import type { Word } from '../types'
@@ -14,57 +12,30 @@ import type { Word } from '../types'
 export interface Lesson {
   /** Номер урока (совпадает с полем Word.lesson) */
   number: number
-  /** Заголовок на русском */
-  titleRu: string
-  /** Заголовок на испанском */
+  /** Заголовок на испанском (интерфейс) */
   titleEs: string
-  /** Короткое описание (для карточки урока) */
-  hintRu: string
+  /** Короткое описание на испанском (для карточки урока) */
+  hintEs: string
   /** С какого урока фразы с этими словами «расцветают» */
   unlocksFrom?: string
 }
 
 /** Все уроки приложения (порядок изучения — см. curriculum.ts) */
 export const LESSONS: Lesson[] = [
-  { number: 1, titleRu: 'Местоимения и ser/estar', titleEs: 'Pronombres y ser/estar', hintRu: 'yo, tú, soy, estoy — кто и как быть', unlocksFrom: 'Урок 3: «¿Qué es?» — ваш первый вопрос' },
-  { number: 2, titleRu: 'Артикли и количество', titleEs: 'Los artículos', hintRu: 'el, la, un, una, mucho, poco' },
-  { number: 3, titleRu: 'Первые вопросы', titleEs: 'Las primeras preguntas', hintRu: 'qué, quién, dónde, cómo, cuándo + muy bien', unlocksFrom: 'Урок 4: «¿Dónde trabajas?»' },
-  { number: 4, titleRu: 'Базовые глаголы', titleEs: 'Verbos básicos', hintRu: 'hablar, comer, vivir, trabajar...', unlocksFrom: 'Урок 12: «Tengo dos hermanos»' },
-  { number: 5, titleRu: 'Слова-связки', titleEs: 'Conectores', hintRu: 'y, o, pero, porque, si...' },
-  { number: 6, titleRu: 'Ключевые глаголы', titleEs: 'Verbos clave', hintRu: 'tener, hacer, ir, poder, querer...' },
-  { number: 7, titleRu: 'Нравится и конструкции', titleEs: 'Gustar y construcciones', hintRu: 'me gusta, hay, voy a, tengo que...', unlocksFrom: 'Урок 16: «Me gusta la música»' },
-  { number: 8, titleRu: 'Семья', titleEs: 'La familia', hintRu: 'padre, madre, hermano, amigo...' },
-  { number: 9, titleRu: 'Притяжательные и указательные', titleEs: 'Posesivos', hintRu: 'mi, tu, su, este, ese...', unlocksFrom: 'Урок 8: «Mi hermano habla español»' },
-  { number: 10, titleRu: 'Люди и профессии', titleEs: 'Las personas', hintRu: 'hombre, mujer, maestro, médico...', unlocksFrom: 'Урок 10: «Yo soy maestro»' },
-  { number: 11, titleRu: 'Время', titleEs: 'El tiempo', hintRu: 'día, año, semana, hora...', unlocksFrom: 'Урок 26: «Hace dos años»' },
-  { number: 12, titleRu: 'Числа и «сколько»', titleEs: 'Números y cuánto', hintRu: 'cero — diez, cuánto, cuál (11–100 — урок 34)', unlocksFrom: 'Урок 12: «¿Cuántos años tienes?»' },
-  { number: 13, titleRu: 'Дом', titleEs: 'La casa', hintRu: 'casa, cocina, mesa, puerta...', unlocksFrom: 'Урок 13: «Estoy en la cocina»' },
-  { number: 14, titleRu: 'Места в городе', titleEs: 'Los lugares', hintRu: 'escuela, tienda, parque...', unlocksFrom: 'Урок 14: «Voy a la escuela»' },
-  { number: 15, titleRu: 'Вещи I', titleEs: 'Las cosas I', hintRu: 'libro, teléfono, dinero...' },
-  { number: 16, titleRu: 'Вещи II', titleEs: 'Las cosas II', hintRu: 'película, música, carro...', unlocksFrom: 'Урок 16: «Me gusta la música»' },
-  { number: 17, titleRu: 'Прилагательные I', titleEs: 'Los adjetivos I', hintRu: 'bueno, grande, nuevo, alto...', unlocksFrom: 'Урок 17: «Eres alto» (местоимение можно не говорить)' },
-  { number: 18, titleRu: 'Состояния', titleEs: 'Estados', hintRu: 'cansado, contento, feliz... (с estar)' },
-  { number: 19, titleRu: 'Прилагательные II', titleEs: 'Los adjetivos II', hintRu: 'fácil, caro, limpio...' },
-  { number: 20, titleRu: 'Цвета и вкусы', titleEs: 'Colores y sabores', hintRu: 'rojo, verde, dulce...' },
-  { number: 21, titleRu: 'Еда и напитки I', titleEs: 'La comida I', hintRu: 'agua, pan, carne, café...', unlocksFrom: 'Урок 22: «Hay una cerveza»' },
-  { number: 22, titleRu: 'Еда и напитки II', titleEs: 'La comida II', hintRu: 'manzana, vino, sal...' },
-  { number: 23, titleRu: 'Предлоги', titleEs: 'Las preposiciones', hintRu: 'a, de, en, con, para...', unlocksFrom: 'Урок 23: «¿De dónde eres?»' },
-  { number: 24, titleRu: 'Предлоги-фразы', titleEs: 'Preposiciones compuestas', hintRu: 'antes de, cerca de...' },
-  { number: 25, titleRu: 'Наречия места и времени', titleEs: 'Adverbios I', hintRu: 'aquí, ahora, siempre, nunca...' },
-  { number: 26, titleRu: 'Наречия II', titleEs: 'Adverbios II', hintRu: 'ya, todavía, casi, más...' },
-  { number: 27, titleRu: 'Глаголы II', titleEs: 'Verbos II', hintRu: 'beber, abrir, buscar, esperar...' },
-  { number: 28, titleRu: 'Глаголы III', titleEs: 'Verbos III', hintRu: 'usar, pensar, salir, llamar...' },
-  { number: 29, titleRu: 'Неправильные глаголы', titleEs: 'Verbos irregulares', hintRu: 'decir, venir, poner, dormir...' },
-  { number: 30, titleRu: 'Дополнения: lo, la, todo', titleEs: 'Los complementos', hintRu: 'lo veo, algo, nada, todo...' },
-  { number: 31, titleRu: 'Абстрактные понятия', titleEs: 'Ideas', hintRu: 'vida, mundo, pregunta, verdad...' },
-  { number: 32, titleRu: 'Конструкции и языки', titleEs: 'Construcciones e idiomas', hintRu: 'acabar de, hace... + español, ruso...', unlocksFrom: 'Урок 32: «¿Hablas español?»' },
-  { number: 33, titleRu: 'Спасательные фразы', titleEs: 'Frases de rescate', hintRu: 'dame, dime, mira, oye, espera — попроси и останови' },
-  { number: 34, titleRu: 'Числа 11–100', titleEs: 'Números 11–100', hintRu: 'once, veinte, veintidós, treinta, cien — до сотни', unlocksFrom: 'Урок 37: «Cuesta veinte pesos»' },
-  { number: 35, titleRu: 'Дни недели', titleEs: 'Días de la semana', hintRu: 'lunes, martes… — el lunes = в понедельник, los lunes = по понедельникам', unlocksFrom: 'Урок 35: «El lunes trabajo»' },
-  { number: 36, titleRu: 'Месяцы', titleEs: 'Los meses', hintRu: 'enero… diciembre + cumpleaños — en mayo = в мае', unlocksFrom: 'Урок 36: «Mi cumpleaños es en mayo»' },
-  { number: 37, titleRu: 'Цены и часы', titleEs: 'Precios y horas', hintRu: '¿Cuánto cuesta? ¿Qué hora es? — pesos, dólares', unlocksFrom: 'Урок 37: «¿Cuánto cuesta?» — первый разговор о цене' },
-  { number: 38, titleRu: 'Погода', titleEs: 'El clima', hintRu: '¿Qué tiempo hace? — hace frío/calor, llueve, está nublado', unlocksFrom: 'Урок 38: «¿Qué tiempo hace?» — первый разговор о погоде' },
-  { number: 39, titleRu: 'В кафе и магазине', titleEs: 'En el café y en la tienda', hintRu: 'Quiero un café — Я хочу кофе; ¿Tiene agua? — У вас есть вода?; La cuenta, por favor — Счёт, пожалуйста', unlocksFrom: 'Урок 39: «Quiero un café» — первый заказ в кафе' },
+  { number: 1, titleEs: 'Saludos y cortesía', hintEs: 'приве́т, спаси́бо, да, нет — saluda y da las gracias' },
+  { number: 2, titleEs: 'Yo y tú: pronombres y preguntas', hintEs: 'я, ты, кто, где — pregúnta «¿Quién es?» desde ya', unlocksFrom: 'Lección 4: «Кто это?» — tu primera pregunta con personas' },
+  { number: 3, titleEs: 'La familia y «mi»', hintEs: 'мама, брат, мой, моя + «у меня есть» = tengo', unlocksFrom: 'Lección 3: «У меня есть брат» — tu primera frase con genitivo' },
+  { number: 4, titleEs: 'Gente y profesiones', hintEs: 'я студент, она врач — sin verbo «ser»: «Я студент»', unlocksFrom: 'Lección 4: «Я студент» — sin «ser», ¡como en ruso real!' },
+  { number: 5, titleEs: 'Comida y bebidas', hintEs: 'хлеб, вода, кофе + «Я хочу кофе»', unlocksFrom: 'Lección 5: «Я хочу кофе» — tu primer pedido' },
+  { number: 6, titleEs: 'Números 1–10', hintEs: 'оди́н, два, три + «Мне пять лет»', unlocksFrom: 'Lección 6: «Мне пять лет» — decir la edad en ruso' },
+  { number: 7, titleEs: 'Lugares y preposiciones', hintEs: 'магазин, парк + «Я иду в магазин»', unlocksFrom: 'Lección 7: «Я иду в магазин» — acusativo de dirección' },
+  { number: 8, titleEs: 'Verbos I: presente', hintEs: 'работать, жить, читать — 6 formas personales', unlocksFrom: 'Lección 8: «Я работаю» — la primera conjugación completa' },
+  { number: 9, titleEs: 'Adjetivos: género', hintEs: 'большой, хорошая — el adjetivo concuerda en género', unlocksFrom: 'Lección 9: «Дом большой» — el adjetivo sigue al sustantivo' },
+  { number: 10, titleEs: 'El tiempo', hintEs: 'сегодня, завтра, час, день — habla del tiempo', unlocksFrom: 'Lección 10: «Сейчас день» — mañana y tarde en ruso' },
+  { number: 11, titleEs: 'Querer y poder', hintEs: 'хотеть, мочь + «Мне нужно читать»', unlocksFrom: 'Lección 11: «Я хочу читать» — infinitivos con modales' },
+  { number: 12, titleEs: 'El clima', hintEs: 'сегодня холодно, дождь — «¿Qué tiempo hace?»', unlocksFrom: 'Lección 12: «Сегодня холодно» — el clima sin sujeto' },
+  { number: 13, titleEs: 'Cosas, dinero y aficiones', hintEs: 'книга, деньги, «Мне нравится музыка»', unlocksFrom: 'Lección 13: «Мне нравится музыка» — gustar con nominativo' },
+  { number: 14, titleEs: 'En el café y en la tienda', hintEs: 'меню, счёт, «Дайте, пожалуйста, кофе»', unlocksFrom: 'Lección 14: «Дайте, пожалуйста, кофе» — ordena como en La Habana' },
 ]
 
 /** Метаданные урока по номеру */

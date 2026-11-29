@@ -8,7 +8,6 @@
 // ============================================================
 import { computed, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
-import { splitRuPrompt } from '#shared/phrases/ru'
 import type { WordTip } from '#shared/data/word-tips'
 import SpeakButton from './SpeakButton.vue'
 
@@ -64,12 +63,12 @@ function btnClass(index: number): string {
 /** Артикль-подсказка в скобках перед существительными («(la) mesa»)
  *  — серым, как подсказки-скобки в русских промптах */
 function optionParts(option: string) {
-  return splitRuPrompt(option)
+  return [{ text: option, hint: false }]
 }
 
 /** Вопрос RU→ES тоже содержит служебные скобки: «вы (вежл.)»,
  *  «его (вин. п)» — скобочная часть серым, как в остальных местах */
-const questionParts = computed(() => splitRuPrompt(props.questionRu ?? ''))
+const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: false }])
 </script>
 
 <template lang="pug">

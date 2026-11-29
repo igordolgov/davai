@@ -1,9 +1,9 @@
 {
-  "name": "vamos-spanish",
+  "name": "davai-ruso",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "¡Vamos! — PWA-приложение для изучения латиноамериканского испанского языка (Nuxt 4 + DaisyUI 5 + Pug + TypeScript)",
+  "description": "¡Davai! — PWA для изучения русского языка испаноговорящими (Nuxt 4 + DaisyUI 5 + Pug + TypeScript)",
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "dev": "nuxt dev",

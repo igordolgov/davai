@@ -18,9 +18,7 @@ export function pluralEs(n: number, one: string, many: string): string {
   return Math.abs(Math.trunc(n)) === 1 ? one : many
 }
 
-/** Слово «фраза» в форме, подходящей к числу */
-export function phrasesWord(n: number, locale: 'ru' | 'es'): string {
-  return locale === 'es'
-    ? pluralEs(n, 'frase', 'frases')
-    : pluralRu(n, ['фраза', 'фразы', 'фраз'])
+/** Слово «frase» в форме, подходящей к числу */
+export function phrasesWord(n: number): string {
+  return pluralEs(n, 'frase', 'frases')
 }

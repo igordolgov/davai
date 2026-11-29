@@ -246,7 +246,7 @@ export function unlockKeys(progress: Progress, limit = 4): UnlockKey[] {
 
 export interface PosProgress {
   pos: PartOfSpeech
-  label: { ru: string; es: string; emoji: string }
+  label: { es: string; emoji: string }
   known: number
   total: number
 }
@@ -269,9 +269,8 @@ export function progressByPos(progress: Progress): PosProgress[] {
 
 export interface LessonProgress {
   number: number
-  titleRu: string
   titleEs: string
-  hintRu: string
+  hintEs: string
   known: number
   total: number
   /** Доля выученных слов, 0..1 */
@@ -286,9 +285,8 @@ export function progressByLessons(progress: Progress): LessonProgress[] {
     const k = words.filter((w) => known.has(w.id)).length
     return {
       number: lesson.number,
-      titleRu: lesson.titleRu,
       titleEs: lesson.titleEs,
-      hintRu: lesson.hintRu,
+      hintEs: lesson.hintEs,
       known: k,
       total: words.length,
       ratio: words.length ? k / words.length : 0,

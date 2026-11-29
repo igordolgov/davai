@@ -1,8 +1,8 @@
 /* ============================================================
-   main.css — глобальные стили приложения «¡Vamos!»
+   main.css — глобальные стили приложения «¡Davai!»
    Tailwind CSS 4 + DaisyUI 5, две кастомные темы:
-   • vamos-light — тёплая кремовая база (по умолчанию)
-   • vamos-dark  — тёмный графит с холодным подтоном:
+   • davai-light — тёплая кремовая база (по умолчанию)
+   • davai-dark  — тёмный графит с холодным подтоном:
      терракота на графите смотрится контрастнее, карточки
      чуть светлее фона (эффект приподнятости).
    ============================================================ */
@@ -20,7 +20,7 @@
    default: true → применяется к :root без data-theme.
    ============================================================ */
 @plugin "daisyui/theme" {
-  name: "vamos-light";
+  name: "davai-light";
   default: true;
   color-scheme: light;
 
@@ -65,7 +65,7 @@
    тёмная включается только вручную.
    ============================================================ */
 @plugin "daisyui/theme" {
-  name: "vamos-dark";
+  name: "davai-dark";
   color-scheme: dark;
 
   --color-base-100: oklch(23% 0.014 255);
@@ -334,7 +334,7 @@ body {
 
 /* Тёмная тема: стекло тоньше и темнее, цветная подложка ярче
    (тёмный фон «съедает» цвет), блики слабее */
-[data-theme='vamos-dark'] .glass-card {
+[data-theme='davai-dark'] .glass-card {
   background:
     linear-gradient(
       rgba(255, 255, 255, 0.08) 100%
@@ -349,7 +349,7 @@ body {
     inset 0 -10px 18px rgba(255, 255, 255, 0.05);
 }
 
-[data-theme='vamos-dark'] .glass-card::before {
+[data-theme='davai-dark'] .glass-card::before {
   background:
     linear-gradient(
       115deg,
@@ -365,7 +365,7 @@ body {
     );
 }
 
-[data-theme='vamos-dark'] .glass-card::after {
+[data-theme='davai-dark'] .glass-card::after {
   background: linear-gradient(
     90deg,
     transparent,
@@ -375,7 +375,7 @@ body {
 }
 
 @media (hover: hover) {
-  [data-theme='vamos-dark'] .glass-card:hover {
+  [data-theme='davai-dark'] .glass-card:hover {
     border-color: rgba(255, 255, 255, 0.3);
     box-shadow:
       0 16px 36px rgba(0, 0, 0, 0.5),
@@ -438,37 +438,37 @@ body {
   border-color: rgba(5, 150, 105, 0.42);
 }
 
-[data-theme='vamos-dark'] .word-tile--verb {
+[data-theme='davai-dark'] .word-tile--verb {
   background: rgba(248, 113, 113, 0.16);
   color: #fca5a5;
   border-color: rgba(248, 113, 113, 0.5);
 }
 
-[data-theme='vamos-dark'] .word-tile--noun {
+[data-theme='davai-dark'] .word-tile--noun {
   background: rgba(96, 165, 250, 0.16);
   color: #93c5fd;
   border-color: rgba(96, 165, 250, 0.5);
 }
 
-[data-theme='vamos-dark'] .word-tile--prep {
+[data-theme='davai-dark'] .word-tile--prep {
   background: rgba(156, 163, 175, 0.14);
   color: #d1d5db;
   border-color: rgba(156, 163, 175, 0.5);
 }
 
-[data-theme='vamos-dark'] .word-tile--plain {
+[data-theme='davai-dark'] .word-tile--plain {
   background: rgba(156, 163, 175, 0.14);
   color: #d1d5db;
   border-color: rgba(156, 163, 175, 0.5);
 }
 
-[data-theme='vamos-dark'] .word-tile--pronoun {
+[data-theme='davai-dark'] .word-tile--pronoun {
   background: rgba(251, 191, 36, 0.16);
   color: #fcd34d;
   border-color: rgba(251, 191, 36, 0.5);
 }
 
-[data-theme='vamos-dark'] .word-tile--adverb {
+[data-theme='davai-dark'] .word-tile--adverb {
   background: rgba(52, 211, 153, 0.14);
   color: #6ee7b7;
   border-color: rgba(52, 211, 153, 0.5);

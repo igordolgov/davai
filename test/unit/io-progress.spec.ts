@@ -13,8 +13,8 @@ import {
 import { emptyProgress } from '../../shared/types'
 
 describe('Импорт/экспорт прогресса', () => {
-  it('имя файла экспорта — vamos-progress-YYYY-MM-DD.json', () => {
-    expect(exportFileName()).toMatch(/^vamos-progress-\d{4}-\d{2}-\d{2}\.json$/)
+  it('имя файла экспорта — davai-progress-YYYY-MM-DD.json', () => {
+    expect(exportFileName()).toMatch(/^davai-progress-\d{4}-\d{2}-\d{2}\.json$/)
   })
 
   it('битый JSON — ошибка parse', () => {

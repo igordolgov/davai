@@ -28,7 +28,6 @@ import { computed, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
 import { targetedHint } from '#shared/phrases/diff-hint'
-import { splitRuPrompt } from '#shared/phrases/ru'
 import type { PartOfSpeech } from '#shared/types'
 
 // withDefaults: Vue приводит отсутствующий boolean-проп к false —
@@ -312,7 +311,7 @@ const focusHint = computed<string | null>(() => {
 // шрифтом: это служебные метки артикля, а не слова для сборки.
 // В обеих темах приглушённый цвет различим, но не спорит с заданием.
 // ============================================================
-const hintParts = computed(() => splitRuPrompt(props.hint ?? ''))
+const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
 </script>
 
 <template lang="pug">

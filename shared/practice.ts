@@ -1,19 +1,22 @@
 // ============================================================
-// shared/practice.ts — генератор упражнений.
+// shared/practice.ts — генератор упражнений DAVAI.
 //
-// Три типа упражнений (по выбору пользователя):
-// — «choice»  — тест с 4 вариантами ответа (ES→RU и RU→ES);
-// — «build»   — собрать испанскую фразу из плиток-слов;
-// — «audio»   — прослушать испанское слово/фразу и выбрать перевод.
+// Учим РУССКИЙ для испаноговорящих: вопрос обычно показывается
+// по-русски (или озвучивается), ответ — на испанском (родной язык)
+// либо вводится кириллицей («Активный перевод»).
 //
-// Пул слов ОБЩЕЙ практики — уже встречавшийся материал (уроки,
-// предыдущие сессии): незнакомые слова из будущих уроков в общую
-// практику не попадают. Слово засчитывается «выученным» после
-// 2 верных ответов.
+// Четыре типа упражнений:
+// — «choice»  — тест с 4 вариантами (RU→ES и ES→RU);
+// — «build»   — собрать русскую фразу из плиток-слов;
+// — «audio»   — прослушать русское слово и выбрать перевод;
+// — «active»  — увидеть испанский глосс и ввести слово по-русски.
+//
+// Пул слов общей практики — уже встречавшийся материал.
+// Слово засчитывается «выученным» после 2 верных ответов.
 // ============================================================
 
 import type { Progress, Word } from './types'
-import { isWordKnown, KNOWN_THRESHOLD } from './types'
+import { isWordKnown, KNOWN_THRESHOLD, RU_CASES } from './types'
 import { ALL_WORDS, getWord } from './data/words'
 import { LESSONS } from './data/lessons'
 import { allTemplates } from './phrases/templates'
@@ -23,70 +26,68 @@ import { phraseKey } from './phrases/schema'
 import type { Fill } from './phrases/schema'
 import { WORD_TIPS, PHRASE_TIPS } from './data/word-tips'
 import type { WordTip } from './data/word-tips'
-import type { PartOfSpeech } from './types'
+import type { GramNumber, PartOfSpeech, RuCase } from './types'
+import { ruNounForm, stripAccent } from './phrases/ru-morph'
 
 // ============================================================
-// Авто-подсказка: объяснение для слов и шаблонов без ручной
-// записи в word-tips. Не так богато, как ручные подсказки, но
-// при ЛЮБОМ неверном ответе пользователь видит пояснение.
+// Авто-подсказка (на испанском — интерфейс и пояснения испанские)
 // ============================================================
 
-/** Названия частей речи по-русски — для авто-подсказки */
-const POS_RU: Record<PartOfSpeech, string> = {
-  pronoun: 'местоимение',
-  determiner: 'артикль/определитель',
-  verb: 'глагол',
-  noun: 'существительное',
-  adjective: 'прилагательное',
-  preposition: 'предлог',
-  adverb: 'наречие',
-  question: 'вопросительное слово',
-  conjunction: 'союз',
-  number: 'числительное',
-  construction: 'конструкция',
+/** Названия частей речи на испанском — для авто-подсказки */
+const POS_ES: Record<PartOfSpeech, string> = {
+  pronoun: 'pronombre',
+  possessive: 'posesivo',
+  verb: 'verbo',
+  noun: 'sustantivo',
+  adjective: 'adjetivo',
+  preposition: 'preposición',
+  adverb: 'adverbio',
+  question: 'palabra interrogativa',
+  conjunction: 'conjunción',
+  number: 'número',
+  phrase: 'frase hecha',
 }
 
+const GENDER_ES: Record<string, string> = { m: 'masculino', f: 'femenino', n: 'neutro' }
+
 /**
- * Авто-подсказка по словарным данным: у существительных — род и
- * артикль, у глаголов — спряжение по лицам, у прилагательных —
- * формы рода и числа. Остальным — перевод и часть речи.
+ * Авто-подсказка по словарным данным: у существительных — род,
+ * у глаголов — спряжение, у прилагательных — согласование.
  */
 export function autoWordTip(word: Word): WordTip {
   if (word.pos === 'noun') {
-    const article = (word.articleGender ?? word.gender) === 'f' ? 'la' : 'el'
-    const genderRu = word.gender === 'f' ? 'женского' : 'мужского'
-    const trap = word.articleGender && word.gender && word.articleGender !== word.gender
+    const g = GENDER_ES[word.gender ?? 'm'] ?? 'masculino'
+    const indecl = word.sgCases ? ' (no se declina)' : ''
     return {
-      why: `«${word.es}» — существительное ${genderRu} рода${trap ? `: артикль «${article}» — исключение` : `: ${article} ${word.es}`}.`,
-      hack: `Запоминай существительное сразу с артиклем — «${article} ${word.es}»: род не забудется.`,
+      why: `«${word.ruAccent ?? word.ru}» es un sustantivo ${g}${indecl}; en español: ${word.es}.`,
+      hack: `Aprende el sustantivo con su género: el/la «${word.es}». En ruso el género se ve en la terminación (-а/-я — femenino, consonante — masculino, -о/-е — neutro).`,
     }
   }
   if (word.pos === 'verb' && word.verb) {
     const f = word.verb.forms
-    const ending = word.es.endsWith('ar') ? '-ar' : word.es.endsWith('er') ? '-er' : '-ir'
     return {
-      why: `«${word.es}» (${word.ru[0]}). Настоящее время: yo ${f['1s']}, tú ${f['2s']}, él/ella ${f['3s']}, nosotros ${f['1p']}, vosotros ${f['2p']}, ustedes ${f['3p']}.`,
-      hack: `Глаголы на ${ending} меняют только окончание — проговори все лица вслух, форма закрепится.`,
+      why: `«${word.ruAccent ?? word.ru}» (${word.es}). Presente: я ${f['1s']}, ты ${f['2s']}, он/она ${f['3s']}, мы ${f['1p']}, вы ${f['2p']}, они ${f['3p']}.`,
+      hack: `La terminación -ешь/-ет/-ем/-ете/-ут marca la 2ª conjugación; -аю/-аешь... la 1ª. Lee las seis formas en voz alta: el patrón se fija solo.`,
     }
   }
   if (word.pos === 'adjective' && word.adj) {
     const a = word.adj
     return {
-      why: `«${word.es}» (${word.ru[0]}) согласуется с предметом: ${a.m} (м.р.) → ${a.f} (ж.р.), во мн.ч. — ${a.mp}/${a.fp}.`,
-      hack: `Прилагательное «копирует» существительное в роде и числе: la casa ${a.f}.`,
+      why: `«${word.ruAccent ?? word.ru}» (${word.es}) concuerda en género: ${a.m} → ${a.f} (fem.), ${a.n} (neutro), plural ${a.pl}.`,
+      hack: `El adjetivo «copia» al sustantivo: la casa pequeña, el carro pequeño.`,
     }
   }
   return {
-    why: `«${word.es}» — это «${word.ru.join(', ')}» (${POS_RU[word.pos]}).`,
-    hack: `Запомни слово сразу внутри короткой фразы — оно начнёт всплывать само.`,
+    why: `«${word.ruAccent ?? word.ru}» significa «${word.es}» (${POS_ES[word.pos]}).`,
+    hack: `Aprende la palabra dentro de una frase corta: empezará a salir sola.`,
   }
 }
 
-/** Авто-подсказка для шаблона фразы без ручной записи: порядок слов */
+/** Авто-подсказка для шаблона фраз: порядок слов в русском */
 function autoPhraseTip(): WordTip {
   return {
-    why: `В испанском фраза собирается по порядку: кто? → что делает? → что/кому/где. Служебные слова (a, que, hay, артикль) пропускать нельзя.`,
-    hack: `Собирай структуру, а не слова по одному: подлежащее, глагол, дополнение — и фраза соберётся сама.`,
+    why: `En ruso el orden es: quién → qué hace → qué/dónde. No hay artículos: el género lo muestran las terminaciones.`,
+    hack: `Arma la estructura, no palabra por palabra: sujeto, verbo, complemento.`,
   }
 }
 
@@ -100,37 +101,33 @@ export type ExerciseKind = 'choice' | 'build' | 'audio' | 'active'
 /** Одно упражнение */
 export interface Exercise {
   kind: ExerciseKind
-  /** Вопрос на испанском (или текст для озвучки в audio) */
+  /** Текст на испанском (родной язык учащегося) */
   questionEs?: string
-  /** Текст для озвучки (упражнение audio) */
+  /** Текст для озвучки (русский, упражнение audio) */
   speak?: string
-  /** Вопрос на русском (для направления RU → ES) */
+  /** Текст на русском (изучаемый язык) */
   questionRu?: string
-  /** Правильный испанский ответ без скобочных подсказок (RU → ES):
-   *  текст для озвучки после проверки — кнопка произносит само слово,
-   *  «(la) mesa» озвучивается как «mesa» */
+  /** Правильный ответ на испанском — для озвучки после проверки не
+   *  нужен (родной язык), поле используется в choice RU→ES */
   answerEs?: string
+  /** Правильный русский ответ (ES→RU choice, для озвучки) */
+  answerRu?: string
   /** Варианты ответа */
   options: string[]
   /** Индекс верного варианта */
   answerIndex: number
-  /** Плитки для сборки (перемешанные испанские слова) */
+  /** Плитки для сборки (перемешанные русские слова) */
   tiles?: string[]
   /** Правильный порядок плиток */
   answerTiles?: string[]
-  /** Роль слова для каждой плитки (нижний регистр плитки → часть речи):
-   *  цветовое кодирование «Сборки фразы» — глаголы красные,
-   *  существительные синие, предлоги/артикли серые (учит структуре) */
+  /** Роль слова для каждой плитки (цветовое кодирование «Construir») */
   tileWords?: Record<string, PartOfSpeech>
-  /** Поэтапный режим («Слова по шагам»): stages[k] — набор плиток-кандидатов
-   *  для выбора k-го слова ответа: верное слово + похожие отвлекающие.
-   *  Слова фразы целиком не видны — собирать приходится шаг за шагом */
+  /** Поэтапный режим («Palabras por pasos»): stages[k] — плитки-кандидаты k-го слова */
   stages?: string[][]
-  /** Допустимые варианты без подлежащего-местоимения: по-испански местоимение
-   *  опускается, когда форму глагола не с кем перепутать («Eres alto» =
-   *  «Tú eres alto»). Для неоднозначных форм (es/son) вариант не даётся */
+  /** Допустимые варианты без подлежащего-местоимения: в русском,
+   *  как и в испанском, местоимение обычно опускается («Хочу кофе») */
   altAnswers?: string[]
-  /** Подсказка-перевод (для build) */
+  /** Подсказка-перевод (для build): испанский перевод фразы */
   hint?: string
   /** Слова, к которым засчитывается ответ */
   wordIds: string[]
@@ -138,15 +135,13 @@ export interface Exercise {
   phraseKey?: string
   /** Краткое пояснение (показывается после ответа) */
   explanation?: string
-  /** Почему ошибиться легко и лайфхак запоминания — показывается при НЕверном ответе */
+  /** Почему ошибиться легко и лайфхак — показывается при НЕверном ответе */
   tip?: WordTip
-  /** Что означает каждый отвлекающий вариант: текст варианта → «это …».
-   *  Позволяет объяснить, почему выбранный вариант неверен
-   *  («где» — это «dónde») */
+  /** Что означает каждый отвлекающий вариант: текст варианта → «это …» */
   optionNotes?: Record<string, string>
-  /** Активный перевод (RU → ES): каноничный ответ для ввода (нижний регистр) */
+  /** Активный перевод (ES → RU вводом): каноничный ответ (нижний регистр) */
   typeAnswer?: string
-  /** Допустимые варианты написания (esAlt): «teléfono» без ударения не считаем ошибкой */
+  /** Допустимые варианты написания */
   altTypeAnswers?: string[]
 }
 
@@ -163,7 +158,7 @@ export function shuffle<T>(arr: T[], rand: () => number = Math.random): T[] {
 /** Убрать пунктуацию для плиток сборки фразы */
 function stripPunct(s: string): string[] {
   return s
-    .replace(/[¿?¡!.]/g, '')
+    .replace(/[¿?¡!.,]/g, '')
     .split(/\s+/)
     .filter(Boolean)
 }
@@ -172,10 +167,11 @@ function stripPunct(s: string): string[] {
 // «Уже выучил»: слово или фраза попадаются реже (не исчезают)
 // ============================================================
 
-/** Нормализованное предложение: ключ для пометки фраз */
+/** Нормализованное предложение: ключ для пометки фраз (по-русски — целевой язык) */
 export function normalizePhraseKey(s: string): string {
   return s
     .toLowerCase()
+    .replace(/ё/g, 'е')
     .replace(/[¿?¡!.,]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -186,16 +182,11 @@ export function phraseStarKey(ex: Exercise): string | null {
   if (ex.kind === 'build') {
     return ex.answerTiles ? normalizePhraseKey(ex.answerTiles.join(' ')) : null
   }
-  if (ex.phraseKey && ex.questionEs) return normalizePhraseKey(ex.questionEs)
+  if (ex.phraseKey && ex.questionRu) return normalizePhraseKey(ex.questionRu)
   return null
 }
 
-/**
- * Пометить упражнение «уже выучил»: фраза — по нормализованному
- * предложению (в практике фраза встречается реже), отдельное слово —
- * по его id (слово считается выученным — как кнопка «Уже знал»).
- * Пометка не влияет на счётчики ответов.
- */
+/** Пометить упражнение «уже выучил» */
 export function starExercise(progress: Progress, ex: Exercise, now: number = Date.now()): void {
   const pkey = phraseStarKey(ex)
   if (pkey) {
@@ -208,12 +199,7 @@ export function starExercise(progress: Progress, ex: Exercise, now: number = Dat
   }
 }
 
-/**
- * «Уже знал» из словаря: пользователь подтвердил знание слова
- * прямо на странице «Слова». Слово считается выученным — идёт
- * в knownSet (статистика, процент уроков) и включается во фразы,
- * как пройденное в уроках. Счётчики ответов не меняются.
- */
+/** «Уже знал» из словаря: подтвердил знание слова на странице «Слова» */
 export function starWord(progress: Progress, wordId: string, now: number = Date.now()): void {
   const wp = progress.words[wordId] ?? { correct: 0, wrong: 0 }
   progress.words[wordId] = { ...wp, star: now }
@@ -227,9 +213,7 @@ export function unstarWord(progress: Progress, wordId: string): void {
 }
 
 // ============================================================
-// «Нравится» / «не нравится» — личная реакция на фразу:
-// 👍 — фраза в коллекции, в практике встречается ЧАЩЕ;
-// 👎 — фраза вообще больше не показывается.
+// «Нравится» / «не нравится» — личная реакция на фразу
 // ============================================================
 
 /** Добавить фразу в личную коллекцию («нравится»): показывать чаще */
@@ -237,7 +221,6 @@ export function likePhrase(progress: Progress, ex: Exercise, now: number = Date.
   const pkey = phraseStarKey(ex)
   if (!pkey) return null
   progress.likedPhrases = { ...(progress.likedPhrases ?? {}), [pkey]: now }
-  // лайк снимает дизлайк: фаза «не нравится» → «нравится» возможна
   if (progress.hiddenPhrases?.[pkey]) {
     const hidden = { ...progress.hiddenPhrases }
     delete hidden[pkey]
@@ -251,7 +234,6 @@ export function hidePhrase(progress: Progress, ex: Exercise, now: number = Date.
   const pkey = phraseStarKey(ex)
   if (!pkey) return null
   progress.hiddenPhrases = { ...(progress.hiddenPhrases ?? {}), [pkey]: now }
-  // дизлайк снимает лайк (взаимоисключающие реакции)
   if (progress.likedPhrases?.[pkey]) {
     const liked = { ...progress.likedPhrases }
     delete liked[pkey]
@@ -260,38 +242,28 @@ export function hidePhrase(progress: Progress, ex: Exercise, now: number = Date.
   return pkey
 }
 
-/** Нормализация испанского ввода для «Активного перевода»:
- *  нижний регистр, без ¿?¡!., диакритики и лишних пробелов —
- *  «telefono» = «teléfono» (клавиатура без ударений не ошибка) */
+/** Нормализация русского ввода: нижний регистр, ё→е, без пунктуации */
 export function normalizeTyped(s: string): string {
   return s
     .toLowerCase()
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
-    .replace(/[¿?¡!.]/g, '')
+    .replace(/ё/g, 'е')
+    .replace(/[¿?¡!.,]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
 }
 
 /**
- * Слово пригодно для «Активного перевода» (RU → ES вводом):
- * конструкции-формулы («estar + герундий») вводить нельзя —
- * это описание конструкции, а не испанское слово.
+ * Слово пригодно для «Активного перевода» (ES → RU вводом):
+ * многословные формулы («дайте, пожалуйста») вводить нельзя.
  */
 export function typeableWord(w: Word): boolean {
-  return !w.es.includes('+')
+  return !w.ru.includes(' ') && !w.ru.includes(',')
 }
 
 /**
- * Пул слов ОБЩЕЙ практики — закрепление уже встречавшегося материала:
- * сначала слова «в процессе» (были ответы, но порог «выучено» ещё не
- * набран), затем уже известные — для повторения. Слова, которых
- * пользователь ещё ни разу не видел (будущие уроки), в пул не
- * попадают: практика спрашивает то, что изучено, а новые слова
- * появляются в уроках. «Встречалось» — была хотя бы одна попытка
- * (верная или неверная) в уроке или в практике. Слова с пометкой
- * «Уже знал» — выученные: они в knownSet и попадают в группу
- * повторения наравне с остальными известными.
+ * Пул слов ОБЩЕЙ практики — закрепление уже встречавшегося материала.
  */
 export function practicePool(progress: Progress, maxLesson = LESSONS.length): Word[] {
   const known = knownSet(progress)
@@ -303,30 +275,18 @@ export function practicePool(progress: Progress, maxLesson = LESSONS.length): Wo
     (w) => !known.has(w.id) && touched(w) && w.lesson <= maxLesson,
   )
   const review = ALL_WORDS.filter((w) => known.has(w.id))
-  // Приоритет: закрепление недоученного, повторение изученного
   return [...shuffle(inProgress), ...shuffle(review)]
 }
 
-/**
- * Есть ли у пользователя материал для общей практики: хоть одно
- * встречавшееся или изученное слово. Если нет — в меню практики
- * показывается подсказка «пройдите урок» вместо плиток режимов.
- */
+/** Есть ли материал для общей практики */
 export function hasPracticeMaterial(progress: Progress): boolean {
   return practicePool(progress).length > 0
 }
 
-/** Направление теста-выбора для слова */
+/** Направление теста-выбора: видишь испанский → русский («es-ru») или наоборот */
 type WordChoiceDir = 'es-ru' | 'ru-es'
 
-/**
- * Отвлекающие не вводят неизученные слова: берём слова той же части
- * речи не дальше фронтира пользователя (maxLesson), вопросительные —
- * только уже изученные. Если таких меньше трёх — берём слова фронтира
- * целиком (вопросительное слово всегда учим в пакете соседних: qué
- * рядом с dónde и cómo), и лишь затем — весь словарь (вопрос должен
- * остаться разрешимым).
- */
+/** Отвлекающие той же части речи, не дальше фронтира пользователя */
 function distractorCandidates(
   word: Word,
   all: Word[],
@@ -344,18 +304,6 @@ function distractorCandidates(
   return samePos
 }
 
-/**
- * Отображение испанского слова в вариантах «RU → ES»: перед
- * существительным — артикль в скобках («(la) mesa»). Серая подсказка
- * рода: учит запоминать существительное сразу с артиклем, но не
- * считается частью слова. Остальным частям речи артикль не нужен.
- */
-export function esNounDisplay(w: Word): string {
-  if (w.pos !== 'noun') return w.es
-  const article = (w.articleGender ?? w.gender) === 'f' ? 'la' : 'el'
-  return `(${article}) ${w.es}`
-}
-
 /** Упражнение «выбор варианта» по слову */
 export function wordChoiceExercise(
   word: Word,
@@ -366,47 +314,40 @@ export function wordChoiceExercise(
   known?: Set<string>,
 ): Exercise {
   const esRu = dir === 'es-ru'
-  // Отвлекающие — той же части речи, БЕЗ дубликатов перевода:
-  // два одинаковых варианта делают вопрос неразрешимым.
-  // Для каждого варианта запоминаем, что он на самом деле означает —
-  // после неверного ответа объясняем: «где» — это «dónde».
-  // RU → ES: перед каждым существительным-вариантом серая подсказка
-  // артикля — и у верного ответа, и у дистракторов (иначе подсказка
-  // выдавала бы верный вариант)
-  const answer = esRu ? word.ru[0]! : esNounDisplay(word)
+  // es-ru: видишь испанский глосс → выбери русское слово (кириллица)
+  // ru-es: видишь русское слово → выбери испанский перевод (родной)
+  // Отвлекающие — той же части речи, без дубликатов.
+  const answer = esRu ? word.ruAccent ?? word.ru : word.es
   const seen = new Set([answer])
   const distractors: string[] = []
   const notes: Record<string, string> = {}
   for (const w of shuffle(distractorCandidates(word, all, maxLesson, known), rand)) {
-    const opt = esRu ? w.ru[0]! : esNounDisplay(w)
+    const opt = esRu ? w.ruAccent ?? w.ru : w.es
     if (seen.has(opt)) continue
     seen.add(opt)
     distractors.push(opt)
-    notes[opt] = esRu ? `это «${w.es}»` : `это «${w.ru.join(', ')}»`
+    notes[opt] = esRu ? `es «${w.es}»` : `es «${w.ruAccent ?? w.ru}»`
     if (distractors.length === 3) break
   }
   const options = shuffle([answer, ...distractors], rand)
   const answerIndex = options.findIndex((o) => o === answer)
-  // Вопрос RU→ES: у артиклей перевод-маркер («(ж.р.)») сам по себе
-  // двусмысленен (la и una обе «ж.р.») — берём понятный ruHint
-  const ruQuestion =
-    word.pos === 'determiner' ? (word.ruHint ?? word.ru[0]!) : word.ru[0]!
   return {
     kind: 'choice',
     questionEs: esRu ? word.es : undefined,
-    questionRu: esRu ? undefined : ruQuestion,
-    // RU → ES: озвучиваем само слово, без скобочной подсказки артикля
+    questionRu: esRu ? undefined : word.ruAccent ?? word.ru,
+    // es-ru: правильный русский ответ — для озвучки после проверки
+    answerRu: esRu ? stripAccent(word.ruAccent ?? word.ru) : undefined,
     answerEs: esRu ? undefined : word.es,
     options,
     answerIndex,
     wordIds: [word.id],
-    explanation: `${word.es} — ${word.ru.join(', ')}`,
+    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
     optionNotes: notes,
   }
 }
 
-/** Упражнение «выбор варианта» по фразе */
+/** Упражнение «выбор варианта» по фразе: русская фраза → испанский перевод */
 export function phraseChoiceExercise(
   fill: Fill,
   templateId: string,
@@ -414,59 +355,40 @@ export function phraseChoiceExercise(
   rand: () => number = Math.random,
 ): Exercise {
   const t = allTemplates().find((t) => t.id === templateId)!
-  const es = t.render(fill, kind)
-  const ru = t.ru(fill, kind)
-  // Отвлекающие варианты — переводы других заполнений того же шаблона
+  const ru = t.render(fill, kind)
+  const es = t.es(fill, kind)
   const distractors: string[] = []
   for (let i = 0; i < 10 && distractors.length < 3; i++) {
     const f2 = sampleFill(t, new Set(Object.values(fill).filter((v): v is Word => !!v && typeof v === 'object' && 'id' in v).map((w) => w.id)), rand)
     if (!f2) continue
-    const ru2 = t.ru(f2, kind)
-    if (ru2 !== ru && !distractors.includes(ru2)) distractors.push(ru2)
+    const es2 = t.es(f2, kind)
+    if (es2 !== es && !distractors.includes(es2)) distractors.push(es2)
   }
-  const options = shuffle([ru, ...distractors], rand)
-  const answerIndex = options.findIndex((o) => o === ru)
-  // Слова фразы — для засчитывания ответов
+  const options = shuffle([es, ...distractors], rand)
+  const answerIndex = options.findIndex((o) => o === es)
   const wordIds = Object.values(fill)
     .filter((v): v is Word => !!v && typeof v === 'object' && 'id' in v)
     .map((w) => w.id)
   return {
     kind: 'choice',
-    questionEs: es,
+    questionRu: ru,
     options,
     answerIndex,
     wordIds,
     phraseKey: phraseKey(t.id, [0], kind),
-    explanation: `${es} — ${ru}`,
+    explanation: `${ru} — ${es}`,
     tip: phraseTip(templateId),
   }
 }
 
-/**
- * Оценка ширины плитки в пикселях: 16px-шрифт (текст-base), паддинги
- * px-2.5 (20px), граница и перенос (gap 4px). Оценка ЗАВЫШЕННА
- * (8px/символ против фактических ~7px латиницы): пул гарантированно
- * остаётся в пределах бюджета, плитки длинных слов не занижены.
- */
+/** Оценка ширины плитки в пикселях (кириллица чуть шире латиницы) */
 export function tileWidthPx(w: string): number {
-  return w.length * 8 + 26
+  return w.length * 9 + 26
 }
 
 /**
- * Лишние слова-дистракторы для сборки фразы: слова, виденные
- * пользователем, которых нет в ответе — без дубликатов и пунктуации.
- * Если передан known — дистракторы ТОЛЬКО из этого набора (изученные
- * и встречавшиеся слова: незнакомые слова не подмешиваются в плитки).
- * Неизученные вопросительные слова не предлагаются вовсе. Если слов
- * уровня не хватило (первые уроки) — добираем из всего словаря.
- *
- * Число дистракторов — БОЛЬШЕ прежних 2–3 (до 5: сборка требует
- * думать, а не набирать подряд), но пул ограничен ШИРИНОЙ ДВУХ СТРОК
- * на мобильном (390px → строка пула ~344px): считаем ширину плиток
- * ответа + добавленных дистракторов и останавливаемся на границе
- * бюджета. Минимум 2 — пул из одних слов фразы слишком прост
- * (набирай подряд); первые два добавляются и при превышении бюджета
- * (длинная фраза), остальные — строго в пределах двух строк.
+ * Лишние слова-дистракторы для сборки: русские слова, виденные
+ * пользователем, которых нет в ответе. Пул ограничен шириной двух строк.
  */
 export function buildDistractors(
   answerTiles: string[],
@@ -476,20 +398,16 @@ export function buildDistractors(
 ): string[] {
   const n = answerTiles.length <= 3 ? 4 : 5
   const MIN = 2
-  // Бюджет ширины: две строки пула на мобильном (390px минус паддинги
-  // страницы/карточки = ~344px на строку)
   const TWO_ROW_BUDGET = 2 * 344
   const used = new Set(answerTiles.map((w) => w.toLowerCase()))
   let widthSum = answerTiles.reduce((s, w) => s + tileWidthPx(w), 0)
   const taken = new Set<string>()
   const out: string[] = []
-  const tryPush = (es: string): boolean => {
-    if (/\s/.test(es)) return false // только отдельные слова
-    const key = es.toLowerCase()
-    if (used.has(key) || taken.has(key) || /[¿?¡!.]/.test(key)) return false
+  const tryPush = (ru: string): boolean => {
+    if (/\s/.test(ru)) return false
+    const key = ru.toLowerCase()
+    if (used.has(key) || taken.has(key) || /[¿?¡!.,]/.test(key)) return false
     const w = tileWidthPx(key)
-    // Первые MIN — всегда (пул без дистракторов слишком прост),
-    // остальные — только в пределах двух строк
     if (out.length >= MIN && widthSum + w > TWO_ROW_BUDGET) return false
     taken.add(key)
     widthSum += w
@@ -512,21 +430,20 @@ export function buildDistractors(
       if (out.length >= n) return out
       if (seen.has(w.id)) continue
       seen.add(w.id)
-      tryPush(w.es)
+      tryPush(w.ru)
     }
   }
   return out
 }
 
 /**
- * Подлежащее-местоимение можно опустить, если у глагола форма,
- * не совпадающая ни с чьей другой: soy (только yo), eres (только tú),
- * somos (только nosotros). Формы es/son у usted/él/ella и
- * ustedes/ellos совпадают — там местоимение обязательно.
+ * В русском, как и в испанском, подлежащее-местоимение обычно
+ * опускается: форма глагола уже говорит, кто действует
+ * («Хочу кофе» = «Я хочу кофе»).
  */
-const DROPPABLE_SUBJECTS = new Set(['p-yo', 'p-tu', 'p-nosotros'])
+const DROPPABLE_SUBJECTS = new Set(['p-ya', 'p-ty', 'p-my', 'p-vy'])
 
-/** Варианты фразы с опущенным подлежащим-местоимением («Eres alto») */
+/** Варианты фразы с опущенным подлежащим-местоимением */
 function pronounDroppedVariants(fill: Fill, answerTiles: string[]): string[] {
   const out: string[] = []
   for (const val of Object.values(fill)) {
@@ -535,12 +452,12 @@ function pronounDroppedVariants(fill: Fill, answerTiles: string[]): string[] {
       !w ||
       typeof w !== 'object' ||
       !('id' in w) ||
-      w.pronoun?.role !== 'subject' ||
+      w.pos !== 'pronoun' ||
       !DROPPABLE_SUBJECTS.has(w.id)
     ) {
       continue
     }
-    const lower = w.es.toLowerCase()
+    const lower = w.ru.toLowerCase()
     const idx = answerTiles.findIndex((t) => t.toLowerCase() === lower)
     if (idx >= 0) {
       out.push(
@@ -554,30 +471,29 @@ function pronounDroppedVariants(fill: Fill, answerTiles: string[]): string[] {
 }
 
 // ============================================================
-// Поэтапная сборка («Слова по шагам»): усложнённый режим, в котором
-// пул плиток открывается шаг за шагом. На каждом шаге — верное слово
-// и похожие отвлекающие: сначала вопросительные (cómo среди qué/cuál),
-// затем местоимения (te среди me/tu/se), затем формы глагола
-// (llamas среди llamo/llama/llamar). Словарь расширять не нужно:
-// отвлекающие берутся из форм слов, которые уже есть в данных.
+// Поэтапная сборка («Palabras por pasos»)
 // ============================================================
 
-/** Все испанские формы слова в нижнем регистре: базовая форма,
- *  варианты написания, спряжения глагола, род/число прилагательного,
- *  множественное число существительного */
+/** Все русские формы слова в нижнем регистре: базовая форма,
+ *  падежные формы существительного, спряжения глагола,
+ *  род/число прилагательного, множественное число */
 function wordForms(w: Word): string[] {
-  const out = [w.es, ...(w.esAlt ?? [])]
+  const out = [w.ru, ...(w.ruAccent ? [stripAccent(w.ruAccent)] : [])]
+  if (w.pos === 'noun') {
+    const anim = w.animate ?? (w.nounClass === 'person' || w.nounClass === 'family' || w.nounClass === 'animal')
+    for (const cas of RU_CASES as RuCase[]) {
+      if (!w.pluralOnly) out.push(ruNounForm(w, cas, 'sg'))
+      if (!w.singularOnly) out.push(ruNounForm(w, cas, 'pl'))
+    }
+    void anim
+  }
   if (w.verb) out.push(...Object.values(w.verb.forms))
-  if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.mp, w.adj.fp)
-  if (w.pronoun?.forms)
-    out.push(w.pronoun.forms.m, w.pronoun.forms.f, w.pronoun.forms.mp, w.pronoun.forms.fp)
+  if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
   if (w.nounPlural) out.push(w.nounPlural)
   return out.map((s) => s.toLowerCase()).filter(Boolean)
 }
 
-/** Индекс «форма слова → слова»: для плиток без слова в заполнении
- *  (служебные hay, que…) — найти источник по всему словарю.
- *  Строится лениво один раз: словарь статичен */
+/** Индекс «форма слова → слова» (строится лениво один раз) */
 let FORM_INDEX: Map<string, Word[]> | null = null
 function formIndex(): Map<string, Word[]> {
   if (FORM_INDEX) return FORM_INDEX
@@ -593,18 +509,7 @@ function formIndex(): Map<string, Word[]> {
   return idx
 }
 
-/**
- * Плитки-кандидаты для каждой позиции ответа (поэтапный режим).
- * stages[k] — набор плиток для выбора k-го слова: верное слово + до
- * четырёх похожих отвлекающих. Приоритет отвлекающих:
- * 1) другие формы того же слова (llamas → llamo, llama, llamar);
- * 2) слова той же части речи (вопросительные — рядом с вопросительными;
- *    местоимения и определители в одном пуле: te рядом с tu);
- * 3) любые изученные слова уровня.
- * Слова, уже собранные в начале фразы и больше не нужные, не
- * предлагаются (шум без пользы), а слова оставшейся части фразы —
- * предлагаются: попасться «рано» им не вредно.
- */
+/** Плитки-кандидаты для каждой позиции ответа (поэтапный режим) */
 export function buildStages(
   answerTiles: string[],
   fill: Fill,
@@ -613,8 +518,6 @@ export function buildStages(
   known?: Set<string>,
 ): string[][] {
   const answer = answerTiles.map((w) => w.toLowerCase())
-  // Плитка → слово-источник: сначала ищем среди слов заполнения (каждое
-  // слово претендует на «свою» плитку), иначе — по индексу форм словаря
   const source: (Word | null)[] = answer.map(() => null)
   const claimed = new Set<string>()
   for (let k = 0; k < answer.length; k++) {
@@ -636,34 +539,29 @@ export function buildStages(
     const src = source[k]
     const usedBefore = answer.slice(0, k)
     const remaining = answer.slice(k + 1)
-    // Отвлекающее не равно верному слову; слово из уже собранного начала
-    // предлагается, только если оно ещё понадобится в хвосте фразы
     const allowedDistractor = (w: string) =>
       w !== target && (remaining.includes(w) || !usedBefore.includes(w))
     const pools: string[][] = []
-    // 1) другие формы того же слова — самые коварные отвлекающие
     if (src) pools.push(shuffle(wordForms(src).filter((f) => f !== target), rand))
-    // 2) слова той же части речи; местоимения и определители — вместе
     const posList: PartOfSpeech[] = !src
       ? []
       : src.pos === 'pronoun'
-        ? ['pronoun', 'determiner']
-        : src.pos === 'determiner'
-          ? ['determiner', 'pronoun']
+        ? ['pronoun', 'possessive']
+        : src.pos === 'possessive'
+          ? ['possessive', 'pronoun']
           : [src.pos]
     if (posList.length) {
       pools.push(
         shuffle(
           ALL_WORDS.filter(
             (w) => posList.includes(w.pos) && w.id !== src?.id && allowed(w),
-          ).map((w) => w.es.toLowerCase()),
+          ).map((w) => w.ru.toLowerCase()),
           rand,
         ),
       )
     }
-    // 3) общий пул изученных слов уровня
     pools.push(
-      shuffle(ALL_WORDS.filter((w) => allowed(w)).map((w) => w.es.toLowerCase()), rand),
+      shuffle(ALL_WORDS.filter((w) => allowed(w)).map((w) => w.ru.toLowerCase()), rand),
     )
     const poolWords = [target]
     const taken = new Set([target])
@@ -680,13 +578,7 @@ export function buildStages(
   })
 }
 
-/**
- * Роль слова для каждой плитки (цветовое кодирование «Сборки фразы»).
- * Ключ — плитка в нижнем регистре, значение — часть речи. Слова фразы
- * берём из заполнения (форма слова → слово, каждое слово один раз),
- * отвлекающие — по индексу форм всего словаря (формIndex).
- * Возвращает undefined, если ни одна плитка не распознана.
- */
+/** Роль слова для каждой плитки (цветовое кодирование «Construir») */
 function tilePosMap(
   answerTiles: string[],
   distractors: string[],
@@ -715,7 +607,7 @@ function tilePosMap(
   return Object.keys(map).length ? map : undefined
 }
 
-/** Упражнение «сборка фразы из плиток» */
+/** Упражнение «сборка фразы из плиток» (русская фраза) */
 export function buildExercise(
   fill: Fill,
   templateId: string,
@@ -726,16 +618,12 @@ export function buildExercise(
   staged = false,
 ): Exercise {
   const t = allTemplates().find((t) => t.id === templateId)!
-  const es = t.render(fill, kind)
-  const answerTiles = stripPunct(es)
+  const ru = t.render(fill, kind)
+  const answerTiles = stripPunct(ru)
   const distractors = buildDistractors(answerTiles, maxLesson, rand, known)
-  // Плитки в нижнем регистре: заглавная первая буква выдавала бы,
-  // с какого слова начинается фраза. Сравнение ответа в QuizBuild
-  // идёт в toLowerCase, поэтому проверка не зависит от регистра.
+  // Плитки в нижнем регистре: заглавная буква выдавала бы начало фразы
   const tiles = shuffle(
-    [...answerTiles, ...distractors].map(
-      (w) => w.toLowerCase(),
-    ),
+    [...answerTiles, ...distractors].map((w) => w.toLowerCase()),
     rand,
   )
   const wordIds = Object.values(fill)
@@ -746,23 +634,23 @@ export function buildExercise(
   const tileWords = tilePosMap(answerTiles, distractors, fill)
   return {
     kind: 'build',
-    questionRu: t.ru(fill, kind),
+    questionEs: t.es(fill, kind),
     tiles,
     answerTiles,
     ...(stages ? { stages } : {}),
     ...(tileWords ? { tileWords } : {}),
     altAnswers: altAnswers.length ? altAnswers : undefined,
-    hint: t.ru(fill, kind),
+    hint: t.es(fill, kind),
     options: [],
     answerIndex: -1,
     wordIds,
     phraseKey: phraseKey(t.id, [0], kind),
-    explanation: es,
+    explanation: ru,
     tip: phraseTip(templateId),
   }
 }
 
-/** Упражнение «аудио»: услышь и выбери перевод */
+/** Упражнение «аудио»: услышь русское слово и выбери перевод */
 export function audioExercise(
   word: Word,
   all: Word[],
@@ -770,29 +658,28 @@ export function audioExercise(
   maxLesson?: number,
   known?: Set<string>,
 ): Exercise {
-  // Без дубликатов перевода — как в тест-выборе
-  const answer = word.ru[0]!
+  const answer = word.es
   const seen = new Set([answer])
   const distractors: string[] = []
   const notes: Record<string, string> = {}
   for (const w of shuffle(distractorCandidates(word, all, maxLesson, known), rand)) {
-    const opt = w.ru[0]!
+    const opt = w.es
     if (seen.has(opt)) continue
     seen.add(opt)
     distractors.push(opt)
-    notes[opt] = `это «${w.es}»`
+    notes[opt] = `es «${w.ruAccent ?? w.ru}»`
     if (distractors.length === 3) break
   }
   const options = shuffle([answer, ...distractors], rand)
   const answerIndex = options.findIndex((o) => o === answer)
   return {
     kind: 'audio',
-    questionEs: word.es,
-    speak: word.es,
+    questionRu: word.ruAccent ?? word.ru,
+    speak: stripAccent(word.ruAccent ?? word.ru),
     options,
     answerIndex,
     wordIds: [word.id],
-    explanation: `${word.es} — ${word.ru.join(', ')}`,
+    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
     optionNotes: notes,
   }
@@ -803,34 +690,25 @@ export function lessonPool(lesson: number): Word[] {
   return ALL_WORDS.filter((w) => w.lesson === lesson)
 }
 
-/** Упражнение «активный перевод» (RU → ES): вспомнить и ВВЕСТИ слово */
+/** Упражнение «активный перевод» (ES → RU): вспомнить и ВВЕСТИ по-русски */
 export function activeExercise(word: Word, rand: () => number = Math.random): Exercise {
-  // Артикли: перевод-маркер («(ж.р.)») двусмысленен — берём понятный ruHint
-  const questionRu = word.pos === 'determiner' ? (word.ruHint ?? word.ru[0]!) : word.ru[0]!
-  const alts = (word.esAlt ?? []).map((s) => s.toLowerCase())
+  const alts: string[] = []
+  if (word.ruAccent && stripAccent(word.ruAccent) !== word.ru) alts.push(stripAccent(word.ruAccent).toLowerCase())
   return {
     kind: 'active',
-    questionRu,
+    questionEs: word.es,
     options: [],
     answerIndex: -1,
-    typeAnswer: word.es.toLowerCase(),
+    typeAnswer: word.ru.toLowerCase(),
     ...(alts.length ? { altTypeAnswers: alts } : {}),
     wordIds: [word.id],
-    explanation: `${word.es} — ${word.ru.join(', ')}`,
+    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
   }
 }
 
-/**
- * Пул практики: слова урока (если задан и не пуст) или общий пул.
- * В режиме урока слова, которых не хватает до «выучено» (1 верный
- * ответ) и совсем новые, дублируются в пуле — выпадают втрое чаще
- * уже известных. Так закрепление урока добивает «хвосты», и процент
- * урока быстро доходит до 100% (раньше все слова выпадали поровну
- * и отстающие висели на 50–80% даже после нескольких сессий).
- */
+/** Пул практики: слова урока (если задан) или общий пул */
 function pickPool(progress: Progress, lesson?: number, pool?: Word[]): Word[] {
-  // Заданный пул («слабые слова»): недоученные — чаще, выученные — повторение
   if (pool && pool.length) {
     const known = knownSet(progress)
     const notKnown = pool.filter((w) => !known.has(w.id))
@@ -842,7 +720,7 @@ function pickPool(progress: Progress, lesson?: number, pool?: Word[]): Word[] {
     if (words.length) {
       const known = knownSet(progress)
       const unknown = words.filter((w) => !known.has(w.id))
-      if (unknown.length === 0) return words // урок выучен — просто повторяем
+      if (unknown.length === 0) return words
       const inProgress = unknown.filter((w) => progress.words[w.id]?.correct)
       const fresh = unknown.filter((w) => !progress.words[w.id]?.correct)
       return [...inProgress, ...inProgress, ...fresh, ...fresh, ...shuffle(words)]
@@ -853,14 +731,8 @@ function pickPool(progress: Progress, lesson?: number, pool?: Word[]): Word[] {
 
 /** Опции генератора упражнений */
 export interface MakeExerciseOpts {
-  /** Практика по уроку: пул — только слова этого урока */
   lesson?: number
-  /** Поэтапная сборка («Слова по шагам»): плитки-кандидаты выдаются
-   *  по одному шагу, с похожими отвлекающими */
   staged?: boolean
-  /** Заданный пул слов (например, «слабые слова» из /review):
-   *  тест-выбор, аудио и ввод — только по нему. Имеет приоритет над
-   *  уроком; недоученные слова пула спрашиваются чаще (как в уроке) */
   pool?: Word[]
 }
 
@@ -870,7 +742,6 @@ type FillPick = { fill: Fill; templateId: string; variant: 'aff' | 'neg' | 'yesn
 /**
  * Сгенерировать случайное упражнение заданного типа.
  * Для «choice» направление ES→RU / RU→ES чередуется случайно.
- * opts.lesson — практика по конкретному уроку (закрепление).
  */
 export function makeExercise(
   kind: ExerciseKind,
@@ -881,8 +752,6 @@ export function makeExercise(
   const pool = pickPool(progress, opts.lesson, opts.pool)
   if (pool.length === 0) return null
   const word = pool[Math.floor(rand() * pool.length)]
-  // Фронтир пользователя: варианты ответов не заходят в будущие уроки,
-  // вопросительные слова — только изученные (knownSet, с «Уже выучил»)
   const known = knownSet(progress)
   const frontier = pool.reduce((m, w) => Math.max(m, w.lesson), 0)
   if (kind === 'choice') {
@@ -893,8 +762,7 @@ export function makeExercise(
     return audioExercise(word, ALL_WORDS, rand, frontier, known)
   }
   if (kind === 'active') {
-    // Вводить можно не всё: формулы-конструкции («estar + герундий»)
-    // исключаем; за несколько попыток ищем пригодное слово пула
+    // Многословные формулы вводить нельзя — ищем пригодное слово пула
     let word2 = word
     for (let i = 0; i < 6 && !typeableWord(word2); i++) {
       word2 = pool[Math.floor(rand() * pool.length)]!
@@ -902,25 +770,7 @@ export function makeExercise(
     if (!typeableWord(word2)) return null
     return activeExercise(word2, rand)
   }
-  // build — только фразы. ОБЩАЯ ПРАКТИКА — закрепление: фразы собираются
-  // ТОЛЬКО из материала, который пользователь уже встречал (слова с
-  // ответами из уроков и практики) или изучил (knownSet, «Уже знал»).
-  // Слова будущих уроков, которых пользователь ещё не видел, во фразы
-  // не попадают — раньше движок «расширял уровень» вверх по урокам,
-  // и в практику просачивались незнакомые слова. Если на встречавшемся
-  // материале фразы ещё не собираются (первые два урока — местоимения
-  // и артикли), makeExercise вернёт null: practice.vue откатится на
-  // тест-выбор по словам, а плитки «Сборки» появятся после урока 3.
-  //
-  // Фразы, отмеченные «уже выучил», пропускаем: пробуем другие заполнения
-  // шаблона, а отмеченную держим как запасную (если другого материала нет).
-  // Приоритет: 👍 «нравится» (личная коллекция — показывать чаще) →
-  // нейтральная → «уже выучил» (запас). 👎 «не нравится» — НЕ показываем
-  // вовсе: заполнение с такой фразой пропускаем без запасной.
-  // ПРАКТИКА ПО УРОКУ — во фразах только слова, которые пользователь
-  // УЖЕ ИЗУЧИЛ (knownSet). Иначе в закрепление урока 1 попадают неизученные
-  // слова из других уроков. Если изученных слов мало (первые уроки) —
-  // сборки нет совсем: practice.vue откатывается на тест-выбор по словам.
+  // build — только фразы, из встречавшегося материала (см. VAMOS-логику)
   const starredPhrases = progress.starredPhrases ?? {}
   const likedPhrases = progress.likedPhrases ?? {}
   const hiddenPhrases = progress.hiddenPhrases ?? {}
@@ -940,7 +790,6 @@ export function makeExercise(
       if (!fill) continue
       const kind2 = t.variants[Math.floor(rand() * t.variants.length)]
       const key = normalizePhraseKey(t.render(fill, kind2))
-      // 👎 — фраза скрыта: даже в запас не берём
       if (hiddenPhrases[key]) continue
       if (likedPhrases[key]) {
         if (!liked) liked = { fill, templateId: t.id, variant: kind2 }
@@ -959,9 +808,6 @@ export function makeExercise(
   }
   let fallback: FillPick | null = null
   let likedFallback: FillPick | null = null
-  // Встречавшийся материал: слово с хотя бы одной попыткой (урок или
-  // практика) + изученное. Неизученные вопросительные слова в seen не
-  // попадают сами — их просто не было в ответах пользователя
   const seen = new Set([
     ...ALL_WORDS.filter((w) => {
       const wp = progress.words[w.id]
@@ -969,7 +815,6 @@ export function makeExercise(
     }).map((w) => w.id),
     ...known,
   ])
-  // Шаблоны, в которых собирается хотя бы одна фраза из встречавшихся слов
   const templates = allTemplates().filter((t) => countTemplate(t, seen) > 0)
   for (let i = 0; i < 10; i++) {
     if (templates.length === 0) break
@@ -978,9 +823,7 @@ export function makeExercise(
     if (!fill) continue
     const kind2 = t.variants[Math.floor(rand() * t.variants.length)]
     const key = normalizePhraseKey(t.render(fill, kind2))
-    // 👎 — скрытая фраза не показывается вовсе
     if (hiddenPhrases[key]) continue
-    // 👍 — коллекция: показываем сразу, это приоритет
     if (likedPhrases[key]) {
       if (!likedFallback) likedFallback = { fill, templateId: t.id, variant: kind2 }
       continue
@@ -989,7 +832,6 @@ export function makeExercise(
       fallback = { fill, templateId: t.id, variant: kind2 }
       continue
     }
-    // нейтральная фраза — обычный путь (лучше запасной «уже выучил»)
     return buildExercise(fill, t.id, kind2, rand, frontier, seen, opts.staged === true)
   }
   const picked = likedFallback ?? fallback
@@ -1010,7 +852,6 @@ export function recordAnswer(
     const wp = progress.words[id] ?? { correct: 0, wrong: 0 }
     if (correct) wp.correct++
     else wp.wrong++
-    // Верный ответ фиксирует «известность»; неверный не сбрасывает её
     if (correct && wp.correct >= KNOWN_THRESHOLD && !wp.knownAt) {
       wp.knownAt = now
       try {
@@ -1031,3 +872,5 @@ export function recordAnswer(
   }
   return newlyKnown
 }
+
+export type { GramNumber }

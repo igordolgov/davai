@@ -1,94 +1,104 @@
 // ============================================================
-// shared/gloss.ts — пословный разбор испанской фразы.
+// shared/gloss.ts — пословный разбор русской фразы.
 //
 // При неверном ответе помимо правила показывается «разбор»:
 // каждое слово фразы — с переводом из словаря. Личные формы
-// глаголов распознаются (tengo → tener, «имею»): строится
-// индекс всех словарных форм (base, esAlt, мн.ч. существительных,
-// формы прилагательных, спряжение глаголов, герундий).
+// глаголов распознаются (работаю → работать): строится
+// индекс всех словарных форм (база, падежные формы, спряжение,
+// формы прилагательных, множественное число).
 // ============================================================
 
-import type { VerbPerson, Word } from './types'
+import type { Word } from './types'
+import { RU_CASES, type RuCase } from './types'
 import { ALL_WORDS } from './data/words'
+import { ruNounForm, stripAccent } from './phrases/ru-morph'
 
 /** Одно слово разбора: само слово и его перевод (null — нет в словаре) */
 export interface GlossEntry {
-  es: string
+  ru: string
   /** Перевод слова или формы; null — слова нет в словаре */
-  ru: string | null
-  /** Базовая форма, если это личная форма глагола (tengo → tener) */
+  es: string | null
+  /** Базовая форма, если это личная форма глагола (работаю → работать) */
   base?: string
 }
 
-/** Индекс личной формы глагола в ruForms [я, ты, он/она, мы, вы, они] */
-const RU_FORM_INDEX: Record<VerbPerson, number> = { '1s': 0, '2s': 1, '3s': 2, '1p': 3, '2p': 4, '3p': 5 }
-
-type IndexHit = { word: Word; person?: VerbPerson }
+type IndexHit = { word: Word; es: string | null }
 
 let formIndex: Map<string, IndexHit> | null = null
 
-/** Индекс всех словарных форм: испанская форма (ниже регистром) → слово */
+/** Индекс всех словарных форм: русская форма (ниже регистром) → слово */
 function index(): Map<string, IndexHit> {
   if (formIndex) return formIndex
   const map = new Map<string, IndexHit>()
-  const put = (es: string, word: Word, person?: VerbPerson) => {
-    const key = es.toLowerCase()
-    if (key && !map.has(key)) map.set(key, { word, person })
+  const put = (ru: string, word: Word) => {
+    const key = stripAccent(ru).toLowerCase()
+    if (key && !map.has(key)) map.set(key, { word, es: null })
+  }
+  const putEs = (ru: string, word: Word, es: string) => {
+    const key = stripAccent(ru).toLowerCase()
+    if (key && !map.has(key)) map.set(key, { word, es })
   }
   for (const w of ALL_WORDS) {
-    put(w.es, w)
-    for (const alt of w.esAlt ?? []) put(alt, w)
-    if (w.nounPlural) put(w.nounPlural, w)
-    for (const f of [w.adj?.m, w.adj?.f, w.adj?.mp, w.adj?.fp]) if (f) put(f, w)
-    if (w.verb) {
-      for (const p of Object.keys(w.verb.forms) as VerbPerson[]) {
-        put(w.verb.forms[p], w, p)
+    put(w.ru, w)
+    if (w.ruAccent) put(w.ruAccent, w)
+    // существительные: падежные формы с переводом-глоссом
+    if (w.pos === 'noun') {
+      for (const cas of RU_CASES as RuCase[]) {
+        for (const num of ['sg', 'pl'] as const) {
+          if (w.pluralOnly && num === 'sg') continue
+          if (w.singularOnly && num === 'pl') continue
+          putEs(ruNounForm(w, cas, num), w, w.es)
+        }
       }
-      if (w.verb.gerund) put(w.verb.gerund, w)
     }
+    if (w.verb) {
+      // инфинитив + все личные формы с переводом «esInf / глосс»
+      putEs(w.ru, w, w.verb.esInf ?? w.es)
+      for (const f of Object.values(w.verb.forms)) putEs(f, w, w.verb.esInf ?? w.es)
+    }
+    if (w.adj) {
+      for (const f of [w.adj.m, w.adj.f, w.adj.n, w.adj.pl]) putEs(f, w, w.es)
+    }
+    if (w.nounPlural) putEs(w.nounPlural, w, w.es)
   }
   formIndex = map
   return map
 }
 
-/** Очистить токен от пунктуации (¿Qué? → qué) */
+/** Очистить токен от пунктуации и ударения */
 function cleanToken(token: string): string {
-  return token.replace(/[¿?¡!.,;:]/g, '').trim()
-}
-
-/** Русский перевод найденной формы: у глагола — форма нужного лица */
-function ruOf(hit: IndexHit): string {
-  if (hit.person && hit.word.verb?.ruForms) {
-    const ru = hit.word.verb.ruForms[RU_FORM_INDEX[hit.person]]
-    if (ru) return ru
-  }
-  return hit.word.ru[0] ?? ''
+  return stripAccent(token.replace(/[¿?¡!.,;:«»]/g, '')).trim()
 }
 
 /**
  * Разбор фразы по словам: для каждого слова — перевод из словаря.
- * Личные формы глаголов узнаются: tengo → «имею» (tener).
+ * Личные формы глаголов узнаются: работаю → работать (esInf).
  */
 export function glossSentence(text: string): GlossEntry[] {
   return text
     .split(/\s+/)
     .map(cleanToken)
     .filter(Boolean)
-    .map((es) => {
-      const hit = index().get(es.toLowerCase())
-      return hit
-        ? { es, ru: ruOf(hit), base: hit.person ? hit.word.es : undefined }
-        : { es, ru: null }
+    .map((ru) => {
+      const hit = index().get(ru.toLowerCase())
+      if (hit) {
+        return {
+          ru,
+          es: hit.es ?? hit.word.es,
+          base: hit.word.verb ? hit.word.ru : undefined,
+        }
+      }
+      return { ru, es: null }
     })
 }
 
 /**
- * Готовый текст разбора для показа: «tengo — имею · dos — два …».
+ * Готовый текст разбора для показа: «работаю — trabajar · книгу — el libro …».
  * Слова без перевода пропускаются; если переведённых нет — null.
  */
 export function glossLine(text: string): string | null {
   const parts = glossSentence(text)
-    .filter((e) => e.ru)
-    .map((e) => `${e.es} — ${e.ru}`)
+    .filter((e) => e.es)
+    .map((e) => `${e.ru} — ${e.es}`)
   return parts.length ? parts.join(' · ') : null
 }

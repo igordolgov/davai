@@ -1,5 +1,5 @@
 // ============================================================
-// nuxt.config.ts — конфигурация приложения «¡Vamos!»
+// nuxt.config.ts — конфигурация приложения «¡Davai!»
 // Стек: Nuxt 4 + PWA (@vite-pwa/nuxt) + Tailwind CSS 4 + DaisyUI 5 + Pug
 // ============================================================
 
@@ -62,11 +62,11 @@ export default defineNuxtConfig({
 
     manifest: {
       id: '/',
-      name: '¡Vamos! — учим латиноамериканский испанский',
-      short_name: '¡Vamos!',
+      name: '¡Davai! — русский для испаноговорящих',
+      short_name: '¡Davai!',
       description:
-        'Изучение латиноамериканского испанского: самые употребительные слова, комбинаторные фразы, статистика и проекции «выучишь — будешь знать».',
-      lang: 'ru',
+        'Ruso para hispanohablantes: palabras frecuentes, frases combinatorias con declinaciones, estadística y proyecciones «aprendes — sabrás».',
+      lang: 'es',
       dir: 'ltr',
       start_url: '/',
       scope: '/',
@@ -110,7 +110,7 @@ export default defineNuxtConfig({
           urlPattern: ({ request }) => request.mode === 'navigate',
           handler: 'NetworkFirst',
           options: {
-            cacheName: 'vamos-pages',
+            cacheName: 'davai-pages',
             networkTimeoutSeconds: 3,
             expiration: { maxEntries: 64, maxAgeSeconds: 60 * 60 * 24 * 14 },
           },
@@ -120,7 +120,7 @@ export default defineNuxtConfig({
           urlPattern: /\/_payload\.json(\?.*)?$/,
           handler: 'NetworkFirst',
           options: {
-            cacheName: 'vamos-payload',
+            cacheName: 'davai-payload',
             networkTimeoutSeconds: 3,
             expiration: { maxEntries: 64, maxAgeSeconds: 60 * 60 * 24 * 14 },
           },
@@ -131,7 +131,7 @@ export default defineNuxtConfig({
           urlPattern: /\/builds\//,
           handler: 'NetworkFirst',
           options: {
-            cacheName: 'vamos-builds',
+            cacheName: 'davai-builds',
             networkTimeoutSeconds: 3,
             expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 7 },
           },
@@ -145,7 +145,7 @@ export default defineNuxtConfig({
             url.pathname.startsWith('/api/') && request.method === 'GET',
           handler: 'NetworkFirst',
           options: {
-            cacheName: 'vamos-api',
+            cacheName: 'davai-api',
             networkTimeoutSeconds: 3,
             expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 * 24 },
           },
@@ -167,12 +167,12 @@ export default defineNuxtConfig({
   // ============================================================
   app: {
     head: {
-      htmlAttrs: { lang: 'ru' },
-      title: '¡Vamos! — учим латиноамериканский испанский',
+      htmlAttrs: { lang: 'es' },
+      title: '¡Davai! — русский для испаноговорящих',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Латиноамериканский испанский: слова, фразы, статистика и проекции «выучишь — будешь знать».' },
+        { name: 'description', content: 'Ruso para hispanohablantes: palabras, frases, estadística y proyecciones «aprendes — sabrás».' },
         { name: 'theme-color', content: '#c25a3a' },
       ],
       link: [
@@ -183,7 +183,7 @@ export default defineNuxtConfig({
         {
           // Раннее применение сохранённой темы (до гидратации), дефолт — светлая.
           // Легаси-значение 'dark' из старых версий тоже признаём.
-          innerHTML: `(function(){try{var t=localStorage.getItem('vamos.theme');t=(t==='vamos-dark'||t==='dark')?'vamos-dark':'vamos-light';document.documentElement.dataset.theme=t;}catch(e){}})();`,
+          innerHTML: `(function(){try{var t=localStorage.getItem('davai.theme');t=(t==='davai-dark'||t==='dark')?'davai-dark':'davai-light';document.documentElement.dataset.theme=t;}catch(e){}})();`,
         },
       ],
     },

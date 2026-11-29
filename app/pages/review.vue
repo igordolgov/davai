@@ -19,7 +19,7 @@ import { useProgress, applySrsReview } from '~/composables/useProgress'
 import { unlockSpeech } from '~/composables/useSpeech'
 import { srsQueue, srsDueCount, SRS_SESSION_LIMIT } from '#shared/srs'
 import { weakWords, knownWordsCount } from '#shared/stats'
-import { pluralRu } from '#shared/i18n/plural'
+import { pluralEs } from '#shared/i18n/plural'
 import type { Word } from '#shared/types'
 import Flashcard from '~/components/Flashcard.vue'
 import SpeakButton from '~/components/SpeakButton.vue'
@@ -47,7 +47,7 @@ const knownCount = ref(0)
 const unknownCount = ref(0)
 
 const due = computed(() => srsDueCount(progress.value, Date.now()))
-const dueWord = computed(() => pluralRu(due.value, ['карточка', 'карточки', 'карточек']))
+const dueWord = computed(() => pluralEs(due.value, 'tarjeta', 'tarjetas'))
 const hasKnown = computed(() => knownWordsCount(progress.value) > 0)
 
 const current = computed(() => list.value[hand.value] ?? null)
@@ -145,10 +145,10 @@ section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2(v-if="mode === 'm
     p(class="text-xs text-base-content/55") {{ t('review.weakHint') }}
     .divide-y(v-if="weak.length")
       .flex.items-center.gap-2(v-for="w in weak" :key="w.word.id" class="py-1.5")
-        span.font-semibold.text-primary {{ w.word.es }}
-        span.truncate(class="text-sm text-base-content/60") {{ w.word.ru[0] }}
+        span.font-semibold.text-primary {{ w.word.ruAccent || w.word.ru }}
+        span.truncate(class="text-sm text-base-content/60") {{ w.word.es }}
         span.badge.badge-error.badge-outline.badge-sm.ml-auto.shrink-0 {{ t('review.weakErrors', { n: w.wrong }) }}
-        SpeakButton(:text="w.word.es")
+        SpeakButton(:text="w.word.ruAccent || w.word.ru")
     EmptyState(v-else :text="t('review.weakEmpty')" icon="🎉")
     button.btn.btn-primary.btn-sm(v-if="weak.length" @click="trainWeak()")
       | 🎯 {{ t('review.weakTrain') }}

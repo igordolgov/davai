@@ -3,9 +3,9 @@
 //
 // Шаблон фразы — это упорядоченный список «юнитов» (осей выбора):
 // свободная ось (местоимение, глагол), именная группа (np:
-// существительное × число × определитель × прилагательное),
-// связка «якорь-зависимость» (местоимение → род существительного),
-// цепочка «глагол → предлог → существительное».
+// существительное × число × определитель × прилагательное,
+// с падежом для согласования), цепочка «глагол → предлог →
+// существительное».
 //
 // Такая структура даёт:
 // — точный комбинаторный подсчёт фраз (статистика «вы знаете N фраз»);
@@ -14,23 +14,26 @@
 // — случайные фразы для упражнений.
 // ============================================================
 
-import type { GramNumber, Word } from '../types'
+import type { GramNumber, RuCase, Word } from '../types'
 
 /** Вариант фразы: утверждение / отрицание / общий вопрос */
 export type PhraseKind = 'aff' | 'neg' | 'yesno' | 'qw'
 
 export const KIND_ORDER: PhraseKind[] = ['aff', 'neg', 'yesno']
 
-/** Русские названия вариантов (для интерфейса) */
-export const KIND_LABELS: Record<PhraseKind, { ru: string; es: string }> = {
-  aff: { ru: 'утвердительные', es: 'afirmativas' },
-  neg: { ru: 'отрицательные', es: 'negativas' },
-  yesno: { ru: 'вопросы (да/нет)', es: 'preguntas (sí/no)' },
-  qw: { ru: 'вопросительные', es: 'preguntas con palabra interrogativa' },
+/** Названия вариантов (интерфейс — испанский) */
+export const KIND_LABELS: Record<PhraseKind, { es: string }> = {
+  aff: { es: 'afirmativas' },
+  neg: { es: 'negativas' },
+  yesno: { es: 'preguntas (sí/no)' },
+  qw: { es: 'preguntas con palabra interrogativa' },
 }
 
 /** Заполнение шаблона: роль → слово. Для именных групп роли с суффиксами. */
 export type Fill = Record<string, Word | null | GramNumber>
+
+/** Набор определителей именной группы */
+export type DetSet = 'poss' | 'dem' | 'poss-dem' | 'none'
 
 /** Юнит выбора в шаблоне */
 export type Unit =
@@ -41,75 +44,30 @@ export type Unit =
       words: Word[] | ((chosen: Fill) => Word[])
     }
   | {
-      /** Именная группа: сущ. × число × определитель × прилагательное */
+      /** Именная группа: сущ. × число × определитель × прилагательное,
+       *  в русском падеже (функция падежа может зависеть от выбранных) */
       kind: 'np'
       role: string
       nouns: Word[]
-      /** Какое число использовать */
-      number: GramNumber | 'any'
-      /** Определитель: 'subject' — артикли+притяжательные+указательные,
-       *  'object' — всё + количество, 'none' — без определителя */
-      detSet: 'subject' | 'object' | 'none'
-      /** «Голая» форма без артикля для неисчисляемых ед.ч. и casa */
-      bareAuto: boolean
+      /** Какое число использовать (может зависеть от выбранного местоимения) */
+      number: GramNumber | 'any' | ((chosen: Fill) => GramNumber | 'any')
+      /** Определители: притяжательные / указательные / оба / без */
+      dets: DetSet
       /** Согласованное прилагательное */
       withAdj: boolean
-      /** Фильтр существительных (статический, от chosen не зависит) */
-      nounFilter?: (n: Word) => boolean
-      /** Фильтр определителей: hay сочетается только с un/una/mucho/poco,
-       *  «No hay la comida» и «Hay mi comida» — неправильно */
-      detFilter?: (d: Word) => boolean
+      /** Прилагательное обязательно («Дом большой» — без него фразы нет) */
+      adjRequired?: boolean
+      /** Русский падеж группы */
+      case: RuCase | ((fill: Fill) => RuCase)
+      /** Испанский перевод без артикля (Tengo agua, No tengo hermano) */
+      esBare?: boolean
+      /** Фильтр существительных (может зависеть от уже выбранных) */
+      nounFilter?: (n: Word, chosen: Fill) => boolean
+      /** Фильтр определителей (может зависеть от уже выбранных) */
+      detFilter?: (d: Word, chosen: Fill) => boolean
       /** Существительное не может совпадать с существительным оси
-       *  notSameNounAs: «Una maestra ve a la maestra» — не генерируем */
+       *  notSameNounAs: «У меня есть брат, и у меня есть брат» — не генерируем */
       notSameNounAs?: string
-    }
-  | {
-      /** Якорь → зависимость: род существительного согласуется с местоимением */
-      kind: 'anchorDep'
-      anchorRole: string
-      anchors: Word[]
-      depRole: string
-      deps: Word[]
-      /** Совместимость зависимого с якорем */
-      compat: (anchor: Word, dep: Word) => boolean
-    }
-  | {
-      /** Глагол → предлог → существительное (voy a la escuela) */
-      kind: 'verbPrep'
-      verbRole: string
-      verbs: Word[]
-      prepRole: string
-      preps: Word[]
-      nounRole: string
-      nouns: Word[]
-      /** Число именной группы существительного */
-      number: GramNumber | 'any'
-    }
-  | {
-      /** Глагол + семантически совместимое прямое дополнение
-       *  (comer → еда, leer → предметы) */
-      kind: 'verbObj'
-      verbRole: string
-      verbs: Word[]
-      nounRole: string
-      nouns: Word[]
-      number: GramNumber | 'any'
-      detSet: 'subject' | 'object' | 'none'
-      bareAuto: boolean
-      withAdj: boolean
-    }
-  | {
-      /** Именная группа + зависимое слово, согласованное с существительным
-       *  («El hombre es maestro» — профессия того же рода) */
-      kind: 'npDep'
-      role: string
-      nouns: Word[]
-      number: GramNumber | 'any'
-      detSet: 'subject' | 'object' | 'none'
-      bareAuto: boolean
-      depRole: string
-      deps: Word[]
-      compat: (noun: Word, dep: Word) => boolean
     }
 
 /** Комбинаторный шаблон фразы */
@@ -121,37 +79,34 @@ export interface Template {
   group: string
   /** Обязательные слова — без них шаблон не активен */
   requires: string[]
-  /** Варианты: утверждение/отрицание/вопрос; у вопросительных — только 'qw' */
+  /** Варианты: утверждение/отрицание/вопрос */
   variants: PhraseKind[]
-  /** Вопросительное слово (для kind='qw') */
-  questionWord?: Word
   /** Юниты выбора в порядке перечисления */
   units: Unit[]
-  /** Сборка испанской фразы */
+  /** Сборка русской фразы */
   render: (fill: Fill, kind: PhraseKind) => string
-  /** Сборка русского перевода */
-  ru: (fill: Fill, kind: PhraseKind) => string
+  /** Сборка испанского перевода */
+  es: (fill: Fill, kind: PhraseKind) => string
 }
 
-/** Группы фраз (для фильтров интерфейса) */
+/** Группы фраз (для фильтров интерфейса, испанский) */
 export const PHRASE_GROUPS = [
-  'ser/estar',
-  'глагол + дополнение',
-  'глагол + предлог',
-  'модальные глаголы',
-  'gustar',
-  'le/les (получатель)',
-  'there is/are (hay)',
-  'вопросы',
-  'наречия',
-  'числа и время',
-  'погода',
-  'кафе и магазин',
+  'saludos',
+  'presentación',
+  'tener',
+  'querer y poder',
+  'verbo + objeto',
+  'verbo + lugar',
+  'preguntas',
+  'adjetivos',
+  'números',
+  'clima',
+  'café y tienda',
 ] as const
 
 export type PhraseGroup = (typeof PHRASE_GROUPS)[number]
 
-/** Ключ фразы для отслеживания практики: templateId + индексы + вариант */
+/** Ключ фразы для отслеживания практики: templateId + индексы заполнения + вариант */
 export function phraseKey(templateId: string, indexes: number[], kind: PhraseKind): string {
   return `${templateId}|${indexes.join('.')}|${kind}`
 }

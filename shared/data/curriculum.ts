@@ -1,204 +1,96 @@
 // ============================================================
 // shared/data/curriculum.ts — порядок изучения слов.
 //
-// Уроки собраны не по частям речи, а по частотности и разговорной
-// полезности: сначала местоимения и ser/estar, на 3-м уроке —
-// вопросительные слова (сразу можно спрашивать «¿Qué es?»,
-// «¿Dónde está?», «¿Cómo estás?»), затем глаголы, семьи, числа,
-// время — и дальше тематические блоки по убыванию частотности.
-//
+// Курс «Русский для испаноговоорящих» (Куба): сначала приветствия
+// и местоимения (сразу можно здороваться и спрашивать), затем
+// семья и «у меня есть» (первый живой шаблон), еда и числа
+// (заказ и возраст), места и глаголы (куда иду и что делаю).
 // Этот файл — единственный источник порядка уроков: index.ts
 // назначает словам lesson по этим спискам и проверяет полноту.
 // ============================================================
 
 /** Слова каждого урока, в порядке изучения (индекс + 1 = номер урока) */
 export const LESSON_WORDS: string[][] = [
-  // 1. Местоимения + ser/estar: кто делает и «быть»
+  // 1. Приветствия и вежливость: привет, спасибо, да/нет
   [
-    'p-yo', 'p-tu', 'p-usted', 'p-el', 'p-ella', 'p-nosotros', 'p-ustedes', 'p-ellos', 'p-ellas',
-    'v-ser', 'v-estar', 'adv-no',
+    'ph-privet', 'ph-zdravstvuyte', 'ph-dobroe-utro', 'ph-dobryy-den', 'ph-dobryy-vecher',
+    'ph-do-svidaniya', 'ph-poka', 'ph-spasibo', 'ph-pozhaluysta', 'ph-izvinite', 'ph-kak-dela',
+    'conj-da', 'adv-net',
   ],
-  // 2. Артикли и количество
+  // 2. Я и ты: местоимения + первые вопросы + место (здесь/там)
   [
-    'd-el', 'd-la', 'd-los', 'd-las', 'd-un', 'd-una', 'd-unos', 'd-unas', 'd-mucho', 'd-poco',
+    'p-ya', 'p-ty', 'p-on', 'p-ona', 'p-my', 'p-vy', 'p-oni',
+    'qw-kto', 'qw-chto', 'qw-gde', 'qw-kak',
+    'adv-zdes', 'adv-tam', 'adv-seychas',
   ],
-  // 3. Первые вопросы + оценки: ¿Qué es? ¿Dónde está? — Muy bien
+  // 3. Семья и «мой/твой»: первый падежный шаблон «у меня есть»
   [
-    'qw-que', 'qw-quien', 'qw-donde', 'qw-como', 'qw-cuando', 'qw-por-que',
-    'adv-muy', 'adv-tambien', 'adv-bien', 'adv-mal',
+    'n-semya', 'n-mama', 'n-papa', 'n-mat', 'n-otets', 'n-brat', 'n-sestra',
+    'n-syn', 'n-doch', 'n-zhena', 'n-muzh', 'n-rebenok', 'n-drug', 'n-podruga',
+    'det-moy', 'det-tvoy', 'det-nash', 'det-etot',
   ],
-  // 4. Базовые глаголы
+  // 4. Люди и профессии: я студент, она врач
   [
-    'v-hablar', 'v-comer', 'v-vivir', 'v-trabajar', 'v-estudiar', 'v-aprender', 'v-leer', 'v-escribir',
+    'n-chelovek', 'n-muzhchina', 'n-zhenshchina', 'n-student', 'n-studentka',
+    'n-vrach', 'n-uchitel', 'n-uchitelnitsa',
+    'n-kubinets', 'n-kubinka', 'n-russkiy', 'n-russkaya',
   ],
-  // 5. Слова-связки
+  // 5. Еда и напитки: я хочу кофе, я ем хлеб
   [
-    'c-y', 'c-o', 'c-pero', 'c-porque', 'c-que', 'c-si', 'c-cuando', 'c-aunque', 'c-entonces',
+    'n-khleb', 'n-voda', 'n-moloko', 'n-kofe', 'n-chay', 'n-sakhar', 'n-sol',
+    'n-sup', 'n-myaso', 'n-ryba', 'n-syr', 'n-yaytso', 'n-yabloko', 'n-frukt',
+    'n-ris', 'n-kuritsa', 'n-maslo',
   ],
-  // 6. Ключевые глаголы
+  // 6. Числа 1–10 и «сколько»: мне пять лет
   [
-    'v-tener', 'v-hacer', 'v-ir', 'v-poder', 'v-querer', 'v-saber', 'v-ver', 'v-dar',
+    'num-odin', 'num-dva', 'num-tri', 'num-chetyre', 'num-pyat', 'num-shest',
+    'num-sem', 'num-vosem', 'num-devyat', 'num-desyat', 'qw-skolko',
   ],
-  // 7. «Мне нравится» и конструкции: Me gusta..., Hay..., Voy a..., Tengo que...
+  // 7. Места в городе + предлоги: я иду в магазин, живу в Гаване
   [
-    'v-gustar', 'p-me', 'p-te', 'p-le', 'p-les', 'p-nos',
-    'cstr-hay', 'cstr-hay-que', 'cstr-ir-a', 'cstr-tener-que',
+    'n-dom', 'n-rabota', 'n-shkola', 'n-magazin', 'n-restoran', 'n-gorod',
+    'n-ulitsa', 'n-park', 'n-bolnitsa', 'n-kafe',
+    'prep-v', 'prep-na', 'prep-u', 'prep-s', 'prep-bez',
+    'conj-i', 'conj-no', 'conj-a', 'conj-ili',
   ],
-  // 8. Семья
+  // 8. Глаголы I: работать, жить, читать — настоящее время
   [
-    'n-padre', 'n-madre', 'n-hijo', 'n-hija', 'n-hermano', 'n-hermana', 'n-familia',
-    'n-amigo', 'n-amiga', 'n-nino', 'n-nina',
+    'v-rabotat', 'v-zhit', 'v-chitat', 'v-pisat', 'v-govorit', 'v-znat',
+    'v-delat', 'v-dumat', 'v-slushat', 'v-smotret', 'v-idti', 'v-ekhat',
+    'v-est', 'v-pit',
   ],
-  // 9. Притяжательные и указательные: mi hermano, este libro
+  // 9. Прилагательные: большой, вкусный — согласование в роде
   [
-    'p-mi', 'p-tu-pos', 'p-su', 'p-nuestro', 'p-este', 'p-ese',
+    'a-bolshoy', 'a-malenkiy', 'a-novyy', 'a-staryy', 'a-krasivyy',
+    'a-khoroshiy', 'a-plohoy', 'a-vkusnyy', 'a-dorogoy', 'a-deshevy',
   ],
-  // 10. Люди и профессии
+  // 10. Время: сегодня, завтра, час — «Сейчас день»
   [
-    'n-hombre', 'n-mujer', 'n-persona', 'n-senor', 'n-maestro', 'n-maestra', 'n-medico', 'n-estudiante',
+    'n-vremya', 'n-den', 'n-noch', 'n-utro', 'n-vecher', 'n-nedelya',
+    'n-mesyats', 'n-chas', 'n-minuta', 'n-god', 'n-zhizn',
+    'adv-segodnya', 'adv-zavtra', 'adv-vchera',
   ],
-  // 11. Время: hoy, mañana, hace dos años
+  // 11. Хотеть и мочь: я хочу читать, можно? нужно?
   [
-    'n-dia', 'n-noche', 'n-manana', 'n-tarde', 'n-ano', 'n-mes', 'n-semana',
-    'n-hora', 'n-minuto', 'n-tiempo', 'n-momento', 'n-vida',
+    'v-khotet', 'v-moch', 'v-davat',
+    'adv-nuzhno', 'adv-mozhno',
+    'ph-ya-ne-ponimayu', 'ph-govorite-medlennee',
   ],
-  // 12. Числа и «сколько»: ¿Cuántos años tienes?
+  // 12. Погода: сегодня холодно, идёт дождь
   [
-    'num-cero', 'num-uno', 'num-dos', 'num-tres', 'num-cuatro', 'num-cinco', 'num-seis',
-    'num-siete', 'num-ocho', 'num-nueve', 'num-diez', 'qw-cuanto', 'qw-cual',
+    'n-pogoda', 'adv-kholodno', 'adv-zharko', 'adv-teplo',
+    'n-solntse', 'n-dozhd', 'n-sneg', 'n-veter',
   ],
-  // 13. Дом
+  // 13. Вещи, деньги и хобби: мне нравится музыка
   [
-    'n-casa', 'n-cuarto', 'n-cocina', 'n-mesa', 'n-silla', 'n-puerta', 'n-ventana', 'n-cama', 'n-bano',
+    'n-kniga', 'n-muzyka', 'n-kino', 'n-futbol', 'n-sport', 'n-pesnya',
+    'n-telefon', 'n-kompyuter', 'n-dengi', 'n-peso', 'n-rubli',
+    'v-liubit', 'v-nravitsya',
   ],
-  // 14. Места в городе
+  // 14. В кафе и магазине: дайте пожалуйста кофе, счёт, сколько стоит
   [
-    'n-escuela', 'n-trabajo', 'n-ciudad', 'n-calle', 'n-tienda', 'n-restaurante', 'n-mercado',
-    'n-parque', 'n-playa', 'n-hotel', 'n-banco', 'n-hospital',
-  ],
-  // 15. Вещи I
-  [
-    'n-libro', 'n-telefono', 'n-computadora', 'n-dinero', 'n-llave', 'n-reloj',
-    'n-ropa', 'n-camisa', 'n-zapato', 'n-bolsa',
-  ],
-  // 16. Вещи II
-  [
-    'n-pelicula', 'n-musica', 'n-cancion', 'n-foto', 'n-regalo', 'n-carta',
-    'n-papel', 'n-lapiz', 'n-pluma', 'n-carro',
-  ],
-  // 17. Прилагательные I: Eres alto
-  [
-    'a-bueno', 'a-malo', 'a-grande', 'a-pequeno', 'a-nuevo', 'a-viejo', 'a-joven',
-    'a-bonito', 'a-feo', 'a-alto', 'a-bajo',
-  ],
-  // 18. Состояния (с estar)
-  [
-    'a-cansado', 'a-contento', 'a-triste', 'a-feliz', 'a-enfermo', 'a-ocupado',
-    'a-libre', 'a-tranquilo', 'a-caliente', 'a-frio',
-  ],
-  // 19. Прилагательные II
-  [
-    'a-facil', 'a-dificil', 'a-importante', 'a-interesante', 'a-rapido', 'a-lento',
-    'a-caro', 'a-barato', 'a-limpio', 'a-sucio',
-  ],
-  // 20. Цвета и вкусы
-  [
-    'a-blanco', 'a-negro', 'a-rojo', 'a-verde', 'a-azul', 'a-amarillo',
-    'a-rico', 'a-pobre', 'a-famoso', 'a-dulce', 'a-delicioso',
-  ],
-  // 21. Еда и напитки I
-  [
-    'n-agua', 'n-comida', 'n-pan', 'n-leche', 'n-queso', 'n-huevo', 'n-carne',
-    'n-pollo', 'n-pescado', 'n-arroz', 'n-fruta',
-  ],
-  // 22. Еда и напитки II
-  [
-    'n-manzana', 'n-platano', 'n-tomate', 'n-cafe', 'n-cerveza', 'n-jugo', 'n-vino', 'n-azucar', 'n-sal',
-  ],
-  // 23. Предлоги: ¿De dónde eres? Voy a la escuela
-  [
-    'prep-a', 'prep-de', 'prep-en', 'prep-con', 'prep-para', 'prep-por', 'prep-sin',
-    'prep-sobre', 'prep-entre', 'prep-desde', 'prep-hasta',
-  ],
-  // 24. Предлоги-фразы
-  [
-    'prep-antes-de', 'prep-despues-de', 'prep-cerca-de', 'prep-lejos-de',
-  ],
-  // 25. Наречия места и времени
-  [
-    'adv-aqui', 'adv-alli', 'adv-ahora', 'adv-hoy', 'adv-manana', 'adv-ayer',
-    'adv-siempre', 'adv-nunca', 'adv-tampoco',
-  ],
-  // 26. Наречия II
-  [
-    'adv-ya', 'adv-todavia', 'adv-casi', 'adv-apenas', 'adv-juntos', 'adv-despacio',
-    'adv-rapido', 'adv-temprano', 'adv-tarde', 'adv-mas',
-  ],
-  // 27. Глаголы II
-  [
-    'v-beber', 'v-abrir', 'v-cerrar', 'v-empezar', 'v-terminar', 'v-entender',
-    'v-recordar', 'v-ayudar', 'v-necesitar', 'v-buscar', 'v-esperar',
-  ],
-  // 28. Глаголы III
-  [
-    'v-usar', 'v-llevar', 'v-dejar', 'v-pasar', 'v-creer', 'v-pensar',
-    'v-llegar', 'v-salir', 'v-volver', 'v-pagar', 'v-llamar',
-  ],
-  // 29. Неправильные глаголы
-  [
-    'v-decir', 'v-venir', 'v-poner', 'v-dormir', 'v-pedir', 'v-seguir', 'v-conocer',
-  ],
-  // 30. Дополнения и неопределённые: lo veo, algo, nada
-  [
-    'p-lo', 'p-la', 'p-los', 'p-las', 'p-algo', 'p-nada', 'p-alguien', 'p-nadie', 'p-todo',
-  ],
-  // 31. Абстрактные понятия
-  [
-    'n-mundo', 'n-amor', 'n-problema', 'n-pregunta', 'n-respuesta', 'n-palabra', 'n-nombre',
-    'n-cosa', 'n-lugar', 'n-parte', 'n-manera', 'n-razon', 'n-verdad', 'n-idea', 'n-historia',
-  ],
-  // 32. Конструкции II и языки: ¿Hablas español?
-  [
-    'cstr-acabar-de', 'cstr-hace-tiempo', 'cstr-estar-gerundio',
-    'n-espanol', 'n-ruso', 'n-ingles',
-  ],
-  // 33. Спасательные фразы: попросить и остановить — dame, dime, mira, oye, espera
-  [
-    'cstr-dame', 'cstr-dime', 'cstr-mira', 'cstr-oye', 'cstr-espera',
-  ],
-  // 34. Числа 11–100: 21–29 — одно слово (veintidós), дальше десяток + y + единица
-  [
-    'num-once', 'num-doce', 'num-trece', 'num-catorce', 'num-quince',
-    'num-dieciseis', 'num-diecisiete', 'num-dieciocho', 'num-diecinueve',
-    'num-veinte', 'num-veintiuno', 'num-veintidos', 'num-veintitres', 'num-veinticuatro',
-    'num-veinticinco', 'num-veintiseis', 'num-veintisiete', 'num-veintiocho', 'num-veintinueve',
-    'num-treinta', 'num-cuarenta', 'num-cincuenta', 'num-sesenta', 'num-setenta',
-    'num-ochenta', 'num-noventa', 'num-cien',
-  ],
-  // 35. Дни недели: el lunes = в понедельник, los lunes = по понедельникам
-  [
-    'n-lunes', 'n-martes', 'n-miercoles', 'n-jueves', 'n-viernes', 'n-sabado', 'n-domingo',
-  ],
-  // 36. Месяцы и день рождения: en mayo = в мае
-  [
-    'n-enero', 'n-febrero', 'n-marzo', 'n-abril', 'n-mayo', 'n-junio',
-    'n-julio', 'n-agosto', 'n-septiembre', 'n-octubre', 'n-noviembre', 'n-diciembre',
-    'n-cumpleanos',
-  ],
-  // 37. Цены: ¿Cuánto cuesta? — Cuesta veinte pesos
-  [
-    'v-costar', 'n-peso', 'n-dolar',
-  ],
-  // 38. Погода: ¿Qué tiempo hace? — Hace frío, llueve, está nublado
-  [
-    'n-clima', 'n-calor', 'n-frio', 'n-sol', 'n-viento', 'n-fresco',
-    'n-lluvia', 'n-nieve', 'n-nube', 'n-grado',
-    'v-llover', 'v-nevar',
-    'a-nublado', 'a-despejado',
-  ],
-  // 39. В кафе и магазине: Quiero un café, ¿Tiene…?, La cuenta por favor
-  // (сам заказ — еда/напитки из прошлых уроков: café, agua, pan…)
-  [
-    'n-cuenta', 'n-menu',
+    'n-menu', 'n-schet', 'n-chashka', 'n-stakan', 'n-sumka',
+    'v-platit', 'v-pokupat', 'prep-za',
+    'ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est',
   ],
 ]

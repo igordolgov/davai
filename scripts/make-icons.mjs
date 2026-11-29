@@ -9,8 +9,8 @@ const SVG = (bg, fg, accent) => `
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" rx="96" fill="${bg}"/>
   <circle cx="256" cy="256" r="150" fill="${accent}" opacity="0.25"/>
-  <text x="256" y="330" font-family="Georgia, serif" font-size="220" font-weight="bold"
-        text-anchor="middle" fill="${fg}">¡V</text>
+  <text x="256" y="330" font-family="Georgia, serif" font-size="190" font-weight="bold"
+        text-anchor="middle" fill="${fg}">Да</text>
 </svg>
 `
 
@@ -19,8 +19,8 @@ const SVG_MASKABLE = (bg, fg, accent) => `
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="${bg}"/>
   <circle cx="256" cy="256" r="120" fill="${accent}" opacity="0.25"/>
-  <text x="256" y="320" font-family="Georgia, serif" font-size="180" font-weight="bold"
-        text-anchor="middle" fill="${fg}">¡V</text>
+  <text x="256" y="320" font-family="Georgia, serif" font-size="160" font-weight="bold"
+        text-anchor="middle" fill="${fg}">Да</text>
 </svg>
 `
 

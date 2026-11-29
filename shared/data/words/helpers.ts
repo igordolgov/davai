@@ -1,180 +1,140 @@
 // ============================================================
 // shared/data/words/helpers.ts — фабрики для компактного описания словаря.
 //
-// Каждая фабрика возвращает Word с заполненными грамматическими данными.
-// Комментарии в данных помогают понять употребление слова.
+// Головное слово — русское, глосс — испанский.
+// ruAccent — форма с ударением (ко́фе) для карточек: ударение —
+// одна из главных трудностей кубинцев в русском.
 // ============================================================
 
 import type {
   AdjectiveForms,
-  ConstructionData,
+  DeterminerData,
   Gender,
   GramNumber,
   NounClass,
   PronounData,
   VerbData,
-  VerbPerson,
   Word,
 } from '../../types'
 
-/**
- * Правильные формы глагола в настоящем времени по инфинитиву.
- * Лица: yo, tú, usted/él/ella, nosotros, vosotros, ustedes/ellos.
- * (В фразах приложение использует латиноамериканский набор —
- * без vosotros, полная парадигма нужна для карточки слова.)
- */
-export function regularForms(inf: string): Record<VerbPerson, string> {
-  const stem = inf.slice(0, -2)
-  const ending = inf.slice(-2)
-  if (ending === 'ar') {
-    return { '1s': stem + 'o', '2s': stem + 'as', '3s': stem + 'a', '1p': stem + 'amos', '2p': stem + 'áis', '3p': stem + 'an' }
-  }
-  if (ending === 'er') {
-    return { '1s': stem + 'o', '2s': stem + 'es', '3s': stem + 'e', '1p': stem + 'emos', '2p': stem + 'éis', '3p': stem + 'en' }
-  }
-  // ir
-  return { '1s': stem + 'o', '2s': stem + 'es', '3s': stem + 'e', '1p': stem + 'imos', '2p': stem + 'ís', '3p': stem + 'en' }
-}
-
-/** Формы глагола из массива [yo, tú, usted, nosotros, vosotros, ustedes] */
-export function forms(
-  arr: [string, string, string, string, string, string],
-): Record<VerbPerson, string> {
+/** Формы глагола из массива [я, ты, он/она, мы, вы, они] */
+export function forms(arr: [string, string, string, string, string, string]): Record<import('../../types').VerbPerson, string> {
   return { '1s': arr[0], '2s': arr[1], '3s': arr[2], '1p': arr[3], '2p': arr[4], '3p': arr[5] }
 }
 
-/** Глагол с правильным спряжением */
+/** Глагол: ru — инфинитив, es — испанский глосс */
 export function v(
   id: string,
+  ru: string,
   es: string,
-  ru: string[],
   lesson: number,
-  opts: Partial<Omit<VerbData, 'forms'>> & { forms?: Record<VerbPerson, string> } = {},
+  verb: VerbData,
   extra: Partial<Word> = {},
 ): Word {
-  return {
-    id,
-    pos: 'verb',
-    es,
-    ru,
-    lesson,
-    verb: {
-      forms: opts.forms ?? regularForms(es),
-      transitive: opts.transitive ?? false,
-      objClasses: opts.objClasses,
-      withPrep: opts.withPrep,
-      gerund: opts.gerund,
-      modal: opts.modal,
-      placeAdv: opts.placeAdv,
-      special: opts.special,
-      ruInf: opts.ruInf,
-      ruForms: opts.ruForms,
-    },
-    ...extra,
-  }
+  return { id, pos: 'verb', ru, es, lesson, verb, ...extra }
 }
 
-/** Существительное */
+/** Существительное: ru — им.п. ед.ч., es — глосс с артиклем (показывает род исп.) */
 export function n(
   id: string,
+  ru: string,
   es: string,
   gender: Gender,
-  plural: string,
-  ru: string[],
   lesson: number,
   cls: NounClass,
   extra: Partial<Word> = {},
 ): Word {
-  return {
-    id,
-    pos: 'noun',
-    es,
-    gender,
-    nounPlural: plural,
-    ru,
-    lesson,
-    nounClass: cls,
-    ...extra,
+  return { id, pos: 'noun', ru, es, gender, lesson, nounClass: cls, ...extra }
+}
+
+/** Формы им.п. прилагательного по мужской форме: хороший → хорошая/хорошее/хорошие */
+export function ruA(m: string): AdjectiveForms {
+  const stem = m.slice(0, -2)
+  const end = m.slice(-2)
+  const lastStem = stem.slice(-1)
+  const sib = 'жшчщ'.includes(lastStem)
+  const velar = 'кгх'.includes(lastStem)
+  if (end === 'ий') {
+    // свежий/хороший → свежая/свежее/свежие; синий → синяя/синее/синие
+    return { m, f: stem + (sib ? 'ая' : 'яя'), n: stem + 'ее', pl: stem + 'ие' }
   }
+  if (end === 'ой') {
+    // большой → большая/большое/большие; простой → простые
+    return { m, f: stem + 'ая', n: stem + 'ое', pl: stem + (sib || velar ? 'ие' : 'ые') }
+  }
+  // новый → новая/новое/новые
+  return { m, f: stem + 'ая', n: stem + 'ое', pl: stem + 'ые' }
 }
 
-/** Регулярные формы прилагательного: blanco → blanca/blancos/blancas */
-export function regA(m: string): AdjectiveForms {
-  const stem = m.slice(0, -1)
-  return { m, f: stem + 'a', mp: stem + 'os', fp: stem + 'as' }
-}
-
-/** Двухформенное прилагательное: grande/grandes, fácil/fáciles */
-export function invA(m: string, pl: string): AdjectiveForms {
-  return { m, f: m, mp: pl, fp: pl }
-}
-
-/** Прилагательное (extra — например, ruByClass для «richo»: богатый/вкусный) */
+/** Прилагательное: ru — м.р., es — глосс (м.р.), esF — жен. форма исп. */
 export function a(
   id: string,
+  ru: string,
   es: string,
-  ru: string[],
   lesson: number,
-  f: AdjectiveForms,
-  state = false,
+  esF?: string,
   extra: Partial<Word> = {},
 ): Word {
-  return { id, pos: 'adjective', es, ru, lesson, adj: f, adjState: state, ...extra }
+  return { id, pos: 'adjective', ru, es, esF, lesson, adj: ruA(ru), ...extra }
 }
 
-/** Местоимение */
-export function p(id: string, es: string, ru: string[], lesson: number, pron: PronounData, extra: Partial<Word> = {}): Word {
-  return { id, pos: 'pronoun', es, ru, lesson, pronoun: pron, ...extra }
+/** Личное местоимение */
+export function p(
+  id: string,
+  ru: string,
+  es: string,
+  lesson: number,
+  pron: PronounData,
+  extra: Partial<Word> = {},
+): Word {
+  return { id, pos: 'pronoun', ru, es, lesson, pronoun: pron, ...extra }
 }
 
-/** Определитель (артикль и т.п.) */
+/** Определитель (мой, этот) с согласованием */
 export function d(
   id: string,
+  ru: string,
   es: string,
-  ru: string[],
   lesson: number,
-  det: import('../../types').DeterminerData,
+  det: DeterminerData,
   extra: Partial<Word> = {},
 ): Word {
-  return { id, pos: 'determiner', es, ru, lesson, det, ...extra }
+  return { id, pos: 'possessive', ru, es, lesson, det, ...extra }
 }
 
-/** Предлог с указанием семантических классов существительных */
-export function prep(id: string, es: string, ru: string[], lesson: number, nounClasses: NounClass[]): Word {
-  return { id, pos: 'preposition', es, ru, lesson, nounClasses }
+/** Предлог */
+export function prep(id: string, ru: string, es: string, lesson: number, nounClasses: NounClass[], extra: Partial<Word> = {}): Word {
+  return { id, pos: 'preposition', ru, es, lesson, nounClasses, ...extra }
 }
 
 /** Наречие */
-export function adv(
-  id: string,
-  es: string,
-  ru: string[],
-  lesson: number,
-  meta: import('../../types').AdverbData = {},
-  extra: Partial<Word> = {},
-): Word {
-  return { id, pos: 'adverb', es, ru, lesson, adverb: meta, ...extra }
+export function adv(id: string, ru: string, es: string, lesson: number, extra: Partial<Word> = {}): Word {
+  return { id, pos: 'adverb', ru, es, lesson, ...extra }
 }
 
 /** Вопросительное слово */
-export function qw(id: string, es: string, ru: string[], lesson: number, extra: Partial<Word> = {}): Word {
-  return { id, pos: 'question', es, ru, lesson, ...extra }
+export function qw(id: string, ru: string, es: string, lesson: number, extra: Partial<Word> = {}): Word {
+  return { id, pos: 'question', ru, es, lesson, ...extra }
 }
 
 /** Союз */
-export function conj(id: string, es: string, ru: string[], lesson: number, extra: Partial<Word> = {}): Word {
-  return { id, pos: 'conjunction', es, ru, lesson, ...extra }
+export function conj(id: string, ru: string, es: string, lesson: number, extra: Partial<Word> = {}): Word {
+  return { id, pos: 'conjunction', ru, es, lesson, ...extra }
 }
 
-/** Числительное (extra — например ruHint про un/una) */
-export function num(id: string, es: string, ru: string[], lesson: number, extra: Partial<Word> = {}): Word {
-  return { id, pos: 'number', es, ru, lesson, ...extra }
+/** Числительное */
+export function num(id: string, ru: string, es: string, lesson: number, extra: Partial<Word> = {}): Word {
+  return { id, pos: 'number', ru, es, lesson, ...extra }
 }
 
-/** Конструкция */
-export function cstr(id: string, es: string, ru: string[], lesson: number, data: ConstructionData): Word {
-  return { id, pos: 'construction', es, ru, lesson, construction: data }
+/** Вежливая фраза-формула (спасибо, до свидания, дайте) */
+export function ph(id: string, ru: string, es: string, lesson: number, extra: Partial<Word> = {}): Word {
+  return { id, pos: 'phrase', ru, es, lesson, ...extra }
 }
 
-/** Число как грамматическое значение слова-существительного */
+/** Форма с ударением: acc('кофе','ко́фе') — комбинированное ударение U+0301 */
+export function acc(word: Word, accent: string): Word {
+  return { ...word, ruAccent: accent }
+}
+
 export type { GramNumber }

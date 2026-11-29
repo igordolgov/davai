@@ -47,11 +47,8 @@ describe('pluralEs', () => {
 })
 
 describe('phrasesWord', () => {
-  it('выбирает форму по локали', () => {
-    expect(phrasesWord(1, 'ru')).toBe('фраза')
-    expect(phrasesWord(3, 'ru')).toBe('фразы')
-    expect(phrasesWord(7, 'ru')).toBe('фраз')
-    expect(phrasesWord(1, 'es')).toBe('frase')
-    expect(phrasesWord(7, 'es')).toBe('frases')
+  it('испанская форма по числу', () => {
+    expect(phrasesWord(1)).toBe('frase')
+    expect(phrasesWord(7)).toBe('frases')
   })
 })

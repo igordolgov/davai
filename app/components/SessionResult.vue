@@ -8,7 +8,7 @@ import SpeakButton from './SpeakButton.vue'
 const props = defineProps<{
   correct: number
   wrong: number
-  newWords: Array<{ es: string; ru: string[] }>
+  newWords: Array<{ ru: string; es: string }>
 }>()
 
 const emit = defineEmits<{ again: []; finish: [] }>()
@@ -42,7 +42,7 @@ const percent = total > 0 ? Math.round((props.correct / total) * 100) : 0
           v-for="w in newWords"
           :key="w.es"
         )
-          | {{ w.es }} — {{ w.ru[0] }}
+          | {{ w.ru }} — {{ w.es }}
 
     .flex.gap-2(class="mt-1.5")
       button.btn.btn-primary(@click="emit('again')") {{ t('practice.again') }}

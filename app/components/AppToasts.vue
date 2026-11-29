@@ -2,12 +2,11 @@
 // ============================================================
 // AppToasts.vue — всплывающие уведомления:
 //   1) достижения — забираются из useProgress.consumeToasts();
-//   2) системные — через window.__vamosToast(text, icon)
+//   2) системные — через window.__davaiToast(text, icon)
 //      (например, предупреждение об отсутствии испанского голоса).
 // ============================================================
 import { ref, onMounted, onUnmounted } from 'vue'
 import { consumeToasts } from '~/composables/useProgress'
-import { useLocale } from '~/composables/useI18n'
 
 export interface Toast {
   id: number
@@ -16,19 +15,18 @@ export interface Toast {
   at: number
 }
 
-const locale = useLocale()
 const toasts = ref<Toast[]>([])
 let nextId = 1
 let timer: ReturnType<typeof setInterval> | null = null
 
-/** Добавить уведомление (глобально: window.__vamosToast) */
+/** Добавить уведомление (глобально: window.__davaiToast) */
 function pushToast(text: string, icon = '🏅'): void {
   toasts.value = [...toasts.value, { id: nextId++, text, icon, at: Date.now() }]
 }
 
-/** Глобальный доступ: window.__vamosToast */
+/** Глобальный доступ: window.__davaiToast */
 function hookWindow(): void {
-  ;(window as unknown as { __vamosToast?: typeof pushToast }).__vamosToast = pushToast
+  ;(window as unknown as { __davaiToast?: typeof pushToast }).__davaiToast = pushToast
 }
 
 const clearIntervalFn = () => {
@@ -40,7 +38,7 @@ const clearIntervalFn = () => {
 
 onMounted(() => {
   // Регистрируем глобальный тостер (раньше был вызов без скобок —
-  // window.__vamosToast не назначался и тосты не показывались)
+  // window.__davaiToast не назначался и тосты не показывались)
   hookWindow()
   // Раз в секунду: чистим просроченные (живут 4 с) и забираем
   // уведомления о новых достижениях
@@ -48,7 +46,7 @@ onMounted(() => {
     const now = Date.now()
     toasts.value = toasts.value.filter((t) => now - t.at < 4000)
     for (const a of consumeToasts()) {
-      pushToast(locale.value === 'es' ? a.titleEs : a.titleRu, a.icon)
+      pushToast(a.titleEs, a.icon)
     }
   }, 1000)
 })

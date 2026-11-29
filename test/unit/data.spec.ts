@@ -1,242 +1,263 @@
 // ============================================================
-// test/unit/data.spec.ts — валидация словаря.
-// Словарь — «живые данные» приложения: ошибка в нём ломает фразы.
+// test/unit/data.spec.ts — целостность словаря DAVAI:
+// покрытие уроками, уникальность id, глоссы с артиклями,
+// род, согласование данных глаголов и прилагательных.
 // ============================================================
-
-import { describe, it, expect } from 'vitest'
-import { ALL_WORDS, WORD_COUNT, WORDS_BY_ID, POS_LABELS } from '../../shared/data/words'
-import { LESSONS } from '../../shared/data/lessons'
+import { describe, expect, it } from 'vitest'
+import { ALL_WORDS, WORD_COUNT, getWord, wordsByLesson, POS_LABELS } from '../../shared/data/words'
 import { LESSON_WORDS } from '../../shared/data/curriculum'
-import { WORD_TIPS, PHRASE_TIPS } from '../../shared/data/word-tips'
-import { allTemplates, BARE_VERBS, SUBJECT_PRONOUNS } from '../../shared/phrases/templates'
-import { countTemplate, enumerateTemplate } from '../../shared/phrases/engine'
-import type { PartOfSpeech } from '../../shared/types'
+import { LESSONS } from '../../shared/data/lessons'
+import { allTemplates } from '../../shared/phrases/templates'
+import { ruNounForm, ruAdjForm, ruVerbPast, stripAccent } from '../../shared/phrases/ru-morph'
+import type { RuCase } from '../../shared/types'
 
-describe('Словарь', () => {
-  it('содержит ~384 слова (39 уроков, A1)', () => {
-    expect(WORD_COUNT).toBe(ALL_WORDS.length)
-    expect(WORD_COUNT).toBeGreaterThanOrEqual(340)
-    expect(WORD_COUNT).toBeLessThanOrEqual(390)
+describe('Словарь DAVAI', () => {
+  it('число слов соответствует ожиданию (182)', () => {
+    expect(WORD_COUNT).toBe(182)
+    expect(ALL_WORDS.length).toBe(182)
   })
 
-  it('идентификаторы уникальны', () => {
-    const ids = ALL_WORDS.map((w) => w.id)
-    expect(new Set(ids).size).toBe(ids.length)
+  it('14 уроков в curriculum и lessons согласованы', () => {
+    expect(LESSON_WORDS.length).toBe(14)
+    expect(LESSONS.length).toBe(14)
+    expect(LESSONS.map((l) => l.number).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
   })
 
-  it('все слова имеют перевод и урок', () => {
-    for (const w of ALL_WORDS) {
-      expect(w.id, w.id).toBeTruthy()
-      expect(w.es, w.id).toBeTruthy()
-      expect(w.ru.length, w.id).toBeGreaterThan(0)
-      expect(w.lesson, w.id).toBeGreaterThanOrEqual(1)
-      expect(w.lesson, w.id).toBeLessThanOrEqual(LESSONS.length)
+  it('все слова покрыты ровно одним уроком', () => {
+    const ids = new Set<string>()
+    for (const list of LESSON_WORDS) {
+      for (const id of list) expect(ids.has(id), `дубль ${id}`).toBe(false), ids.add(id)
+    }
+    const all = new Set(ALL_WORDS.map((w) => w.id))
+    expect(all).toEqual(ids)
+  })
+
+  it('id уникальны', () => {
+    const ids = new Set(ALL_WORDS.map((w) => w.id))
+    expect(ids.size).toBe(ALL_WORDS.length)
+  })
+
+  it('глоссы существительных начинаются с артикля (род виден), кроме неисчисляемых-воды', () => {
+    for (const w of ALL_WORDS.filter((x) => x.pos === 'noun')) {
+      const primary = w.es.split('/')[0].trim()
+      expect(
+        /^(el|la)\s/.test(primary) || w.id === 'n-voda',
+        `${w.id}: «${w.es}» без артикля`,
+      ).toBe(true)
     }
   })
 
-  it('уроки в данных совпадают с LESSONS', () => {
-    const lessonsWithData = new Set(ALL_WORDS.map((w) => w.lesson))
-    expect(lessonsWithData.size).toBe(LESSONS.length)
-    for (const l of LESSONS) {
-      expect(lessonsWithData.has(l.number), 'урок ' + l.number).toBe(true)
-    }
-  })
-
-  it('существительные: род, мн.ч., класс', () => {
-    for (const w of ALL_WORDS.filter((w) => w.pos === 'noun')) {
-      expect(['m', 'f'], w.id).toContain(w.gender)
-      expect(w.nounPlural, w.id).toBeTruthy()
+  it('у существительных задан род и класс', () => {
+    for (const w of ALL_WORDS.filter((x) => x.pos === 'noun')) {
+      expect(['m', 'f', 'n'], w.id).toContain(w.gender)
       expect(w.nounClass, w.id).toBeTruthy()
     }
   })
 
-  it('глаголы: 6 испанских форм (с vosotros), 6 русских (кроме ser/estar/gustar)', () => {
-    for (const w of ALL_WORDS.filter((w) => w.pos === 'verb')) {
-      expect(Object.keys(w.verb!.forms).length, w.id).toBe(6)
-      const noRuForms = ['v-ser', 'v-estar', 'v-gustar']
-      if (!noRuForms.includes(w.id)) {
-        expect(w.verb!.ruForms?.length, w.id).toBe(6)
-        expect(w.verb!.ruInf, w.id).toBeTruthy()
+  it('слова lessons указывают на корректный номер урока', () => {
+    for (const w of ALL_WORDS) {
+      expect(w.lesson, w.id).toBeGreaterThanOrEqual(1)
+      expect(w.lesson, w.id).toBeLessThanOrEqual(14)
+      expect(wordsByLesson(w.lesson).some((x) => x.id === w.id), w.id).toBe(true)
+    }
+  })
+
+  it('POS_LABELS покрывают все части речи словаря (испанский)', () => {
+    const posList = new Set(ALL_WORDS.map((w) => w.pos))
+    for (const pos of posList) {
+      expect(POS_LABELS[pos], pos).toBeTruthy()
+      expect(POS_LABELS[pos].es).not.toContain('ru')
+    }
+  })
+})
+
+describe('Морфология: склонение существительных', () => {
+  const g = (id: string) => getWord(id)
+  const f = (id: string, cas: RuCase, num: 'sg' | 'pl' = 'sg') => ruNounForm(g(id), cas, num)
+
+  it('м.р. твёрдый: стол-подобное склонение (дом)', () => {
+    expect(f('n-dom', 'nom')).toBe('дом')
+    expect(f('n-dom', 'gen')).toBe('дома')
+    expect(f('n-dom', 'dat')).toBe('дому')
+    expect(f('n-dom', 'acc')).toBe('дом')
+    expect(f('n-dom', 'instr')).toBe('домом')
+    expect(f('n-dom', 'prep')).toBe('доме')
+    expect(f('n-dom', 'gen', 'pl')).toBe('домов')
+    expect(f('n-dom', 'dat', 'pl')).toBe('домам')
+  })
+
+  it('ж.р. -а: школа (после к/г/х в gen/pl — и)', () => {
+    expect(f('n-shkola', 'gen')).toBe('школы')
+    expect(f('n-shkola', 'acc')).toBe('школу')
+    expect(f('n-shkola', 'instr')).toBe('школой')
+    expect(f('n-shkola', 'nom', 'pl')).toBe('школы')
+    expect(f('n-shkola', 'gen', 'pl')).toBe('школ')
+  })
+
+  it('м.р. на -ец: кубинец → кубинца/кубинцем/кубинцы (беглая)', () => {
+    expect(f('n-kubinets', 'gen')).toBe('кубинца')
+    expect(f('n-kubinets', 'dat')).toBe('кубинцу')
+    expect(f('n-kubinets', 'acc')).toBe('кубинца')
+    expect(f('n-kubinets', 'instr')).toBe('кубинцем')
+    expect(f('n-kubinets', 'nom', 'pl')).toBe('кубинцы')
+    expect(f('n-kubinets', 'gen', 'pl')).toBe('кубинцев')
+  })
+
+  it('м.р. на шипящую: врач → врача/врачом/врачи', () => {
+    expect(f('n-vrach', 'gen')).toBe('врача')
+    expect(f('n-vrach', 'instr')).toBe('врачом')
+    expect(f('n-vrach', 'nom', 'pl')).toBe('врачи')
+    expect(f('n-vrach', 'gen', 'pl')).toBe('врачей')
+  })
+
+  it('м.р. на -ь: учитель → учителя/учителей', () => {
+    expect(f('n-uchitel', 'gen')).toBe('учителя')
+    expect(f('n-uchitel', 'instr')).toBe('учителем')
+    expect(f('n-uchitel', 'gen', 'pl')).toBe('учителей')
+  })
+
+  it('м.р. на -а: папа — склоняется по ж.р., одуш. вин. = -у', () => {
+    expect(f('n-papa', 'gen')).toBe('папы')
+    expect(f('n-papa', 'acc')).toBe('папу')
+    expect(f('n-papa', 'instr')).toBe('папой')
+  })
+
+  it('ср.р.: молоко/яйцо/яблоко', () => {
+    expect(f('n-moloko', 'gen')).toBe('молока')
+    expect(f('n-yaytso', 'gen')).toBe('яйца')
+    expect(f('n-yaytso', 'acc', 'pl')).toBe('яйца')
+    expect(f('n-yaytso', 'gen', 'pl')).toBe('яиц')
+    expect(f('n-yabloko', 'nom', 'pl')).toBe('яблоки')
+    expect(f('n-yabloko', 'gen', 'pl')).toBe('яблок')
+  })
+
+  it('нерегулярные: отец→отца, друг→друзья, человек→люди, ребёнок→дети', () => {
+    expect(f('n-otets', 'gen')).toBe('отца')
+    expect(f('n-drug', 'nom', 'pl')).toBe('друзья')
+    expect(f('n-drug', 'gen', 'pl')).toBe('друзей')
+    expect(f('n-chelovek', 'nom', 'pl')).toBe('люди')
+    expect(f('n-chelovek', 'gen', 'pl')).toBe('людей')
+    expect(f('n-rebenok', 'nom', 'pl')).toBe('дети')
+    expect(f('n-rebenok', 'gen', 'pl')).toBe('детей')
+  })
+
+  it('нерегулярные мать/дочь: матери/дочери', () => {
+    expect(f('n-mat', 'gen')).toBe('матери')
+    expect(f('n-mat', 'instr')).toBe('матерью')
+    expect(f('n-doch', 'gen')).toBe('дочери')
+    expect(f('n-doch', 'gen', 'pl')).toBe('дочерей')
+  })
+
+  it('м.р. на -а/-я муж. род: мужчина → мужчину (одуш.)', () => {
+    expect(f('n-muzhchina', 'acc')).toBe('мужчину')
+    expect(f('n-muzhchina', 'gen')).toBe('мужчины')
+    expect(f('n-muzhchina', 'nom', 'pl')).toBe('мужчины')
+    expect(f('n-muzhchina', 'gen', 'pl')).toBe('мужчин')
+  })
+
+  it('несклоняемые: кофе/меню/кино — во всех падежах одна форма', () => {
+    for (const id of ['n-kofe', 'n-menu', 'n-kino']) {
+      for (const cas of ['nom', 'gen', 'dat', 'acc', 'instr', 'prep'] as RuCase[]) {
+        expect(f(id, cas), `${id}/${cas}`).toBe(g(id).ru)
       }
     }
   })
 
-  it('транзитивные глаголы с дополнением имеют семантику objClasses', () => {
-    for (const w of ALL_WORDS.filter((w) => w.verb?.transitive)) {
-      // hablo español обрабатывается отдельным шаблоном — исключение
-      if (w.id === 'v-hablar') continue
-      expect((w.verb!.objClasses?.length ?? 0) > 0 || PERSON_VERBS.has(w.id), w.id).toBe(true)
-    }
+  it('pluralOnly (деньги) и singularOnly (вода) не выходят за свои числа', () => {
+    expect(f('n-dengi', 'gen')).toBe('денег')
+    expect(f('n-voda', 'gen')).toBe('воды')
   })
 
-  it('прилагательные: 4 формы согласования', () => {
-    for (const w of ALL_WORDS.filter((w) => w.pos === 'adjective')) {
-      expect(w.adj?.m, w.id).toBeTruthy()
-      expect(w.adj?.f, w.id).toBeTruthy()
-      expect(w.adj?.mp, w.id).toBeTruthy()
-      expect(w.adj?.fp, w.id).toBeTruthy()
-    }
+  it('жена/муж: нерегулярное мн.ч.', () => {
+    expect(f('n-zhena', 'nom', 'pl')).toBe('жёны')
+    expect(f('n-zhena', 'gen', 'pl')).toBe('жён')
+    expect(f('n-muzh', 'nom', 'pl')).toBe('мужья')
+    expect(f('n-muzh', 'gen', 'pl')).toBe('мужей')
   })
 
-  it('русский род определён у всех существительных', () => {
-    for (const w of ALL_WORDS.filter((w) => w.pos === 'noun')) {
-      expect(['m', 'f', 'n'], w.id).toContain(w.ruGender)
-    }
-  })
-
-  it('местоимения-подлежащие имеют лицо и рус. генитив', () => {
-    for (const w of ALL_WORDS.filter((w) => w.pronoun?.role === 'subject')) {
-      expect(w.pronoun!.person, w.id).toBeTruthy()
-      expect(w.pronoun!.ruGen, w.id).toBeTruthy()
-    }
-  })
-
-  it('быстрый индекс по id согласован', () => {
-    expect(Object.keys(WORDS_BY_ID).length).toBe(WORD_COUNT)
-    expect(WORDS_BY_ID['v-ser'].es).toBe('ser')
-  })
-
-  it('названия частей речи полные для всех POS', () => {
-    const posList = ALL_WORDS.map((w) => w.pos)
-    for (const pos of new Set(posList) as Set<PartOfSpeech>) {
-      expect(POS_LABELS[pos], pos).toBeTruthy()
-    }
+  it('национальности на -ий/-ая: русские/русских', () => {
+    expect(f('n-russkiy', 'gen')).toBe('русского')
+    expect(f('n-russkiy', 'acc')).toBe('русского')
+    expect(f('n-russkiy', 'nom', 'pl')).toBe('русские')
+    expect(f('n-russkiy', 'gen', 'pl')).toBe('русских')
+    expect(f('n-russkaya', 'acc')).toBe('русскую')
   })
 })
 
-describe('Подсказки ошибок (word-tips)', () => {
-  it('ключи WORD_TIPS существуют в словаре', () => {
-    for (const id of Object.keys(WORD_TIPS)) {
-      expect(WORDS_BY_ID[id], id).toBeTruthy()
-    }
+describe('Морфология: прилагательные', () => {
+  const big = getWord('a-bolshoy').adj!
+  const good = getWord('a-khoroshiy').adj!
+  const nov = getWord('a-novyy').adj!
+
+  it('большой: большая/большое/большие (после шипящ. pl «и»)', () => {
+    expect(big.f).toBe('большая')
+    expect(big.n).toBe('большое')
+    expect(big.pl).toBe('большие')
+    expect(ruAdjForm(big, 'gen', 'm', 'sg', false)).toBe('большого')
+    expect(ruAdjForm(big, 'acc', 'f', 'sg', false)).toBe('большую')
+    expect(ruAdjForm(big, 'gen', 'm', 'pl', false)).toBe('больших')
+    expect(ruAdjForm(big, 'instr', 'm', 'pl', false)).toBe('большими')
   })
 
-  it('ключи PHRASE_TIPS существуют среди шаблонов фраз', () => {
-    const templateIds = new Set(allTemplates().map((t) => t.id))
-    for (const id of Object.keys(PHRASE_TIPS)) {
-      expect(templateIds.has(id), id).toBe(true)
-    }
+  it('хороший: хорошая/хорошее/хорошие (без «яя»)', () => {
+    expect(good.f).toBe('хорошая')
+    expect(good.n).toBe('хорошее')
+    expect(good.pl).toBe('хорошие')
+    expect(ruAdjForm(good, 'gen', 'f', 'sg', false)).toBe('хорошей')
+    expect(ruAdjForm(good, 'gen', 'm', 'sg', false)).toBe('хорошего')
+    expect(ruAdjForm(good, 'dat', 'm', 'sg', false)).toBe('хорошему')
+    expect(ruAdjForm(good, 'prep', 'm', 'sg', false)).toBe('хорошем')
   })
 
-  it('у каждой подсказки есть «почему» и «лайфхак»', () => {
-    for (const [id, tip] of [...Object.entries(WORD_TIPS), ...Object.entries(PHRASE_TIPS)]) {
-      expect(tip.why.length, id).toBeGreaterThanOrEqual(10)
-      expect(tip.hack.length, id).toBeGreaterThanOrEqual(5)
-    }
-  })
-
-  it('у примера (ex) есть испанская фраза и перевод', () => {
-    for (const [id, tip] of Object.entries(WORD_TIPS)) {
-      if (!tip.ex) continue
-      expect(tip.ex.es.length, id).toBeGreaterThanOrEqual(4)
-      expect(tip.ex.ru.length, id).toBeGreaterThanOrEqual(3)
-      expect(tip.ex.es, id).not.toMatch(/[а-яё]/i)
-      expect(tip.ex.ru, id).toMatch(/[а-яё]/i)
-    }
-  })
-})
-
-// Глаголы с личным «a» — дополнение-лицо
-const PERSON_VERBS = new Set(['v-ver', 'v-ayudar', 'v-llamar', 'v-conocer', 'v-esperar', 'v-buscar'])
-
-describe('Русские формы глаголов — регрессия порчи данных', () => {
-  it('beber: форма «вы» — «пьёте» (а не «нравятся»)', () => {
-    expect(WORDS_BY_ID['v-beber'].verb!.ruForms).toEqual([
-      'пью', 'пьёшь', 'пьёт', 'пьём', 'пьёте', 'пьют',
-    ])
-  })
-
-  it('pasar: личные формы от «происходить» во всех лицах', () => {
-    expect(WORDS_BY_ID['v-pasar'].verb!.ruForms).toEqual([
-      'происхожу', 'происходишь', 'происходит', 'происходим', 'происходите', 'происходят',
-    ])
+  it('новый: новая/новое/новые, одуш. вин. = род.', () => {
+    expect(nov.f).toBe('новая')
+    expect(nov.pl).toBe('новые')
+    expect(ruAdjForm(nov, 'acc', 'm', 'sg', false)).toBe('новый')
+    expect(ruAdjForm(nov, 'acc', 'm', 'sg', true)).toBe('нового')
+    expect(ruAdjForm(nov, 'acc', 'm', 'pl', true)).toBe('новых')
   })
 })
 
-describe('Артикли — понятные переводы (урок 2)', () => {
-  it('маркер «(м.р.)» заменён самопоясняющим текстом со словом «артикль»', () => {
-    // Пользователь не понимает голый маркер «(м.р.)» — в переводе
-    // должно быть видно, что перед ним артикль
-    for (const id of ['d-el', 'd-la', 'd-los', 'd-las', 'd-un', 'd-una', 'd-unos', 'd-unas']) {
-      expect(WORDS_BY_ID[id]!.ru.some((r) => r.includes('артикль')), id).toBe(true)
-    }
-    expect(WORDS_BY_ID['d-el']!.ru[0]).toBe('артикль м.р.')
-    expect(WORDS_BY_ID['d-las']!.ru[0]).toBe('артикль ж.р., мн.ч.')
-    expect(WORDS_BY_ID['d-un']!.ru[0]).toBe('один (артикль м.р.)')
-    expect(WORDS_BY_ID['d-unas']!.ru[0]).toBe('несколько (артикль ж.р.)')
+describe('Морфология: глаголы и числительные', () => {
+  it('прошедшее время: работал/работала/работали', () => {
+    const v = getWord('v-rabotat')
+    expect(ruVerbPast(v, 'm', 'sg')).toBe('работал')
+    expect(ruVerbPast(v, 'f', 'sg')).toBe('работала')
+    expect(ruVerbPast(v, 'm', 'pl')).toBe('работали')
   })
 
-  it('переводы всех восьми артиклей различны (варианты ответов не схлопываются)', () => {
-    const answers = ['d-el', 'd-la', 'd-los', 'd-las', 'd-un', 'd-una', 'd-unos', 'd-unas']
-      .map((id) => WORDS_BY_ID[id]!.ru[0]!)
-    expect(new Set(answers).size).toBe(8)
-  })
-})
-
-describe('Фразы после ранних уроков (1 и 4)', () => {
-  // «Изучены» урок 1 (местоимения, ser/estar, no) и урок 4 (базовые глаголы)
-  const known = new Set<string>([...LESSON_WORDS[0]!, ...LESSON_WORDS[3]!])
-
-  it('без шаблона «глагол без дополнения» после уроков 1 и 4 фраз нет', () => {
-    // Раньше страница Фразы была пустой: все шаблоны требовали существительные/
-    // прилагательные/артикли из более поздних уроков. Регрессия: только новый
-    // шаблон даёт фразы, остальные пока недоступны — как и было
-    const withPhrases = allTemplates().filter((t) => countTemplate(t, known) > 0)
-    expect(withPhrases.map((t) => t.id)).toEqual(['t-pron-v-bare'])
+  it('исключения прошлого: шёл/шла, мог/могла', () => {
+    expect(ruVerbPast(getWord('v-idti'), 'm', 'sg')).toBe('шёл')
+    expect(ruVerbPast(getWord('v-idti'), 'f', 'sg')).toBe('шла')
+    expect(ruVerbPast(getWord('v-moch'), 'm', 'sg')).toBe('мог')
+    expect(ruVerbPast(getWord('v-moch'), 'f', 'sg')).toBe('могла')
   })
 
-  it('шаблон собирается из местоимений и глаголов уроков 1+4', () => {
-    const tpl = allTemplates().find((t) => t.id === 't-pron-v-bare')!
-    const nPron = SUBJECT_PRONOUNS.filter((w) => known.has(w.id)).length
-    const nVerbs = BARE_VERBS.filter((w) => known.has(w.id)).length
-    const { phrases, total } = enumerateTemplate(tpl, known, 0, 500)
-    expect(total).toBe(nPron * nVerbs * 3)
-    expect(nPron).toBe(9)
-    expect(nVerbs).toBe(7) // beber — урок 27, ещё не известен
-
-    const rus = phrases.map((p) => p.ru)
-    const ess = phrases.map((p) => p.es)
-    expect(rus).toContain('Я работаю')
-    expect(rus).toContain('Они (муж.) не пишут')
-    expect(rus).toContain('Ты живёшь?')
-    expect(ess).toContain('Yo trabajo')
-    expect(ess).toContain('Ellos no escriben')
-    expect(ess).toContain('¿Tú vives?')
+  it('числительное + существительное: 1 им., 2–4 род. ед., 5+ род. мн.', () => {
+    const { ruNumberNoun } = ruMorph
+    const num = getWord('num-dva')
+    const bro = getWord('n-brat')
+    expect(ruNumberNoun(num, bro, 2)).toBe('два брата')
+    expect(ruNumberNoun(getWord('num-pyat'), bro, 5)).toBe('пять братьев')
+    expect(ruNumberNoun(getWord('num-odin'), getWord('n-shkola'), 1)).toBe('одна школа')
   })
 })
 
-describe('Омонимичные русские переводы — уточнения в скобках', () => {
-  // Жалоба: «его» отвечает и lo (вин. п.), и su (чей?) — в тесте-выборе
-  // RU→ES вопрос неразрешим. Правило: два слова не могут иметь один
-  // и тот же ПЕРВЫЙ перевод — он становится вопросом теста-выбора.
-  it('ни у каких двух слов первый перевод не совпадает', () => {
-    const byRu = new Map<string, string[]>()
+describe('Ударение', () => {
+  it('ruAccent отличается от ru там, где задан, и совпадает без ударения', () => {
     for (const w of ALL_WORDS) {
-      const ru = w.ru[0]!
-      byRu.set(ru, [...(byRu.get(ru) ?? []), w.id])
+      if (w.ruAccent) {
+        expect(stripAccent(w.ruAccent), w.id).toBe(w.ru)
+      }
     }
-    const dupes = [...byRu.entries()].filter(([, ids]) => ids.length > 1)
-    expect(dupes, `одинаковые ru[0]: ${dupes.map(([ru, ids]) => `«${ru}» → ${ids.join(', ')}`).join('; ')}`).toEqual([])
   })
 
-  it('его/его разведены: lo — вин. п., su — чей?', () => {
-    expect(WORDS_BY_ID['p-lo']!.ru[0]).toBe('его (вин. п)')
-    expect(WORDS_BY_ID['p-su']!.ru[0]).toBe('его (чей?)')
-  })
-
-  it('предлоги a/en различимы («в (куда?)» / «в (где?)»)', () => {
-    expect(WORDS_BY_ID['prep-a']!.ru[0]).toBe('в (куда?)')
-    expect(WORDS_BY_ID['prep-en']!.ru[0]).toBe('в (где?)')
-  })
-
-  it('hay — «есть (имеется)» (не путается с «есть»-comer)', () => {
-    expect(WORDS_BY_ID['cstr-hay']!.ru[0]).toBe('есть (имеется)')
-    expect(WORDS_BY_ID['v-comer']!.ru[0]).toBe('есть')
-  })
-
-  it('союзы que/cuando — «(союз)», decir — «сказать»', () => {
-    expect(WORDS_BY_ID['c-que']!.ru[0]).toBe('что (союз)')
-    expect(WORDS_BY_ID['c-cuando']!.ru[0]).toBe('когда (союз)')
-    expect(WORDS_BY_ID['v-decir']!.ru[0]).toBe('сказать')
+  it('ключевые слова имеют ударение', () => {
+    expect(getWord('n-kofe').ruAccent).toBe('ко́фе')
+    expect(getWord('ph-spasibo').ruAccent).toBe('спаси́бо')
   })
 })
+
+// Импорт хелперов числительных
+import * as ruMorph from '../../shared/phrases/ru-morph'
+void allTemplates

@@ -4,7 +4,7 @@
 // фильтры по группе и варианту, пагинация, озвучка.
 // ============================================================
 import { computed, onMounted, ref, watch } from 'vue'
-import { useT, useLocale } from '~/composables/useI18n'
+import { useT } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
 import { allTemplates } from '#shared/phrases/templates'
 import { enumerateTemplate, countTemplate } from '#shared/phrases/engine'
@@ -16,7 +16,6 @@ import UnlockKeyCard from '~/components/UnlockKeyCard.vue'
 import EmptyState from '~/components/EmptyState.vue'
 
 const t = useT()
-const locale = useLocale()
 const {progress, ensureLoaded} = useProgress()
 onMounted(() => {
   void ensureLoaded()
@@ -33,7 +32,7 @@ const stats = computed(() => phraseStats(progress.value))
 const keys = computed(() => unlockKeys(progress.value, 2))
 
 function fmt(n: number): string {
-  return n.toLocaleString('ru-RU')
+  return n.toLocaleString('es-ES')
 }
 
 // Шаблон, соответствующий фильтрам и доступный по выученным словам.
@@ -62,7 +61,7 @@ watch([groupFilter, kindFilter], () => {
 
 const kinds: Array<PhraseKind | 'all'> = ['all', 'aff', 'neg', 'yesno', 'qw']
 const kindLabel = (k: PhraseKind | 'all') =>
-  k === 'all' ? t('phrases.kindAll') : KIND_LABELS[k][locale.value === 'es' ? 'es' : 'ru']
+  k === 'all' ? t('phrases.kindAll') : KIND_LABELS[k].es
 </script>
 
 <template lang="pug">

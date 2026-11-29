@@ -45,7 +45,7 @@ const index = ref(0)
 const seq = ref(0)
 const correctCount = ref(0)
 const wrongCount = ref(0)
-const newWords = ref<Array<{ es: string; ru: string[] }>>([])
+const newWords = ref<Array<{ ru: string; es: string }>>([])
 const lastCorrect = ref<boolean | null>(null)
 
 // Пул практики — только уже встречавшийся материал (слова уроков и
@@ -72,8 +72,8 @@ function likeCurrent() {
   if (!current.value) return
   const key = likeExercise(current.value)
   if (key) {
-    const w = window as unknown as { __vamosToast?: (text: string, icon?: string) => void }
-    w.__vamosToast?.(t('practice.likeToast'), '❤️')
+    const w = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
+    w.__davaiToast?.(t('practice.likeToast'), '❤️')
   }
 }
 
@@ -81,8 +81,8 @@ function dislikeCurrent() {
   if (!current.value) return
   const key = dislikeExercise(current.value)
   if (key) {
-    const w = window as unknown as { __vamosToast?: (text: string, icon?: string) => void }
-    w.__vamosToast?.(t('practice.dislikeToast'), '🙈')
+    const w = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
+    w.__davaiToast?.(t('practice.dislikeToast'), '🙈')
     // скрытая фраза больше не нужна — сразу к следующей
     lastSignature = null
     nextExercise()
@@ -224,7 +224,7 @@ function onAnswered(correct: boolean) {
   const newly = applyAnswer(current.value, correct)
   if (correct) correctCount.value++
   else wrongCount.value++
-  if (newly.length) newWords.value = [...newWords.value, ...newly.map((w) => ({ es: w.es, ru: w.ru }))]
+  if (newly.length) newWords.value = [...newWords.value, ...newly.map((w) => ({ ru: w.ruAccent || w.ru, es: w.es }))]
 }
 
 function goNext() {
@@ -253,8 +253,8 @@ function speakBuilt() {
 function markKnown() {
   if (!current.value) return
   markAlreadyKnown(current.value)
-  const w = window as unknown as { __vamosToast?: (text: string, icon?: string) => void }
-  w.__vamosToast?.(t('practice.starToast'), '✨')
+  const w = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
+  w.__davaiToast?.(t('practice.starToast'), '✨')
   nextExercise()
 }
 
@@ -431,11 +431,11 @@ div.mb-2(v-if="mode === 'menu'")
       @next="goNext"
     )
 
-    // Активный перевод (RU → ES): вспомнить слово и ввести
+    // Активный перевод (ES → RU): вспомнить слово по-русски и ввести кириллицей
     QuizActive(
       v-else-if="current.kind === 'active'"
       :key="seq"
-      :question-ru="current.questionRu ?? ''"
+      :question-es="current.questionEs ?? ''"
       :type-answer="current.typeAnswer ?? ''"
       :alt-type-answers="current.altTypeAnswers"
       :explanation="current.explanation"

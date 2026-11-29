@@ -19,6 +19,7 @@ import type { Word } from '#shared/types'
 import { useT } from '~/composables/useI18n'
 import { speakEs } from '~/composables/useSpeech'
 import SpeakButton from './SpeakButton.vue'
+import RuTranscription from './RuTranscription.vue'
 
 const props = defineProps<{
   /** Слово карточки (выученное: из knownSet) */
@@ -156,6 +157,9 @@ div
     .card-body.items-center.justify-center(class="gap-1 p-4")
       p(class="text-sm text-base-content/60") {{ t('review.front') }}
       h2.font-bold.text-base-content(class="text-3xl sm:text-4xl") {{ front }}
+      // Транскрипция сразу на лице карточки: видно, КАК произносить,
+      // но не перевод (он проверяется переворотом)
+      RuTranscription(:text="front")
       p.mt-2(class="text-xs text-base-content/40") {{ t('review.flip') }}
 
   // Оборот: испанское слово + листание (влево «Знаю», вправо «Учить ещё»)

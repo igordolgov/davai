@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
 import SpeakButton from './SpeakButton.vue'
+import RuTranscription from './RuTranscription.vue'
 
 const props = defineProps<{
   questionEs?: string
@@ -76,7 +77,8 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
   .card-body(class="gap-2 sm:gap-4 p-3 sm:p-4")
     // Вопрос (на мобильном чуть меньше — карточка должна уместиться
     // на экране вместе с вариантами и фидбеком). Скобочные подсказки
-    // («вы (вежл.)», «его (вин. п)») — серым, как варианты и промпты
+    // («вы (вежл.)», «его (вин. п)») — серым, как варианты и промпты.
+    // Под русским вопросом — транскрипция в [скобках]
     .text-center
       p.text-2xl.font-bold.mb-1(class="sm:mb-2 text-base-content/60 sm:text-3xl" v-if="questionRu")
         span(
@@ -84,6 +86,7 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
           :key="i"
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
+      RuTranscription(:text="questionRu")
       .flex.items-center.justify-center.gap-2(v-if="questionEs")
         h2.text-2xl.font-bold.text-primary(class="sm:text-3xl") {{ questionEs }}
         SpeakButton(:text="questionEs")

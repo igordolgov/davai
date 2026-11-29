@@ -12,6 +12,7 @@ import { POS_LABELS } from '#shared/data/words'
 import { useT } from '~/composables/useI18n'
 import { phrasesWord } from '#shared/i18n/plural'
 import SpeakButton from './SpeakButton.vue'
+import RuTranscription from './RuTranscription.vue'
 
 const props = defineProps<{
   word: Word
@@ -109,6 +110,8 @@ const nounInfo = computed(() => {
         )
           | {{ starred ? '✓' : '✨' }} {{ t('words.markKnown') }}
         span.badge.badge-sm.font-medium(:class="statusBadge") {{ statusText }}
+    // Транскрипция произношения — сразу под словом (по левому краю)
+    RuTranscription(:text="word.ruAccent || word.ru")
 
     // Испанский перевод (+ альтернативные, если есть)
     p.font-medium(class="text-base-content/85")

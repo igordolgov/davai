@@ -30,6 +30,7 @@ import type { WordTip } from '#shared/data/word-tips'
 import { targetedHint } from '#shared/phrases/diff-hint'
 import { POS_TILE_COLOR, tileKey } from '#shared/phrases/tile-colors'
 import type { PartOfSpeech } from '#shared/types'
+import RuTranscription from './RuTranscription.vue'
 
 // withDefaults: Vue приводит отсутствующий boolean-проп к false —
 // а цветной режим должен быть ВКЛЮЧЁН, когда переключатель не трогали
@@ -321,7 +322,9 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
 .card.bg-base-100.shadow-lg.border.border-base-300.w-full
   .card-body(class="gap-2 sm:gap-3 p-3 sm:p-4")
     // Подсказка-перевод (задание). Части в скобках — подсказки артикля:
-    // серый нежирный шрифт (span-части), задание — жирным целиком
+    // серый нежирный шрифт (span-части), задание — жирным целиком.
+    // Под заданием — транскрипция целевой русской фразы в [скобках]:
+    // видно, КАК звучит фраза, ещё до сборки (произносите плитки верно)
     .text-center
       h2.text-xl.font-bold.text-base-content(class="sm:text-2xl")
         span(
@@ -329,6 +332,10 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
           :key="i"
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
+      // Транскрипция — только в обычном режиме: в поэтапном она
+      // выдавала бы фонетический облик верного слова (как и цвет,
+      // который там всегда выключен)
+      RuTranscription(v-if="!staged" class="mt-0.5" :text="answerTiles.join(' ')")
 
     // Собранная фраза: зона заранее держит ДВЕ строки плиток.
     // Расчёт резерва на мобильном: 2 строки × 36px + перенос 4px + паддинг

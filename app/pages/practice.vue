@@ -507,11 +507,14 @@ div.mb-2(v-if="mode === 'menu'")
               path(d="M19.07 4.93a10 10 0 0 1 0 14.14")
 
           // Написание услышанного — после ответа: звук и буквы вместе.
-          // Зона зарезервирована (min-h-9), чтобы карточка не прыгала
+          // Зона зарезервирована (min-h-9), чтобы карточка не прыгала.
+          // Под словом — транскрипция в [скобках] (как оно звучит)
           .min-h-9.flex.items-center.justify-center.gap-4.mt-2
-            .animate-feedback.flex.items-center.gap-2(v-if="lastCorrect !== null && current.speak")
-              span.text-2xl.font-bold.text-primary {{ current.speak }}
-              SpeakButton(:text="current.speak")
+            .animate-feedback.flex.flex-col.items-center.gap-1(v-if="lastCorrect !== null && current.speak")
+              .flex.items-center.gap-2
+                span.text-2xl.font-bold.text-primary {{ current.speak }}
+                SpeakButton(:text="current.speak")
+              RuTranscription(:text="current.speak")
 
             // Микрофон: записать себя и сравнить с эталоном
             MicCompare(v-if="lastCorrect !== null && current.speak" :reference="current.speak")

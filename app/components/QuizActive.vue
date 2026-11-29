@@ -12,6 +12,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { normalizeTyped } from '#shared/practice'
 import SpeakButton from './SpeakButton.vue'
+import RuTranscription from './RuTranscription.vue'
 
 const props = defineProps<{
   /** Испанский глосс («el libro») — вопрос */
@@ -92,6 +93,8 @@ onMounted(() => {
         .flex.items-center.justify-center.gap-2.mt-1
           span.text-2xl.font-bold.text-primary {{ typeAnswer }}
           SpeakButton(:text="typeAnswer")
+        // Транскрипция верного ответа — как это слово звучит
+        RuTranscription(:text="typeAnswer")
 
     // Кнопка: «Проверить» → «Дальше» на том же месте
     button.btn.text-lg(

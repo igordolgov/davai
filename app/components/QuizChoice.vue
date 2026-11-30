@@ -106,7 +106,10 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
     // («вы (вежл.)», «его (вин. п)») — серым, как варианты и промпты.
     // Транскрипция — ТОЛЬКО ПОСЛЕ проверки: до проверки она выдавала
     // бы произношение как подсказка. Испанского значка озвучки нет:
-    // русский синтез коверкал испанские слова (просьба пользователя)
+    // русский синтез коверкал испанские слова (просьба пользователя).
+    // Слоты результата (транскрипция RU→ES, русское слово ES→RU)
+    // существуют СРАЗУ, до ответа — пустые, но той же высоты:
+    // после выбора варианта варианты-кнопки НЕ сдвигаются вниз
     .text-center
       p.text-2xl.font-bold.mb-1(class="sm:mb-2 text-base-content/60 sm:text-3xl" v-if="questionRu")
         span(
@@ -114,12 +117,17 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
           :key="i"
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
-      RuTranscription(v-if="revealed && questionRu" :text="questionRu")
+      .min-h-8.flex.items-center.justify-center(v-if="questionRu")
+        RuTranscription(v-if="revealed" :text="questionRu")
       .flex.items-center.justify-center.gap-2(v-if="questionEs")
         h2.text-2xl.font-bold.text-primary(class="sm:text-3xl") {{ questionEs }}
       // ES → RU: правильное русское слово + транскрипция со значком
-      // озвучки — сразу ПОСЛЕ проверки, при верном и неверном ответе
-      .flex.items-center.justify-center.gap-2(v-if="revealed && ruAnswer")
+      // озвучки — сразу ПОСЛЕ проверки, при верном и неверном ответе.
+      // Слот держится и до проверки (invisible): место известно заранее
+      .min-h-10.flex.items-center.justify-center.gap-2(
+        v-if="ruAnswer"
+        :class="revealed ? '' : 'invisible'"
+      )
         span.text-2xl.font-bold.text-primary {{ ruAnswer }}
         RuTranscription(:text="ruAnswer")
 
@@ -149,9 +157,9 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
     // Результат и «Дальше» — зарезервированная зона постоянной высоты:
     // существует до ответа (пустая), поэтому карточка не растёт и кнопка
     // не сдвигается при появлении результата. Подпись «Верный ответ:»
-    // и сам ответ — на отдельных строках; min-h-20 (5rem) держит
-    // подпись + две строки длинного ответа (максимум 43 символа)
-    .min-h-10.flex.items-center.justify-center
+    // и сам ответ — на отдельных строках; min-h-16 держит подпись
+    // «…означает…» (строка) + «Верный ответ:» и ответ (до 2 строк)
+    .min-h-16.flex.items-center.justify-center
       div.text-center.animate-feedback(v-if="revealed")
         template(v-if="isCorrect")
           // Только «¡Correcto!»: русское слово с транскрипцией и
@@ -168,9 +176,16 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
             p.text-base.font-semibold(class="text-base-content/60") {{ t('practice.answerWas') }}
             span.text-2xl.font-bold.text-primary {{ answerEs }}
 
+    button.btn.btn-primary.text-lg(
+      :class="revealed ? 'visible' : 'invisible'"
+      :tabindex="revealed ? 0 : -1"
+      @click="emit('next')"
+    ) {{ t('practice.next') }}
+
     // Объяснение ошибки: почему легко путать и лайфхак запоминания,
-    // пример употребления. Появляется только при неверном ответе —
-    // карточка вырастает один раз, всё объяснение читается до «Дальше»
+    // пример употребления. Блок — ПОД кнопкой: появление объяснения
+    // не сдвигает «Дальше» (карточка растёт вниз, в свободное место),
+    // объяснение читается до нажатия кнопки
     .w-full(v-if="revealed && !isCorrect && tip")
       .rounded-xl.text-left(class="bg-warning/10 p-2 border border-warning/30")
         p.text-sm(class="leading-snug")
@@ -179,10 +194,4 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
           | 💡 <b>{{ t('practice.tipHack') }}:</b> {{ tip.hack }}
         p.text-sm(class="mt-0.5 leading-snug" v-if="tip.ex")
           | 💬 <b>{{ t('practice.tipEx') }}:</b> «{{ tip.ex.es }}» — {{ tip.ex.ru }}
-
-    button.btn.btn-primary.text-lg(
-      :class="revealed ? 'visible' : 'invisible'"
-      :tabindex="revealed ? 0 : -1"
-      @click="emit('next')"
-    ) {{ t('practice.next') }}
 </template>

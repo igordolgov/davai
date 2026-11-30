@@ -22,7 +22,9 @@ const totalKnown = computed(() => lessons.value.reduce((acc, l) => acc + l.known
 h1.text-2xl.font-bold.text-primary {{ t('lessons.title') }}
 p(class="text-base-content/60 mb-2") {{ t('lessons.subtitle') }}
 
-.grid.grid-cols-2(class="lg:grid-cols-3 xl:grid-cols-4 gap-2 lg:gap-3")
+// Колонки: телефон 2, планшет 3, десктоп 4–5 — на 1280px пять колонок
+// дают 8 рядов вместо 13, и вся сетка из 39 уроков влезает в один экран
+.grid.grid-cols-2(class="md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 lg:gap-3")
   LessonCard(
     v-for="lesson in lessons"
     :key="lesson.number"

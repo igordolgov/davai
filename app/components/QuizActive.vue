@@ -73,27 +73,35 @@ onMounted(() => {
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
 
-    // Поле ввода: до проверки — ввод, после — результат
+    // Поле ввода: до проверки — ввод, после — результат. Обе ветки
+    // одной фиксированной высоты h-12, а полоса ответа зарезервирована
+    // (min-h-14, существует и пустой до проверки) — «Comprobar» стоит
+    // на одном месте и до, и после проверки (как «Проверить» на vamos)
     div
       input.input.input-lg.w-full.text-center.text-xl(
         v-if="!revealed"
         ref="field"
         v-model="input"
         type="text"
+        class="h-12"
         :placeholder="t('practice.typeHere')"
         autocomplete="off"
         autocapitalize="none"
         spellcheck="false"
         @keyup.enter="check()"
       )
-      .text-center(v-else)
+      .h-12.flex.items-center.justify-center(v-else)
         p.text-2xl.font-bold(class="animate-feedback" :class="isCorrect ? 'text-success' : 'text-error'")
           | {{ isCorrect ? '✓' : '✗' }} {{ input.trim() }}
-        p(class="text-sm text-base-content/60 mt-1" v-if="!isCorrect") {{ t('practice.answerWas') }}
-        .flex.items-center.justify-center.gap-2.mt-1
-          span.text-2xl.font-bold.text-primary {{ typeAnswer }}
-        // Транскрипция верного ответа со значком озвучки — как звучит
-        RuTranscription(:text="typeAnswer")
+      // Полоса ответа: верный ответ + транскрипция со значком озвучки
+      // (при ошибке — ещё подпись «Верный ответ:»). До проверки держит
+      // пустое место той же высоты — без сдвига кнопки
+      .min-h-14.flex.flex-col.items-center.justify-center(class="gap-0.5")
+        p.text-sm(class="text-base-content/60" v-if="revealed && !isCorrect") {{ t('practice.answerWas') }}
+        .flex.items-center.justify-center.gap-2(v-if="revealed")
+          span.text-xl.font-bold.text-primary {{ typeAnswer }}
+          // Транскрипция верного ответа со значком озвучки — как звучит
+          RuTranscription(:text="typeAnswer")
 
     // Кнопка: «Проверить» → «Дальше» на том же месте
     button.btn.text-lg(

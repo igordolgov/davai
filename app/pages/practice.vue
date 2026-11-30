@@ -497,36 +497,41 @@ div.mb-2(v-if="mode === 'menu'")
       .card.bg-base-100.shadow-lg.border.border-base-300.w-full.mb-2
         .card-body.p-3.items-center(class="gap-1.5")
           //- p(class="text-sm text-base-content/60") {{ t('practice.listen') }}
-          // Белая иконка на зелёном: рупор + две звуковые волны
-          button.btn.btn-circle.btn-md.btn-success(
-            @click="speakAudio()" :aria-label="t('practice.listen')"
-            v-if="lastCorrect == null && current.speak"
-            )
-            svg(
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="w-7 h-7 text-white"
-              aria-hidden="true"
-            )
-              path(d="M11 5 6 9H2v6h4l5 4V5Z")
-              path(d="M15.54 8.46a5 5 0 0 1 0 7.07")
-              path(d="M19.07 4.93a10 10 0 0 1 0 14.14")
+          // Зона прослушивания/ответа и зона микрофона — ОБЕ существуют
+          // с самого начала и держат высоту: до ответа первая показывает
+          // круглую кнопку 🔊 (48px ≤ 64px), вторая пуста; после ответа
+          // первая — слово с транскрипцией (nowrap — не переносятся),
+          // вторая — микрофон. Карточка не меняет высоту ни на пиксель —
+          // «Siguiente» ниже стоит на одном месте
+          .min-h-16.flex.items-center.justify-center(class="mt-1")
+            // Написание услышанного — после ответа: звук и буквы вместе
+            .animate-feedback.flex.flex-col.items-center.gap-1.max-w-full(v-if="lastCorrect !== null && current.speak")
+              span.text-xl.font-bold.text-primary.whitespace-nowrap(class="sm:text-2xl") {{ current.speak }}
+              RuTranscription(:text="current.speak" class="whitespace-nowrap")
 
-          // Написание услышанного — после ответа: звук и буквы вместе.
-          // Зона зарезервирована (min-h-9), чтобы карточка не прыгала.
-          // Под словом — транскрипция со значком озвучки (встроен в
-          // RuTranscription) — отдельная кнопка у слова не нужна
-          .min-h-9.flex.items-center.justify-center.gap-4.mt-2
-            .animate-feedback.flex.flex-col.items-center.gap-1(v-if="lastCorrect !== null && current.speak")
-              span.text-2xl.font-bold.text-primary {{ current.speak }}
-              RuTranscription(:text="current.speak")
+            // Белая иконка на зелёном: рупор + две звуковые волны
+            button.btn.btn-circle.btn-md.btn-success(
+              v-if="lastCorrect == null && current.speak"
+              @click="speakAudio()" :aria-label="t('practice.listen')"
+            )
+              svg(
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="w-7 h-7 text-white"
+                aria-hidden="true"
+              )
+                path(d="M11 5 6 9H2v6h4l5 4V5Z")
+                path(d="M15.54 8.46a5 5 0 0 1 0 7.07")
+                path(d="M19.07 4.93a10 10 0 0 1 0 14.14")
 
-            // Микрофон: записать себя и сравнить с эталоном
+          // Микрофон: записать себя и сравнить с эталоном. Полоса
+          // зарезервирована (min-h-12) — появляется без сдвига карточки
+          .min-h-12.flex.items-center.justify-center
             MicCompare(v-if="lastCorrect !== null && current.speak" :reference="current.speak")
 
       QuizChoice(

@@ -338,7 +338,11 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
     // Транскрипция целевой русской фразы — ТОЛЬКО ПОСЛЕ проверки:
     // в начале теста она подсказка (выдавала фонетический облик
     // верного слова ещё до сборки — и в обычном, и в поэтапном
-    // режиме; просьба пользователя)
+    // режиме; просьба пользователя).
+    // Слот транскрипции существует СРАЗУ (пустой, высоты одной строки,
+    // min-h-8 = 32px под строку с кнопкой озвучки): после проверки
+    // [транскрипция] возникает на СВОЁМ месте — «Проверить/Дальше»
+    // не сдвигается ни на пиксель (как на vamos)
     .text-center
       h2.text-xl.font-bold.text-base-content(class="sm:text-2xl")
         span(
@@ -346,7 +350,8 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
           :key="i"
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
-      RuTranscription(v-if="revealed" class="mt-0.5" :text="answerTiles.join(' ')")
+      .min-h-8.flex.items-center.justify-center
+        RuTranscription(v-if="revealed" :text="answerTiles.join(' ')")
 
     // Собранная фраза: зона заранее держит ДВЕ строки плиток.
     // Расчёт резерва на мобильном: 2 строки × 36px + перенос 4px + паддинг
@@ -398,11 +403,13 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
           | {{ tile }}
       template(v-else)
         // Номер шага: сколько слов собрано из скольких — чтобы
-        // пользователь видел, где он во фразе. Когда фраза собрана
-        // целиком, шага «лишнего» нет — индикатор прячется
+        // пользователь видел, где он во фразе. Строка есть ВСЕГДА
+        // (невидимой, когда фраза собрана или ответ проверён): иначе
+        // на последнем шаге пул сжимался бы на строку и «Проверить»
+        // прыгало бы вверх перед самым нажатием
         p.w-full.text-center.text-xs(
-          v-if="!revealed && stagePicked.length < answerTiles.length"
           class="text-base-content/50 select-none"
+          :class="revealed || stagePicked.length >= answerTiles.length ? 'invisible' : ''"
         ) {{ t('practice.stagedStep', { n: stagePicked.length + 1, total: answerTiles.length }) }}
         button(
           v-for="(tile, i) in currentStage"
@@ -426,10 +433,23 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
     // «Послушать целиком» переехало в шапку сессии (рядом с 👍/👎) —
     // экономит строку на мобильном (см. practice.vue, speakBuilt())
 
+    // Кнопка: до проверки — «Проверить», после — «Дальше» (на том же месте).
+    // «Проверить»: тёмно-зелёный фон + ЯВНЫЙ белый текст — в обеих темах
+    // контраст ≥ 4.5:1 (без text-white DaisyUI кладёт base-content: на
+    // светлой теме тёмный текст на тёмно-зелёном сливается)
+    button.btn.text-lg(
+      :class="revealed ? 'btn-primary' : 'bg-green-800 text-white'"
+      :disabled="!revealed && builtWords.length === 0"
+      @click="revealed ? emit('next') : check()"
+    ) {{ revealed ? t('practice.next') : t('practice.check') }}
+
     // Объяснение ошибки: сначала — целевая подсказка про конкретную
     // ошибку (🎯 артикль, le/les, предлог, форма глагола…), если она
     // однозначная; иначе — общий разбор шаблона (почему путают +
-    // лайфхак + пример)
+    // лайфхак + пример).
+    // Блок — ПОД кнопкой (на месте легенды, которая после проверки
+    // всё равно исчезает): появление разбора не сдвигает кнопку —
+    // карточка растёт вниз, в свободное место под карточкой
     .w-full(v-if="revealed && !isCorrect")
       .rounded-xl.text-left(class="bg-warning/10 p-2 border border-warning/30")
         p.text-sm(class="leading-snug" v-if="focusHint")
@@ -441,16 +461,6 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
             | 💡 <b>{{ t('practice.tipHack') }}:</b> {{ tip.hack }}
           p.text-sm(class="mt-0.5 leading-snug" v-if="tip.ex")
             | 💬 <b>{{ t('practice.tipEx') }}:</b> «{{ tip.ex.es }}» — {{ tip.ex.ru }}
-
-    // Кнопка: до проверки — «Проверить», после — «Дальше» (на том же месте).
-    // «Проверить»: тёмно-зелёный фон + ЯВНЫЙ белый текст — в обеих темах
-    // контраст ≥ 4.5:1 (без text-white DaisyUI кладёт base-content: на
-    // светлой теме тёмный текст на тёмно-зелёном сливается)
-    button.btn.text-lg(
-      :class="revealed ? 'btn-primary' : 'bg-green-800 text-white'"
-      :disabled="!revealed && builtWords.length === 0"
-      @click="revealed ? emit('next') : check()"
-    ) {{ revealed ? t('practice.next') : t('practice.check') }}
 
     // Легенда цветного режима: какой цвет что обозначает. Только в
     // цветном режиме (обычная сборка, не поэтапная) и до проверки —

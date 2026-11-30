@@ -159,35 +159,35 @@ export const NOUNS_PLACES: Word[] = [
 
 // --- время (урок 10) ---
 export const NOUNS_TIME: Word[] = [
-  acc(n('n-vremya', 'время', 'el tiempo', 'n', 10, 'abstract', {
+  acc(n('n-vremya', 'время', 'el tiempo', 'n', 10, 'time', {
     singularOnly: true,
     sgCases: { gen: 'времени', dat: 'времени', acc: 'время', instr: 'временем', prep: 'времени' },
     plCases: { nom: 'времена', gen: 'времён', dat: 'временам', acc: 'времена', instr: 'временами', prep: 'временах' },
     ruAccent: 'вре́мя',
   }), 'вре́мя'),
-  acc(n('n-den', 'день', 'el día', 'm', 10, 'abstract', {
+  acc(n('n-den', 'день', 'el día', 'm', 10, 'time', {
     sgCases: { gen: 'дня', dat: 'дню', acc: 'день', instr: 'днём', prep: 'дне' },
     plCases: { nom: 'дни', gen: 'дней', dat: 'дням', acc: 'дни', instr: 'днями', prep: 'днях' },
     ruAccent: 'день',
   }), 'день'),
-  acc(n('n-noch', 'ночь', 'la noche', 'f', 10, 'abstract', {
+  acc(n('n-noch', 'ночь', 'la noche', 'f', 10, 'time', {
     singularOnly: true,
     plCases: { nom: 'ночи', gen: 'ночей', dat: 'ночам', acc: 'ночи', instr: 'ночами', prep: 'ночах' },
     ruAccent: 'ночь',
   }), 'ночь'),
-  acc(n('n-utro', 'утро', 'la mañana', 'n', 10, 'abstract', {
+  acc(n('n-utro', 'утро', 'la mañana', 'n', 10, 'time', {
     plCases: { nom: 'утра', gen: 'утр', dat: 'утрам', acc: 'утра', instr: 'утрами', prep: 'утрах' },
     ruAccent: 'у́тро',
   }), 'у́тро'),
-  acc(n('n-vecher', 'вечер', 'la tarde', 'm', 10, 'abstract', {
+  acc(n('n-vecher', 'вечер', 'la tarde', 'm', 10, 'time', {
     plCases: { nom: 'вечера', gen: 'вечеров', dat: 'вечерам', acc: 'вечера', instr: 'вечерами', prep: 'вечерах' },
     ruAccent: 'ве́чер',
   }), 'ве́чер'),
-  acc(n('n-nedelya', 'неделя', 'la semana', 'f', 10, 'abstract', { ruAccent: 'неде́ля' }), 'неде́ля'),
-  acc(n('n-mesyats', 'месяц', 'el mes', 'm', 10, 'abstract', { ruAccent: 'ме́сяц' }), 'ме́сяц'),
-  acc(n('n-chas', 'час', 'la hora', 'm', 10, 'abstract', { ruAccent: 'час' }), 'час'),
-  acc(n('n-minuta', 'минута', 'el minuto', 'f', 10, 'abstract', { ruAccent: 'мину́та' }), 'мину́та'),
-  acc(n('n-god', 'год', 'el año', 'm', 10, 'abstract', {
+  acc(n('n-nedelya', 'неделя', 'la semana', 'f', 10, 'time', { ruAccent: 'неде́ля' }), 'неде́ля'),
+  acc(n('n-mesyats', 'месяц', 'el mes', 'm', 10, 'time', { ruAccent: 'ме́сяц' }), 'ме́сяц'),
+  acc(n('n-chas', 'час', 'la hora', 'm', 10, 'time', { ruAccent: 'час' }), 'час'),
+  acc(n('n-minuta', 'минута', 'el minuto', 'f', 10, 'time', { ruAccent: 'мину́та' }), 'мину́та'),
+  acc(n('n-god', 'год', 'el año', 'm', 10, 'time', {
     plCases: { nom: 'года', gen: 'лет', dat: 'годам', acc: 'года', instr: 'годами', prep: 'годах' },
     ruAccent: 'год',
   }), 'год'),
@@ -201,7 +201,7 @@ export const NOUNS_TIME: Word[] = [
 // --- вещи и предметы (урок 13) ---
 export const NOUNS_THINGS: Word[] = [
   acc(n('n-kniga', 'книга', 'el libro', 'f', 13, 'thing', { ruAccent: 'кни́га' }), 'кни́га'),
-  acc(n('n-muzyka', 'музыка', 'la música', 'f', 13, 'abstract', { singularOnly: true, ruAccent: 'му́зыка' }), 'му́зыка'),
+  acc(n('n-muzyka', 'музыка', 'la música', 'f', 13, 'music', { singularOnly: true, ruAccent: 'му́зыка' }), 'му́зыка'),
   acc(n('n-kino', 'кино', 'el cine', 'n', 13, 'place', {
     singularOnly: true,
     sgCases: { gen: 'кино', dat: 'кино', acc: 'кино', instr: 'кино', prep: 'кино' },
@@ -209,8 +209,8 @@ export const NOUNS_THINGS: Word[] = [
     esHint: '«кино» — no se declina: en el cine = «в кино»',
     ruAccent: 'кино́',
   }), 'кино́'),
-  acc(n('n-futbol', 'футбол', 'el fútbol', 'm', 13, 'abstract', { singularOnly: true, ruAccent: 'футбо́л' }), 'футбо́л'),
-  acc(n('n-sport', 'спорт', 'el deporte', 'm', 13, 'abstract', { singularOnly: true, ruAccent: 'спорт' }), 'спорт'),
+  acc(n('n-futbol', 'футбол', 'el fútbol', 'm', 13, 'sport', { singularOnly: true, ruAccent: 'футбо́л' }), 'футбо́л'),
+  acc(n('n-sport', 'спорт', 'el deporte', 'm', 13, 'sport', { singularOnly: true, ruAccent: 'спорт' }), 'спорт'),
   acc(n('n-pesnya', 'песня', 'la canción', 'f', 13, 'thing', {
     plCases: { nom: 'песни', gen: 'песен', dat: 'песням', acc: 'песни', instr: 'песнями', prep: 'песнях' },
     ruAccent: 'пе́сня',
@@ -219,6 +219,8 @@ export const NOUNS_THINGS: Word[] = [
   acc(n('n-kompyuter', 'компьютер', 'la computadora', 'm', 13, 'thing', { ruAccent: 'компью́тер' }), 'компью́тер'),
   acc(n('n-dengi', 'деньги', 'el dinero', 'f', 13, 'money', {
     pluralOnly: true,
+    // «dinero» в испанском не употребляется во мн.ч. как «деньги»
+    esInvariable: true,
     plCases: { nom: 'деньги', gen: 'денег', dat: 'деньгам', acc: 'деньги', instr: 'деньгами', prep: 'деньгах' },
     ruAccent: 'де́ньги',
   }), 'де́ньги'),
@@ -255,7 +257,13 @@ export const NOUNS_CAFE: Word[] = [
 export const NOUNS_WEATHER: Word[] = [
   acc(n('n-pogoda', 'погода', 'el tiempo (clima)', 'f', 12, 'abstract', { singularOnly: true, ruAccent: 'пого́да' }), 'пого́да'),
   acc(n('n-solntse', 'солнце', 'el sol', 'n', 12, 'abstract', { singularOnly: true, ruAccent: 'со́лнце' }), 'со́лнце'),
-  acc(n('n-dozhd', 'дождь', 'la lluvia', 'm', 12, 'abstract', { singularOnly: true, ruAccent: 'дождь' }), 'дождь'),
+  acc(n('n-dozhd', 'дождь', 'la lluvia', 'm', 12, 'abstract', {
+    singularOnly: true,
+    // «дождь» склоняется особняком: дожда́, дождю́, дождём (механика
+    // дала бы «дожя»); ударение — NOUN_STRESS в transcription.ts
+    sgCases: { gen: 'дожда', dat: 'дождю', acc: 'дождь', instr: 'дождём', prep: 'дожде' },
+    ruAccent: 'дождь',
+  }), 'дождь'),
   acc(n('n-sneg', 'снег', 'la nieve', 'm', 12, 'abstract', { singularOnly: true, ruAccent: 'снег' }), 'снег'),
   acc(n('n-veter', 'ветер', 'el viento', 'm', 12, 'abstract', {
     singularOnly: true,

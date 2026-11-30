@@ -40,11 +40,13 @@
 // ============================================================
 
 import { ALL_WORDS } from '../data/words'
+import { ruAdjForm } from './ru-morph'
 import { ruNumberForm } from './ru-morph'
 import { ruNounForm } from './ru-morph'
+import { ruVerbPast } from './ru-morph'
 import { stripAccent } from './ru-morph'
 import { tileKey } from './tile-colors'
-import type { Word } from '../types'
+import type { RuCase, Word } from '../types'
 import { RU_CASES } from '../types'
 
 /** Мягкость согласного в транскрипции — апостроф после буквы */
@@ -134,6 +136,150 @@ const EXCEPTIONS: Record<string, string> = {
   'здравствуйте': `здра${STRESS}ствуйте`,
   // «д» не произносится: холодно → [хо́лна]
   'холодно': `хо${STRESS}лна`,
+  // «деньги» — норма произношения (орфоэпический словарь): е→о, г→к
+  'деньги': `до${STRESS}н${SOFT_MARK}к${SOFT_MARK}и`,
+  // род. п.: нет де́нег → [до́нʼк]
+  'денег': `до${STRESS}н${SOFT_MARK}к`,
+  // «дует» — ударение на «у» (эвристика ставит его на последний слог)
+  'дует': `ду${STRESS}йт`,
+}
+
+// ============================================================
+// Ударение в формах существительных. У русских существительных
+// ударение ПОДВИЖНОЕ, эвристика «последний слог» для склоняемых
+// форм ошибается («в магазине» → [магази́не], а не [магазэне́];
+// «дети» → [де́ти]; «пять минут» → [мину́т]). Таблица задаёт
+// ударную гласную каждой формы: число (1-based номер гласной от
+// начала) или 'f' (последняя гласная); sg/pl — на все падежи либо
+// карта по падежу ({ all, gen, dat… }); accSg — особое вин. ед.ч.
+// (во́ду, се́мью); plGen — род. мн.ч. (и вин. мн.ч. одушевлённых —
+// та же форма). Формы с «ё» не нуждаются в таблице (ё всегда
+// ударная).
+// ============================================================
+type Stress = number | 'f'
+type CaseStress = { all?: Stress } & Partial<Record<RuCase, Stress>>
+type NounStressSpec = {
+  sg?: Stress | CaseStress
+  pl?: Stress | CaseStress
+  accSg?: Stress
+  plGen?: Stress
+}
+
+const NOUN_STRESS: Record<string, NounStressSpec> = {
+  // --- семья (урок 3)
+  'n-semya': { sg: 'f', accSg: 1, pl: 1 },            // семьи́/семье́; се́мью; се́мьи/се́мей/се́мьям
+  'n-mama': { sg: 1, pl: 1 },                          // ма́мы/ма́ме/ма́му/ма́мой; ма́мы/ма́м
+  'n-papa': { sg: 1, pl: 1 },                          // па́пы/па́пе
+  'n-mat': { sg: 1, pl: 1, plGen: 3 },                 // ма́тери/ма́терью; матере́й
+  'n-otets': { sg: 'f', pl: 'f' },                     // отца́/отцу́/отцо́м/отце́; отцы́/отцо́в
+  'n-brat': { sg: 1, pl: 1 },                          // бра́та; бра́тья/бра́тьев/бра́тьям
+  'n-sestra': { sg: 'f', pl: 1 },                      // сестры́/сестре́/сестру́; сёстры/сестёр
+  'n-syn': { sg: 1, pl: 'f', plGen: 3 },               // сы́на; сыновья́; сынове́й
+  'n-doch': { sg: 1, pl: 1, plGen: 3 },                // до́чери/до́черью; дочере́й
+  'n-zhena': { sg: 'f', pl: 1 },                       // жены́/жене́/жену́; жёны/жён/жёнам
+  'n-muzh': { sg: 1, pl: 'f', plGen: 2 },              // му́жа; мужья́; муже́й
+  'n-rebenok': { sg: 1, pl: 1, plGen: 2 },             // ребёнка; де́ти/де́тям; дете́й
+  'n-drug': { sg: 1, pl: 'f', plGen: 2 },              // дру́га; друзья́; друзе́й
+  'n-podruga': { sg: 2, pl: 2 },                       // подру́ги/подру́ге/подру́гу; подру́г
+  // --- люди и профессии (урок 4)
+  'n-chelovek': { sg: 3, pl: { all: 1, gen: 2, instr: 'f' } }, // челове́ка; лю́ди/лю́дям; люде́й; людьми́
+  'n-muzhchina': { sg: 2, pl: 2 },                     // мужчи́ны/мужчи́не/мужчи́ну
+  'n-zhenshchina': { sg: 1, pl: 1 },                   // же́нщины/же́нщин
+  'n-student': { sg: 2, pl: 2 },                       // студе́нта/студе́нты
+  'n-studentka': { sg: 2, pl: 2 },
+  'n-vrach': { sg: 'f', pl: 'f' },                     // врача́/врачу́/врачо́м; врачи́/врачо́в
+  'n-uchitel': { sg: 1, pl: 'f', plGen: 4 },           // учи́теля; учителя́; учителе́й
+  'n-uchitelnitsa': { sg: 2, pl: 2 },
+  'n-kubinets': { sg: 2, pl: 2 },                      // куби́нца/куби́нцы/куби́нцев
+  'n-kubinka': { sg: 2, pl: 2 },
+  'n-russkiy': { sg: 1, pl: 1 },                       // ру́сского/ру́сским; ру́сские
+  'n-russkaya': { sg: 1, pl: 1 },
+  // --- еда и напитки (урок 5)
+  'n-khleb': { sg: 1 },                                // хле́ба/хле́бу
+  'n-voda': { sg: 'f', accSg: 1, pl: 1 },              // воды́/воде́/водо́й; во́ду; во́ды/во́дам
+  'n-moloko': { sg: 'f' },                             // молока́/молоку́/молоко́м
+  'n-kofe': { sg: 1, pl: 1 },                          // ко́фе (не склоняется)
+  'n-chay': { sg: 1 },                                 // ча́я/ча́ю/ча́ем
+  'n-sakhar': { sg: 1 },                               // са́хара/са́хару
+  'n-sol': { sg: 1 },                                  // со́ли/со́лью
+  'n-sup': { sg: 1 },                                  // су́па/су́пу
+  'n-myaso': { sg: 1 },                                // мя́са/мя́су
+  'n-ryba': { sg: 1, pl: 1 },                          // ры́бы/ры́бу; ры́бы/ры́бам
+  'n-syr': { sg: 1 },                                  // сы́ра/сы́ру
+  'n-yaytso': { sg: 'f', pl: 1 },                      // яйца́/яйцу́/яйцо́м; я́йца/я́иц/я́йцам
+  'n-yabloko': { sg: 1, pl: 1 },                       // я́блока/я́блоки/я́блок
+  'n-frukt': { sg: 1, pl: 1 },
+  'n-ris': { sg: 1 },                                  // ри́са
+  'n-kuritsa': { sg: 1, pl: 1 },
+  'n-maslo': { sg: 1 },                                // ма́сла
+  // --- город и места (урок 7)
+  'n-dom': { sg: 1, pl: 'f' },                         // до́ма/до́му; дома́/домо́в/дома́м
+  'n-rabota': { sg: 2 },                               // рабо́ты/рабо́те/рабо́ту
+  'n-shkola': { sg: 1, pl: 1 },                        // шко́лы/шко́ле; шко́лы/шко́л/шко́лам
+  'n-magazin': { sg: 3, pl: 3 },                       // магази́на/магази́не; магази́ны/магази́нов
+  'n-restoran': { sg: 3, pl: 3 },
+  'n-gorod': { sg: 1, pl: 'f' },                       // го́рода/го́роде; города́/городо́в
+  'n-ulitsa': { sg: 1, pl: 1 },
+  'n-park': { sg: 1, pl: 1, plGen: 'f' },              // па́рка/па́рки; парко́в
+  'n-bolnitsa': { sg: 2, pl: 2 },
+  'n-kafe': { sg: 'f', pl: 'f' },                      // кафе́ (не склоняется)
+  // --- время (урок 10)
+  'n-vremya': { sg: 1, pl: 'f' },                      // вре́мени; времена́/времена́м
+  'n-den': { sg: 'f', pl: 'f' },                       // дня́/дню́/дне́; дни́/дней/дня́м
+  'n-noch': { sg: 1 },                                 // но́чи/но́чью
+  'n-utro': { sg: 1, pl: 1 },
+  'n-vecher': { sg: 1, pl: 'f' },                      // ве́чера/ве́чером; вечера́/вечеро́в
+  'n-nedelya': { sg: 2, pl: 2 },
+  'n-mesyats': { sg: 1, pl: 1 },
+  'n-chas': { sg: 1, pl: 'f' },                        // ча́са/ча́су; часы́/часо́в/часа́м
+  'n-minuta': { sg: 2, pl: 2, plGen: 'f' },            // мину́ты; мину́т (счёт)
+  'n-god': { sg: 1, pl: 'f' },                         // го́да; года́/года́м
+  'n-zhizn': { sg: 1 },                                // жи́зни/жи́знью
+  // --- вещи (урок 13)
+  'n-kniga': { sg: 1, pl: 1 },
+  'n-muzyka': { sg: 1 },
+  'n-kino': { sg: 'f', pl: 'f' },                      // кино́ (не склоняется)
+  'n-futbol': { sg: 2 },
+  'n-sport': { sg: 1 },
+  'n-pesnya': { sg: 1, pl: 1 },                        // пе́сни/пе́сню; пе́сни/пе́сен
+  'n-telefon': { sg: 3, pl: 3 },
+  'n-kompyuter': { sg: 2, pl: 2 },
+  'n-dengi': { pl: 'f' },                              // де́ньги/дене́г — исключения; деньга́м/деньга́ми
+  'n-peso': { sg: 1, pl: 1 },                          // пе́со (не склоняется)
+  'n-rubli': { sg: 1, pl: 'f' },                       // ру́бля/ру́блю; рубли́/рубле́й
+  // --- кафе и магазин (урок 14)
+  'n-menu': { sg: 'f', pl: 'f' },                      // меню́ (не склоняется)
+  'n-schet': { pl: 'f' },                              // счёта… (ё); счета́/счето́в
+  'n-chashka': { sg: 1, pl: 1 },
+  'n-stakan': { sg: 2, pl: 2 },
+  'n-sumka': { sg: 1, pl: 1 },
+  // --- погода (урок 12)
+  'n-pogoda': { sg: 2 },
+  'n-solntse': { sg: 1 },
+  'n-dozhd': { sg: 'f' },                              // дожда́/дождю́/дожде́
+  'n-sneg': { sg: 1 },
+  'n-veter': { sg: 1 },                                // ве́тра/ве́тру/ве́тром
+}
+
+/** Ударение спеки для падежа: карта { all, gen, … } или одно значение */
+function stressOf(specValue: Stress | CaseStress | undefined, cas: RuCase): Stress | undefined {
+  if (specValue === undefined) return undefined
+  if (typeof specValue === 'number' || specValue === 'f') return specValue
+  return specValue[cas] ?? specValue.all
+}
+
+/** Поставить ударение в форме по спеке (1 — первая гласная, 'f' —
+ *  последняя); формы с «ё»/метками пропускаются — ё всегда ударна.
+ *  Возвращает null, если гласной с таким номером нет */
+function accentByStress(form: string, stress: Stress): string | null {
+  if (form.includes('ё') || form.includes(STRESS)) return null
+  const chars = [...form]
+  const vowelIdx: number[] = []
+  for (let i = 0; i < chars.length; i++) if (VOWELS.has(chars[i]!)) vowelIdx.push(i)
+  if (!vowelIdx.length) return null
+  const target = stress === 'f' ? vowelIdx[vowelIdx.length - 1]! : vowelIdx[stress - 1]
+  if (target === undefined) return null
+  return chars.slice(0, target + 1).join('') + STRESS + chars.slice(target + 1).join('')
 }
 
 /** Слова без частных правил, но с известным ударением в словаре */
@@ -201,6 +347,7 @@ function accentForms(w: Word): string[] {
   if (w.pronoun) {
     out.push(w.pronoun.gen, w.pronoun.dat, w.pronoun.acc)
     if (w.pronoun.hasForm) out.push(w.pronoun.hasForm)
+    if (w.pronoun.ruAccent) out.push(w.pronoun.ruAccent)
   }
   if (w.det) {
     out.push(w.det.forms.m, w.det.forms.f, w.det.forms.n, w.det.forms.pl)
@@ -265,6 +412,75 @@ function accentIndex(): Map<string, string> {
       if (!f || f.includes(STRESS) || f.includes('ё')) continue
       const accented = stressAtSyllable(f, s)
       if (accented) put(accented)
+    }
+  }
+  // Проход 3 — формы существительных по таблице NOUN_STRESS
+  for (const w of ALL_WORDS) {
+    if (w.pos !== 'noun') continue
+    const spec = NOUN_STRESS[w.id]
+    if (!spec) continue
+    for (const cas of RU_CASES) {
+      if (!w.pluralOnly) {
+        const f = ruNounForm(w, cas, 'sg')
+        const st = cas === 'acc' && spec.accSg !== undefined ? spec.accSg : stressOf(spec.sg, cas)
+        const accented = f ? accentByStress(f, st as Stress) : null
+        if (accented) put(accented)
+      }
+      if (!w.singularOnly) {
+        const f = ruNounForm(w, cas, 'pl')
+        const st = cas === 'gen' && spec.plGen !== undefined ? spec.plGen : stressOf(spec.pl, cas)
+        const accented = f ? accentByStress(f, st as Stress) : null
+        if (accented) put(accented)
+      }
+    }
+  }
+  // Проход 4 — прошедшее время глаголов: ударение как в инфинитиве
+  // («рабо́тал», не «работа́л»; «е́хал», не «еха́л»); у глаголов с
+  // подвижным ударением (мог/могла́) меток в инфинитиве нет — их
+  // формы «мог» односложны, «могла́/могли́» корректны по эвристике
+  for (const w of ALL_WORDS) {
+    if (w.pos !== 'verb' || !w.verb || !w.ruAccent) continue
+    const s = stressSyllableFromStart(w.ruAccent)
+    if (s < 0) continue
+    for (const [gender, number] of [['m', 'sg'], ['f', 'sg'], ['m', 'pl']] as const) {
+      const f = ruVerbPast(w, gender, number)
+      if (!f || f.includes('ё') || f.includes(STRESS)) continue
+      const accented = stressAtSyllable(f, s)
+      if (accented) put(accented)
+    }
+  }
+  // Проход 5 — косвенные формы прилагательных: у «-ой» ударение на
+  // ПЕРВУЮ гласную окончания во всех формах (большо́го/большу́ю/
+  // больши́м), у «-ый/-ий» — на ту же гласную основы (но́вого,
+  // краси́вого, хоро́шего)
+  for (const w of ALL_WORDS) {
+    if (w.pos !== 'adjective' || !w.adj || !w.ruAccent) continue
+    const stemLen = [...w.adj.m].length - 2 // окончание м.р. — две буквы
+    const stressedEnding = w.adj.m.endsWith('ой')
+    const mIdx = stressSyllableFromStart(w.ruAccent)
+    for (const cas of RU_CASES) {
+      for (const gender of ['m', 'f', 'n'] as const) {
+        for (const number of ['sg', 'pl'] as const) {
+          for (const animate of [true, false]) {
+            const f = ruAdjForm(w.adj, cas, gender, number, animate)
+            if (!f || f.includes('ё')) continue
+            let accented: string | null = null
+            if (stressedEnding) {
+              // первая гласная окончания (после основы)
+              const chars = [...f]
+              for (let i = stemLen; i < chars.length; i++) {
+                if (VOWELS.has(chars[i]!)) {
+                  accented = chars.slice(0, i + 1).join('') + STRESS + chars.slice(i + 1).join('')
+                  break
+                }
+              }
+            } else if (mIdx > 0) {
+              accented = stressAtSyllable(f, mIdx)
+            }
+            if (accented) put(accented)
+          }
+        }
+      }
     }
   }
   ACCENT_INDEX = idx
@@ -457,7 +673,10 @@ function pretreat(w: string): string {
   // [майиво́]); метка ударения на финальном «о» сохраняется
   s = s.replace(new RegExp(`его(${STRESS})?$`), 'ево$1')
   // Окончание -ого: г → в только при безударном финальном «о»
-  // («кра́сного» → [кра́снава], но «мно́го» → [мно́га])
+  // («кра́сного» → [кра́снава], но «мно́го» → [мно́га]). Финал
+  // заменяем на «-ово», а не «-ава»: если ударение потом найдётся
+  // в словаре на этом «о» («большо́го»), качество гласной останется
+  // правильным — [бал'шо́ва], а не [бал'ша́ва]
   const ogo = s.match(new RegExp(`ого(${STRESS})?$`))
   if (ogo && !ogo[1]) {
     const chars = [...s]
@@ -465,7 +684,7 @@ function pretreat(w: string): string {
     const hasMark = chars.some((c, i) => VOWELS.has(c) && chars[i + 1] === STRESS)
     const bareLen = chars.filter((c) => VOWELS.has(c)).length
     const unstressedFinal = (hasMark && finalO !== stressVowelIndex(s)) || (!hasMark && bareLen >= 3)
-    if (unstressedFinal) s = s.slice(0, -3 - (chars[chars.length - 1] === STRESS ? 1 : 0)) + 'ава'
+    if (unstressedFinal) s = s.slice(0, -3 - (chars[chars.length - 1] === STRESS ? 1 : 0)) + 'ова'
   }
   return s
 }

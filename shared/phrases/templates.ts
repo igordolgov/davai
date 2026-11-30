@@ -45,6 +45,8 @@ function esPlural(base: string): string {
 /** Форма испанского существительного */
 export function esNounWord(noun: Word, number: GramNumber): string {
   const base = esBase(noun)
+  // «деньги» → dinero (uncountable) — esInvariable, не «dineros»
+  if (noun.esInvariable) return base
   return number === 'pl' ? esPlural(base) : base
 }
 
@@ -84,10 +86,15 @@ const ES_ENDINGS: Record<string, Record<string, string>> = {
 }
 
 export function esVerbForm(inf: string, person: EsPerson): string {
-  const irr = ES_IRREGULAR[inf]?.[person]
+  // Составной esInf («amar / querer») спрягается по второму глаголу:
+  // «Я люблю хлеб» → «Quiero pan» (amar остаётся для подсказки в
+  // карточке); без этого «amar / querer» скармливалось спряжению
+  // целиком и давало «quero»
+  const single = inf.includes(' / ') ? inf.split(' / ').pop()! : inf
+  const irr = ES_IRREGULAR[single]?.[person]
   if (irr) return irr
-  const stem = inf.slice(0, -2)
-  const end = inf.slice(-2)
+  const stem = single.slice(0, -2)
+  const end = single.slice(-2)
   // «вы» = ustedes: форма 3p (латиноамериканская норма)
   const p = person === '2p' ? '3p' : person
   return stem + (ES_ENDINGS[end]?.[p] ?? '')
@@ -174,7 +181,7 @@ function esClean(txt: string): string {
 export function esNp(
   fill: Fill,
   role: string,
-  opts: { bare?: boolean; wantUn?: boolean; massBare?: boolean; barePl?: boolean } = {},
+  opts: { bare?: boolean; wantUn?: boolean; massBare?: boolean; barePl?: boolean; personalA?: boolean } = {},
 ): string {
   const noun = fill[`${role}#noun`] as Word | null
   if (!noun) return ''
@@ -205,6 +212,14 @@ export function esNp(
     parts.push(art, bareForm)
   }
   if (adj?.adj) parts.push(esAdjWord(adj, gender, number))
+  // Личный предлог «a» перед одушевлённым дополнением в ед.ч.
+  // («люблю жену» → «Quiero a mi esposa», a + el = al);
+  // во мн.ч. без детерминатора опускаем («Quiero hermanos» избегаем)
+  const animate = noun.nounClass === 'family' || noun.nounClass === 'person'
+  if (opts.personalA && animate && number === 'sg') {
+    const first = parts[0] ?? ''
+    parts[0] = first === 'el' ? 'al' : `a ${first}`
+  }
   return parts.join(' ')
 }
 
@@ -311,7 +326,11 @@ const COUNTABLE_NOUNS = ALL_NOUNS.filter(
     (n.nounClass === 'family' || n.nounClass === 'thing' || n.nounClass === 'food' || n.nounClass === 'place' || n.nounClass === 'person'),
 )
 const OBJ_NOUNS = ALL_NOUNS.filter(
-  (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.nounClass === 'thing' || n.nounClass === 'abstract' || n.nounClass === 'language',
+  // family/person/music/sport: семантику отсекает verbObjCompatible
+  // (objClasses глагола: ем еду, слушаю музыку, знаю маму, смотрю футбол)
+  (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.nounClass === 'thing' ||
+    n.nounClass === 'abstract' || n.nounClass === 'language' ||
+    n.nounClass === 'family' || n.nounClass === 'person' || n.nounClass === 'music' || n.nounClass === 'sport',
 )
 const WANT_NOUNS = ALL_NOUNS.filter(
   (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.nounClass === 'thing',
@@ -398,8 +417,9 @@ export const TEMPLATES: Template[] = [
     [np('np', ALL_NOUNS, { dets: POSS, case: 'nom', detFilter: (d) => d.id !== 'det-etot' })],
     (fill, kind) => {
       const core = `Это ${ruNp(fill, 'np')}`
-      // «Это» = 3 символа (раньше slice(0, 2) отрезал «о»: «Эт не …»)
-      if (kind === 'neg') return `${core.slice(0, 3)} не ${core.slice(3)}.` // «Это не …»
+      // «Это» = 3 символа (раньше slice(0, 2) отрезал «о»: «Эт не …»);
+      // без детерминатора slice(3) начинается с пробела — убираем двойной
+      if (kind === 'neg') return `${core.slice(0, 3)} не ${core.slice(3).trimStart()}.` // «Это не …»
       return kind === 'yesno' ? `${core}?` : `${core}.`
     },
     (fill, kind) => {
@@ -470,7 +490,11 @@ export const TEMPLATES: Template[] = [
       const pron = fill['pron'] as Word
       const have = esHave(pron)
       const neg = kind === 'neg' ? 'no ' : ''
-      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: true })
+      // В отрицании артикль не нужен: «No tengo médico» (не «un médico»,
+      // не «la esposa» — существительное без артикля)
+      const group = kind === 'neg'
+        ? esNp(fill, 'np', { bare: true, barePl: true })
+        : esNp(fill, 'np', { massBare: true, barePl: true, wantUn: true })
       if (kind === 'yesno') return `¿${capitalize(neg + have)} ${group}?`
       return `${capitalize(neg + have)} ${group}.`
     },
@@ -582,7 +606,17 @@ export const TEMPLATES: Template[] = [
       const verb = fill['v'] as Word
       const esV = esVerbForm(verb.verb?.esInf ?? verb.es, esPersonOf(pron))
       const neg = kind === 'neg' ? 'no ' : ''
-      const core = `${neg}${esV} ${esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })}`
+      // «любить» + лицо — личный предлог «a» (Quiero a mi esposa);
+      // с остальными глаголами лица не сочетаются (см. objClasses)
+      const group = esNp(fill, 'np', {
+        massBare: true,
+        barePl: true,
+        // «saber» с неопределённым артиклем не идиоматичен:
+        // «Sé la canción» (определённый), не «Sé una canción»
+        wantUn: kind !== 'neg' && verb.id !== 'v-znat',
+        personalA: verb.id === 'v-liubit',
+      })
+      const core = `${neg}${esV} ${group}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),

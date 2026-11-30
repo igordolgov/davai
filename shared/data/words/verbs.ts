@@ -43,7 +43,7 @@ export const VERBS_CORE: Word[] = [
     esForms: forms(['leo', 'lees', 'lee', 'leemos', 'leen', 'leen']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['thing', 'abstract'],
+    objClasses: ['thing'],
     esInf: 'leer',
     ruAccent: 'чита́ть',
   }), 'чита́ть'),
@@ -53,7 +53,7 @@ export const VERBS_CORE: Word[] = [
     esForms: forms(['escribo', 'escribes', 'escribe', 'escribimos', 'escriben', 'escriben']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['thing', 'abstract'],
+    objClasses: ['thing'],
     esInf: 'escribir',
     ruAccent: 'писа́ть',
   }), 'писа́ть'),
@@ -63,7 +63,10 @@ export const VERBS_CORE: Word[] = [
     esForms: forms(['hablo', 'hablas', 'habla', 'hablamos', 'hablan', 'hablan']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['language', 'abstract'],
+    // «говорить» прямого дополнения в нашем словаре не берёт (языков
+    // нет; «говорю время/музыку» — бессмыслица), остаётся в фразах
+    // «Говорите медленнее» и в инфинитиве
+    objClasses: ['language'],
     esInf: 'hablar',
     ruAccent: 'говори́ть',
   }), 'говори́ть'),
@@ -73,7 +76,7 @@ export const VERBS_CORE: Word[] = [
     esForms: forms(['sé', 'sabes', 'sabe', 'sabemos', 'saben', 'saben']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['thing', 'abstract', 'person', 'family'],
+    objClasses: ['thing'], // «saber» + факты; для лиц было бы «conocer» — с ними не сочетаем
     esInf: 'saber',
     ruAccent: 'знать',
   }), 'знать'),
@@ -83,7 +86,10 @@ export const VERBS_CORE: Word[] = [
     esForms: forms(['hago', 'haces', 'hace', 'hacemos', 'hacen', 'hacen']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['thing', 'abstract'],
+    // «делать» в нашем словаре не сочетается с прямым дополнением
+    // («делаю время/чашку» — нет); пустой список — движок не подставит
+    // ни одного существительного
+    objClasses: [],
     esInf: 'hacer',
     ruAccent: 'де́лать',
   }), 'де́лать'),
@@ -93,7 +99,8 @@ export const VERBS_CORE: Word[] = [
     esForms: forms(['pienso', 'piensas', 'piensa', 'pensamos', 'piensan', 'piensan']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['abstract'],
+    // «думать» без прямого дополнения («думаю музыку/жизнь» — нет)
+    objClasses: [],
     esInf: 'pensar',
     ruAccent: 'ду́мать',
   }), 'ду́мать'),
@@ -103,7 +110,7 @@ export const VERBS_CORE: Word[] = [
     esForms: forms(['escucho', 'escuchas', 'escucha', 'escuchamos', 'escuchan', 'escuchan']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['thing'],
+    objClasses: ['music'], // слушаю музыку
     esInf: 'escuchar',
     ruAccent: 'слу́шать',
   }), 'слу́шать'),
@@ -113,7 +120,7 @@ export const VERBS_CORE: Word[] = [
     esForms: forms(['miro', 'miras', 'mira', 'miramos', 'miran', 'miran']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['thing', 'abstract'],
+    objClasses: ['sport'], // смотрю футбол/спорт (фильмов в словаре нет)
     esInf: 'mirar',
     ruAccent: 'смотре́ть',
   }), 'смотре́ть'),
@@ -146,7 +153,7 @@ export const VERBS_CORE: Word[] = [
     aspect: 'imp',
     pastM: 'ел',
     transitive: true,
-    objClasses: ['food', 'drink'],
+    objClasses: ['food'], // ем еду (не напитки: «ем воду» — нет)
     esInf: 'comer',
     ruAccent: 'есть',
   }), 'есть'),
@@ -172,7 +179,7 @@ export const VERBS_KEY: Word[] = [
     pastM: 'хотел',
     modal: true,
     transitive: true,
-    objClasses: ['food', 'drink', 'thing', 'abstract'],
+    objClasses: ['food', 'drink', 'thing'],
     esInf: 'querer',
     ruAccent: 'хоте́ть',
   }), 'хоте́ть'),
@@ -194,7 +201,7 @@ export const VERBS_KEY: Word[] = [
     esForms: forms(['amo', 'amas', 'ama', 'amamos', 'aman', 'aman']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['family', 'person', 'thing', 'abstract', 'food'],
+    objClasses: ['family', 'person', 'thing', 'music', 'food', 'abstract'],
     esInf: 'amar / querer',
     ruAccent: 'люби́ть',
   }), 'люби́ть'),

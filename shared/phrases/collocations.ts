@@ -49,7 +49,7 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
   'a-enfermo': ['person', 'family'],
   'a-ocupado': ['person', 'family'],
   'a-libre': ['person', 'family'],
-  'a-tranquilo': ['person', 'family', 'place', 'abstract'], // спокойный человек, спокойная ночь
+  'a-tranquilo': ['person', 'family', 'place', 'abstract', 'time'], // спокойный человек, спокойная ночь
 
   // Температура: предметы, еда, напитки (не люди)
   'a-caliente': ['food', 'drink', 'thing'],
@@ -73,9 +73,9 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
   'a-facil': [],
   'a-dificil': [],
 
-  // Значимость и интерес: понятия, языки, книги, люди
-  'a-importante': ['abstract', 'language', 'person'],
-  'a-interesante': ['abstract', 'language', 'thing', 'person'],
+  // Значимость и интерес: понятия, языки, книги, люди, время, спорт, музыка
+  'a-importante': ['abstract', 'language', 'person', 'time'],
+  'a-interesante': ['abstract', 'language', 'thing', 'person', 'time', 'sport', 'music'],
 
   // Скорость: люди и транспорт — «быстрая фотография» — не генерируем
   'a-rapido': ['person', 'family'],

@@ -142,7 +142,9 @@ describe('ударение форм глагола (formsAccent → Conjugación
   })
 
   it('формы глагола в целой фразе берут ударение из словаря', () => {
-    expect(transcribeRu('Мы платим за воду.', 'lat')).toBe("mi plát'im za vadú")
+    // «во́ду» — ударение на «о» (NOUN_STRESS); раньше эвристика
+    // ставила его на последний слог: «vadú» — ошибка
+    expect(transcribeRu('Мы платим за воду.', 'lat')).toBe("mi plát'im za vódu")
     expect(transcribeRu('Он смотрит телевизор.', 'lat')).toBe("on smótr'it t'il'iv'izór")
     expect(transcribeRu('Я плачу за кофе.', 'lat')).toBe('ya plachú za kóf\'i')
   })
@@ -191,6 +193,63 @@ describe('инвариант: любая фраза шаблона транск�
       }
     }
     expect(checked).toBeGreaterThan(20)
+  })
+})
+
+// ============================================================
+// Ударение в формах существительных (NOUN_STRESS): у русских
+// существительных ударение подвижное, эвристика «последний слог»
+// ошибалась («в городе» → [вгарадэ́] вместо [вго́радэ])
+// ============================================================
+describe('ударение форм существительных (NOUN_STRESS)', () => {
+  it('косвенные падежи с ударением на основе', () => {
+    expect(transcribeRu('в магазине')).toBe('вмагазʼи́нʼи')
+    expect(transcribeRu('в городе')).toBe('вго́радʼи')
+    expect(transcribeRu('на работе')).toBe('на рабо́тʼи')
+    expect(transcribeRu('в ресторане')).toBe('врʼистара́нʼи')
+    expect(transcribeRu('в школе')).toBe('фшко́лʼи')
+  })
+
+  it('формы мн.ч. с ударением на основе', () => {
+    expect(transcribeWord('дети')).toBe('дʼэ́тʼи')
+    expect(transcribeWord('яблоки')).toBe('йа́блакʼи')
+    expect(transcribeWord('школы')).toBe('шко́лы')
+    expect(transcribeWord('книги')).toBe('кнʼи́гʼи')
+    expect(transcribeWord('песни')).toBe('пʼэ́снʼи')
+    expect(transcribeWord('женщины')).toBe('жэ́нщʼины')
+  })
+
+  it('род. мн.ч. (счёт «пять …»)', () => {
+    expect(transcribeRu('пять магазинов')).toBe("пʼатʼ магазʼи́наф")
+    expect(transcribeRu('пять минут')).toBe("пʼатʼ мʼину́т")
+    expect(transcribeRu('нет телефонов')).toBe("нʼэт тʼилʼифо́наф")
+  })
+
+  it('особое ударение вин. ед.ч. и орфоэпические исключения', () => {
+    expect(transcribeWord('воду')).toBe('во́ду') // Я пью воду
+    expect(transcribeWord('семью')).toBe('сʼэ́мʼйу')
+    expect(transcribeWord('деньги')).toBe('до́нʼкʼи') // орфоэпическая норма: е→о, г→к
+    expect(transcribeWord('денег')).toBe('до́нʼк')
+    expect(transcribeWord('дует')).toBe('ду́йт')
+  })
+
+  it('прошедшее время — ударение как в инфинитиве', () => {
+    expect(transcribeWord('работал')).toBe('рабо́тал')
+    expect(transcribeWord('читала')).toBe('чʼита́ла')
+    expect(transcribeWord('ехал')).toBe('йэ́хал')
+    expect(transcribeWord('хотел')).toBe('хатʼэ́л')
+  })
+
+  it('косвенные формы прилагательных', () => {
+    expect(transcribeWord('нового')).toBe('но́вава')
+    expect(transcribeWord('красивого')).toBe('красʼи́вава')
+    expect(transcribeWord('большого')).toBe('балʼшо́ва') // ого→ово: ударное о остаётся «о»
+    expect(transcribeWord('вкусного')).toBe('фку́снава')
+  })
+
+  it('особые формы «дождь»', () => {
+    expect(transcribeWord('дожда')).toBe('дажда́')
+    expect(transcribeWord('дождём')).toBe('даждʼо́м')
   })
 })
 

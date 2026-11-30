@@ -46,8 +46,8 @@ export const PRONOUNS: Word[] = [
     esDat: 'le',
     acc: 'её',
     hasForm: 'у неё',
-    ruAccent: 'она',
-  }), 'она'),
+    ruAccent: 'она́',
+  }), 'она́'),
   acc(p('p-my', 'мы', 'nosotros', 2, {
     person: '1p',
     impliedGender: 'm',
@@ -79,8 +79,8 @@ export const PRONOUNS: Word[] = [
     esDat: 'les',
     acc: 'их',
     hasForm: 'у них',
-    ruAccent: 'они',
-  }), 'они'),
+    ruAccent: 'они́',
+  }), 'они́'),
 ]
 
 export const DETERMINERS: Word[] = [

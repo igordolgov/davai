@@ -62,6 +62,7 @@ export const ES = {
   'words.forms': 'Formas',
   'words.formsOpen': 'Formas: transcripción, audio y traducción',
   'words.formsMore': 'transcripción y traducción',
+  'words.cases': 'Casos',
   'words.youLearn': 'La aprendes — se abre {n} {w}',
   'words.empty': 'No se encontró nada',
   'words.showMore': 'Mostrar más',

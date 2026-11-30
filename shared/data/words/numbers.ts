@@ -11,10 +11,16 @@ export const NUMBERS: Word[] = [
   acc(num('num-odin', 'один', 'uno', 6, { numValue: 1,
     esHint: 'согласуется: один стол, одна школа, одно море',
     ruAccent: 'оди́н',
+    // Родовые формы для окна «Formas»: ударение подвижное
+    // (оди́н → одна́/одно́) — с м.р. автоматом не переносится
+    numForms: { f: 'одна́', n: 'одно́' },
+    esF: 'una',
   }), 'оди́н'),
   acc(num('num-dva', 'два', 'dos', 6, { numValue: 2,
     esHint: 'два стола (m), две школы (f)',
     ruAccent: 'два',
+    // ж.р. — особая форма «две» (м/ср — «два»)
+    numForms: { f: 'две' },
   }), 'два'),
   acc(num('num-tri', 'три', 'tres', 6, { numValue: 3, ruAccent: 'три' }), 'три'),
   acc(num('num-chetyre', 'четыре', 'cuatro', 6, { numValue: 4, ruAccent: 'четы́ре' }), 'четы́ре'),

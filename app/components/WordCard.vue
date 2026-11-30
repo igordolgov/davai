@@ -6,14 +6,17 @@
 // — крайний правый элемент строки; кнопка «Ya lo sabía» видна,
 // пока слово НЕ выучено.
 //
-// Разделы Conjugación (у глаголов) и Formas (у прилагательных)
-// кликабельные: открывают модальное окно, где кроме самих форм —
-// транскрипция с озвучкой каждой формы и НИЖЕ перевод на испанский
-// (просьба пользователя). У существительных род — на испанском,
-// в скобках, серым (какую форму прилагательного выбирать).
+// Разделы Conjugación (у глаголов) и Formas (у прилагательных,
+// определителей — мой/эта/моё, личных местоимений и числительных
+// с родовыми формами — один/две) кликабельные: открывают модальное
+// окно, где кроме самих форм — транскрипция с озвучкой каждой формы
+// и НИЖЕ перевод на испанский (просьба пользователя). У существительных
+// род — на испанском, в скобках, серым (какую форму прилагательного
+// выбирать). У определителей в окне ещё и косвенные падежи.
 // ============================================================
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { PartOfSpeech, Word } from '#shared/types'
+import { RU_CASE_LABELS } from '#shared/types'
 import { POS_LABELS } from '#shared/data/words'
 import { useT } from '~/composables/useI18n'
 import { phrasesWord } from '#shared/i18n/plural'
@@ -107,6 +110,124 @@ const adjRows = computed(() => {
 
 /** Строка «Formas: …» в карточке — формы с ударением */
 const adjFormsLine = computed(() => adjRows.value.map((r) => r.form).join(' · '))
+
+// ============================================================
+// Определители (мой, твой, наш, этот) — окно «Formas»: формы
+// им.п. по родам (мой/моя́/моё/мои́) + косвенные падежи, каждая
+// форма — с транскрипцией, озвучкой и переводом на испанский
+// ============================================================
+
+/** Ряды по родам/числу: перевод — испанский определитель (мн.ч.
+ *  согласуется: mi → mis, este → estos) */
+const detFormRows = computed(() => {
+  const det = props.word.det
+  if (!det) return []
+  const acc = det.formsAccent ?? det.forms
+  const es = props.word.es
+  return ADJ_GENDER_LABELS.map(({ key, label }) => ({
+    key,
+    label,
+    form: acc[key],
+    es: key === 'pl' ? det.esPl?.m ?? es : es,
+  }))
+})
+
+/** Строка «Formas: …» в карточке — формы с ударением */
+const detFormsLine = computed(() => detFormRows.value.map((r) => r.form).join(' · '))
+
+/** Косвенные падежи: одна строка на падеж — формы м.р. · ж.р. · мн.ч.
+ *  (озвучка всех трёх подряд) и перевод с испанским предлогом:
+ *  моего → de mi, моему → a mi, моим → con mi, моём → en mi */
+const DET_CASE_ORDER = ['gen', 'dat', 'acc', 'instr', 'prep'] as const
+type DetCaseKey = (typeof DET_CASE_ORDER)[number]
+
+const detCaseRows = computed(() => {
+  const det = props.word.det
+  if (!det?.cases) return []
+  const acc = det.casesAccent ?? det.cases
+  const es = props.word.es
+  const esWith: Record<DetCaseKey, string> = {
+    gen: `de ${es}`,
+    dat: `a ${es}`,
+    acc: es,
+    instr: `con ${es}`,
+    prep: `en ${es}`,
+  }
+  return DET_CASE_ORDER
+    .filter((c) => det.cases?.[c])
+    .map((c) => ({
+      cas: c,
+      label: RU_CASE_LABELS[c],
+      forms: [acc[c]!.m, acc[c]!.f, acc[c]!.pl].join(' · '),
+      speak: [acc[c]!.m, acc[c]!.f, acc[c]!.pl].join(', '),
+      es: esWith[c],
+    }))
+})
+
+// ============================================================
+// Личные местоимения (я, ты…) — окно «Formas»: косвенные формы
+// (меня́/мне/меня́) и «у меня есть», перевод на испанский
+// ============================================================
+
+/** Косвенные формы с ударением + испанский перевод. Русские формы
+ *  продублированы с метками ударения: в данных движка фраз они без
+ *  меток (фразы рендерятся без ударений), а в окне показываем
+ *  ударение явно (приложение показывает его во всех карточках) */
+const PRONOUN_OBLIQUE: Record<string, {
+  gen: string; dat: string; acc: string; has: string
+  esGen: string; esDat: string; esAcc: string; esHas: string
+}> = {
+  'p-ya': { gen: 'меня́', dat: 'мне', acc: 'меня́', has: 'у меня́', esGen: 'de mí', esDat: 'me', esAcc: 'me', esHas: 'tengo' },
+  'p-ty': { gen: 'тебя́', dat: 'тебе́', acc: 'тебя́', has: 'у тебя́', esGen: 'de ti', esDat: 'te', esAcc: 'te', esHas: 'tienes' },
+  'p-on': { gen: 'него́', dat: 'ему́', acc: 'его́', has: 'у него́', esGen: 'de él', esDat: 'le', esAcc: 'lo', esHas: 'tiene' },
+  'p-ona': { gen: 'неё', dat: 'ей', acc: 'её', has: 'у неё', esGen: 'de ella', esDat: 'le', esAcc: 'la', esHas: 'tiene' },
+  'p-my': { gen: 'нас', dat: 'нам', acc: 'нас', has: 'у нас', esGen: 'de nosotros', esDat: 'nos', esAcc: 'nos', esHas: 'tenemos' },
+  'p-vy': { gen: 'вас', dat: 'вам', acc: 'вас', has: 'у вас', esGen: 'de ustedes', esDat: 'les', esAcc: 'los', esHas: 'tienen' },
+  'p-oni': { gen: 'них', dat: 'им', acc: 'их', has: 'у них', esGen: 'de ellos', esDat: 'les', esAcc: 'los', esHas: 'tienen' },
+}
+
+const pronounRows = computed(() => {
+  const ob = PRONOUN_OBLIQUE[props.word.id]
+  if (!ob || !props.word.pronoun) return []
+  return [
+    { key: 'nom', label: RU_CASE_LABELS.nom, form: props.word.ruAccent ?? props.word.ru, es: props.word.es },
+    { key: 'gen', label: RU_CASE_LABELS.gen, form: ob.gen, es: ob.esGen },
+    { key: 'dat', label: RU_CASE_LABELS.dat, form: ob.dat, es: ob.esDat },
+    { key: 'acc', label: RU_CASE_LABELS.acc, form: ob.acc, es: ob.esAcc },
+    { key: 'has', label: 'tener', form: ob.has, es: ob.esHas },
+  ]
+})
+
+/** Строка в карточке: уникальные формы по порядку («я · меня́ · мне · у меня́» —
+ *  вин. совпадает с род.) */
+const pronounFormsLine = computed(() => {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const r of pronounRows.value) {
+    if (seen.has(r.form)) continue
+    seen.add(r.form)
+    out.push(r.form)
+  }
+  return out.join(' · ')
+})
+
+// ============================================================
+// Числительные — окно «Formas»: родовые формы (оди́н → одна́/одно́,
+// два → две). У остальных форм рода нет — раздел не показывается
+// ============================================================
+
+const numFormRows = computed(() => {
+  const w = props.word
+  if (w.numValue === undefined || !w.numForms) return []
+  const rows: { key: string; label: string; form: string; es: string }[] = [
+    { key: 'm', label: 'masculino', form: w.ruAccent ?? w.ru, es: w.es },
+  ]
+  if (w.numForms.f) rows.push({ key: 'f', label: 'femenino', form: w.numForms.f, es: w.esF ?? w.es })
+  if (w.numForms.n) rows.push({ key: 'n', label: 'neutro', form: w.numForms.n, es: w.es })
+  return rows
+})
+
+const numFormsLine = computed(() => numFormRows.value.map((r) => r.form).join(' · '))
 
 /** Род и мн.ч. существительного. Род — РУССКОГО слова (им и
  *  согласуется прилагательное), подпись — на испанском,
@@ -221,6 +342,60 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
       p(class="text-[0.8125rem] font-medium") {{ adjFormsLine }}
 
+    // Определитель (мой, этот, наш): формы по родам — клик открывает
+    // окно «Formas» с падежами, транскрипцией и переводом
+    div(
+      v-if="detFormRows.length"
+      role="button"
+      tabindex="0"
+      class="mt-0.5 -mx-1.5 rounded-lg p-1.5 cursor-pointer hover:bg-base-200 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+      :aria-label="t('words.formsOpen')"
+      :aria-expanded="open"
+      @click="openSection"
+      @keydown.enter.prevent="openSection"
+      @keydown.space.prevent="openSection"
+    )
+      p(class="text-[0.8125rem] text-base-content/60")
+        | {{ t('words.forms') }}:
+        span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
+      p(class="text-[0.8125rem] font-medium") {{ detFormsLine }}
+
+    // Личное местоимение: косвенные формы — клик открывает окно
+    // «Formas» (меня́/мне/у меня́) с транскрипцией и переводом
+    div(
+      v-if="pronounRows.length"
+      role="button"
+      tabindex="0"
+      class="mt-0.5 -mx-1.5 rounded-lg p-1.5 cursor-pointer hover:bg-base-200 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+      :aria-label="t('words.formsOpen')"
+      :aria-expanded="open"
+      @click="openSection"
+      @keydown.enter.prevent="openSection"
+      @keydown.space.prevent="openSection"
+    )
+      p(class="text-[0.8125rem] text-base-content/60")
+        | {{ t('words.forms') }}:
+        span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
+      p(class="text-[0.8125rem] font-medium") {{ pronounFormsLine }}
+
+    // Числительное с родовыми формами (один/два): клик открывает
+    // окно «Formas» (оди́н · одна́ · одно́) с транскрипцией и переводом
+    div(
+      v-if="numFormRows.length"
+      role="button"
+      tabindex="0"
+      class="mt-0.5 -mx-1.5 rounded-lg p-1.5 cursor-pointer hover:bg-base-200 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+      :aria-label="t('words.formsOpen')"
+      :aria-expanded="open"
+      @click="openSection"
+      @keydown.enter.prevent="openSection"
+      @keydown.space.prevent="openSection"
+    )
+      p(class="text-[0.8125rem] text-base-content/60")
+        | {{ t('words.forms') }}:
+        span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
+      p(class="text-[0.8125rem] font-medium") {{ numFormsLine }}
+
     // Глагол: спряжение (настоящее время, все лица). Клик по
     // разделу — модальное окно: формы + транскрипция с озвучкой
     // + перевод на испанский
@@ -285,6 +460,48 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
     // перевод как у мужской)
     .grid(v-if="adjRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
       div(v-for="row in adjRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
+        .flex.flex-wrap.items-baseline(class="gap-x-2")
+          span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.label }}
+          span.font-medium(class="text-lg leading-snug text-primary") {{ row.form }}
+          RuTranscription(:text="row.form")
+        p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
+
+    // Определитель: формы по родам — перевод (мн.ч. согласуется:
+    // mi → mis, este → estos)
+    .grid(v-if="detFormRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
+      div(v-for="row in detFormRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
+        .flex.flex-wrap.items-baseline(class="gap-x-2")
+          span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.label }}
+          span.font-medium(class="text-lg leading-snug text-primary") {{ row.form }}
+          RuTranscription(:text="row.form")
+        p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
+
+    // Определитель: косвенные падежи — строка на падеж: формы
+    // м.р. · ж.р. · мн.ч. (озвучка всех трёх), ниже перевод
+    // с испанским предлогом (de mi, a mi, con mi, en mi)
+    div(v-if="detCaseRows.length" class="mt-4")
+      p(class="mb-1 text-[0.8125rem] font-semibold text-base-content/60") {{ t('words.cases') }}
+      .grid(class="gap-x-4 gap-y-1 sm:grid-cols-2")
+        div(v-for="row in detCaseRows" :key="row.cas" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
+          .flex.flex-wrap.items-baseline(class="gap-x-2")
+            span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.label }}
+            span.font-medium(class="leading-snug text-primary") {{ row.forms }}
+            RuTranscription(:text="row.speak")
+          p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
+
+    // Личное местоимение: косвенные формы по падежам и «у меня есть» —
+    // ниже перевод на испанский
+    .grid(v-if="pronounRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
+      div(v-for="row in pronounRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
+        .flex.flex-wrap.items-baseline(class="gap-x-2")
+          span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.label }}
+          span.font-medium(class="text-lg leading-snug text-primary") {{ row.form }}
+          RuTranscription(:text="row.form")
+        p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
+
+    // Числительное: родовые формы (оди́н → одна́/одно́, два → две)
+    .grid(v-if="numFormRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
+      div(v-for="row in numFormRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
         .flex.flex-wrap.items-baseline(class="gap-x-2")
           span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.label }}
           span.font-medium(class="text-lg leading-snug text-primary") {{ row.form }}

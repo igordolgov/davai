@@ -191,6 +191,12 @@ function accentForms(w: Word): string[] {
   // каждой формы (больши́е), приоритетнее переноса слога
   if (w.adjAccent) out.push(...Object.values(w.adjAccent))
   if (w.numValue !== undefined) out.push(ruNumberForm(w, 'm'), ruNumberForm(w, 'f'), ruNumberForm(w, 'n'))
+  // Родовые формы числительных с ударением (одна́/одно́): у «один»
+  // ударение подвижное (оди́н → одна́) — перенос слога даёт неверное
+  // «о́дна», явные формы приоритетнее
+  if (w.numForms) {
+    for (const f of [w.numForms.f, w.numForms.n]) if (f) out.push(f)
+  }
   if (w.nounPlural) out.push(w.nounPlural)
   if (w.pronoun) {
     out.push(w.pronoun.gen, w.pronoun.dat, w.pronoun.acc)
@@ -199,6 +205,11 @@ function accentForms(w: Word): string[] {
   if (w.det) {
     out.push(w.det.forms.m, w.det.forms.f, w.det.forms.n, w.det.forms.pl)
     for (const c of Object.values(w.det.cases ?? {})) out.push(c.m, c.f, c.pl)
+    // Формы определителя с ударением (моя́/моего́/мои́х): у «мой»/«твой»
+    // ударение подвижное — перенос слога с «мой» даёт неверное
+    // «мо́я»/«мо́его», явные формы приоритетнее
+    if (w.det.formsAccent) out.push(...Object.values(w.det.formsAccent))
+    for (const c of Object.values(w.det.casesAccent ?? {})) out.push(c.m, c.f, c.pl)
   }
   if (w.pos === 'phrase') out.push(...w.ru.split(/[^\p{L}\p{M}-]+/u))
   return out

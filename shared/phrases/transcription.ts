@@ -324,6 +324,11 @@ function graphemes(w: string, stressIdx: number): Ph[] {
   let lastCons = -1
   /** После ъ следующая гласная с йотом («объе́кт» → [абйэ́кт]) */
   let hardSep = false
+  /** После ь следующая гласная тоже с йотом: ь — разделитель, а не
+   *  только мягкость («пью» → [пʼйу], «семья́» → [сʼимʼйа́],
+   *  «братья» → [бра́тʼйа]); перед согласным ь даёт лишь мягкость
+   *  («письмо́» → [пʼисʼмо́]) */
+  let softSep = false
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i]!
     if (ch === STRESS) continue // ударение уже учтено через stressIdx
@@ -332,6 +337,7 @@ function graphemes(w: string, stressIdx: number): Ph[] {
         const c = out[lastCons] as Cons
         if (!HARD.has(c.c)) c.soft = true
       }
+      softSep = true
       continue
     }
     if (ch === 'ъ') {
@@ -342,9 +348,9 @@ function graphemes(w: string, stressIdx: number): Ph[] {
       const prev = out.length ? out[out.length - 1]! : null
       const prevIsYod = !!prev && prev.t === 'c' && (prev as Cons).c === 'й'
       // Нет согласного перед гласной: начало слова, другая гласная,
-      // й или ъ — решаем, звучит ли йот
-      const noCons = lastCons < 0 || hardSep || !prev || prev.t === 'v' || prevIsYod
-      const wordStart = out.length === 0 && !hardSep
+      // й, ъ или ь — решаем, звучит ли йот
+      const noCons = lastCons < 0 || hardSep || softSep || !prev || prev.t === 'v' || prevIsYod
+      const wordStart = out.length === 0 && !hardSep && !softSep
       // В начале слова йот звучит только перед е/ё/ю/я («игра́» →
       // [игра́], но «юг» → [йук]); после гласной/ъ/й — всегда
       // (моё → [майо́], объе́кт → [абйэ́кт], мо́и → [майи́])
@@ -358,6 +364,7 @@ function graphemes(w: string, stressIdx: number): Ph[] {
         ;(prev as Cons).soft = true
       }
       hardSep = false
+      softSep = false
       const afterHard = lastCons >= 0 && out[lastCons]!.t === 'c'
         ? HARD.has((out[lastCons] as Cons).c) && !(out[lastCons] as Cons).soft
         : false
@@ -382,6 +389,7 @@ function graphemes(w: string, stressIdx: number): Ph[] {
     if (/\p{Script=Cyrillic}/u.test(ch)) {
       out.push({ t: 'c', c: ch, soft: SOFT_ALWAYS.has(ch) })
       lastCons = out.length - 1
+      softSep = false // ь перед согласным — только мягкость («письмо́»)
     }
     // прочие символы (латиница, цифры) пропускаем
   }

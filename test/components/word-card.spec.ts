@@ -18,7 +18,7 @@ describe('WordCard: Conjugación', () => {
     expect(text).toContain('пла́тит')
     expect(text).toContain('пла́тим')
     expect(text).toContain('пла́тите')
-    expect(text).toContain('пла́тят')
+    expect(text).toContain('платя́т')
     // Исправленная ошибка: «Он плачет» — форма «плакать», не «платить»
     expect(text).not.toContain('плачешь')
     expect(text).not.toContain('плачет')

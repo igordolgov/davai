@@ -103,8 +103,8 @@ describe('ударение форм глагола (formsAccent → Conjugación
     expect(transcribeWord('платит', 'lat')).toBe("plát'it")
     expect(transcribeWord('платим', 'lat')).toBe("plát'im")
     expect(transcribeWord('платите', 'lat')).toBe("plát'it'i")
-    // Заударное -ят редуцируется: пла́тят → [плáтʼит]
-    expect(transcribeWord('платят', 'lat')).toBe("plát'it")
+    // платя́т — ударение на окончание (по Зализняку): [платʼа́т]
+    expect(transcribeWord('платят', 'lat')).toBe("plat'át")
     expect(transcribeWord('платишь')).toBe('пла́тʼиш')
     expect(transcribeWord('плачу')).toBe('плачʼу́')
   })
@@ -113,6 +113,7 @@ describe('ударение форм глагола (formsAccent → Conjugación
     expect(transcribeWord('любишь', 'lat')).toBe("l'úb'ish")
     expect(transcribeWord('любят', 'lat')).toBe("l'úb'it") // лю́бят, заударное -ят
     expect(transcribeWord('хочешь', 'lat')).toBe('jóchish')
+    expect(transcribeWord('хотят', 'lat')).toBe("jat'át") // хотя́т — ударение на окончание
     expect(transcribeWord('хотим', 'lat')).toBe("jót'im")
     expect(transcribeWord('можешь', 'lat')).toBe('mózhish') // после ж безударное е → [ы]→i
     expect(transcribeWord('могут', 'lat')).toBe('mógut')
@@ -126,6 +127,18 @@ describe('ударение форм глагола (formsAccent → Conjugación
     expect(transcribeWord('делаю', 'lat')).toBe("d'élayu")
     expect(transcribeWord('нравится', 'lat')).toBe("nráv'itsa")
     expect(transcribeWord('нравлюсь', 'lat')).toBe("nrávl'us'")
+  })
+
+  it('ь перед гласной — разделительный: звучит йот', () => {
+    // «пью» → [пʼйу], «семья́» → [сʼимʼйа́]: ь — разделитель, а не
+    // только мягкость; иначе «семья» читается как «сими» (simia!)
+    expect(transcribeWord('пью', 'lat')).toBe("p'yu")
+    expect(transcribeWord('пьёшь', 'lat')).toBe("p'yosh")
+    expect(transcribeWord('пьют', 'lat')).toBe("p'yut")
+    expect(transcribeWord('семья', 'lat')).toBe("s'im'yá") // семья́ — ударение на я́
+    expect(transcribeWord('семья')).toBe('сʼимʼйа́')
+    // ь перед согласным — только мягкость, йота нет
+    expect(transcribeWord('письмо́', 'lat')).toBe("p'is'mó")
   })
 
   it('формы глагола в целой фразе берут ударение из словаря', () => {

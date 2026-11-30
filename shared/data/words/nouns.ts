@@ -9,7 +9,7 @@ import { n, acc } from './helpers'
 
 // --- семья (урок 3) ---
 export const NOUNS_FAMILY: Word[] = [
-  acc(n('n-semya', 'семья', 'la familia', 'f', 3, 'family', { ruAccent: 'се́мья' }), 'се́мья'),
+  acc(n('n-semya', 'семья', 'la familia', 'f', 3, 'family', { ruAccent: 'семья́' }), 'семья́'),
   acc(n('n-mama', 'мама', 'la mamá', 'f', 3, 'family', { ruAccent: 'ма́ма' }), 'ма́ма'),
   n('n-papa', 'папа', 'el papá', 'm', 3, 'family', { ruAccent: 'па́па' }),
   acc(n('n-mat', 'мать', 'la madre', 'f', 3, 'family', {

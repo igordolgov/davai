@@ -89,6 +89,20 @@ describe('Словарь DAVAI', () => {
       }
     }
   })
+
+  it('esForms: у каждого глагола есть перевод форм на испанский (6 лиц, ustedes = ellos)', () => {
+    const verbs = ALL_WORDS.filter((w) => w.verb)
+    for (const w of verbs) {
+      const ef = w.verb!.esForms
+      expect(ef, `${w.id}: нет esForms (модальное окно Conjugación)`).toBeTruthy()
+      for (const k of ['1s', '2s', '3s', '1p', '2p', '3p'] as const) {
+        expect(ef![k], `${w.id}/${k}: пустая испанская форма`).toBeTruthy()
+        expect(ef![k], `${w.id}/${k}: не должно быть ударений-меток в испанской форме`).not.toMatch('\u0301')
+      }
+      // Латиноамериканская норма: «вы» → ustedes, форма как у ellos
+      expect(ef!['2p'], `${w.id}: ustedes ≠ ellos — норма es-419 нарушена`).toBe(ef!['3p'])
+    }
+  })
 })
 
 describe('Морфология: склонение существительных', () => {

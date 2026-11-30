@@ -5,8 +5,12 @@
 // (русский TTS). Пилюля статуса («aprendida»/«en progreso»/«nueva»)
 // — крайний правый элемент строки; кнопка «Ya lo sabía» видна,
 // пока слово НЕ выучено.
+//
+// Раздел Conjugación (у глаголов) кликабельный: открывает модальное
+// окно, где кроме самих форм — транскрипция с озвучкой каждой формы
+// и НИЖЕ перевод на испанский (просьба пользователя).
 // ============================================================
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { PartOfSpeech, Word } from '#shared/types'
 import { POS_LABELS } from '#shared/data/words'
 import { useT } from '~/composables/useI18n'
@@ -57,15 +61,22 @@ const posSingular = computed(() => POS_SINGULAR[props.word.pos])
 /** Полная парадигма лица: я, ты, он/она, мы, вы, они */
 const persons = ['я', 'ты', 'он/она', 'мы', 'вы', 'они'] as const
 
+/** Испанские местоимения к лицам — латиноамериканская норма:
+ *  «вы» → ustedes (форма как у ellos) */
+const ES_PERSONS = ['yo', 'tú', 'él/ella', 'nosotros', 'ustedes', 'ellos'] as const
+
 /** Спряжение глагола в настоящем времени — с ударением
- *  (formsAccent), без него — обычные формы */
+ *  (formsAccent), без него — обычные формы; рядом перевод
+ *  формы на испанский (esForms) для модального окна */
 const conjugationRows = computed(() => {
   const v = props.word.verb
   if (!v) return []
   const keys = ['1s', '2s', '3s', '1p', '2p', '3p'] as const
   return persons.map((p, i) => ({
     person: p,
+    esPerson: ES_PERSONS[i],
     form: v.formsAccent?.[keys[i]!] ?? v.forms[keys[i]!],
+    es: v.esForms?.[keys[i]!] ?? null,
   }))
 })
 
@@ -88,6 +99,37 @@ const nounInfo = computed(() => {
     gender: ru,
     plural: props.word.pluralOnly ? '—' : props.word.nounPlural ?? null,
   }
+})
+
+// --- Модальное окно «Conjugación» ---
+// Открывается кликом/Enter по разделу; закрывается ✕, кликом по
+// фону или Escape. На телефоне — снизу (большой палец), на
+// десктопе — по центру. Пока окно открыто — блокируем прокрутку
+// фона (на телефоне фон уезжает — неудобно)
+const conjOpen = ref(false)
+
+function openConj(): void {
+  conjOpen.value = true
+}
+function closeConj(): void {
+  conjOpen.value = false
+}
+
+function onGlobalKey(e: KeyboardEvent): void {
+  if (e.key === 'Escape') closeConj()
+}
+
+watch(conjOpen, (open) => {
+  if (typeof window === 'undefined') return
+  if (open) window.addEventListener('keydown', onGlobalKey)
+  else window.removeEventListener('keydown', onGlobalKey)
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+})
+
+onBeforeUnmount(() => {
+  if (typeof window === 'undefined') return
+  window.removeEventListener('keydown', onGlobalKey)
+  document.documentElement.style.overflow = ''
 })
 </script>
 
@@ -138,9 +180,23 @@ const nounInfo = computed(() => {
     p(v-if="adjForms" class="text-[0.8125rem] text-base-content/60")
       | {{ t('words.forms') }}: {{ adjForms.join(' · ') }}
 
-    // Глагол: спряжение (настоящее время, все лица)
-    div(v-if="conjugationRows.length" class="mt-0.5")
-      p(class="mb-1 text-[0.8125rem] text-base-content/60") {{ t('words.conjugation') }}
+    // Глагол: спряжение (настоящее время, все лица). Клик по
+    // разделу — модальное окно: формы + транскрипция с озвучкой
+    // + перевод на испанский
+    div(
+      v-if="conjugationRows.length"
+      role="button"
+      tabindex="0"
+      class="mt-0.5 -mx-1.5 rounded-lg p-1.5 cursor-pointer hover:bg-base-200 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+      :aria-label="t('words.conjugationOpen')"
+      :aria-expanded="conjOpen"
+      @click="openConj"
+      @keydown.enter.prevent="openConj"
+      @keydown.space.prevent="openConj"
+    )
+      p(class="mb-1 text-[0.8125rem] text-base-content/60")
+        | {{ t('words.conjugation') }}
+        span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.conjugationMore') }}
       .grid.grid-cols-2(class="gap-x-3 gap-y-0.5 sm:grid-cols-3")
         p(v-for="row in conjugationRows" :key="row.person" class="text-[0.8125rem]")
           span(class="text-base-content/45") {{ row.person }}
@@ -149,4 +205,41 @@ const nounInfo = computed(() => {
     // Проекция «выучишь — узнаешь»
     p(v-if="unlock && unlock > 0" class="mt-0.5 text-[0.8125rem] text-secondary")
       | ⚡ {{ t('words.youLearn', { n: unlock.toLocaleString('es-ES'), w: phrasesWord(unlock) }) }}
+
+// Модальное окно Conjugación: существующая информация (все формы
+// спряжения) + транскрипция с озвучкой каждой формы, ниже — перевод
+// на испанский. На телефоне — снизу (удобно большим пальцем),
+// на десктопе — по центру; фон блокируется от прокрутки
+// modal-open — daisyUI 5 требует его для показа div-модалки;
+// v-if монтирует окно только в открытом состоянии
+.modal.modal-bottom.modal-open(v-if="conjOpen" class="sm:modal-middle" @click.self="closeConj")
+  .modal-box(role="dialog" aria-modal="true" :aria-label="t('words.conjugationOpen')")
+    .flex.items-start(class="gap-2")
+      .min-w-0
+        h3.font-bold.text-lg.leading-tight.text-primary(class="break-words")
+          | {{ t('words.conjugation') }}: {{ word.ruAccent || word.ru }}
+        // Транскрипция инфинитива с озвучкой
+        RuTranscription(:text="word.ruAccent || word.ru")
+        p(class="mt-0.5 text-[0.8125rem] text-base-content/55")
+          | {{ t('words.infinitive') }}: {{ word.verb?.esInf || word.es }}
+      button.btn.btn-sm.btn-circle.btn-ghost(
+        class="ml-auto shrink-0"
+        :aria-label="t('common.close')"
+        @click="closeConj"
+      ) ✕
+
+    .grid(class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
+      div(v-for="row in conjugationRows" :key="row.person" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
+        .flex.flex-wrap.items-baseline(class="gap-x-2")
+          span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.person }}
+          span.font-medium(class="text-lg leading-snug text-primary") {{ row.form }}
+          // Транскрипция формы с озвучкой (значок внутри RuTranscription)
+          RuTranscription(:text="row.form")
+        // Ниже — перевод формы на испанский
+        p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.esPerson }} {{ row.es }}
+
+    p(
+      v-if="word.esHint"
+      class="mt-3 border-t border-base-300/60 pt-2 text-[0.8125rem] leading-snug text-base-content/55"
+    ) {{ word.esHint }}
 </template>

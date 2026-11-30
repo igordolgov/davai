@@ -65,10 +65,11 @@ export function autoWordTip(word: Word): WordTip {
     }
   }
   if (word.pos === 'verb' && word.verb) {
-    const f = word.verb.forms
+    // Формы с ударением (Conjugación) — если заданы
+    const f = word.verb.formsAccent ?? word.verb.forms
     return {
       why: `«${word.ruAccent ?? word.ru}» (${word.es}). Presente: я ${f['1s']}, ты ${f['2s']}, он/она ${f['3s']}, мы ${f['1p']}, вы ${f['2p']}, они ${f['3p']}.`,
-      hack: `La terminación -ешь/-ет/-ем/-ете/-ут marca la 2ª conjugación; -аю/-аешь... la 1ª. Lee las seis formas en voz alta: el patrón se fija solo.`,
+      hack: `La terminación -ишь/-ит/-им/-ите/-ат marca la 2ª conjugación; -ешь/-ет/-ем/-ете/-ут/-аю... la 1ª. Lee las seis formas en voz alta: el patrón se fija solo.`,
     }
   }
   if (word.pos === 'adjective' && word.adj) {

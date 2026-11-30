@@ -9,6 +9,7 @@ import { LESSON_WORDS } from '../../shared/data/curriculum'
 import { LESSONS } from '../../shared/data/lessons'
 import { allTemplates } from '../../shared/phrases/templates'
 import { ruNounForm, ruAdjForm, ruVerbPast, stripAccent } from '../../shared/phrases/ru-morph'
+import { tileKey } from '../../shared/phrases/tile-colors'
 import type { RuCase } from '../../shared/types'
 
 describe('Словарь DAVAI', () => {
@@ -67,6 +68,25 @@ describe('Словарь DAVAI', () => {
     for (const pos of posList) {
       expect(POS_LABELS[pos], pos).toBeTruthy()
       expect(POS_LABELS[pos].es).not.toContain('ru')
+    }
+  })
+
+  it('formsAccent: у каждого глагола заданы формы с ударением, без меток они совпадают с forms', () => {
+    const verbs = ALL_WORDS.filter((w) => w.verb)
+    expect(verbs.length).toBeGreaterThan(0)
+    for (const w of verbs) {
+      const fa = w.verb!.formsAccent
+      expect(fa, `${w.id}: нет formsAccent (ударения в Conjugación)`).toBeTruthy()
+      for (const k of ['1s', '2s', '3s', '1p', '2p', '3p'] as const) {
+        const bare = w.verb!.forms[k]!
+        const accented = fa![k]!
+        expect(tileKey(accented), `${w.id}/${k}: «${accented}» не соответствует «${bare}»`).toBe(tileKey(bare))
+        // Метка ударения обязана быть (или это форма с «ё»/одним гласным)
+        const vowels = [...bare].filter((c) => 'аеёиоуыэюя'.includes(c)).length
+        if (vowels > 1 && !bare.includes('ё')) {
+          expect(accented.includes('\u0301') || accented.includes('ё'), `${w.id}/${k}: «${accented}» без ударения`).toBe(true)
+        }
+      }
     }
   })
 })

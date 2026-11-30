@@ -57,14 +57,15 @@ const posSingular = computed(() => POS_SINGULAR[props.word.pos])
 /** Полная парадигма лица: я, ты, он/она, мы, вы, они */
 const persons = ['я', 'ты', 'он/она', 'мы', 'вы', 'они'] as const
 
-/** Спряжение глагола в настоящем времени */
+/** Спряжение глагола в настоящем времени — с ударением
+ *  (formsAccent), без него — обычные формы */
 const conjugationRows = computed(() => {
   const v = props.word.verb
   if (!v) return []
   const keys = ['1s', '2s', '3s', '1p', '2p', '3p'] as const
   return persons.map((p, i) => ({
     person: p,
-    form: v.forms[keys[i]!],
+    form: v.formsAccent?.[keys[i]!] ?? v.forms[keys[i]!],
   }))
 })
 

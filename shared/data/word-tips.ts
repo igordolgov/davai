@@ -80,7 +80,7 @@ export const WORD_TIPS: Record<string, WordTip> = {
     ex: { ru: 'Я хочу кофе.', es: 'Quiero café.' },
   },
   'v-moch': {
-    why: '«мочь» (poder) es muy irregular: могу, можешь, может... Пр pasado: мог/могла.',
+    why: '«мочь» (poder) es muy irregular: могу, можешь, может... Pasado: мог/могла.',
     hack: 'мочь = «мож-»: могу, можешь, может. El г desaparece: мог.',
     ex: { ru: 'Я могу платить.', es: 'Puedo pagar.' },
   },

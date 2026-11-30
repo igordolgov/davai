@@ -85,6 +85,9 @@ export interface AdjectiveForms {
 export interface VerbData {
   /** Настоящее время: я/ты/он/мы/вы/они */
   forms: Record<VerbPerson, string>
+  /** Те же формы с ударением (плачу́, пла́тишь…): показ в
+   *  Conjugación, подсказки и транскрипция форм в фразах */
+  formsAccent?: Record<VerbPerson, string>
   /** Прошедшее время, муж.: шёл (по умолчанию — инфинитив + л) */
   pastM?: string
   /** Прошедшее время, жен.: шла (по умолчанию — pastM + а) */

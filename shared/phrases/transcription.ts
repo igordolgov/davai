@@ -132,6 +132,8 @@ const EXCEPTIONS: Record<string, string> = {
   'дождь': `до${STRESS}шт${SOFT_MARK}`,
   'бог': 'бох',
   'здравствуйте': `здра${STRESS}ствуйте`,
+  // «д» не произносится: холодно → [хо́лна]
+  'холодно': `хо${STRESS}лна`,
 }
 
 /** Слова без частных правил, но с известным ударением в словаре */
@@ -178,7 +180,12 @@ function accentForms(w: Word): string[] {
       if (!w.singularOnly) out.push(ruNounForm(w, cas, 'pl'))
     }
   }
-  if (w.verb) out.push(...Object.values(w.verb.forms))
+  if (w.verb) {
+    out.push(...Object.values(w.verb.forms))
+    // Формы с ударением (Conjugación) — источник ударения для
+    // транскрипции форм во фразах («Я плачу за кофе» → [пла́чу])
+    if (w.verb.formsAccent) out.push(...Object.values(w.verb.formsAccent))
+  }
   if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
   if (w.numValue !== undefined) out.push(ruNumberForm(w, 'm'), ruNumberForm(w, 'f'), ruNumberForm(w, 'n'))
   if (w.nounPlural) out.push(w.nounPlural)
@@ -423,6 +430,7 @@ function pretreat(w: string): string {
   s = s.replace(/лнц/g, 'нц')   // со́лнце → [со́нце]
   s = s.replace(/рдц/g, 'рц')   // се́рдце → [се́рце]
   s = s.replace(/гк/g, 'хк')    // лёгкий → [лёхкий]
+  s = s.replace(/сч/g, 'щ')     // счёт → [щот], считать → [щитать]
   // Окончание -его: г → в всегда («всего́» → [фсиво́], «моего́» →
   // [майиво́]); метка ударения на финальном «о» сохраняется
   s = s.replace(new RegExp(`его(${STRESS})?$`), 'ево$1')

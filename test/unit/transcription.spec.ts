@@ -91,6 +91,47 @@ describe('частные правила', () => {
     expect(transcribeWord('что')).toBe('што')
     expect(transcribeWord('конечно')).toBe('канэ́шна')
     expect(transcribeRu('Что э́то?')).toBe('што э́та')
+    expect(transcribeWord('счёт')).toBe('щʼот') // сч → [щ]
+    expect(transcribeWord('холодно')).toBe('хо́лна') // «д» не произносится
+  })
+})
+
+describe('ударение форм глагола (formsAccent → Conjugación и фразы)', () => {
+  it('платить: плачу́, пла́тишь, пла́тит — по словарю Зализняка', () => {
+    expect(transcribeWord('плачу', 'lat')).toBe('plachú')
+    expect(transcribeWord('платишь', 'lat')).toBe("plát'ish")
+    expect(transcribeWord('платит', 'lat')).toBe("plát'it")
+    expect(transcribeWord('платим', 'lat')).toBe("plát'im")
+    expect(transcribeWord('платите', 'lat')).toBe("plát'it'i")
+    // Заударное -ят редуцируется: пла́тят → [плáтʼит]
+    expect(transcribeWord('платят', 'lat')).toBe("plát'it")
+    expect(transcribeWord('платишь')).toBe('пла́тʼиш')
+    expect(transcribeWord('плачу')).toBe('плачʼу́')
+  })
+
+  it('подвижное ударение: лю́бишь, хо́чешь, мо́жет, смо́тришь, пи́шешь, е́ду', () => {
+    expect(transcribeWord('любишь', 'lat')).toBe("l'úb'ish")
+    expect(transcribeWord('любят', 'lat')).toBe("l'úb'it") // лю́бят, заударное -ят
+    expect(transcribeWord('хочешь', 'lat')).toBe('jóchish')
+    expect(transcribeWord('хотим', 'lat')).toBe("jót'im")
+    expect(transcribeWord('можешь', 'lat')).toBe('mózhish') // после ж безударное е → [ы]→i
+    expect(transcribeWord('могут', 'lat')).toBe('mógut')
+    expect(transcribeWord('смотришь', 'lat')).toBe("smótr'ish")
+    expect(transcribeWord('смотрю', 'lat')).toBe("smatr'ú")
+    expect(transcribeWord('пишешь', 'lat')).toBe("p'íshish") // пи́шешь — не «пишэ́ш»
+    expect(transcribeWord('еду', 'lat')).toBe('yédu') // е́ду — не «еду́»
+    expect(transcribeWord('работаю', 'lat')).toBe('rabótayu')
+    expect(transcribeWord('читаю', 'lat')).toBe('chitáyu')
+    expect(transcribeWord('знаю', 'lat')).toBe('znáyu')
+    expect(transcribeWord('делаю', 'lat')).toBe("d'élayu")
+    expect(transcribeWord('нравится', 'lat')).toBe("nráv'itsa")
+    expect(transcribeWord('нравлюсь', 'lat')).toBe("nrávl'us'")
+  })
+
+  it('формы глагола в целой фразе берут ударение из словаря', () => {
+    expect(transcribeRu('Мы платим за воду.', 'lat')).toBe("mi plát'im za vadú")
+    expect(transcribeRu('Он смотрит телевизор.', 'lat')).toBe("on smótr'it t'il'iv'izór")
+    expect(transcribeRu('Я плачу за кофе.', 'lat')).toBe('ya plachú za kóf\'i')
   })
 })
 
@@ -182,11 +223,14 @@ describe('латинская транскрипция', () => {
 
   it('перенос ударного слога на формы прилагательных/определителей', () => {
     // У прилагательных ударение закреплено за слогом от начала:
-    // хоро́ший → хоро́шее/хоро́шая; э́тот → э́того/э́той
+    // хоро́ший → хоро́шее/хоро́шая; э́тот → э́того/э́той; на́ш → на́ша/на́шего
     expect(transcribeWord('хорошее', 'lat')).toBe('jaróshiyi')
     expect(transcribeWord('хорошая', 'lat')).toBe('jaróshayi')
     expect(transcribeWord('этого', 'lat')).toBe('étava')
     expect(transcribeWord('этой', 'lat')).toBe('étay')
+    expect(transcribeWord('наша', 'lat')).toBe('násha')
+    expect(transcribeWord('наши', 'lat')).toBe('náshi')
+    expect(transcribeWord('нашего', 'lat')).toBe('náshiva')
   })
 
   it('частные слова — тоже латиницей', () => {
@@ -194,6 +238,8 @@ describe('латинская транскрипция', () => {
     expect(transcribeWord('конечно', 'lat')).toBe('kanéshna')
     expect(transcribeWord('здра́вствуйте', 'lat')).toBe('zdrástvuyte')
     expect(transcribeWord('дождь', 'lat')).toBe("dósht'") // мягкость ь — апостроф
+    expect(transcribeWord('счёт', 'lat')).toBe('shchot') // сч → [щ]
+    expect(transcribeWord('холодно', 'lat')).toBe('jólna') // «д» не произносится
   })
 
   it('фразы: клитики и пунктуация — как в кириллице', () => {

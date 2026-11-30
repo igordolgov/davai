@@ -101,7 +101,7 @@ export function unlockSpeech(): void {
 }
 
 /** Озвучить текст на русском */
-export async function speakEs(text: string): Promise<void> {
+export async function speakRu(text: string): Promise<void> {
   if (!speechAvailable()) return
   try {
     bindVoiceEvents()

@@ -17,7 +17,7 @@
 import { computed, ref } from 'vue'
 import type { Word } from '#shared/types'
 import { useT } from '~/composables/useI18n'
-import { speakEs } from '~/composables/useSpeech'
+import { speakRu } from '~/composables/useSpeech'
 import SpeakButton from './SpeakButton.vue'
 import RuTranscription from './RuTranscription.vue'
 
@@ -38,7 +38,7 @@ function flip() {
   if (flipped.value) return
   flipped.value = true
   // Озвучка русского слова внутри жеста клика — не блокируется
-  void speakEs(props.word.ruAccent || props.word.ru)
+  void speakRu(props.word.ruAccent || props.word.ru)
 }
 
 // ============================================================

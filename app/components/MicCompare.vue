@@ -10,7 +10,7 @@
 // ============================================================
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
-import { speakEs } from '~/composables/useSpeech'
+import { speakRu } from '~/composables/useSpeech'
 
 const props = defineProps<{
   /** Эталонная фраза (текст для озвучки) */
@@ -85,7 +85,7 @@ function playMine() {
 
 /** Прослушать эталон (синтез речи) */
 function playReference() {
-  void speakEs(props.reference)
+  void speakRu(props.reference)
 }
 
 function cleanupStream() {

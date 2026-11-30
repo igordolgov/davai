@@ -4,7 +4,7 @@
 // Скрывается, если Web Speech API недоступен.
 // ============================================================
 import { computed, onMounted, ref } from 'vue'
-import { speechAvailable, speakEs } from '~/composables/useSpeech'
+import { speechAvailable, speakRu } from '~/composables/useSpeech'
 
 const props = defineProps<{ text: string; label?: string }>()
 
@@ -22,7 +22,7 @@ button.btn.btn-ghost.btn-sm.btn-circle(
   v-if="available"
   :title="title"
   :aria-label="title"
-  @click="speakEs(text)"
+  @click="speakRu(text)"
 )
   span.text-lg 🔊
 </template>

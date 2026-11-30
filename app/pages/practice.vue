@@ -7,7 +7,7 @@
 // ============================================================
 import { computed, onMounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
-import { speakEs, unlockSpeech } from '~/composables/useSpeech'
+import { speakRu, unlockSpeech } from '~/composables/useSpeech'
 import { useProgress, applyAnswer, markAlreadyKnown, likeExercise, dislikeExercise } from '~/composables/useProgress'
 import { makeExercise, hasPracticeMaterial, entryLesson, type Exercise, type ExerciseKind } from '#shared/practice'
 import { knownWordsCount, weakWords } from '#shared/stats'
@@ -250,7 +250,7 @@ function nextExercise() {
   // активации), синхронный вызов разрешён везде. iOS: первый speak()
   // обязан случиться в жесте — это делает unlockSpeech() в startSession
   const ex = current.value
-  if (ex.kind === 'audio' && ex.speak) void speakEs(ex.speak)
+  if (ex.kind === 'audio' && ex.speak) void speakRu(ex.speak)
 }
 
 function onAnswered(correct: boolean) {
@@ -272,7 +272,7 @@ function goNext() {
 }
 
 function speakAudio() {
-  if (current.value?.speak) speakEs(current.value.speak)
+  if (current.value?.speak) speakRu(current.value.speak)
 }
 
 // «Послушать целиком» в шапке сборки убрано: после проверки

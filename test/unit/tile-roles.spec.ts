@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'vitest'
 import { POS_TILE_COLOR, tileKey } from '../../shared/phrases/tile-colors'
 import type { PartOfSpeech } from '../../shared/types'
-import { buildExercise, wordForms } from '../../shared/practice'
+import { buildExercise, resolveTilePos, wordForms } from '../../shared/practice'
 import { allTemplates } from '../../shared/phrases/templates'
 import { sampleFill, countTemplate } from '../../shared/phrases/engine'
 import { ALL_WORDS, getWord } from '../../shared/data/words'
@@ -141,5 +141,55 @@ describe('инвариант «у каждой плитки есть роль»'
       expect(ex.kind).toBe('build')
       expect(progress).toBeTruthy()
     }
+  })
+})
+
+describe('resolveTilePos — страховка цветного режима', () => {
+  // Регрессия пользователя: переключатель цвета обязан красить
+  // КАЖДУЮ словарную плитку. tilePosMap привязан к заполнению
+  // шаблона; resolveTilePos — резервный поиск по ВСЕМУ словарю
+  // (нормализованные формы: без ударения, е вместо ё)
+  it('формы слов находятся без ударения и независимо от шаблона', () => {
+    // «дела́» — форма ФОРМУЛЫ «как дела» (ph-kak-dela) → phrase, как и
+    // в основной раскраске; одиночные формы слов — их части речи
+    expect(resolveTilePos('дела́')).toBe('phrase')
+    expect(resolveTilePos('воду')).toBe('noun') // вода
+    expect(resolveTilePos('пью')).toBe('verb') // пить
+    expect(resolveTilePos('меня')).toBe('pronoun') // я
+    expect(resolveTilePos('моего')).toBe('possessive') // мой
+  })
+
+  it('литеральные слова шаблонов (дует, идет) имеют роль', () => {
+    expect(resolveTilePos('дует')).toBe('verb')
+    expect(resolveTilePos('идет')).toBe('verb')
+  })
+
+  it('несловарное слово — undefined (плитка останется серой)', () => {
+    expect(resolveTilePos('крокодил')).toBeUndefined()
+    expect(resolveTilePos('')).toBeUndefined()
+  })
+
+  it('вторая проходка tilePosMap: карта покрывает все плитки, даже если fill пуст', () => {
+    // Страховка второго прохода: упражнение с ЧУЖИМ пустым заполнением
+    // всё равно даёт роль каждой словарной плитке (buildExercise
+    // требует корректный fill — проверяем tilePosMap через resolveTilePos
+    // на плитках реального упражнения)
+    const known = new Set(ALL_WORDS.map((w) => w.id))
+    const templates = allTemplates().filter((t) => countTemplate(t, known) > 0)
+    let checked = 0
+    for (const t of templates.slice(0, 10)) {
+      const fill = sampleFill(t, known, Math.random)
+      if (!fill) continue
+      for (const variant of t.variants) {
+        const ex = buildExercise(fill, t.id, variant, Math.random, 99, known)
+        for (const tile of ex.tiles ?? []) {
+          const key = tileKey(tile)
+          expect(ex.tileWords?.[key], `плитка «${tile}» (${t.id}/${variant}) без роли`).toBeTruthy()
+          expect(resolveTilePos(tile)).toBeTruthy()
+          checked++
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(50)
   })
 })

@@ -639,6 +639,36 @@ const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   'идет': 'verb',
 }
 
+// ============================================================
+// Страховка цветного режима: переключатель красит КАЖДУЮ плитку,
+// для которой словарь знает роль. tilePosMap привязан к заполнению
+// шаблона (fill) — редкие формы и литеральные слова могли
+// проскочить мимо; здесь — НОРМАЛИЗОВАННЫЙ индекс всего словаря
+// (tileKey: без ударения, е вместо ё), строится лениво один раз.
+// ============================================================
+let POS_FALLBACK_INDEX: Map<string, PartOfSpeech> | null = null
+function posFallbackIndex(): Map<string, PartOfSpeech> {
+  if (POS_FALLBACK_INDEX) return POS_FALLBACK_INDEX
+  const idx = new Map<string, PartOfSpeech>()
+  for (const w of ALL_WORDS) {
+    for (const f of wordForms(w)) {
+      const k = tileKey(f)
+      if (k && !idx.has(k)) idx.set(k, w.pos)
+    }
+  }
+  POS_FALLBACK_INDEX = idx
+  return idx
+}
+
+/** Роль плитки по всему словарю (без привязки к заполнению шаблона):
+ *  форма → часть речи; литеральные слова шаблона — из LITERAL_TILE_POS */
+export function resolveTilePos(tile: string): PartOfSpeech | undefined {
+  const key = tileKey(tile)
+  const pos = posFallbackIndex().get(key)
+  if (pos) return pos
+  return LITERAL_TILE_POS[key]
+}
+
 /** Роль слова для каждой плитки (цветовое кодирование «Construir») */
 function tilePosMap(
   answerTiles: string[],
@@ -667,6 +697,17 @@ function tilePosMap(
     if (map[key]) continue
     const w = resolve(tile)
     if (w) map[key] = w.pos
+  }
+  // Второй проход — страховка цветного режима: плитки, не найденные
+  // по заполнению или индексу форм (литеральные слова шаблона,
+  // редкие формы), разрешаются по ВСЕМУ словарю (resolveTilePos).
+  // Плитка без роли осталась бы «серой» — переключатель цвета
+  // обязан красить все словарные слова упражнения
+  for (const tile of [...answerTiles, ...distractors]) {
+    const key = tileKey(tile)
+    if (map[key]) continue
+    const pos = resolveTilePos(tile)
+    if (pos) map[key] = pos
   }
   return Object.keys(map).length ? map : undefined
 }

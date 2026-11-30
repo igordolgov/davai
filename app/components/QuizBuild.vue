@@ -29,6 +29,7 @@ import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
 import { targetedHint } from '#shared/phrases/diff-hint'
 import { POS_TILE_COLOR, tileKey } from '#shared/phrases/tile-colors'
+import { resolveTilePos } from '#shared/practice'
 import type { PartOfSpeech } from '#shared/types'
 import RuTranscription from './RuTranscription.vue'
 
@@ -104,11 +105,16 @@ const TILE = 'btn normal-case h-9 px-2.5 leading-none text-base sm:h-10 sm:px-3 
  *  нецветных отвлекающих выдавала бы верное слово */
 const colorOn = computed(() => props.colorTiles && !staged.value)
 
-/** Цветовой класс плитки по её роли (или '' — базовая). Ключ —
- *  через tileKey: плитки несут ударение («дела́»), словарные формы — нет */
+/** Цветовой класс плитки по её роли (или '' — роли нет → плитка
+ *  пула получит СЕРУЮ обводку .word-tile--none: цветной режим
+ *  выключен либо словарю неизвестно слово). Ключ — через tileKey:
+ *  плитки несут ударение («дела́»), словарные формы — нет.
+ *  Страховка: карты tileWords нет/не хватает — роль ищется по всему
+ *  словарю (resolveTilePos): переключатель красит КАЖДУЮ словарную
+ *  плитку, что бы ни случилось при генерации */
 function posClass(tile: string): string {
   if (!colorOn.value) return ''
-  const pos = props.tileWords?.[tileKey(tile)]
+  const pos = props.tileWords?.[tileKey(tile)] ?? resolveTilePos(tile)
   const color = pos ? POS_TILE_COLOR[pos] : undefined
   return color ? `word-tile--${color}` : ''
 }
@@ -116,9 +122,14 @@ function posClass(tile: string): string {
 /** Класс плитки ПУЛА: после проверки весь пул невидим (место держится
  *  за фидбек); в обычном режиме выбранная плитка тоже невидима — пустое
  *  место её размера. В поэтапном режиме выбранные плитки пул не
- *  покидают: шаг сменился — весь набор сменился, прятать нечего */
+ *  покидают: шаг сменился — весь набор сменился, прятать нечего.
+ *  Нераскрашенная плитка (цветной режим выключен или роль неизвестна)
+ *  получает СЕРУЮ обводку .word-tile--none — просьба пользователя:
+ *  бесцветные слова не выделяются цветом роли, а стоят в общем
+ *  нейтральном сером ряду */
 function poolTileClass(i: number, tile?: string): string {
-  const base = `${TILE} btn-outline word-tile ${posClass(tile ?? props.tiles[i] ?? '')}`
+  const role = posClass(tile ?? props.tiles[i] ?? '')
+  const base = `${TILE} btn-outline word-tile ${role || 'word-tile--none'}`
   if (staged.value) {
     return revealed.value ? `${base} invisible pointer-events-none` : base
   }
@@ -253,10 +264,11 @@ const builtWords = computed<string[]>(() =>
 const built = computed(() => builtWords.value.join(' '))
 
 /** Класс плитки в собранной фразе (та же пилюля): до проверки —
- *  цвет по роли слова (глагол красный, сущ. синее…); фразы-формулы
- *  («спасибо», «пока») — нейтрально серые (.word-tile--plain);
- *  сравнение с эталоном — через tileKey (ударение не должно красить
- *  верно стоящую плитку в красный);
+ *  цвет по роли слова (глагол красный, сущ. синее…); слова без
+ *  ролевой окраски и формулы («спасибо», «пока») — нейтрально серые
+ *  с серой обводкой (.word-tile--plain); сравнение с эталоном —
+ *  через tileKey (ударение не должно красить верно стоящую плитку
+ *  в красный);
  *  после НЕверной проверки — подсветка позиций:
  *  зелёная плитка стоит на своём месте, красная — не на своём */
 function builtClass(pos: number): string {

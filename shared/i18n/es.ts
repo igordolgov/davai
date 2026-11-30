@@ -60,6 +60,8 @@ export const ES = {
   'words.conjugationMore': 'transcripción y traducción',
   'words.infinitive': 'Infinitivo',
   'words.forms': 'Formas',
+  'words.formsOpen': 'Formas: transcripción, audio y traducción',
+  'words.formsMore': 'transcripción y traducción',
   'words.youLearn': 'La aprendes — se abre {n} {w}',
   'words.empty': 'No se encontró nada',
   'words.showMore': 'Mostrar más',

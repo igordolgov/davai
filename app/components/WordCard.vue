@@ -6,9 +6,11 @@
 // — крайний правый элемент строки; кнопка «Ya lo sabía» видна,
 // пока слово НЕ выучено.
 //
-// Раздел Conjugación (у глаголов) кликабельный: открывает модальное
-// окно, где кроме самих форм — транскрипция с озвучкой каждой формы
-// и НИЖЕ перевод на испанский (просьба пользователя).
+// Разделы Conjugación (у глаголов) и Formas (у прилагательных)
+// кликабельные: открывают модальное окно, где кроме самих форм —
+// транскрипция с озвучкой каждой формы и НИЖЕ перевод на испанский
+// (просьба пользователя). У существительных род — на испанском,
+// в скобках, серым (какую форму прилагательного выбирать).
 // ============================================================
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { PartOfSpeech, Word } from '#shared/types'
@@ -80,50 +82,68 @@ const conjugationRows = computed(() => {
   }))
 })
 
-/** Формы прилагательного (им. падеж) */
-const adjForms = computed(() => {
-  if (!props.word.adj) return null
-  return [
-    props.word.adj!.m,
-    props.word.adj!.f,
-    props.word.adj!.n,
-    props.word.adj!.pl,
-  ]
+/** Формы прилагательного (им. падеж, с ударением) — ряды
+ *  модального окна «Formas»: род подписью на испанском,
+ *  русская форма, транскрипция с озвучкой и перевод формы */
+const ADJ_GENDER_LABELS = [
+  { key: 'm', label: 'masculino' },
+  { key: 'f', label: 'femenino' },
+  { key: 'n', label: 'neutro' },
+  { key: 'pl', label: 'plural' },
+] as const
+
+const adjRows = computed(() => {
+  const adj = props.word.adj
+  if (!adj) return []
+  const acc = props.word.adjAccent ?? adj
+  const es = props.word.adjEs
+  return ADJ_GENDER_LABELS.map(({ key, label }) => ({
+    key,
+    label,
+    form: acc[key],
+    es: es?.[key] ?? null,
+  }))
 })
 
-/** Род и мн.ч. существительного (род русского слова + род исп. глосса) */
+/** Строка «Formas: …» в карточке — формы с ударением */
+const adjFormsLine = computed(() => adjRows.value.map((r) => r.form).join(' · '))
+
+/** Род и мн.ч. существительного. Род — РУССКОГО слова (им и
+ *  согласуется прилагательное), подпись — на испанском,
+ *  в скобках, серым (просьба пользователя) */
 const nounInfo = computed(() => {
   if (props.word.pos !== 'noun') return null
-  const ru = props.word.gender === 'f' ? 'fem.' : props.word.gender === 'n' ? 'neutro' : 'masc.'
+  const gender = props.word.gender === 'f' ? 'femenino' : props.word.gender === 'n' ? 'neutro' : 'masculino'
   return {
-    gender: ru,
+    gender,
     plural: props.word.pluralOnly ? '—' : props.word.nounPlural ?? null,
   }
 })
 
-// --- Модальное окно «Conjugación» ---
-// Открывается кликом/Enter по разделу; закрывается ✕, кликом по
+// --- Модальное окно «Conjugación» / «Formas» ---
+// Открывается кликом/Enter по разделу (у глаголов — Conjugación,
+// у прилагательных — Formas); закрывается ✕, кликом по
 // фону или Escape. На телефоне — снизу (большой палец), на
 // десктопе — по центру. Пока окно открыто — блокируем прокрутку
 // фона (на телефоне фон уезжает — неудобно)
-const conjOpen = ref(false)
+const open = ref(false)
 
-function openConj(): void {
-  conjOpen.value = true
+function openSection(): void {
+  open.value = true
 }
-function closeConj(): void {
-  conjOpen.value = false
+function closeSection(): void {
+  open.value = false
 }
 
 function onGlobalKey(e: KeyboardEvent): void {
-  if (e.key === 'Escape') closeConj()
+  if (e.key === 'Escape') closeSection()
 }
 
-watch(conjOpen, (open) => {
+watch(open, (isOpen) => {
   if (typeof window === 'undefined') return
-  if (open) window.addEventListener('keydown', onGlobalKey)
+  if (isOpen) window.addEventListener('keydown', onGlobalKey)
   else window.removeEventListener('keydown', onGlobalKey)
-  document.documentElement.style.overflow = open ? 'hidden' : ''
+  document.documentElement.style.overflow = isOpen ? 'hidden' : ''
 })
 
 onBeforeUnmount(() => {
@@ -131,6 +151,11 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onGlobalKey)
   document.documentElement.style.overflow = ''
 })
+
+/** Заголовок модального окна по части речи */
+const modalTitle = computed(() => (props.word.verb ? t('words.conjugation') : t('words.forms')))
+/** aria-заголовок окна (оно же — подпись раздела) */
+const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') : t('words.formsOpen')))
 </script>
 
 <template lang="pug">
@@ -168,17 +193,33 @@ onBeforeUnmount(() => {
     // Примечание на испанском
     p(v-if="word.esHint" class="text-[0.8125rem] leading-snug text-base-content/55") {{ word.esHint }}
 
-    // Часть речи + грамматика существительного (род, мн.ч.)
+    // Часть речи + грамматика существительного: род РУССКОГО слова —
+    // на испанском, в скобках, серым (по нему выбирается форма
+    // прилагательного); рядом — мн.ч.
     p(class="text-[0.8125rem] text-base-content/60")
       | {{ posLabel.emoji }} {{ posSingular }}
       template(v-if="nounInfo")
-        | &nbsp;· {{ nounInfo.gender }}
+        | &nbsp;({{ nounInfo.gender }})
         template(v-if="nounInfo.plural")
           | &nbsp;· plural: {{ nounInfo.plural }}
 
-    // Прилагательное: формы
-    p(v-if="adjForms" class="text-[0.8125rem] text-base-content/60")
-      | {{ t('words.forms') }}: {{ adjForms.join(' · ') }}
+    // Прилагательное: формы (клик по разделу — модальное окно:
+    // формы + транскрипция с озвучкой + перевод на испанский)
+    div(
+      v-if="adjRows.length"
+      role="button"
+      tabindex="0"
+      class="mt-0.5 -mx-1.5 rounded-lg p-1.5 cursor-pointer hover:bg-base-200 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+      :aria-label="t('words.formsOpen')"
+      :aria-expanded="open"
+      @click="openSection"
+      @keydown.enter.prevent="openSection"
+      @keydown.space.prevent="openSection"
+    )
+      p(class="text-[0.8125rem] text-base-content/60")
+        | {{ t('words.forms') }}:
+        span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
+      p(class="text-[0.8125rem] font-medium") {{ adjFormsLine }}
 
     // Глагол: спряжение (настоящее время, все лица). Клик по
     // разделу — модальное окно: формы + транскрипция с озвучкой
@@ -189,10 +230,10 @@ onBeforeUnmount(() => {
       tabindex="0"
       class="mt-0.5 -mx-1.5 rounded-lg p-1.5 cursor-pointer hover:bg-base-200 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
       :aria-label="t('words.conjugationOpen')"
-      :aria-expanded="conjOpen"
-      @click="openConj"
-      @keydown.enter.prevent="openConj"
-      @keydown.space.prevent="openConj"
+      :aria-expanded="open"
+      @click="openSection"
+      @keydown.enter.prevent="openSection"
+      @keydown.space.prevent="openSection"
     )
       p(class="mb-1 text-[0.8125rem] text-base-content/60")
         | {{ t('words.conjugation') }}
@@ -206,29 +247,30 @@ onBeforeUnmount(() => {
     p(v-if="unlock && unlock > 0" class="mt-0.5 text-[0.8125rem] text-secondary")
       | ⚡ {{ t('words.youLearn', { n: unlock.toLocaleString('es-ES'), w: phrasesWord(unlock) }) }}
 
-// Модальное окно Conjugación: существующая информация (все формы
-// спряжения) + транскрипция с озвучкой каждой формы, ниже — перевод
-// на испанский. На телефоне — снизу (удобно большим пальцем),
-// на десктопе — по центру; фон блокируется от прокрутки
+// Модальное окно Conjugación / Formas: существующая информация
+// (все формы) + транскрипция с озвучкой каждой формы, ниже —
+// перевод на испанский. На телефоне — снизу (удобно большим
+// пальцем), на десктопе — по центру; фон блокируется от прокрутки
 // modal-open — daisyUI 5 требует его для показа div-модалки;
 // v-if монтирует окно только в открытом состоянии
-.modal.modal-bottom.modal-open(v-if="conjOpen" class="sm:modal-middle" @click.self="closeConj")
-  .modal-box(role="dialog" aria-modal="true" :aria-label="t('words.conjugationOpen')")
+.modal.modal-bottom.modal-open(v-if="open" class="sm:modal-middle" @click.self="closeSection")
+  .modal-box(role="dialog" aria-modal="true" :aria-label="modalAria")
     .flex.items-start(class="gap-2")
       .min-w-0
         h3.font-bold.text-lg.leading-tight.text-primary(class="break-words")
-          | {{ t('words.conjugation') }}: {{ word.ruAccent || word.ru }}
-        // Транскрипция инфинитива с озвучкой
+          | {{ modalTitle }}: {{ word.ruAccent || word.ru }}
+        // Транскрипция исходного слова с озвучкой
         RuTranscription(:text="word.ruAccent || word.ru")
-        p(class="mt-0.5 text-[0.8125rem] text-base-content/55")
-          | {{ t('words.infinitive') }}: {{ word.verb?.esInf || word.es }}
+        p(v-if="word.verb" class="mt-0.5 text-[0.8125rem] text-base-content/55")
+          | {{ t('words.infinitive') }}: {{ word.verb.esInf || word.es }}
       button.btn.btn-sm.btn-circle.btn-ghost(
         class="ml-auto shrink-0"
         :aria-label="t('common.close')"
-        @click="closeConj"
+        @click="closeSection"
       ) ✕
 
-    .grid(class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
+    // Глагол: спряжение по лицам (перевод — с испанским местоимением)
+    .grid(v-if="conjugationRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
       div(v-for="row in conjugationRows" :key="row.person" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
         .flex.flex-wrap.items-baseline(class="gap-x-2")
           span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.person }}
@@ -237,6 +279,17 @@ onBeforeUnmount(() => {
           RuTranscription(:text="row.form")
         // Ниже — перевод формы на испанский
         p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.esPerson }} {{ row.es }}
+
+    // Прилагательное: формы по родам — род подписью на испанском,
+    // ниже перевод формы (ср.р. в испанском нейтральной формы нет:
+    // перевод как у мужской)
+    .grid(v-if="adjRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
+      div(v-for="row in adjRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
+        .flex.flex-wrap.items-baseline(class="gap-x-2")
+          span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.label }}
+          span.font-medium(class="text-lg leading-snug text-primary") {{ row.form }}
+          RuTranscription(:text="row.form")
+        p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
 
     p(
       v-if="word.esHint"

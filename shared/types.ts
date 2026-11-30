@@ -206,6 +206,18 @@ export interface Word {
 
   // --- Прилагательные ---
   adj?: AdjectiveForms
+  /**
+   * Те же формы с ударением (но́вая, больша́я, больши́е…) — раздел
+   * «Formas» карточки и транскрипция форм. Строит helpers.acc()
+   * по ударной мужской форме (ruAccent).
+   */
+  adjAccent?: AdjectiveForms
+  /**
+   * Перевод форм на испанский (bonito/bonita/bonito/bonitos) —
+   * модальное окно «Formas» (клик по разделу). Средний род:
+   * в испанском нейтральной формы нет — перевод как у мужской.
+   */
+  adjEs?: AdjectiveForms
 
   // --- Глаголы ---
   verb?: VerbData

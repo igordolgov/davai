@@ -105,6 +105,54 @@ describe('Словарь DAVAI', () => {
   })
 })
 
+describe('Формы прилагательных: adjAccent / adjEs (модальное окно Formas)', () => {
+  const adjectives = ALL_WORDS.filter((w) => w.pos === 'adjective')
+
+  it('adjAccent: у каждого прилагательного формы с ударением, без меток совпадают с adj', () => {
+    expect(adjectives.length).toBeGreaterThan(0)
+    for (const w of adjectives) {
+      const aa = w.adjAccent
+      expect(aa, `${w.id}: нет adjAccent (ударения в Formas)`).toBeTruthy()
+      for (const k of ['m', 'f', 'n', 'pl'] as const) {
+        const bare = w.adj![k]!
+        const accented = aa![k]!
+        expect(stripAccent(accented), `${w.id}/${k}: «${accented}» не соответствует «${bare}»`).toBe(bare)
+        // Метка ударения обязана быть (или форма на «ё»/с одним гласным)
+        const vowels = [...bare].filter((c) => 'аеёиоуыэюя'.includes(c)).length
+        if (vowels > 1 && !bare.includes('ё')) {
+          expect(accented.includes('\u0301') || accented.includes('ё'), `${w.id}/${k}: «${accented}» без ударения`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('ударение по образцам: -ой — на окончание во всех формах, -ый/-ий — на ту же гласную основы', () => {
+    expect(getWord('a-bolshoy').adjAccent).toEqual({ m: 'большо́й', f: 'больша́я', n: 'большо́е', pl: 'больши́е' })
+    expect(getWord('a-dorogoy').adjAccent!.pl).toBe('дороги́е')
+    expect(getWord('a-plohoy').adjAccent!.f).toBe('плоха́я')
+    expect(getWord('a-novyy').adjAccent).toEqual({ m: 'но́вый', f: 'но́вая', n: 'но́вое', pl: 'но́вые' })
+    expect(getWord('a-khoroshiy').adjAccent!.pl).toBe('хоро́шие')
+    expect(getWord('a-deshevy').adjAccent!.f).toBe('дешёвая')
+  })
+
+  it('adjEs: перевод форм на испанский (ср.р. = мужская, мн.ч. на -s)', () => {
+    for (const w of adjectives) {
+      const es = w.adjEs
+      expect(es, `${w.id}: нет adjEs (модальное окно Formas)`).toBeTruthy()
+      expect(es!.m, `${w.id}/m`).toBe(w.es)
+      expect(es!.f, `${w.id}/f`).toBe(w.esF ?? w.es)
+      expect(es!.n, `${w.id}/n`).toBe(w.es)
+      // Каждое испанское слово формы мн.ч. — на -s/-es (в т.ч. в скобках)
+      const words = es!.pl.toLowerCase().match(/[a-záéíóúñü]+/g) ?? []
+      expect(words.length > 0 && words.every((x) => x.endsWith('s')), `${w.id}: мн.ч. «${es!.pl}» не на -s/-es`).toBe(true)
+      expect(es!.pl, `${w.id}: не должно быть ударений-меток в испанской форме`).not.toMatch('\u0301')
+    }
+    expect(getWord('a-krasivyy').adjEs).toEqual({ m: 'bonito', f: 'bonita', n: 'bonito', pl: 'bonitos' })
+    expect(getWord('a-vkusnyy').adjEs!.pl).toBe('ricos (sabrosos)')
+    expect(getWord('a-deshevy').adjEs!.f).toBe('barata')
+  })
+})
+
 describe('Морфология: склонение существительных', () => {
   const g = (id: string) => getWord(id)
   const f = (id: string, cas: RuCase, num: 'sg' | 'pl' = 'sg') => ruNounForm(g(id), cas, num)

@@ -187,6 +187,9 @@ function accentForms(w: Word): string[] {
     if (w.verb.formsAccent) out.push(...Object.values(w.verb.formsAccent))
   }
   if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
+  // Формы прилагательного с ударением (Formas) — точное ударение
+  // каждой формы (больши́е), приоритетнее переноса слога
+  if (w.adjAccent) out.push(...Object.values(w.adjAccent))
   if (w.numValue !== undefined) out.push(ruNumberForm(w, 'm'), ruNumberForm(w, 'f'), ruNumberForm(w, 'n'))
   if (w.nounPlural) out.push(w.nounPlural)
   if (w.pronoun) {

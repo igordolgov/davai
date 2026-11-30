@@ -53,15 +53,22 @@ const SOFT_MARK = '\u02BC'
 /** Знак ударения (комбинирующий), как в данных словаря */
 const STRESS = '\u0301'
 
+/** Метка смягчения в латинице — апостроф после согласного
+ *  (n'e, d'évushka — просьба пользователя) */
+const LAT_SOFT_MARK = "'"
+
 // ============================================================
 // Латинская запись (восприятие испаноговорящего):
 //   х → j (jugar), ш → sh (show), ч → ch (chico), ж → zh,
 //   щ → shch, ц → ts, й → y (yo), ы → i, э → e.
-// Мягкость согласных НЕ показывается: в испанском палатализации
-// нет, а апострофы только мешают читать. Ударный гласный — с
-// острым ударением (á é í ó ú — precomposed, рендерится везде).
-// Фонетические правила те же, что у кириллической записи:
-// редукция безударных, оглушение/озвончение, йотация.
+// Смягчение согласного перед е/и/ё/я/ю (и ь) — апостроф после
+// согласного (n'e, d'évushka, s'íba — просьба пользователя);
+// врождённо мягкие ч/щ не помечаются: сочетания ch/sh испаноговорящий
+// и так читает мягко, апостроф только мешает читать. Ударный
+// гласный — с острым ударением (á é í ó ú — precomposed,
+// рендерится везде). Фонетические правила те же, что у
+// кириллической записи: редукция безударных, оглушение/озвончение,
+// йотация.
 // ============================================================
 const LAT_CONS: Record<string, string> = {
   б: 'b', в: 'v', г: 'g', д: 'd', ж: 'zh', з: 'z', й: 'y', к: 'k',
@@ -130,6 +137,36 @@ const EXCEPTIONS: Record<string, string> = {
 /** Слова без частных правил, но с известным ударением в словаре */
 let ACCENT_INDEX: Map<string, string> | null = null
 
+/** Номер ударного слога от начала слова (1-based) по метке U+0301
+ *  или «ё»; меток нет → -1 («хоро́ший» → 2) */
+function stressSyllableFromStart(accented: string): number {
+  const chars = [...accented]
+  let n = 0
+  for (let i = 0; i < chars.length; i++) {
+    if (VOWELS.has(chars[i]!)) {
+      n++
+      if (chars[i + 1] === STRESS || chars[i] === 'ё') return n
+    }
+  }
+  return -1
+}
+
+/** Поставить ударение на s-й слог от начала («хорошая», 2 →
+ *  «хороша́я»); слога с таким номером нет → null */
+function stressAtSyllable(word: string, s: number): string | null {
+  const chars = [...word]
+  let n = 0
+  for (let i = 0; i < chars.length; i++) {
+    if (VOWELS.has(chars[i]!)) {
+      n++
+      if (n === s) {
+        return chars.slice(0, i + 1).join('') + STRESS + chars.slice(i + 1).join('')
+      }
+    }
+  }
+  return null
+}
+
 /** Все формы слова В ОРИГИНАЛЬНОМ написании (с ударениями) —
  *  зеркало shared/practice.ts wordForms(), но без нормализации */
 function accentForms(w: Word): string[] {
@@ -161,12 +198,52 @@ function accentForms(w: Word): string[] {
 function accentIndex(): Map<string, string> {
   if (ACCENT_INDEX) return ACCENT_INDEX
   const idx = new Map<string, string>()
+  const put = (form: string): void => {
+    const key = tileKey(form)
+    if (key && !idx.has(key)) idx.set(key, form.toLowerCase())
+  }
+  // Проход 1 — формы, у которых ударение есть в самих данных
+  // («до́брое у́тро» целиком, «приве́т», «извини́те»). Плюс отдельные
+  // СЛОВА внутри многословной формы: в упражнениях фразы рендерятся
+  // без меток и транскрибируются по одному слову («Доброе утро» →
+  // «до́брое»+«у́тро» — раньше «доброе» не находило ударение и
+  // транскрипция ставила его на последний слог: «dabrayé»)
   for (const w of ALL_WORDS) {
     for (const form of accentForms(w)) {
       if (!form || !/\p{L}/u.test(form)) continue
       if (!form.includes(STRESS) && !form.includes('ё')) continue
-      const key = tileKey(form)
-      if (!idx.has(key)) idx.set(key, form.toLowerCase())
+      put(form)
+      for (const part of form.split(/[^\p{L}\p{M}]+/u)) {
+        if (part && (part.includes(STRESS) || part.includes('ё'))) put(part)
+      }
+    }
+  }
+  // Проход 2 — перенос ударного слога на БЕЗударные формы
+  // прилагательных, определителей и числительных: у них ударение
+  // закреплено за одним слогом ОТ НАЧАЛА во всех формах (хоро́ший →
+  // хоро́шая/хоро́шее/хоро́шие, э́тот → э́та/э́того, оди́н → одна́/одно́).
+  // У существительных и глаголов ударение подвижное (сло́во → слова́,
+  // люби́ть → лю́бишь) — НЕ переносим. Реальные метки (проход 1)
+  // всегда приоритетнее
+  for (const w of ALL_WORDS) {
+    if (w.pos !== 'adjective' && w.pos !== 'possessive' && w.pos !== 'number') continue
+    const lemma = w.ruAccent
+    if (!lemma) continue
+    const s = stressSyllableFromStart(lemma)
+    if (s < 0) continue
+    const bareForms: string[] = []
+    if (w.adj) bareForms.push(w.adj.f, w.adj.n, w.adj.pl)
+    if (w.det) {
+      bareForms.push(
+        w.det.forms.f, w.det.forms.n, w.det.forms.pl,
+        ...Object.values(w.det.cases ?? {}).flatMap((c) => [c.m, c.f, c.pl]),
+      )
+    }
+    if (w.numValue !== undefined) bareForms.push(ruNumberForm(w, 'f'), ruNumberForm(w, 'n'))
+    for (const f of bareForms) {
+      if (!f || f.includes(STRESS) || f.includes('ё')) continue
+      const accented = stressAtSyllable(f, s)
+      if (accented) put(accented)
     }
   }
   ACCENT_INDEX = idx
@@ -182,8 +259,11 @@ function normalize(w: string): string {
 /** Позиция гласного с ударением в нормализованном слове (-1 — нет).
  *  Служебные слова и прочие без меток: односложные не-клитики —
  *  ударный единственный гласный, клитики — без ударения вовсе,
- *  остальные — последний слог (приближение) */
-function stressVowelIndex(w: string): number {
+ *  остальные — последний слог (приближение).
+ *  source — слово ДО буквенных замен pretreat (ого→ава и т.п.):
+ *  словарь хранит формы в оригинальном написании, поэтому поиск
+ *  удара из словаря идёт по нему */
+function stressVowelIndex(w: string, source?: string): number {
   const chars = [...w]
   for (let i = 0; i < chars.length; i++) {
     if (VOWELS.has(chars[i]!) && chars[i + 1] === STRESS) return i
@@ -199,8 +279,9 @@ function stressVowelIndex(w: string): number {
   // «ё» — всегда ударный слог («лёгкий» → [лʼо́хкʼий])
   const yodIdx = vowelPos.find((i) => chars[i] === 'ё')
   if (yodIdx !== undefined) return yodIdx
-  // Словарь знает ударение большинства слов урока
-  const dict = accentIndex().get(tileKey(w))
+  // Словарь знает ударение большинства слов урока (искажённые
+  // pretreat формы — «этава» — ищем по исходному «этого»)
+  const dict = (source && accentIndex().get(tileKey(source))) || accentIndex().get(tileKey(w))
   if (dict) {
     const d = [...normalize(dict)]
     for (let i = 0; i < d.length; i++) {
@@ -361,7 +442,8 @@ function pretreat(w: string): string {
 
 /** Запись фонем в строку: согласный + мягкость (кириллица),
  *  гласный + ударение. showStress=false — метки ударения не
- *  выводятся (односложные слова). Латиница: мягкость не показываем,
+ *  выводятся (односложные слова). Латиница: смягчение перед
+ *  е/и/ё/я/ю/ь — апостроф (врождённо мягкие ч/щ — без метки),
  *  ударение — острый акцент на гласной букве */
 function serialize(ph: Ph[], showStress = true, script: TranscriptionScript = 'cyr'): string {
   let out = ''
@@ -369,6 +451,9 @@ function serialize(ph: Ph[], showStress = true, script: TranscriptionScript = 'c
     if (p.t === 'c') {
       if (script === 'lat') {
         out += LAT_CONS[(p as Cons).c] ?? (p as Cons).c
+        // Смягчение перед е/и/ё/я/ю/ь — апостроф (n'e, d'évushka);
+        // ч/щ мягкие всегда — сочетания ch/sh и так читаются мягко
+        if ((p as Cons).soft && !SOFT_ALWAYS.has((p as Cons).c)) out += LAT_SOFT_MARK
         continue
       }
       out += (p as Cons).c + ((p as Cons).soft ? SOFT_MARK : '')
@@ -387,9 +472,10 @@ function serialize(ph: Ph[], showStress = true, script: TranscriptionScript = 'c
 
 /** Латиница из ГОТОВОЙ фонетической записи кириллицей (частные
  *  слова — «што», «канэ́шна»…): буква за буквой, метка ударения
- *  переносится на предыдущую латинскую гласную, мягкость отбрасывается.
- *  В частных записях встречаются и «буквенные» гласные (здра́вствуйте,
- *  яи́шница) — их тоже отображаем: е→e, ю→yu, я→ya, ё→yo */
+ *  переносится на предыдущую латинскую гласную, метка мягкости —
+ *  в апостроф (до́штʼ → dósh't). В частных записях встречаются и
+ *  «буквенные» гласные (здра́вствуйте, яи́шница) — их тоже
+ *  отображаем: е→e, ю→yu, я→ya, ё→yo */
 const LAT_VOWEL_EXTRA: Record<string, string> = { е: 'e', ё: 'yo', ю: 'yu', я: 'ya' }
 
 function latFromPhonetic(s: string): string {
@@ -399,7 +485,10 @@ function latFromPhonetic(s: string): string {
       out = out.replace(/[aeiou]$/u, (m) => LAT_STRESSED[m] ?? m)
       continue
     }
-    if (ch === SOFT_MARK) continue
+    if (ch === SOFT_MARK) {
+      out += LAT_SOFT_MARK
+      continue
+    }
     out += LAT_CONS[ch] ?? LAT_VOWEL[ch] ?? LAT_VOWEL_EXTRA[ch] ?? ch
   }
   return out
@@ -416,7 +505,7 @@ export function transcribeWord(raw: string, script: TranscriptionScript = 'cyr')
   const exc = EXCEPTIONS[tileKey(raw)]
   if (exc) return script === 'lat' ? latFromPhonetic(exc) : exc
   const normalized = pretreat(normalize(raw))
-  const stressIdx = stressVowelIndex(normalized)
+  const stressIdx = stressVowelIndex(normalized, normalize(raw))
   const ph = graphemes(normalized, stressIdx)
   assimilate(ph)
   return serialize(ph, stressIdx >= 0 && stressVowelCount(normalized) > 1, script)
@@ -455,7 +544,7 @@ export function transcribeRu(text: string, script: TranscriptionScript = 'cyr'):
       continue
     }
     const normalized = pretreat(normalize(w))
-    const stressIdx = stressVowelIndex(normalized)
+    const stressIdx = stressVowelIndex(normalized, normalize(w))
     let ph = graphemes(normalized, stressIdx)
     if (pendingFusion) {
       // Клитика на согласный + слово: одна фонетическая единица.

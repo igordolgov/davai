@@ -11,7 +11,6 @@ import type { PartOfSpeech, Word } from '#shared/types'
 import { POS_LABELS } from '#shared/data/words'
 import { useT } from '~/composables/useI18n'
 import { phrasesWord } from '#shared/i18n/plural'
-import SpeakButton from './SpeakButton.vue'
 import RuTranscription from './RuTranscription.vue'
 
 const props = defineProps<{
@@ -96,10 +95,11 @@ const nounInfo = computed(() => {
   class="hover:shadow-md hover:border-primary/40 transition-all duration-200"
 )
   .card-body.p-3(class="gap-1.5")
-    // Заголовок: русское слово (с ударением), озвучка и пилюли статуса
+    // Заголовок: русское слово (с ударением) и пилюли статуса.
+    // Озвучки у слова нет — значок есть у транскрипции ниже (встроен
+    // в RuTranscription: транскрипция и звучание всегда вместе)
     .flex.flex-wrap.items-center(class="gap-x-2 gap-y-1")
       h3.font-bold.text-xl.leading-tight.text-primary(class="break-words") {{ word.ruAccent || word.ru }}
-      SpeakButton(:text="word.ruAccent || word.ru")
       .flex.items-center.gap-1(class="ml-auto shrink-0")
         button.btn.btn-xs.px-2(
           v-if="status !== 'known'"

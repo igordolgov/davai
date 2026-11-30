@@ -143,42 +143,63 @@ describe('инвариант: любая фраза шаблона транск�
 // ============================================================
 // Латиница («читается как пишется», приоритет в приложении):
 // испаноговорящий читает её без знания кириллицы — сочетания
-// sh/ch/ts/j/y знакомы, ударный слог — острое ударение (á é í ó ú).
-// Мягкость не показывается (в испанском палатализации нет).
+// sh/ch/ts/j/y знакомы, ударный слог — острое ударение (á é í ó ú),
+// смягчение перед е/и/ё/я/ю/ь — апостроф (n'e, d'évushka).
 // ============================================================
 describe('латинская транскрипция', () => {
   it('базовые соответствия: оглушение, редукция, ударение акцентом', () => {
     expect(transcribeWord('брат', 'lat')).toBe('brat') // односложное — без акцента
     expect(transcribeWord('го́род', 'lat')).toBe('górat')
     expect(transcribeWord('молоко́', 'lat')).toBe('malakó')
-    expect(transcribeWord('спаси́бо', 'lat')).toBe('spasíba')
+    expect(transcribeWord('спаси́бо', 'lat')).toBe("spas'íba") // с мягкое перед и
     expect(transcribeWord('футбол', 'lat')).toBe('fudból')
   })
 
   it('испанские сочетания: х→j, ш→sh, ч→ch, ц→ts, й→y', () => {
-    expect(transcribeWord('де́вушка', 'lat')).toBe('dévushka')
+    expect(transcribeWord('де́вушка', 'lat')).toBe("d'évushka") // д мягкое перед е
     expect(transcribeWord('учи́ться', 'lat')).toBe('uchítsa')
-    expect(transcribeWord('лёгкий', 'lat')).toBe('lójkiy') // гк → хк → jk
+    expect(transcribeWord('лёгкий', 'lat')).toBe("l'ójk'iy") // гк → хк → jk; л/к мягкие
     expect(transcribeWord('юг', 'lat')).toBe('yuk') // йот в начале слова
     expect(transcribeWord('моё', 'lat')).toBe('mayó') // йот после гласной
   })
 
-  it('мягкость НЕ показывается, ы → i', () => {
-    expect(transcribeWord('нет', 'lat')).toBe('net')
+  it('смягчение перед е/и/ё/я/ю — апостроф; врождённо мягкие ч/щ — без метки', () => {
+    expect(transcribeWord('нет', 'lat')).toBe("n'et")
     expect(transcribeWord('ночь', 'lat')).toBe('noch')
-    expect(transcribeWord('жена́', 'lat')).toBe('zhiná')
+    expect(transcribeWord('жена́', 'lat')).toBe('zhiná') // ж твёрдый всегда
+    expect(transcribeWord('Извините', 'lat')).toBe("izv'in'ít'i")
+  })
+
+  it('ударение из словаря: слова фраз-формул («Доброе» → до́брое)', () => {
+    // Фразы в упражнениях рендерятся БЕЗ меток ударения, а «до́брое
+    // у́тро» хранится в словаре одной строкой — её части обязаны
+    // находить ударение по отдельности (раньше «Доброе» → «dabrayé»:
+    // редукция «до» + ложное ударение на последний слог)
+    expect(transcribeWord('Доброе', 'lat')).toBe('dóbrayi')
+    expect(transcribeRu('Доброе утро', 'lat')).toBe('dóbrayi útra')
+    expect(transcribeWord('добрый', 'lat')).toBe('dóbriy')
+  })
+
+  it('перенос ударного слога на формы прилагательных/определителей', () => {
+    // У прилагательных ударение закреплено за слогом от начала:
+    // хоро́ший → хоро́шее/хоро́шая; э́тот → э́того/э́той
+    expect(transcribeWord('хорошее', 'lat')).toBe('jaróshiyi')
+    expect(transcribeWord('хорошая', 'lat')).toBe('jaróshayi')
+    expect(transcribeWord('этого', 'lat')).toBe('étava')
+    expect(transcribeWord('этой', 'lat')).toBe('étay')
   })
 
   it('частные слова — тоже латиницей', () => {
     expect(transcribeWord('что', 'lat')).toBe('shto')
     expect(transcribeWord('конечно', 'lat')).toBe('kanéshna')
     expect(transcribeWord('здра́вствуйте', 'lat')).toBe('zdrástvuyte')
+    expect(transcribeWord('дождь', 'lat')).toBe("dósht'") // мягкость ь — апостроф
   })
 
   it('фразы: клитики и пунктуация — как в кириллице', () => {
     expect(transcribeRu('с бра́том', 'lat')).toBe('zbrátam')
-    expect(transcribeRu('у меня́', 'lat')).toBe('u miná')
-    expect(transcribeRu('Нет, не хочу́.', 'lat')).toBe('net ni jachú')
+    expect(transcribeRu('у меня́', 'lat')).toBe("u m'in'á") // м/н мягкие перед е/я
+    expect(transcribeRu('Нет, не хочу́.', 'lat')).toBe("n'et n'i jachú")
     expect(transcribeRu('hola', 'lat')).toBe('')
   })
 
@@ -202,7 +223,7 @@ describe('латинская транскрипция', () => {
           const tr = transcribeRu(ru, 'lat')
           expect(tr.length, `«${ru}» (${t.id}/${variant}) → пустая латиница`).toBeGreaterThan(0)
           expect(
-            /^[a-záéíóú ,!?-]*$/u.test(tr),
+            /^[a-záéíóú' ,!?-]*$/u.test(tr),
             `«${ru}» → «${tr}»: посторонние символы в латинице`,
           ).toBe(true)
           checked++

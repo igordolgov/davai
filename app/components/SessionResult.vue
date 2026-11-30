@@ -3,7 +3,6 @@
 // SessionResult.vue — итог тренировочной сессии.
 // ============================================================
 import { useT } from '~/composables/useI18n'
-import SpeakButton from './SpeakButton.vue'
 
 const props = defineProps<{
   correct: number

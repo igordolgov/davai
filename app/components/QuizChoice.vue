@@ -2,22 +2,25 @@
 // ============================================================
 // QuizChoice.vue — упражнение «выбор из 4 вариантов»
 // («Test de opciones»).
-// Показывает вопрос (ES или RU текст) и озвучку, если есть.
-// После ответа результат и «Дальше» появляются в заранее
-// зарезервированной зоне постоянной высоты — карточка не
-// меняет размер, кнопка не сдвигается.
+// Показывает вопрос (ES или RU текст). После ответа результат и
+// «Дальше» появляются в заранее зарезервированной зоне постоянной
+// высоты — карточка не меняет размер, кнопка не сдвигается.
 //
-// Транскрипция русского вопроса — ТОЛЬКО ПОСЛЕ проверки:
-// до проверки она подсказка (просьба пользователя).
-// После верного ответа рядом с «¡Correcto!» — РУССКОЕ слово с
-// значком озвучки (русский голос): испанское слово не показываем
-// и не озвучиваем — испанский текст в русском синтезе речи звучит
-// неправильно (просьба пользователя).
+// ПОСЛЕ ПРОВЕРКИ (выбора варианта) — всегда транскрипция русского
+// слова со значком озвучки (встроена в RuTranscription): RU → ES —
+// под русским вопросом; ES → RU — рядом с правильным русским
+// ответом. До проверки транскрипции нет — она подсказка.
+//
+// ИСПАНСКАЯ ОЗВУЧКА УБРАНА: русский синтез речи коверкал
+// испанский текст («русский диктор»), поэтому испанский вопрос
+// не озвучивается вовсе (просьба пользователя).
+// В строке «¡Correcto!» слова больше нет: русское слово с
+// транскрипцией и озвучкой видно рядом с вопросом — дубль в
+// фидбеке только путал (просьба пользователя).
 // ============================================================
 import { computed, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
-import SpeakButton from './SpeakButton.vue'
 import RuTranscription from './RuTranscription.vue'
 
 const props = defineProps<{
@@ -28,8 +31,9 @@ const props = defineProps<{
   /** Правильный испанский ответ без подсказок (RU → ES):
    *  для строки «Верный ответ:» после НЕверного ответа */
   answerEs?: string
-  /** Правильный русский ответ (ES → RU): для озвучки после
-   *  верного ответа (русское слово + значок 🔊, русский голос) */
+  /** Правильный русский ответ без ударений (ES → RU): признак
+   *  направления ES → RU — после проверки показываем русское слово
+   *  с транскрипцией и озвучкой рядом с вопросом */
   answerRu?: string
   /** Объяснение ошибки: почему путают и как запомнить — при неверном ответе */
   tip?: WordTip
@@ -56,11 +60,16 @@ function choose(index: number) {
 
 const isCorrect = computed(() => selected.value === props.answerIndex)
 
-/** Русское слово для строки после ВЕРНОГО ответа: сам вопрос
- *  (RU → ES) или правильный русский ответ (ES → RU). Аудио-
- *  упражнение (варианты русские → вопрос не задан) не показывает
- *  ничего: слово уже в карточке аудио над вариантами */
-const ruWord = computed(() => props.questionRu ?? props.answerRu ?? '')
+/** Правильное РУССКОЕ слово для показа ПОСЛЕ проверки в ES → RU
+ *  (сам вопрос — испанский): берём УДАРНУЮ форму из вариантов
+ *  (options[answerIndex] — слово с ударением из словаря), answerRu —
+ *  запасной вариант без ударений. RU → ES не нуждается (вопрос и так
+ *  русский), аудио-упражнение тоже (вопрос — звук; слово с
+ *  транскрипцией и озвучкой уже в карточке аудио) */
+const ruAnswer = computed(() => {
+  if (props.questionRu || !props.answerRu) return ''
+  return props.options[props.answerIndex] ?? props.answerRu
+})
 
 /** Пояснение выбранного неверного варианта: «где» — это «dónde» */
 const pickedNote = computed(() => {
@@ -95,8 +104,9 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
     // Вопрос (на мобильном чуть меньше — карточка должна уместиться
     // на экране вместе с вариантами и фидбеком). Скобочные подсказки
     // («вы (вежл.)», «его (вин. п)») — серым, как варианты и промпты.
-    // Транскрипция русского вопроса — только ПОСЛЕ проверки:
-    // до проверки она выдавала бы произношение как подсказка
+    // Транскрипция — ТОЛЬКО ПОСЛЕ проверки: до проверки она выдавала
+    // бы произношение как подсказка. Испанского значка озвучки нет:
+    // русский синтез коверкал испанские слова (просьба пользователя)
     .text-center
       p.text-2xl.font-bold.mb-1(class="sm:mb-2 text-base-content/60 sm:text-3xl" v-if="questionRu")
         span(
@@ -104,10 +114,14 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
           :key="i"
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
-      RuTranscription(v-if="revealed" :text="questionRu")
+      RuTranscription(v-if="revealed && questionRu" :text="questionRu")
       .flex.items-center.justify-center.gap-2(v-if="questionEs")
         h2.text-2xl.font-bold.text-primary(class="sm:text-3xl") {{ questionEs }}
-        SpeakButton(:text="questionEs")
+      // ES → RU: правильное русское слово + транскрипция со значком
+      // озвучки — сразу ПОСЛЕ проверки, при верном и неверном ответе
+      .flex.items-center.justify-center.gap-2(v-if="revealed && ruAnswer")
+        span.text-2xl.font-bold.text-primary {{ ruAnswer }}
+        RuTranscription(:text="ruAnswer")
 
     // Варианты — 2 колонки (и на мобильных, и на десктопе);
     // компактные на мобильном (py-1.5/text-base), на sm+ — крупнее
@@ -140,13 +154,10 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
     .min-h-10.flex.items-center.justify-center
       div.text-center.animate-feedback(v-if="revealed")
         template(v-if="isCorrect")
-          .flex.items-center.justify-center.gap-2
-            p.text-2xl.font-bold.text-success ✓ {{ t('practice.correct') }}
-            // Рядом — РУССКОЕ слово и озвучка русским голосом:
-            // испанское слово здесь не показываем и не озвучиваем
-            // (русский синтез речи коверкал его)
-            span.text-2xl.font-bold.text-primary(v-if="ruWord") {{ ruWord }}
-            SpeakButton(v-if="ruWord" :text="ruWord")
+          // Только «¡Correcto!»: русское слово с транскрипцией и
+          // озвучкой уже видно рядом с вопросом — дубль в этой строке
+          // (и его озвучка) только путали (просьба пользователя)
+          p.text-2xl.font-bold.text-success ✓ {{ t('practice.correct') }}
         template(v-else)
           // Почему выбранный вариант неверен: что он на самом деле означает
           p.text-lg.font-semibold(class="mt-0.5 text-error" v-if="pickedNote") {{ pickedNote }}

@@ -16,7 +16,6 @@ import QuizBuild from '~/components/QuizBuild.vue'
 import QuizActive from '~/components/QuizActive.vue'
 import MicCompare from '~/components/MicCompare.vue'
 import SessionResult from '~/components/SessionResult.vue'
-import SpeakButton from '~/components/SpeakButton.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -276,13 +275,9 @@ function speakAudio() {
   if (current.value?.speak) speakEs(current.value.speak)
 }
 
-/** «Послушать целиком» в «Сборке фразы»: кнопка в шапке рядом с 👍/👎 —
- *  после проверки, интонация целой фразы (а не отдельных слов).
- *  Раньше отдельная строка в карточке — на мобильном съедала экран */
-function speakBuilt() {
-  const tiles = current.value?.answerTiles
-  if (tiles?.length) void speakEs(tiles.join(' '))
-}
+// «Послушать целиком» в шапке сборки убрано: после проверки
+// транскрипция фразы показывается в карточке со СВОИМ значком
+// озвучки (RuTranscription) — кнопка в шапке дублировала её
 
 /** «Уже выучил»: пометить слово/фразу — будут попадаться реже,
  *  и сразу показать следующее упражнение (без подсчёта в сессию) */
@@ -401,10 +396,8 @@ div.mb-2(v-if="mode === 'menu'")
 )
   // Одна строка: прогресс слева, реакция на фразу в центре, счёт справа —
   // экономит вертикальное место, чтобы сессия помещалась на один экран.
-  // В «Сборке фразы» центр — кнопки 👍/👎 (личная коллекция / скрыть),
-  // после проверки рядом 🔊 «Послушать целиком» (переехало из карточки:
-  // экономит строку на мобильном); в остальных режимах — прежняя
-  // кнопка «Уже выучил» и счёт ✓/✗
+  // В «Сборке фразы» центр — кнопки 👍/👎 (личная коллекция / скрыть);
+  // в остальных режимах — кнопка «Уже выучил» и счёт ✓/✗
   .flex.items-center.justify-between.mb-2(class="gap-1")
     p(class="text-sm text-base-content/60 shrink-0") {{ t('practice.progress', { n: index + 1, total: SESSION_LENGTH }) }}
     .flex.items-center.gap-1(v-if="current?.kind === 'build' && current.answerTiles")
@@ -437,14 +430,6 @@ div.mb-2(v-if="mode === 'menu'")
         @click="dislikeCurrent()"
       )
         span 👎
-      button.btn.btn-md.border-primary(
-        v-if="lastCorrect !== null"
-        class="h-7 min-h-0"
-        :title="t('practice.listenAll')"
-        :aria-label="t('practice.listenAll')"
-        @click="speakBuilt()"
-      )
-        span 🔊
     template(v-else)
       button.btn.btn-md(
         class="h-7 min-h-0 text-base-content/70"
@@ -534,12 +519,11 @@ div.mb-2(v-if="mode === 'menu'")
 
           // Написание услышанного — после ответа: звук и буквы вместе.
           // Зона зарезервирована (min-h-9), чтобы карточка не прыгала.
-          // Под словом — транскрипция в [скобках] (как оно звучит)
+          // Под словом — транскрипция со значком озвучки (встроен в
+          // RuTranscription) — отдельная кнопка у слова не нужна
           .min-h-9.flex.items-center.justify-center.gap-4.mt-2
             .animate-feedback.flex.flex-col.items-center.gap-1(v-if="lastCorrect !== null && current.speak")
-              .flex.items-center.gap-2
-                span.text-2xl.font-bold.text-primary {{ current.speak }}
-                SpeakButton(:text="current.speak")
+              span.text-2xl.font-bold.text-primary {{ current.speak }}
               RuTranscription(:text="current.speak")
 
             // Микрофон: записать себя и сравнить с эталоном

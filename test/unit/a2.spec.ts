@@ -517,6 +517,54 @@ describe('A2 DAVAI волна 2: futuro simple (урок 25)', () => {
     expect(neg.es).toBe('Mañana no tendré tiempo.')
   })
 
+  it('Завтра я буду дома ↔ Mañana estaré en casa (en casa без артикля)', () => {
+    const t = T('t-fut-place')
+    const f = { m: w('adv-zavtra'), pron: w('p-ya') } as unknown as Fill
+    npFill(f, 'np', 'n-dom')
+    expect(R(t, f).ru).toBe('Завтра я буду дома.')
+    expect(R(t, f).es).toBe('Mañana estaré en casa.')
+  })
+
+  it('Завтра я буду в школе ↔ Mañana estaré en la escuela; не буду ↔ no estaré', () => {
+    const t = T('t-fut-place')
+    const f = { m: w('adv-zavtra'), pron: w('p-ya') } as unknown as Fill
+    npFill(f, 'np', 'n-shkola')
+    expect(R(t, f).ru).toBe('Завтра я буду в школе.')
+    expect(R(t, f).es).toBe('Mañana estaré en la escuela.')
+    const neg = R(t, f, 'neg')
+    expect(neg.ru).toBe('Завтра я не буду в школе.')
+    expect(neg.es).toBe('Mañana no estaré en la escuela.')
+  })
+
+  it('идиомы места: на работе / на улице (не «в работе»)', () => {
+    const t = T('t-fut-place')
+    const f = { m: w('adv-zavtra'), pron: w('p-on') } as unknown as Fill
+    npFill(f, 'np', 'n-rabota')
+    expect(R(t, f).ru).toBe('Завтра он будет на работе.')
+    npFill(f, 'np', 'n-ulitsa')
+    expect(R(t, f).ru).toBe('Завтра он будет на улице.')
+  })
+
+  it('Завтра я смогу работать ↔ Podré trabajar mañana (будущее «мочь»)', () => {
+    const t = T('t-fut-poder')
+    const f = { m: w('adv-zavtra'), pron: w('p-ya'), v: w('v-rabotat') } as unknown as Fill
+    expect(R(t, f).ru).toBe('Завтра я смогу работать.')
+    expect(R(t, f).es).toBe('Podré trabajar mañana.')
+    const neg = R(t, f, 'neg')
+    expect(neg.ru).toBe('Завтра я не смогу работать.')
+    expect(neg.es).toBe('No podré trabajar mañana.')
+  })
+
+  it('лица «смогу»: сможешь/сможет/смогут ↔ podrás/podrá/podrán', () => {
+    const t = T('t-fut-poder')
+    const f = { m: w('adv-skoro'), pron: w('p-oni'), v: w('v-otdykhat') } as unknown as Fill
+    expect(R(t, f).ru).toBe('Скоро они смогут отдыхать.')
+    expect(R(t, f).es).toBe('Podrán descansar pronto.')
+    const ty = R(t, { m: w('adv-zavtra'), pron: w('p-ty'), v: w('v-gulyat') } as unknown as Fill, 'yesno')
+    expect(ty.ru).toBe('Завтра ты сможешь гулять?')
+    expect(ty.es).toBe('¿Podrás pasear mañana?')
+  })
+
   it('Что ты будешь делать завтра? ↔ ¿Qué harás mañana?', () => {
     const t = T('t-qw-que-fut')
     const f = { m: w('adv-zavtra'), pron: w('p-ty') } as unknown as Fill
@@ -534,8 +582,14 @@ describe('A2 DAVAI волна 2: futuro simple (урок 25)', () => {
     expect(countTemplate(T('t-fut-bare'), a1)).toBe(0)
     expect(countTemplate(T('t-fut-obj'), a1)).toBe(0)
     expect(countTemplate(T('t-fut-have'), a1)).toBe(0)
+    expect(countTemplate(T('t-fut-place'), a1)).toBe(0)
+    expect(countTemplate(T('t-fut-poder'), a1)).toBe(0)
     // с маркером урока 24 открывается imperfecto
     const a2 = new Set([...a1, 'adv-ranshe'])
     expect(countTemplate(T('t-imp-bare'), a2)).toBeGreaterThan(0)
+    // с маркером урока 25 открывается futuro (включая новые place/poder)
+    const a2f = new Set([...a1, 'adv-segodnya-vecherom'])
+    expect(countTemplate(T('t-fut-place'), a2f)).toBeGreaterThan(0)
+    expect(countTemplate(T('t-fut-poder'), a2f)).toBeGreaterThan(0)
   })
 })

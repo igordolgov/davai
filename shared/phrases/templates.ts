@@ -360,6 +360,13 @@ export const PAST_BARE_VERBS: Word[] = [
   'v-begat', 'v-plavat', 'v-puthestvovat', 'v-igrat',
 ].map(getWord)
 
+/** Глаголы «смогу + инф» (урок 25, t-fut-poder): те же полные без
+ *  дополнения, но думать (pensar без «en» меняет смысл) и играть
+ *  (jugar требует дополнения) исключены — зеркало BARE_OK_IDS в vamos */
+export const FUT_PODER_VERBS: Word[] = PAST_BARE_VERBS.filter(
+  (v) => v.id !== 'v-dumat' && v.id !== 'v-igrat',
+)
+
 /** Переходные глаголы в прошедшем: «Вчера я прочитал книгу» */
 export const PAST_OBJ_VERBS: Word[] = [
   'v-chitat', 'v-pisat', 'v-slushat', 'v-smotret', 'v-est', 'v-pit',
@@ -426,6 +433,18 @@ export const FUT_RU_PERF: Record<string, [string, string, string, string, string
   'v-slyshat': ['услышу', 'услышишь', 'услышит', 'услышим', 'услышите', 'услышат'],
   'v-terjat': ['потеряю', 'потеряешь', 'потеряет', 'потеряем', 'потеряете', 'потеряют'],
   'v-vyigryvat': ['выиграю', 'выиграешь', 'выиграет', 'выиграем', 'выиграете', 'выиграют'],
+  // «смогу» — будущее «мочь» (сов. вид): t-fut-poder «Завтра я смогу работать»
+  'v-moch': ['смогу', 'сможешь', 'сможет', 'сможем', 'сможете', 'смогут'],
+}
+
+/** Русские «быть в месте» (урок 25, estar в будущем): «Завтра я буду
+ *  дома / на работе / в школе». Идиоматические формы — не «в доме»,
+ *  «в работе», «на улице» через «в»; остальные места — «в + предл. п.» */
+const FUT_PLACE_RU: Record<string, string> = {
+  'n-dom': 'дома',
+  'n-rabota': 'на работе',
+  'n-ulitsa': 'на улице',
+  'n-vokzal': 'на вокзале',
 }
 
 /** Лицо → индекс массива форм [я, ты, он/она, мы, вы, они] */
@@ -1594,6 +1613,58 @@ export const TEMPLATES: Template[] = [
         : esNp(fill, 'np', { massBare: true, barePl: true, wantUn: true })
       if (kind === 'yesno') return `¿${capitalize(m.es)} ${neg + fut} ${group}?`
       return `${capitalize(m.es)} ${neg + fut} ${group}.`
+    },
+  ),
+
+  // 46a. Завтра я буду дома — estar в будущем + место: «estaré en casa»
+  // → «буду дома» (русское «буду» совпадает с будущим «быть»);
+  // en casa — идиома без артикля, остальные места — с артиклем
+  tpl('t-fut-place', 25, 'futuro', ['adv-segodnya-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', FUT_MARKERS), free('pron', SUBJECT_PRONOUNS), np('np', PLACE_NOUNS, { number: 'sg', case: 'prep' })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const loc = FUT_PLACE_RU[noun.id] ?? `в ${ruNp(fill, 'np', 'prep')}`
+      const core = `${m.ru} ${pron.ru} ${neg}${budu(pron)} ${loc}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const fut = esFutForm('estar', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const place = noun.id === 'n-dom' ? 'casa' : esNp(fill, 'np')
+      if (kind === 'yesno') return `¿${capitalize(m.es)} ${neg}${fut} en ${place}?`
+      return `${capitalize(m.es)} ${neg}${fut} en ${place}.`
+    },
+  ),
+
+  // 46b. Завтра я смогу работать — poder в будущем + инфинитив:
+  // «podré descansar» → «смогу отдыхать» (querer в будущем без пары
+  // звучит оборванно — только poder; испанский инфинитив полн. глагола)
+  tpl('t-fut-poder', 25, 'futuro', ['v-moch', 'adv-segodnya-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', FUT_MARKERS), free('pron', SUBJECT_PRONOUNS), free('v', FUT_PODER_VERBS)],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const moch = futRuOf(getWord('v-moch'), pron)
+      const core = `${m.ru} ${pron.ru} ${neg}${moch} ${v.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const fut = esFutForm('poder', esPersonOf(pron))
+      const inf = v.verb?.esInf ?? v.es
+      const neg = kind === 'neg' ? 'no ' : ''
+      if (kind === 'yesno') return `¿${capitalize(fut)} ${inf} ${m.es}?`
+      return `${capitalize(neg + fut)} ${inf} ${m.es}.`
     },
   ),
 

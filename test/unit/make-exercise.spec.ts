@@ -166,3 +166,31 @@ describe('makeExercise', () => {
     }
   })
 })
+
+describe('Закрепление урока: тема урока в сборках', () => {
+  it('сборки фраз по уроку предпочитают слова урока (тема, а не только обзор)', () => {
+    // Все слова уроков 1–13 «выучены»: сборки могут использовать любой
+    // пройденный материал, но закрепление урока 13 (книга, музыка,
+    // кино…) должно по возможности собирать фразы СО словами урока.
+    // Раньше шаблон выбирался равномерно из всех доступных — тема
+    // урока выпадала редко, практика состояла почти целиком
+    // из старого материала
+    const p = richProgress()
+    let s = 11
+    const rand = () => {
+      s = (s * 1103515245 + 12345) % 2147483648
+      return s / 2147483648
+    }
+    const lessonIds = new Set(ALL_WORDS.filter((w) => w.lesson === 13).map((w) => w.id))
+    let onTopic = 0
+    let total = 0
+    for (let i = 0; i < 60; i++) {
+      const ex = makeExercise('build', p, rand, { lesson: 13 })
+      if (!ex) continue
+      total++
+      if (ex.wordIds.some((id) => lessonIds.has(id))) onTopic++
+    }
+    expect(total).toBeGreaterThan(40)
+    expect(onTopic).toBeGreaterThan(total * 0.5)
+  })
+})

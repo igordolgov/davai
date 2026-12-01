@@ -395,6 +395,65 @@ export const VERBS_A2: Word[] = [
     esInf: 'costar',
     ruAccent: 'стои́ть',
   }), 'стои́ть'),
+
+  // ===== Урок 23 (A2): возвратные глаголы — мой день =====
+  // Русские -ся/-сь; испанский глосс — reflexivo. Частица меняется
+  // по лицу: me levanto / se levanta (таблица ES_REFL в templates.ts)
+  acc(v('v-vstavat', 'вставать', 'levantarse', 23, {
+    forms: { '1s': 'встаю', '2s': 'встаёшь', '3s': 'встаёт', '1p': 'встаём', '2p': 'встаёте', '3p': 'встают' },
+    formsAccent: { '1s': 'встаю́', '2s': 'встаёшь', '3s': 'встаёт', '1p': 'встаём', '2p': 'встаёте', '3p': 'встаю́т' },
+    esForms: forms(['me levanto', 'te levantas', 'se levanta', 'nos levantamos', 'se levantan', 'se levantan']),
+    aspect: 'imp',
+    esInf: 'levantarse',
+    ruAccent: 'встава́ть',
+  }), 'встава́ть'),
+
+  acc(v('v-prosypatsya', 'просыпаться', 'despertarse', 23, {
+    forms: { '1s': 'просыпаюсь', '2s': 'просыпаешься', '3s': 'просыпается', '1p': 'просыпаемся', '2p': 'просыпаетесь', '3p': 'просыпаются' },
+    formsAccent: { '1s': 'просыпа́юсь', '2s': 'просыпа́ешься', '3s': 'просыпа́ется', '1p': 'просыпа́емся', '2p': 'просыпа́етесь', '3p': 'просыпа́ются' },
+    // e → ie: me despierto
+    esForms: forms(['me despierto', 'te despiertas', 'se despierta', 'nos despertamos', 'se despiertan', 'se despiertan']),
+    aspect: 'imp',
+    esInf: 'despertarse',
+    ruAccent: 'просыпа́ться',
+  }), 'просыпа́ться'),
+
+  acc(v('v-myt', 'мыться', 'ducharse', 23, {
+    forms: { '1s': 'моюсь', '2s': 'моешься', '3s': 'моется', '1p': 'моемся', '2p': 'моетесь', '3p': 'моются' },
+    formsAccent: { '1s': 'мо́юсь', '2s': 'мо́ешься', '3s': 'мо́ется', '1p': 'мо́емся', '2p': 'мо́етесь', '3p': 'мо́ются' },
+    esForms: forms(['me ducho', 'te duchas', 'se ducha', 'nos duchamos', 'se duchan', 'se duchan']),
+    aspect: 'imp',
+    esInf: 'ducharse',
+    ruAccent: 'мы́ться',
+  }), 'мы́ться'),
+
+  acc(v('v-britsya', 'бриться', 'afeitarse', 23, {
+    forms: { '1s': 'бреюсь', '2s': 'бреешься', '3s': 'бреется', '1p': 'бреемся', '2p': 'бреетесь', '3p': 'бреются' },
+    formsAccent: { '1s': 'бре́юсь', '2s': 'бре́ешься', '3s': 'бре́ется', '1p': 'бре́емся', '2p': 'бре́етесь', '3p': 'бре́ются' },
+    esForms: forms(['me afeito', 'te afeitas', 'se afeita', 'nos afeitamos', 'se afeitan', 'se afeitan']),
+    aspect: 'imp',
+    esInf: 'afeitarse',
+    ruAccent: 'бри́ться',
+  }), 'бри́ться'),
+
+  acc(v('v-krasitsya', 'краситься', 'maquillarse', 23, {
+    forms: { '1s': 'крашусь', '2s': 'красишься', '3s': 'красится', '1p': 'красимся', '2p': 'краситесь', '3p': 'красятся' },
+    formsAccent: { '1s': 'кра́шусь', '2s': 'кра́сишься', '3s': 'кра́сится', '1p': 'кра́симся', '2p': 'кра́ситесь', '3p': 'кра́сятся' },
+    esForms: forms(['me maquillo', 'te maquillas', 'se maquilla', 'nos maquillamos', 'se maquillan', 'se maquillan']),
+    aspect: 'imp',
+    esInf: 'maquillarse',
+    ruAccent: 'кра́ситься',
+  }), 'кра́ситься'),
+
+  acc(v('v-lozhitsya', 'ложиться', 'acostarse', 23, {
+    forms: { '1s': 'ложусь', '2s': 'ложишься', '3s': 'ложится', '1p': 'ложимся', '2p': 'ложитесь', '3p': 'ложатся' },
+    formsAccent: { '1s': 'ложу́сь', '2s': 'ло́жишься', '3s': 'ло́жится', '1p': 'ло́жимся', '2p': 'ло́житесь', '3p': 'ложа́тся' },
+    // o → ue: me acuesto
+    esForms: forms(['me acuesto', 'te acuestas', 'se acuesta', 'nos acostamos', 'se acuestan', 'se acuestan']),
+    aspect: 'imp',
+    esInf: 'acostarse',
+    ruAccent: 'ложи́ться',
+  }), 'ложи́ться'),
 ]
 
 export const VERBS: Word[] = [...VERBS_CORE, ...VERBS_KEY, ...VERBS_A2]

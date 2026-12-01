@@ -19,7 +19,7 @@ import type { Progress, Word } from './types'
 import { isWordKnown, KNOWN_THRESHOLD, RU_CASES } from './types'
 import { ALL_WORDS, getWord, wordsByLesson } from './data/words'
 import { LESSONS } from './data/lessons'
-import { allTemplates } from './phrases/templates'
+import { allTemplates, FUT_RU_PERF } from './phrases/templates'
 import { ruVerbPast } from './phrases/ru-morph'
 import { sampleFill, countTemplate } from './phrases/engine'
 import { knownSet } from './stats'
@@ -516,6 +516,9 @@ export function wordForms(w: Word): string[] {
   }
   if (w.verb) {
     out.push(...Object.values(w.verb.forms))
+    // Будущее совершенного вида (FUT_RU_PERF, урок 25): «куплю»,
+    // «прочитаем» — плитки совершенного будущего получают роль глагола
+    out.push(...(FUT_RU_PERF[w.id] ?? []))
     // Прошедшее время (A2-шаблоны: «Вчера он ел»): формы м/ж/ср + мн.ч.
     // — плитки прошедшего получают роль глагола
     for (const g of ['m', 'f', 'n'] as const) {
@@ -660,6 +663,12 @@ const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   'шел': 'verb',
   'болит': 'verb', 'болят': 'verb',
   'стоил': 'verb', 'стоила': 'verb', 'стоило': 'verb', 'стоили': 'verb',
+  // Волна 2: будущее «буду + инф» и вопрос «Во сколько?» (частица «во»
+  // литеральная, «сколько» — словарная); «в N часа/часов» — часы
+  'буду': 'verb', 'будешь': 'verb', 'будет': 'verb',
+  'будем': 'verb', 'будете': 'verb', 'будут': 'verb',
+  'во': 'question',
+  'час': 'noun', 'часа': 'noun', 'часов': 'noun',
 }
 
 // ============================================================

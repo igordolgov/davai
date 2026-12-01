@@ -141,4 +141,28 @@ export const LESSON_WORDS: string[][] = [
     'num-dvesti', 'num-trista', 'num-chetyresta', 'num-pyatsot',
     'num-shestsot', 'num-semsot', 'num-vosemsot', 'num-devyatsot', 'num-tysyacha',
   ],
+
+  // ============================================================
+  // УРОВЕНЬ A2, ВОЛНА 2 (уроки 23–25) — возвратные глаголы
+  // (мой день), прошедшее привычное (imperfecto), будущее время.
+  // Русская грамматика строится на глаголах прошлых уроков,
+  // новые слова — возвратные глаголы и маркеры времени.
+  // ============================================================
+
+  // 23. Мой день: возвратные глаголы — Я встаю в семь, Утром я моюсь,
+  // Во сколько ты встаёшь?
+  [
+    'v-vstavat', 'v-prosypatsya', 'v-myt', 'v-britsya', 'v-krasitsya', 'v-lozhitsya',
+    'adv-utrom', 'adv-dnyom', 'adv-vecherom',
+  ],
+  // 24. Прошедшее привычное (imperfecto): Раньше я работал, Обычно я читал книгу
+  // — испанские маркеры antes/normalmente/todos los días → -aba/-ía
+  [
+    'adv-ranshe', 'adv-obychno', 'adv-kazhdyy-den',
+  ],
+  // 25. Будущее: Завтра я буду работать, Сегодня вечером я куплю хлеб —
+  // испанский futuro simple (trabajaré, tendré, haré)
+  [
+    'adv-segodnya-vecherom', 'adv-skoro',
+  ],
 ]

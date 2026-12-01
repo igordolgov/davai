@@ -48,6 +48,13 @@ export const LESSONS: Lesson[] = [
   { number: 20, titleEs: 'Transporte y viajes', hintEs: 'Я е́ду на авто́бусе — en autobús, en tren, en avión' },
   { number: 21, titleEs: 'La ropa', hintEs: 'Я покупа́ю шта́ны, Я примеря́ю фу́тболку' },
   { number: 22, titleEs: 'Números grandes y precios', hintEs: 'двести… ты́сяча + «Ско́лько сто́ил биле́т?» — el pasado de los precios' },
+
+  // =========================================================
+  // УРОВЕНЬ A2, ВОЛНА 2 (23–25): возвратные, imperfecto, futuro
+  // =========================================================
+  { number: 23, titleEs: 'Mi día: verbos reflexivos', hintEs: 'Я встаю́ в семь — Me levanto a las siete; У́тром я мо́юсь; ¿A qué hora te levantas?' },
+  { number: 24, titleEs: 'Pasado habitual: imperfecto', hintEs: 'Ра́ньше я рабо́тал — Antes trabajaba; «вчера» → купи́л, «ра́ньше» → покупа́л' },
+  { number: 25, titleEs: 'Futuro simple', hintEs: 'За́втра я бу́ду рабо́тать — Mañana trabajaré; бу́ду + infinitivo' },
 ]
 
 /** Метаданные урока по номеру */

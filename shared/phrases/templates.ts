@@ -310,9 +310,11 @@ export function adjNounCompatible(adj: Word, noun: Word): boolean {
   return true
 }
 
-/** Глаголы для «Я хочу + инфинитив» (без модальных и «нравиться») */
+/** Глаголы для «Я хочу + инфинитив» (без модальных, «нравиться» и возвратных:
+ *  у последних частица в инфинитиве должна согласоваться с лицом —
+ *  «Quiero ducharme», не «ducharse» — они только в своих шаблонах) */
 const INFINITIVE_VERBS = VERBS_ALL.filter(
-  (v) => !v.verb?.modal && !v.verb?.special && v.verb?.esInf,
+  (v) => !v.verb?.modal && !v.verb?.special && v.verb?.esInf && !v.verb?.esInf.endsWith('se'),
 )
 /** Глаголы с прямым дополнением */
 const TRANSITIVE_VERBS = VERBS_ALL.filter((v) => v.verb?.transitive && v.verb?.objClasses)
@@ -370,6 +372,72 @@ function ruPastOf(verb: Word, pron: Word): string {
   const g = pron.pronoun?.impliedGender ?? 'm'
   const pl = pron.pronoun?.impliedNumber === 'pl'
   return ruVerbPast(verb, g, pl ? 'pl' : 'sg')
+}
+
+// ============================================================
+// A2 ВОЛНА 2: ВОЗВРАТНЫЕ (урок 23), IMPERFECTO (24), FUTURO (25)
+// ============================================================
+
+/** Возвратные глаголы (урок 23): ТОЛЬКО в своих шаблонах */
+export const REFL_VERBS: Word[] = [
+  'v-vstavat', 'v-prosypatsya', 'v-myt', 'v-britsya', 'v-krasitsya', 'v-lozhitsya',
+].map(getWord)
+
+/** Части дня (урок 23): русские однословные («утром»), испанские —
+ *  многословные глоссы («por la mañana») */
+export const DAYTIME_MARKERS: Word[] = [
+  'adv-utrom', 'adv-dnyom', 'adv-vecherom',
+].map(getWord)
+
+/** Семантика части дня: «Утром ложусь» не генерируем —
+ *  вставать/просыпаться утром, ложиться вечером/ночью */
+const DAYTIME_REFLEXIVE_VERBS: Record<string, string[]> = {
+  'adv-utrom': ['v-prosypatsya', 'v-vstavat', 'v-myt', 'v-britsya', 'v-krasitsya'],
+  'adv-dnyom': ['v-myt', 'v-britsya', 'v-krasitsya'],
+  'adv-vecherom': ['v-myt', 'v-britsya', 'v-krasitsya', 'v-lozhitsya'],
+}
+
+/** Маркеры imperfecto (урок 24): привычное, повторявшееся */
+export const IMP_MARKERS: Word[] = [
+  'adv-ranshe', 'adv-obychno', 'adv-kazhdyy-den',
+].map(getWord)
+
+/** Маркеры будущего (урок 25); «завтра» — слово A1 (урок 10) */
+export const FUT_MARKERS: Word[] = [
+  'adv-segodnya-vecherom', 'adv-skoro', 'adv-zavtra',
+].map(getWord)
+
+/** Русское будущее совершенного вида [я, ты, он/она, мы, вы, они]:
+ *  «Сегодня вечером я куплю хлеб» (не «буду покупать»). У глаголов
+ *  без естественной пары — «буду + инфинитив». Экспорт — для
+ *  индексации плиток (wordForms в practice.ts) */
+export const FUT_RU_PERF: Record<string, [string, string, string, string, string, string]> = {
+  'v-pokupat': ['куплю', 'купишь', 'купит', 'купим', 'купите', 'купят'],
+  'v-chitat': ['прочитаю', 'прочитаешь', 'прочитает', 'прочитаем', 'прочитаете', 'прочитают'],
+  'v-pisat': ['напишу', 'напишешь', 'напишет', 'напишем', 'напишете', 'напишут'],
+  'v-slushat': ['послушаю', 'послушаешь', 'послушает', 'послушаем', 'послушаете', 'послушают'],
+  'v-smotret': ['посмотрю', 'посмотришь', 'посмотрит', 'посмотрим', 'посмотрите', 'посмотрят'],
+  'v-est': ['съем', 'съешь', 'съест', 'съедим', 'съедите', 'съедят'],
+  'v-pit': ['выпью', 'выпьешь', 'выпьет', 'выпьем', 'выпьете', 'выпьют'],
+  'v-delat': ['сделаю', 'сделаешь', 'сделает', 'сделаем', 'сделаете', 'сделают'],
+  'v-gotovit': ['приготовлю', 'приготовишь', 'приготовит', 'приготовим', 'приготовите', 'приготовят'],
+  'v-ubirat': ['уберу', 'уберёшь', 'уберёт', 'уберём', 'уберёте', 'уберут'],
+  'v-prinosit': ['принесу', 'принесёшь', 'принесёт', 'принесём', 'принесёте', 'принесут'],
+  'v-slyshat': ['услышу', 'услышишь', 'услышит', 'услышим', 'услышите', 'услышат'],
+  'v-terjat': ['потеряю', 'потеряешь', 'потеряет', 'потеряем', 'потеряете', 'потеряют'],
+  'v-vyigryvat': ['выиграю', 'выиграешь', 'выиграет', 'выиграем', 'выиграете', 'выиграют'],
+}
+
+/** Лицо → индекс массива форм [я, ты, он/она, мы, вы, они] */
+const PERSON_INDEX: Record<EsPerson, number> = {
+  '1s': 0, '2s': 1, '3s': 2, '1p': 3, '2p': 4, '3p': 5,
+}
+
+/** Русское будущее по лицу: совершенный вид (FUT_RU_PERF) или «буду + инф» */
+function futRuOf(verb: Word, pron: Word): string {
+  const perf = FUT_RU_PERF[verb.id]
+  if (perf) return perf[PERSON_INDEX[pron.pronoun?.person ?? '1s']]!
+  return `${budu(pron)} ${verb.ru}`
 }
 
 // ============================================================
@@ -443,6 +511,97 @@ export function esPastForm(inf: string, person: EsPerson): string {
   const end = single.slice(-2)
   const p = person === '2p' ? '3p' : person
   return stem + (ES_PAST_ENDINGS[end]?.[p] ?? '')
+}
+
+// ============================================================
+// A2 ВОЛНА 2: IMPERFECTO (урок 24), FUTURO SIMPLE (урок 50→25),
+// ВОЗВРАТНЫЕ (урок 23) — испанская морфология для глоссов
+// ============================================================
+
+/** Imperfecto: неправильных почти нет (ser, ir) */
+const ES_IMP_IRREGULAR: Record<string, Record<EsPerson, string>> = {
+  ser: { '1s': 'era', '2s': 'eras', '3s': 'era', '1p': 'éramos', '2p': 'eran', '3p': 'eran' },
+  ir: { '1s': 'iba', '2s': 'ibas', '3s': 'iba', '1p': 'íbamos', '2p': 'iban', '3p': 'iban' },
+}
+
+const ES_IMP_ENDINGS: Record<string, Record<string, string>> = {
+  ar: { '1s': 'aba', '2s': 'abas', '3s': 'aba', '1p': 'ábamos', '2p': 'aban', '3p': 'aban' },
+  er: { '1s': 'ía', '2s': 'ías', '3s': 'ía', '1p': 'íamos', '2p': 'ían', '3p': 'ían' },
+  ir: { '1s': 'ía', '2s': 'ías', '3s': 'ía', '1p': 'íamos', '2p': 'ían', '3p': 'ían' },
+}
+
+/** Форма испанского imperfecto (привычное прошлое) по инфинитиву и лицу.
+ *  Возвратные — с частицей: «me levantaba» */
+export function esImpForm(inf: string, person: EsPerson): string {
+  const single = inf.includes(' / ') ? inf.split(' / ').pop()!.trim() : inf
+  const base = single.endsWith('se') ? single.slice(0, -2) : single
+  const irr = ES_IMP_IRREGULAR[base]?.[person]
+  const stem = base.slice(0, -2)
+  const end = base.slice(-2)
+  const p = person === '2p' ? '3p' : person
+  const form = irr ?? stem + (ES_IMP_ENDINGS[end]?.[p] ?? '')
+  if (!single.endsWith('se')) return form
+  const part: Record<string, string> = { '1s': 'me', '2s': 'te', '3s': 'se', '1p': 'nos', '2p': 'se', '3p': 'se' }
+  return `${part[p]!} ${form}`
+}
+
+/** Futuro simple: неправильные основы хранят ПОЛНЫЕ формы */
+const ES_FUT_IRREGULAR: Record<string, Record<EsPerson, string>> = {
+  ser: { '1s': 'seré', '2s': 'serás', '3s': 'será', '1p': 'seremos', '2p': 'serán', '3p': 'serán' },
+  ir: { '1s': 'iré', '2s': 'irás', '3s': 'irá', '1p': 'iremos', '2p': 'irán', '3p': 'irán' },
+  estar: { '1s': 'estaré', '2s': 'estarás', '3s': 'estará', '1p': 'estaremos', '2p': 'estarán', '3p': 'estarán' },
+  tener: { '1s': 'tendré', '2s': 'tendrás', '3s': 'tendrá', '1p': 'tendremos', '2p': 'tendrán', '3p': 'tendrán' },
+  hacer: { '1s': 'haré', '2s': 'harás', '3s': 'hará', '1p': 'haremos', '2p': 'harán', '3p': 'harán' },
+  poder: { '1s': 'podré', '2s': 'podrás', '3s': 'podrá', '1p': 'podremos', '2p': 'podrán', '3p': 'podrán' },
+  querer: { '1s': 'querré', '2s': 'querrás', '3s': 'querrá', '1p': 'querremos', '2p': 'querrán', '3p': 'querrán' },
+  saber: { '1s': 'sabré', '2s': 'sabrás', '3s': 'sabrá', '1p': 'sabremos', '2p': 'sabrán', '3p': 'sabrán' },
+  decir: { '1s': 'diré', '2s': 'dirás', '3s': 'dirá', '1p': 'diremos', '2p': 'dirán', '3p': 'dirán' },
+  venir: { '1s': 'vendré', '2s': 'vendrás', '3s': 'vendrá', '1p': 'vendremos', '2p': 'vendrán', '3p': 'vendrán' },
+  poner: { '1s': 'pondré', '2s': 'pondrás', '3s': 'pondrá', '1p': 'pondremos', '2p': 'pondrán', '3p': 'pondrán' },
+  salir: { '1s': 'saldré', '2s': 'saldrás', '3s': 'saldrá', '1p': 'saldremos', '2p': 'saldrán', '3p': 'saldrán' },
+}
+
+/** Форма испанского futuro simple: инфинитив целиком + é/ás/á/emos/án.
+ *  Возвратные — с частицей: «me levantaré» */
+export function esFutForm(inf: string, person: EsPerson): string {
+  const single = inf.includes(' / ') ? inf.split(' / ').pop()!.trim() : inf
+  const base = single.endsWith('se') ? single.slice(0, -2) : single
+  const irr = ES_FUT_IRREGULAR[base]?.[person]
+  const p = person === '2p' ? '3p' : person
+  const form = irr ?? base + ({ '1s': 'é', '2s': 'ás', '3s': 'á', '1p': 'emos', '2p': 'án', '3p': 'án' }[p]!)
+  if (!single.endsWith('se')) return form
+  const part: Record<string, string> = { '1s': 'me', '2s': 'te', '3s': 'se', '1p': 'nos', '2p': 'se', '3p': 'se' }
+  return `${part[p]!} ${form}`
+}
+
+/** Возвратные: частица по лицу + форма основы. Таблица для стем-изменений
+ *  (despertarse → me despierto, acostarse → me acuesto), остальные —
+ *  регулярные по -ar основе */
+const ES_REFL_IRREGULAR: Record<string, Record<EsPerson, string>> = {
+  despertarse: { '1s': 'me despierto', '2s': 'te despiertas', '3s': 'se despierta', '1p': 'nos despertamos', '2p': 'se despiertan', '3p': 'se despiertan' },
+  acostarse: { '1s': 'me acuesto', '2s': 'te acuestas', '3s': 'se acuesta', '1p': 'nos acostamos', '2p': 'se acuestan', '3p': 'se acuestan' },
+}
+
+/** Форма испанского возвратного глагола по инфинитиву и лицу:
+ *  levantarse + yo → «me levanto» */
+export function esReflForm(inf: string, person: EsPerson): string {
+  const single = inf.includes(' / ') ? inf.split(' / ').pop()!.trim() : inf
+  if (!single.endsWith('se')) return esVerbForm(single, person)
+  const irr = ES_REFL_IRREGULAR[single]?.[person]
+  if (irr) return irr
+  const p = person === '2p' ? '3p' : person
+  const part: Record<string, string> = { '1s': 'me', '2s': 'te', '3s': 'se', '1p': 'nos', '2p': 'se', '3p': 'se' }
+  // основа без -se: levantarse → levantar (иначе «levantarseo»)
+  return `${part[p]!} ${esVerbForm(single.slice(0, -2), person)}`
+}
+
+/** Русское будущее «буду» по лицу подлежащего */
+function budu(pron: Word): string {
+  const person = pron.pronoun?.person ?? '1s'
+  const table: Record<EsPerson, string> = {
+    '1s': 'буду', '2s': 'будешь', '3s': 'будет', '1p': 'будем', '2p': 'будете', '3p': 'будут',
+  }
+  return table[person]!
 }
 
 /** Фразы-формулы (для шаблонов «формула = фраза») */
@@ -1226,6 +1385,232 @@ export const TEMPLATES: Template[] = [
       const moneyEs = esNounWord(money, 'pl')
       const core = `${capitalize(esNp(fill, 'np'))} ${past} ${num.es} ${moneyEs}`
       return kind === 'yesno' ? `¿${core}?` : `${core}.`
+    },
+  ),
+
+  // ==========================================================
+  // A2 · ВОЗВРАТНЫЕ ГЛАГОЛЫ (урок 23): «Я встаю в семь» —
+  // Me levanto a las siete. Частица me/te/se/nos/se по лицу
+  // ==========================================================
+
+  // 39. Возвратный глагол + «в N часов»: Я встаю в семь часов
+  tpl('t-refl-hora', 23, 'reflexivos', ['v-vstavat'], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS), free('num', ['num-odin', 'num-dva', 'num-tri', 'num-chetyre', 'num-pyat', 'num-shest', 'num-sem', 'num-vosem', 'num-devyat', 'num-desyat'].map(getWord)), free('v', REFL_VERBS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const num = fill['num'] as Word
+      const v = fill['v'] as Word
+      const h = num.numValue ?? 2
+      const hour = h === 1 ? 'в час' : `в ${num.ru} ${h <= 4 ? 'часа' : 'часов'}`
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${capitalize(pron.ru)} ${neg}${ruVerbForm(v, pron)} ${hour}`
+      return kind === 'yesno' ? `${capitalize(pron.ru)} ${ruVerbForm(v, pron)} ${hour}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const num = fill['num'] as Word
+      const v = fill['v'] as Word
+      const h = num.numValue ?? 2
+      const hour = h === 1 ? 'a la una' : `a las ${num.es}`
+      const refl = esReflForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      if (kind === 'neg') return `No ${refl} ${hour}.`
+      if (kind === 'yesno') return `¿${capitalize(refl)} ${hour}?`
+      return `${capitalize(refl)} ${hour}.`
+    },
+  ),
+
+  // 40. Часть дня + возвратный глагол: Утром я моюсь — Me ducho por la mañana.
+  // Пул глаголов зависит от части дня («Утром ложусь» не генерируем)
+  tpl('t-refl-daytime', 23, 'reflexivos', ['adv-utrom'], ['aff', 'neg', 'yesno'],
+    [free('m', DAYTIME_MARKERS), free('pron', SUBJECT_PRONOUNS), {
+      kind: 'free',
+      role: 'v',
+      words: (chosen) => {
+        const m = chosen['m'] as Word | undefined
+        if (!m) return REFL_VERBS
+        const ok = DAYTIME_REFLEXIVE_VERBS[m.id]
+        return ok ? REFL_VERBS.filter((v) => ok.includes(v.id)) : REFL_VERBS
+      },
+    }],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${capitalize(m.ru)} ${pron.ru} ${neg}${ruVerbForm(v, pron)}`
+      return kind === 'yesno' ? `${capitalize(pron.ru)} ${ruVerbForm(v, pron)} ${m.ru}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const refl = esReflForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      if (kind === 'yesno') return `¿${capitalize(refl)} ${m.es}?`
+      return `${capitalize(neg + refl)} ${m.es}.`
+    },
+  ),
+
+  // 41. ¿A qué hora te levantas? — Во сколько ты встаёшь?
+  tpl('t-qw-a-que-hora', 23, 'reflexivos', ['v-vstavat'], ['qw'],
+    [free('pron', SUBJECT_PRONOUNS), free('v', REFL_VERBS)],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      return capitalize(`во сколько ${pron.ru} ${ruVerbForm(v, pron)}?`)
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const refl = esReflForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const skip = pron.es === 'tú'
+      return skip ? `¿A qué hora ${refl}?` : `¿A qué hora ${refl} ${pron.es}?`
+    },
+  ),
+
+  // ==========================================================
+  // A2 · IMPERFECTO (урок 24): привычное и повторявшееся —
+  // Раньше я работал — Antes trabajaba. В русском время то же,
+  // что и у «вчера купил», — различие несёт испанский маркер
+  // ==========================================================
+
+  // 42. Маркер habitual + действие без дополнения: Раньше я работал
+  tpl('t-imp-bare', 24, 'imperfecto', ['adv-ranshe'], ['aff', 'neg', 'yesno'],
+    [free('m', IMP_MARKERS), free('pron', SUBJECT_PRONOUNS), free('v', PAST_BARE_VERBS)],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${ruPastOf(v, pron)}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const imp = esImpForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${imp} ${m.es}`
+      if (kind === 'yesno') return `¿${capitalize(imp)} ${m.es}?`
+      return `${capitalize(core)}.`
+    },
+  ),
+
+  // 43. Маркер habitual + прямое дополнение: Обычно я читал книгу
+  tpl('t-imp-obj', 24, 'imperfecto', ['adv-ranshe'], ['aff', 'neg', 'yesno'],
+    [free('m', IMP_MARKERS), free('pron', ACTION_PRONOUNS), free('v', PAST_OBJ_VERBS), np('np', OBJ_NOUNS, { dets: 'poss', case: 'acc', nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${ruPastOf(v, pron)} ${ruNp(fill, 'np', 'acc')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const imp = esImpForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      const core = `${neg}${imp} ${group} ${m.es}`
+      if (kind === 'yesno') return `¿${capitalize(imp)} ${group} ${m.es}?`
+      return `${capitalize(core)}.`
+    },
+  ),
+
+  // ==========================================================
+  // A2 · FUTURO SIMPLE (урок 25): Завтра я буду работать —
+  // Mañana trabajaré. Испанский: инфинитив + é/ás/á… (tendré, haré)
+  // ==========================================================
+
+  // 44. Маркер будущего + действие: Завтра я буду работать
+  tpl('t-fut-bare', 25, 'futuro', ['adv-segodnya-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', FUT_MARKERS), free('pron', SUBJECT_PRONOUNS), free('v', PAST_BARE_VERBS)],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${budu(pron)} ${v.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const fut = esFutForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${fut} ${m.es}`
+      if (kind === 'yesno') return `¿${capitalize(fut)} ${m.es}?`
+      return `${capitalize(core)}.`
+    },
+  ),
+
+  // 45. Маркер будущего + дополнение: Сегодня вечером я куплю хлеб —
+  // совершенный вид у глаголов с парой (куплю, прочитаю), «буду + инф» у остальных
+  tpl('t-fut-obj', 25, 'futuro', ['adv-segodnya-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', FUT_MARKERS), free('pron', ACTION_PRONOUNS), free('v', PAST_OBJ_VERBS), np('np', OBJ_NOUNS, { dets: 'poss', case: 'acc', nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${futRuOf(v, pron)} ${ruNp(fill, 'np', 'acc')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const fut = esFutForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      const core = `${neg}${fut} ${group} ${m.es}`
+      if (kind === 'yesno') return `¿${capitalize(fut)} ${group} ${m.es}?`
+      return `${capitalize(core)}.`
+    },
+  ),
+
+  // 46. У меня будет время — tener в будущем; отрицание: не будет времени
+  tpl('t-fut-have', 25, 'futuro', ['adv-segodnya-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', FUT_MARKERS), free('pron', SUBJECT_PRONOUNS), np('np', ALL_NOUNS, { case: 'nom', nounFilter: (n) => HAVE_PAST_NOUN_IDS.has(n.id) })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const has = pron.pronoun?.hasForm ?? `у ${pron.pronoun?.gen}`
+      if (kind === 'neg') return `${capitalize(m.ru)} ${has} не будет ${ruNp(fill, 'np', 'gen')}.`
+      return kind === 'yesno' ? `${capitalize(m.ru)} ${has} будет ${ruNp(fill, 'np', 'nom')}?` : `${capitalize(m.ru)} ${has} будет ${ruNp(fill, 'np', 'nom')}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const fut = esFutForm('tener', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const group = kind === 'neg'
+        ? esNp(fill, 'np', { bare: true, barePl: true })
+        : esNp(fill, 'np', { massBare: true, barePl: true, wantUn: true })
+      if (kind === 'yesno') return `¿${capitalize(m.es)} ${neg + fut} ${group}?`
+      return `${capitalize(m.es)} ${neg + fut} ${group}.`
+    },
+  ),
+
+  // 47. ¿Qué harás mañana? — Что ты будешь делать завтра?
+  tpl('t-qw-que-fut', 25, 'futuro', ['v-delat', 'adv-segodnya-vecherom'], ['qw'],
+    [free('m', FUT_MARKERS), free('pron', ACTION_PRONOUNS)],
+    (fill) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      return capitalize(`что ${pron.ru} ${budu(pron)} делать ${m.ru}?`)
+    },
+    (fill) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const fut = esFutForm('hacer', esPersonOf(pron))
+      const skip = pron.es === 'tú'
+      return skip ? `¿Qué ${fut} ${m.es}?` : `¿Qué ${fut} ${pron.es} ${m.es}?`
     },
   ),
 ]

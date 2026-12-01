@@ -127,6 +127,28 @@ export const COMPARATIVES: Word[] = [
   acc(adv('adv-huzhe', 'хуже', 'peor', 18, { esHint: '«хуже» — сравнительная без «más»', ruAccent: 'ху́же' }), 'ху́же'),
 ]
 
+// --- A2, урок 23: части дня (возвратные глаголы, мой день).
+// Русские наречия — одно слово; испанские глоссы — многословные
+export const ADVERBS_DAY: Word[] = [
+  acc(adv('adv-utrom', 'утром', 'por la mañana', 23, { esHint: 'Me ducho por la mañana — Я мо́юсь у́тром', ruAccent: 'у́тром' }), 'у́тром'),
+  acc(adv('adv-dnyom', 'днём', 'por la tarde', 23, { esHint: 'por la tarde — после обеда, до ~20:00', ruAccent: 'днём' }), 'днём'),
+  acc(adv('adv-vecherom', 'вечером', 'por la noche', 23, { esHint: 'por la noche — после ужина', ruAccent: 'ве́чером' }), 'ве́чером'),
+]
+
+// --- A2, урок 24: маркеры привычного прошлого (imperfecto).
+// Противопоставление: «вчера» → купи́л (definido), «раньше» → покупа́л (imperfecto)
+export const ADVERBS_IMP: Word[] = [
+  acc(adv('adv-ranshe', 'раньше', 'antes', 24, { esHint: 'Antes yo trabajaba — Ра́ньше я рабо́тал', ruAccent: 'ра́ньше' }), 'ра́ньше'),
+  acc(adv('adv-obychno', 'обычно', 'normalmente', 24, { ruAccent: 'обы́чно' }), 'обы́чно'),
+  acc(adv('adv-kazhdyy-den', 'каждый день', 'todos los días', 24, { ruAccent: 'ка́ждый де́нь' }), 'ка́ждый де́нь'),
+]
+
+// --- A2, урок 25: маркеры будущего (futuro simple). «Завтра» — слово A1 (урок 10)
+export const ADVERBS_FUT: Word[] = [
+  acc(adv('adv-segodnya-vecherom', 'сегодня вечером', 'esta noche', 25, { ruAccent: 'сего́дня ве́чером' }), 'сего́дня ве́чером'),
+  acc(adv('adv-skoro', 'скоро', 'pronto', 25, { ruAccent: 'ско́ро' }), 'ско́ро'),
+]
+
 export const MISC: Word[] = [
   ...PHRASES_GREETINGS,
   ...QUESTIONS,
@@ -136,4 +158,7 @@ export const MISC: Word[] = [
   ...PHRASES_SERVICE,
   ...ADVERBS_PAST,
   ...COMPARATIVES,
+  ...ADVERBS_DAY,
+  ...ADVERBS_IMP,
+  ...ADVERBS_FUT,
 ]

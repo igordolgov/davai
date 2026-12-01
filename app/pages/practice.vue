@@ -393,7 +393,7 @@ div.mb-2(v-if="mode === 'menu'")
       )
         option(value="lat") {{ t('practice.transcLat') }}
         option(value="cyr") {{ t('practice.transcCyr') }}
-    p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.transcHint') }}
+    //- p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.transcHint') }}
 
 // Сессия: свайп после ответа листает к следующему упражнению
 .max-w-xl.mx-auto(

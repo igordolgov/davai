@@ -66,7 +66,7 @@ const mobileNav = [
         v-for="item in mobileNav"
         :key="item.to"
         :to="item.to"
-        class="text-primary router-link-active"
+        class="router-link-active"
         exact-active-class="text-primary font-semibold"
         :class="'text-base-content/60'"
       )

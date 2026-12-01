@@ -36,11 +36,52 @@ export const LESSONS: Lesson[] = [
   { number: 12, titleEs: 'El clima', hintEs: 'сегодня холодно, дождь — «¿Qué tiempo hace?»', unlocksFrom: 'Lección 12: «Сегодня холодно» — el clima sin sujeto' },
   { number: 13, titleEs: 'Cosas, dinero y aficiones', hintEs: 'книга, деньги, «Мне нравится музыка»', unlocksFrom: 'Lección 13: «Мне нравится музыка» — gustar con nominativo' },
   { number: 14, titleEs: 'En el café y en la tienda', hintEs: 'меню, счёт, «Дайте, пожалуйста, кофе»', unlocksFrom: 'Lección 14: «Дайте, пожалуйста, кофе» — ordena como en La Habana' },
+
+  // =========================================================
+  // УРОВЕНЬ A2 (15–22): включается переключателем на странице уроков
+  // =========================================================
+  { number: 15, titleEs: 'Pasado I: ¿dónde estuviste?', hintEs: 'Вчера я рабо́тал, на про́шлой неде́ле — tu primera frase en pasado', unlocksFrom: 'Lección 15: «Вчера я рабо́тал» — el pasado, paso a paso' },
+  { number: 16, titleEs: 'Pasado II: verbos regulares', hintEs: 'Я купи́л хлеб, Я чита́л кни́гу — действия de ayer' },
+  { number: 17, titleEs: 'Pasado III: verbos irregulares', hintEs: 'У меня́ была́ игра́, Я игра́л — шёл/ел/мог' },
+  { number: 18, titleEs: 'Comparaciones', hintEs: 'Кофе доро́же воды́, кни́га лу́чше — más/menos/mejor que' },
+  { number: 19, titleEs: 'El cuerpo y la salud', hintEs: 'У меня́ боли́т голова́ — duele/duelen + le duele' },
+  { number: 20, titleEs: 'Transporte y viajes', hintEs: 'Я е́ду на авто́бусе — en autobús, en tren, en avión' },
+  { number: 21, titleEs: 'La ropa', hintEs: 'Я покупа́ю шта́ны, Я примеря́ю фу́тболку' },
+  { number: 22, titleEs: 'Números grandes y precios', hintEs: 'двести… ты́сяча + «Ско́лько сто́ил биле́т?» — el pasado de los precios' },
 ]
 
 /** Метаданные урока по номеру */
 export function getLesson(number: number): Lesson | undefined {
   return LESSONS.find((l) => l.number === number)
+}
+
+// ============================================================
+// Уровни: A1 — уроки 1–14 (база, настоящее время), A2 — уроки 15+
+// (прошедшее время, сравнения, здоровье, транспорт, одежда, числа).
+// A2 скрыт переключателем на странице уроков (settings.level):
+// пока он выключен, уроки и слова A2 не показываются и не
+// попадают в практику.
+// ============================================================
+
+/** Идентификатор уровня */
+export type LevelId = 'a1' | 'a2'
+
+/** Последний урок уровня A1 (A2 начинается с урока 15) */
+export const A1_LAST_LESSON = 14
+
+/** Уровень урока по номеру */
+export function lessonLevel(number: number): LevelId {
+  return number <= A1_LAST_LESSON ? 'a1' : 'a2'
+}
+
+/** Уроки конкретного уровня в порядке изучения */
+export function lessonsOfLevel(level: LevelId): Lesson[] {
+  return LESSONS.filter((l) => lessonLevel(l.number) === level)
+}
+
+/** Верхняя граница номеров уроков для уровня (для гейтов практики) */
+export function levelMaxLesson(level: LevelId): number {
+  return level === 'a1' ? A1_LAST_LESSON : LESSONS.length
 }
 
 /** Слова, отсортированные по урокам и исходному порядку словаря */

@@ -20,6 +20,7 @@ import { isWordKnown, KNOWN_THRESHOLD, RU_CASES } from './types'
 import { ALL_WORDS, getWord, wordsByLesson } from './data/words'
 import { LESSONS } from './data/lessons'
 import { allTemplates } from './phrases/templates'
+import { ruVerbPast } from './phrases/ru-morph'
 import { sampleFill, countTemplate } from './phrases/engine'
 import { knownSet } from './stats'
 import { phraseKey } from './phrases/schema'
@@ -513,8 +514,18 @@ export function wordForms(w: Word): string[] {
     }
     void anim
   }
-  if (w.verb) out.push(...Object.values(w.verb.forms))
+  if (w.verb) {
+    out.push(...Object.values(w.verb.forms))
+    // Прошедшее время (A2-шаблоны: «Вчера он ел»): формы м/ж/ср + мн.ч.
+    // — плитки прошедшего получают роль глагола
+    for (const g of ['m', 'f', 'n'] as const) {
+      out.push(ruVerbPast(w, g, 'sg'))
+    }
+    out.push(ruVerbPast(w, 'm', 'pl'))
+  }
   if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
+  // Сравнительная степень A2 («дороже», «новее») — плитка шаблона сравнения
+  if (w.ruComp) out.push(w.ruComp)
   // Родовые формы числительных 1/2 (одна/одно, две — «У неё две сумки»)
   if (w.numValue !== undefined) out.push(ruNumberForm(w, 'm'), ruNumberForm(w, 'f'), ruNumberForm(w, 'n'))
   if (w.nounPlural) out.push(w.nounPlural)
@@ -535,6 +546,10 @@ export function wordForms(w: Word): string[] {
   // фразу по всем не-буквенным символам (запятая, пробел) — иначе
   // «дайте,» не находила плитку «дайте» и та оставалась бесцветной
   if (w.pos === 'phrase') out.push(...w.ru.split(/[^\p{L}\p{M}-]+/u))
+  // Многословные маркеры A2 («на прошлой неделе», «вчера вечером») —
+  // одна ось-плитка, но в сборке делятся на отдельные слова: индексируем
+  // и по частям, иначе «прошлой» оставалась бы бесцветной
+  if (w.ru.includes(' ')) out.push(...w.ru.split(/[^\p{L}\p{M}-]+/u))
   return out.map(tileKey).filter(Boolean)
 }
 
@@ -637,6 +652,14 @@ export function buildStages(
 const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   'дует': 'verb',
   'идет': 'verb',
+  // Фиксированные формы прошедшего в A2-шаблонах (не из заполнения):
+  // «Где ты был», «Вчера шёл дождь», «У меня болит голова»,
+  // «Сколько стоил билет»
+  'был': 'verb', 'была': 'verb', 'было': 'verb', 'были': 'verb',
+  'делал': 'verb', 'делала': 'verb',
+  'шел': 'verb',
+  'болит': 'verb', 'болят': 'verb',
+  'стоил': 'verb', 'стоила': 'verb', 'стоило': 'verb', 'стоили': 'verb',
 }
 
 // ============================================================
@@ -813,7 +836,7 @@ export function activeExercise(word: Word, rand: () => number = Math.random): Ex
 }
 
 /** Пул практики: слова урока (если задан) или общий пул */
-function pickPool(progress: Progress, lesson?: number, pool?: Word[]): Word[] {
+function pickPool(progress: Progress, lesson?: number, pool?: Word[], maxLesson?: number): Word[] {
   if (pool && pool.length) {
     const known = knownSet(progress)
     const notKnown = pool.filter((w) => !known.has(w.id))
@@ -831,12 +854,15 @@ function pickPool(progress: Progress, lesson?: number, pool?: Word[]): Word[] {
       return [...inProgress, ...inProgress, ...fresh, ...fresh, ...shuffle(words)]
     }
   }
-  return practicePool(progress)
+  return practicePool(progress, maxLesson)
 }
 
 /** Опции генератора упражнений */
 export interface MakeExerciseOpts {
   lesson?: number
+  /** Верхняя граница уроков (уровень A1/A2): слова A2 не попадают
+   *  в общую практику, пока уровень A2 выключен (settings.level) */
+  maxLesson?: number
   staged?: boolean
   pool?: Word[]
 }
@@ -854,7 +880,7 @@ export function makeExercise(
   rand: () => number = Math.random,
   opts: MakeExerciseOpts = {},
 ): Exercise | null {
-  const pool = pickPool(progress, opts.lesson, opts.pool)
+  const pool = pickPool(progress, opts.lesson, opts.pool, opts.maxLesson)
   if (pool.length === 0) return null
   const word = pool[Math.floor(rand() * pool.length)]
   const known = knownSet(progress)

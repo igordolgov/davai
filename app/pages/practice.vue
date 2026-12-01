@@ -10,6 +10,7 @@ import { useT } from '~/composables/useI18n'
 import { speakRu, unlockSpeech } from '~/composables/useSpeech'
 import { useProgress, applyAnswer, markAlreadyKnown, likeExercise, dislikeExercise } from '~/composables/useProgress'
 import { makeExercise, hasPracticeMaterial, entryLesson, type Exercise, type ExerciseKind } from '#shared/practice'
+import { levelMaxLesson, type LevelId } from '#shared/data/lessons'
 import { knownWordsCount, weakWords } from '#shared/stats'
 import QuizChoice from '~/components/QuizChoice.vue'
 import QuizBuild from '~/components/QuizBuild.vue'
@@ -134,6 +135,11 @@ const lessonFilter = computed(() => {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
 })
 
+// Уровень пользователя: слова A2 не попадают в общую практику,
+// пока уровень A2 не включён на странице уроков (settings.level)
+const userLevel = computed<LevelId>(() => progress.value.settings.level ?? 'a1')
+const maxLesson = computed(() => levelMaxLesson(userLevel.value))
+
 // Слабые слова: /practice?pool=weak — сессия по словам с ошибками
 // (кнопка «Потренировать слабые» на странице «Повторение»)
 const weakFilter = computed(() => route.query.pool === 'weak')
@@ -215,6 +221,7 @@ function generateUnique(chosen: ExerciseKind): Exercise | null {
     lesson: lessonFilter.value || undefined,
     staged: stagedBuild.value,
     pool: weakPool.value,
+    maxLesson: maxLesson.value,
   }
   let ex = makeExercise(chosen, progress.value, Math.random, opts)
   for (let i = 0; i < 8 && ex && lastSignature && exerciseSignature(ex) === lastSignature; i++) {

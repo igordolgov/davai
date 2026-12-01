@@ -111,6 +111,22 @@ export const PHRASES_SERVICE: Word[] = [
   acc(ph('ph-govorite-medlennee', 'говорите медленнее', 'hable más despacio', 11, { ruAccent: 'говори́те ме́дленнее' }), 'говори́те ме́дленнее'),
 ]
 
+// --- A2, урок 15: маркеры прошедшего времени (одна плитка:
+// «на прошлой неделе» двигается как одно слово). ТОЛЬКО в шаблонах
+// прошедшего времени — в наречные оси настоящего не входят ---
+export const ADVERBS_PAST: Word[] = [
+  acc(adv('adv-vchera-vecherom', 'вчера вечером', 'anoche', 15, { ruAccent: 'вчера́ ве́чером' }), 'вчера́ ве́чером'),
+  acc(adv('adv-na-proshloy-nedele', 'на прошлой неделе', 'la semana pasada', 15, { ruAccent: 'на про́шлой неде́ле' }), 'на про́шлой неде́ле'),
+  acc(adv('adv-v-proshlom-mesyatse', 'в прошлом месяце', 'el mes pasado', 15, { ruAccent: 'в про́шлом меся́це' }), 'в про́шлом меся́це'),
+  acc(adv('adv-v-proshlom-godu', 'в прошлом году', 'el año pasado', 15, { ruAccent: 'в про́шлом году́' }), 'в про́шлом году́'),
+]
+
+// --- A2, урок 18: сравнительные без «más» (mejor/peor) ---
+export const COMPARATIVES: Word[] = [
+  acc(adv('adv-luchshe', 'лучше', 'mejor', 18, { esHint: '«лучше» — сравнительная без «más»: книга лучше', ruAccent: 'лу́чше' }), 'лу́чше'),
+  acc(adv('adv-huzhe', 'хуже', 'peor', 18, { esHint: '«хуже» — сравнительная без «más»', ruAccent: 'ху́же' }), 'ху́же'),
+]
+
 export const MISC: Word[] = [
   ...PHRASES_GREETINGS,
   ...QUESTIONS,
@@ -118,4 +134,6 @@ export const MISC: Word[] = [
   ...PREPOSITIONS,
   ...CONJUNCTIONS,
   ...PHRASES_SERVICE,
+  ...ADVERBS_PAST,
+  ...COMPARATIVES,
 ]

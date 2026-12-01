@@ -272,6 +272,152 @@ export const NOUNS_WEATHER: Word[] = [
   }), 'ве́тер'),
 ]
 
+// --- A2: тело и здоровье (урок 19) ---
+// Класс body: части тела ТОЛЬКО в шаблоне «У меня болит…»
+// («Я покупаю голову», «Мне нравится голова» не генерируем)
+export const NOUNS_BODY: Word[] = [
+  acc(n('n-golova', 'голова', 'la cabeza', 'f', 19, 'body', { singularOnly: true, ruAccent: 'голова́' }), 'голова́'),
+  acc(n('n-gorlo', 'горло', 'la garganta', 'f', 19, 'body', { singularOnly: true, ruAccent: 'го́рло' }), 'го́рло'),
+  acc(n('n-zhivot', 'живот', 'el estómago', 'm', 19, 'body', { singularOnly: true, ruAccent: 'живо́т' }), 'живо́т'),
+  acc(n('n-spina', 'спина', 'la espalda', 'f', 19, 'body', { singularOnly: true, ruAccent: 'спина́' }), 'спина́'),
+  acc(n('n-glaz', 'глаз', 'el ojo', 'm', 19, 'body', {
+    plCases: { nom: 'глаза', gen: 'глаз', dat: 'глазам', acc: 'глаза', instr: 'глазами', prep: 'глазах' },
+    ruAccent: 'глаз',
+  }), 'глаз'),
+  acc(n('n-ruka', 'рука', 'la mano', 'f', 19, 'body', {
+    plCases: { nom: 'руки', gen: 'рук', dat: 'рукам', acc: 'руки', instr: 'руками', prep: 'руках' },
+    ruAccent: 'рука́',
+  }), 'рука́'),
+  acc(n('n-noga', 'нога', 'la pierna', 'f', 19, 'body', {
+    plCases: { nom: 'ноги', gen: 'ног', dat: 'ногам', acc: 'ноги', instr: 'ногами', prep: 'ногах' },
+    ruAccent: 'нога́',
+  }), 'нога́'),
+  acc(n('n-zub', 'зуб', 'el diente', 'm', 19, 'body', {
+    plCases: { nom: 'зубы', gen: 'зубов', dat: 'зубам', acc: 'зубы', instr: 'зубами', prep: 'зубах' },
+    ruAccent: 'зуб',
+  }), 'зуб'),
+  acc(n('n-stupnya', 'ступня', 'el pie', 'f', 19, 'body', {
+    sgCases: { gen: 'ступни', dat: 'ступне', acc: 'ступню', instr: 'ступней', prep: 'ступне' },
+    plCases: { nom: 'ступни', gen: 'ступней', dat: 'ступням', acc: 'ступни', instr: 'ступнями', prep: 'ступнях' },
+    ruAccent: 'ступня́',
+  }), 'ступня́'),
+  acc(n('n-bol', 'боль', 'el dolor', 'f', 19, 'abstract', { singularOnly: true, ruAccent: 'боль' }), 'боль'),
+  acc(n('n-zhar', 'жар', 'la fiebre', 'f', 19, 'abstract', { singularOnly: true, ruAccent: 'жар' }), 'жар'),
+  acc(n('n-lekarstvo', 'лекарство', 'la medicina', 'n', 19, 'thing', {
+    sgCases: { gen: 'лекарства', dat: 'лекарству', acc: 'лекарство', instr: 'лекарством', prep: 'лекарстве' },
+    plCases: { nom: 'лекарства', gen: 'лекарств', dat: 'лекарствам', acc: 'лекарства', instr: 'лекарствами', prep: 'лекарствах' },
+    ruAccent: 'лека́рство',
+  }), 'лека́рство'),
+  acc(n('n-apteka', 'аптека', 'la farmacia', 'f', 19, 'place', {
+    sgCases: { gen: 'аптеки', dat: 'аптеке', acc: 'аптеку', instr: 'аптекой', prep: 'аптеке' },
+    plCases: { nom: 'аптеки', gen: 'аптек', dat: 'аптекам', acc: 'аптеки', instr: 'аптеками', prep: 'аптеках' },
+    ruAccent: 'апте́ка',
+  }), 'апте́ка'),
+  acc(n('n-stomatolog', 'стоматолог', 'el dentista', 'm', 19, 'person', {
+    animate: true,
+    plCases: { nom: 'стоматологи', gen: 'стоматологов', dat: 'стоматологам', acc: 'стоматологов', instr: 'стоматологами', prep: 'стоматологах' },
+    ruAccent: 'стомато́лог',
+  }), 'стомато́лог'),
+]
+
+// --- A2: транспорт (урок 20) — класс transport: только «Я еду на …» ---
+export const NOUNS_TRANSPORT: Word[] = [
+  acc(n('n-avtobus', 'автобус', 'el autobús', 'm', 20, 'transport', {
+    sgCases: { gen: 'автобуса', dat: 'автобусу', acc: 'автобус', instr: 'автобусом', prep: 'автобусе' },
+    plCases: { nom: 'автобусы', gen: 'автобусов', dat: 'автобусам', acc: 'автобусы', instr: 'автобусами', prep: 'автобусах' },
+    ruAccent: 'авто́бус',
+  }), 'авто́бус'),
+  acc(n('n-poezd', 'поезд', 'el tren', 'm', 20, 'transport', {
+    sgCases: { gen: 'поезда', dat: 'поезду', acc: 'поезд', instr: 'поездом', prep: 'поезде' },
+    plCases: { nom: 'поезда', gen: 'поездов', dat: 'поездам', acc: 'поезда', instr: 'поездами', prep: 'поездах' },
+    ruAccent: 'по́езд',
+  }), 'по́езд'),
+  acc(n('n-samolet', 'самолёт', 'el avión', 'm', 20, 'transport', {
+    sgCases: { gen: 'самолёта', dat: 'самолёту', acc: 'самолёт', instr: 'самолётом', prep: 'самолёте' },
+    plCases: { nom: 'самолёты', gen: 'самолётов', dat: 'самолётам', acc: 'самолёты', instr: 'самолётами', prep: 'самолётах' },
+    ruAccent: 'самолёт',
+  }), 'самолёт'),
+  acc(n('n-velosiped', 'велосипед', 'la bicicleta', 'm', 20, 'transport', {
+    sgCases: { gen: 'велосипеда', dat: 'велосипеду', acc: 'велосипед', instr: 'велосипедом', prep: 'велосипеде' },
+    plCases: { nom: 'велосипеды', gen: 'велосипедов', dat: 'велосипедам', acc: 'велосипеды', instr: 'велосипедами', prep: 'велосипедах' },
+    ruAccent: 'велосипе́д',
+  }), 'велосипе́д'),
+  acc(n('n-mototsikl', 'мотоцикл', 'la moto', 'm', 20, 'transport', {
+    sgCases: { gen: 'мотоцикла', dat: 'мотоциклу', acc: 'мотоцикл', instr: 'мотоциклом', prep: 'мотоцикле' },
+    plCases: { nom: 'мотоциклы', gen: 'мотоциклов', dat: 'мотоциклам', acc: 'мотоциклы', instr: 'мотоциклами', prep: 'мотоциклах' },
+    ruAccent: 'мотоци́кл',
+  }), 'мотоци́кл'),
+  acc(n('n-bilet', 'билет', 'el boleto', 'm', 20, 'thing', {
+    sgCases: { gen: 'билета', dat: 'билету', acc: 'билет', instr: 'билетом', prep: 'билете' },
+    plCases: { nom: 'билеты', gen: 'билетов', dat: 'билетам', acc: 'билеты', instr: 'билетами', prep: 'билетах' },
+    ruAccent: 'биле́т',
+  }), 'биле́т'),
+  acc(n('n-vokzal', 'вокзал', 'la estación', 'm', 20, 'place', {
+    sgCases: { gen: 'вокзала', dat: 'вокзалу', acc: 'вокзал', instr: 'вокзалом', prep: 'вокзале' },
+    plCases: { nom: 'вокзалы', gen: 'вокзалов', dat: 'вокзалам', acc: 'вокзалы', instr: 'вокзалами', prep: 'вокзалах' },
+    ruAccent: 'вокза́л',
+  }), 'вокза́л'),
+  acc(n('n-aeroport', 'аэропорт', 'el aeropuerto', 'm', 20, 'place', {
+    sgCases: { gen: 'аэропорта', dat: 'аэропорту', acc: 'аэропорт', instr: 'аэропортом', prep: 'аэропорту' },
+    plCases: { nom: 'аэропорты', gen: 'аэропортов', dat: 'аэропортам', acc: 'аэропорты', instr: 'аэропортами', prep: 'аэропортах' },
+    ruAccent: 'аэропо́рт',
+  }), 'аэропо́рт'),
+]
+
+// --- A2: одежда (урок 21) ---
+export const NOUNS_CLOTHES: Word[] = [
+  acc(n('n-futbolka', 'футболка', 'la camiseta', 'f', 21, 'thing', {
+    sgCases: { gen: 'футболки', dat: 'футболке', acc: 'футболку', instr: 'футболкой', prep: 'футболке' },
+    plCases: { nom: 'футболки', gen: 'футболок', dat: 'футболкам', acc: 'футболки', instr: 'футболками', prep: 'футболках' },
+    ruAccent: 'футбо́лка',
+  }), 'футбо́лка'),
+  acc(n('n-shtany', 'штаны', 'los pantalones', 'm', 21, 'thing', {
+    pluralOnly: true,
+    plCases: { nom: 'штаны', gen: 'штанов', dat: 'штанам', acc: 'штаны', instr: 'штанами', prep: 'штанах' },
+    ruAccent: 'штаны́',
+  }), 'штаны́'),
+  acc(n('n-platye', 'платье', 'el vestido', 'n', 21, 'thing', {
+    sgCases: { gen: 'платья', dat: 'платью', acc: 'платье', instr: 'платьем', prep: 'платье' },
+    plCases: { nom: 'платья', gen: 'платьев', dat: 'платьям', acc: 'платья', instr: 'платьями', prep: 'платьях' },
+    ruAccent: 'пла́тье',
+  }), 'пла́тье'),
+  acc(n('n-kurtka', 'куртка', 'la chaqueta', 'f', 21, 'thing', {
+    sgCases: { gen: 'куртки', dat: 'куртке', acc: 'куртку', instr: 'курткой', prep: 'куртке' },
+    plCases: { nom: 'куртки', gen: 'курок', dat: 'курткам', acc: 'куртки', instr: 'куртками', prep: 'куртках' },
+    ruAccent: 'ку́ртка',
+  }), 'ку́ртка'),
+  acc(n('n-palto', 'пальто', 'el abrigo', 'n', 21, 'thing', {
+    sgCases: { gen: 'пальто', dat: 'пальто', acc: 'пальто', instr: 'пальтом', prep: 'пальто' },
+    plCases: { nom: 'пальто', gen: 'пальто', dat: 'пальто', acc: 'пальто', instr: 'пальто', prep: 'пальто' },
+    ruAccent: 'пальто́',
+  }), 'пальто́'),
+  acc(n('n-shlyapa', 'шляпа', 'el sombrero', 'f', 21, 'thing', {
+    sgCases: { gen: 'шляпы', dat: 'шляпе', acc: 'шляпу', instr: 'шляпой', prep: 'шляпе' },
+    plCases: { nom: 'шляпы', gen: 'шляп', dat: 'шляпам', acc: 'шляпы', instr: 'шляпами', prep: 'шляпах' },
+    ruAccent: 'шля́па',
+  }), 'шля́па'),
+  acc(n('n-razmer', 'размер', 'la talla', 'm', 21, 'abstract', {
+    sgCases: { gen: 'размера', dat: 'размеру', acc: 'размер', instr: 'размером', prep: 'размере' },
+    plCases: { nom: 'размеры', gen: 'размеров', dat: 'размерам', acc: 'размеры', instr: 'размерами', prep: 'размерах' },
+    ruAccent: 'разме́р',
+  }), 'разме́р'),
+]
+
+// --- A2: урок 17 (игра/задание/помощь) ---
+export const NOUNS_A2_THINGS: Word[] = [
+  acc(n('n-zadanie', 'задание', 'la tarea', 'n', 17, 'thing', {
+    sgCases: { gen: 'задания', dat: 'заданию', acc: 'задание', instr: 'заданием', prep: 'задании' },
+    plCases: { nom: 'задания', gen: 'заданий', dat: 'заданиям', acc: 'задания', instr: 'заданиями', prep: 'заданиях' },
+    ruAccent: 'зада́ние',
+  }), 'зада́ние'),
+  acc(n('n-igra', 'игра', 'el juego', 'f', 17, 'thing', {
+    sgCases: { gen: 'игры', dat: 'игре', acc: 'игру', instr: 'игрой', prep: 'игре' },
+    plCases: { nom: 'игры', gen: 'игр', dat: 'играм', acc: 'игры', instr: 'играми', prep: 'играх' },
+    ruAccent: 'игра́',
+  }), 'игра́'),
+  acc(n('n-pomoshch', 'помощь', 'la ayuda', 'f', 17, 'abstract', { singularOnly: true, ruAccent: 'по́мощь' }), 'по́мощь'),
+]
+
 export const NOUNS: Word[] = [
   ...NOUNS_FAMILY,
   ...NOUNS_PEOPLE,
@@ -281,6 +427,10 @@ export const NOUNS: Word[] = [
   ...NOUNS_THINGS,
   ...NOUNS_WEATHER,
   ...NOUNS_CAFE,
+  ...NOUNS_A2_THINGS,
+  ...NOUNS_BODY,
+  ...NOUNS_TRANSPORT,
+  ...NOUNS_CLOTHES,
 ]
 
 export type { NounClass }

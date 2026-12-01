@@ -93,4 +93,52 @@ export const LESSON_WORDS: string[][] = [
     'v-platit', 'v-pokupat', 'prep-za',
     'ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est',
   ],
+
+  // ============================================================
+  // УРОВЕНЬ A2 (уроки 15–22) — включается переключателем «A2»
+  // на странице уроков. Прошедшее время, сравнения, тело и
+  // здоровье, транспорт, одежда, большие числа.
+  // ============================================================
+
+  // 15. Прошедшее I: вчера работал + маркеры времени (вчера, вчера
+  // вечером, на прошлой неделе, в прошлом месяце, в прошлом году)
+  [
+    'adv-vchera-vecherom', 'adv-na-proshloy-nedele', 'adv-v-proshlom-mesyatse', 'adv-v-proshlom-godu',
+    'v-gulyat', 'v-otdykhat',
+  ],
+  // 16. Прошедшее II: купил хлеб, читал книгу — новые обычные глаголы
+  [
+    'v-gotovit', 'v-ubirat', 'v-tancevat', 'v-pet',
+    'v-begat', 'v-plavat', 'v-vyigryvat', 'v-terjat',
+  ],
+  // 17. Прошедшее III: играл, принёс, слышал + задание, игра, помощь
+  [
+    'v-igrat', 'v-prinosit', 'v-slyshat', 'n-zadanie', 'n-igra', 'n-pomoshch',
+  ],
+  // 18. Сравнения: дороже/дешевле + лучше/хуже + короткий…слабый
+  [
+    'adv-luchshe', 'adv-huzhe', 'a-korotkiy', 'a-dlinnyy', 'a-silnyy', 'a-slabyy',
+  ],
+  // 19. Тело и здоровье: у меня болит голова / болят глаза
+  [
+    'n-golova', 'n-gorlo', 'n-zhivot', 'n-spina', 'n-glaz', 'n-ruka',
+    'n-noga', 'n-zub', 'n-stupnya', 'n-bol', 'n-zhar', 'n-lekarstvo',
+    'n-apteka', 'n-stomatolog',
+  ],
+  // 20. Транспорт и поездки: я еду на автобусе; билет, вокзал, аэропорт
+  [
+    'n-avtobus', 'n-poezd', 'n-samolet', 'n-velosiped', 'n-mototsikl',
+    'n-bilet', 'n-vokzal', 'n-aeroport', 'v-puthestvovat',
+  ],
+  // 21. Одежда: покупаю штаны, примеряю футболку
+  [
+    'n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-palto',
+    'n-shlyapa', 'n-razmer', 'v-primeryat',
+  ],
+  // 22. Большие числа и цены: двести…тысяча; сколько стоил билет
+  [
+    'v-stoit',
+    'num-dvesti', 'num-trista', 'num-chetyresta', 'num-pyatsot',
+    'num-shestsot', 'num-semsot', 'num-vosemsot', 'num-devyatsot', 'num-tysyacha',
+  ],
 ]

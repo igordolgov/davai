@@ -1,36 +1,68 @@
 <script setup lang="ts">
 // ============================================================
 // lessons.vue — список уроков с прогрессом.
+//
+// УРОВНИ: A1 (уроки 1–14) доступен всегда; A2 (15+) —
+// по переключателю «A1 / A2». Выбор хранится в прогрессе
+// (settings.level): в A2-уроках — прошедшее время, сравнения,
+// здоровье, транспорт, одежда; пока уровень не включён, его
+// уроки и слова не показываются и не попадают в практику.
 // ============================================================
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
 import { progressByLessons } from '#shared/stats'
+import { lessonsOfLevel, type LevelId } from '#shared/data/lessons'
 import LessonCard from '~/components/LessonCard.vue'
 
 const t = useT()
-const {progress, ensureLoaded} = useProgress()
+const {progress, ensureLoaded, setProgressSetting} = useProgress()
 onMounted(() => {
   void ensureLoaded()
 })
 
-const lessons = computed(() => progressByLessons(progress.value))
+// Текущий уровень: из настроек (a1 по умолчанию). ref-зеркало для
+// переключателя — рендер не ждёт записи в прогресс
+const shownLevel = ref<LevelId>(progress.value.settings.level ?? 'a1')
+
+function onLevel(e: Event) {
+  const value = (e.target as HTMLInputElement).value as LevelId
+  shownLevel.value = value
+  setProgressSetting('level', value)
+}
+
+const lessons = computed(() => progressByLessons(progress.value, shownLevel.value))
+const lessonsMeta = computed(() => lessonsOfLevel(shownLevel.value))
 const totalKnown = computed(() => lessons.value.reduce((acc, l) => acc + l.known, 0))
 </script>
 
 <template lang="pug">
-h1.text-2xl.font-bold.text-primary {{ t('lessons.title') }}
-p(class="text-base-content/60 mb-2") {{ t('lessons.subtitle') }}
+.flex.items-center.justify-between.gap-2.flex-wrap
+  h1.text-2xl.font-bold.text-primary {{ t('lessons.title') }}
+  // Переключатель уровня: A1 — база, A2 — продолжение
+  .join.join-sm.border.border-base-300.rounded-lg.overflow-hidden(role="group" :aria-label="t('lessons.level')")
+    button.join-item.btn.btn-sm(
+      :class="shownLevel === 'a1' ? 'btn-primary' : 'btn-ghost'"
+      value="a1"
+      @click="onLevel"
+    ) A1
+    button.join-item.btn.btn-sm(
+      :class="shownLevel === 'a2' ? 'btn-primary' : 'btn-ghost'"
+      value="a2"
+      @click="onLevel"
+    ) A2
+
+p(class="text-base-content/60 mb-2") {{ shownLevel === 'a1' ? t('lessons.subtitle') : t('lessons.subtitleA2') }}
 
 // Колонки: телефон 2, планшет 3, десктоп 4–5 — на 1280px пять колонок
-// дают 8 рядов вместо 13, и вся сетка из 39 уроков влезает в один экран
+// дают 8 рядов вместо 13, и вся сетка уроков влезает в один экран
 .grid.grid-cols-2(class="md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 lg:gap-3")
   LessonCard(
-    v-for="lesson in lessons"
+    v-for="lesson in lessonsMeta"
     :key="lesson.number"
     :number="lesson.number"      :title="lesson.titleEs"      :hint="lesson.hintEs"
-    :known="lesson.known"
-    :total="lesson.total"
+    :known="lessons.find((l) => l.number === lesson.number)?.known ?? 0"
+    :total="lessons.find((l) => l.number === lesson.number)?.total ?? 0"
   )
 
 p(class="text-sm text-base-content/50 mt-3") {{ t('dash.stats.words', { n: totalKnown }) }}

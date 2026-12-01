@@ -300,7 +300,7 @@ export function dislikeExercise(ex: Exercise): string | null {
 
 /** Сохранить настройки в прогресс (и синхронизировать) */
 export function setProgressSetting(
-  key: 'theme' | 'fontSize' | 'stagedBuild' | 'colorTiles' | 'dailyGoal' | 'transcriptionScript',
+  key: 'theme' | 'fontSize' | 'stagedBuild' | 'colorTiles' | 'dailyGoal' | 'transcriptionScript' | 'level',
   value: string | boolean | number,
 ): void {
   // dailyGoal приходит из select строкой/числом — храним числом

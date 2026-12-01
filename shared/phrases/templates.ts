@@ -9,7 +9,7 @@
 import type { Fill, PhraseKind, Template, Unit } from './schema'
 import type { GramNumber, RuCase, VerbPerson, Word } from '../types'
 import { ALL_WORDS, getWord, wordsByPos } from '../data/words'
-import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase } from './ru-morph'
+import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase, ruVerbPast } from './ru-morph'
 
 // ============================================================
 // Хелперы испанского перевода
@@ -340,6 +340,111 @@ const CAFE_NOUNS = ALL_NOUNS.filter(
 )
 const PLACE_NOUNS = NOUNS_BY_CLASS('place')
 
+// ============================================================
+// A2: ПРОШЕДШЕЕ ВРЕМЯ (уроки 15–17) — Pretérito (pasado)
+// ============================================================
+
+/** Маркеры прошедшего времени: «вчера», «вчера вечером»,
+ *  «на прошлой неделе»… Многословные — одна плитка */
+export const PAST_MARKERS: Word[] = [
+  'adv-vchera', 'adv-vchera-vecherom', 'adv-na-proshloy-nedele',
+  'adv-v-proshlom-mesyatse', 'adv-v-proshlom-godu',
+].map(getWord)
+
+/** Глаголы, полные без дополнения, в прошедшем: «Вчера я работал» */
+export const PAST_BARE_VERBS: Word[] = [
+  'v-rabotat', 'v-zhit', 'v-dumat', 'v-govorit', 'v-idti', 'v-ekhat',
+  'v-est', 'v-pit', 'v-gulyat', 'v-otdykhat', 'v-tancevat', 'v-pet',
+  'v-begat', 'v-plavat', 'v-puthestvovat', 'v-igrat',
+].map(getWord)
+
+/** Переходные глаголы в прошедшем: «Вчера я прочитал книгу» */
+export const PAST_OBJ_VERBS: Word[] = [
+  'v-chitat', 'v-pisat', 'v-slushat', 'v-smotret', 'v-est', 'v-pit',
+  'v-delat', 'v-znat', 'v-pokupat', 'v-gotovit', 'v-ubirat',
+  'v-prinosit', 'v-slyshat', 'v-terjat', 'v-vyigryvat',
+].map(getWord)
+
+/** Русское прошедшее по роду/числу подлежащего (шёл/шла/шли) */
+function ruPastOf(verb: Word, pron: Word): string {
+  const g = pron.pronoun?.impliedGender ?? 'm'
+  const pl = pron.pronoun?.impliedNumber === 'pl'
+  return ruVerbPast(verb, g, pl ? 'pl' : 'sg')
+}
+
+// ============================================================
+// A2: ТЕЛО (урок 19) и ТРАНСПОРТ (урок 20)
+// ============================================================
+
+/** Части тела: ТОЛЬКО в шаблоне «У меня болит…» (класс body) */
+export const BODY_PARTS: Word[] = ALL_WORDS.filter((w) => w.nounClass === 'body')
+
+/** Транспорт: ТОЛЬКО в шаблоне «Я еду на …» (класс transport) */
+export const TRANSPORT_NOUNS: Word[] = ALL_WORDS.filter((w) => w.nounClass === 'transport')
+
+/** Существительные «у меня было…»: время, деньги, книга, телефон,
+ *  работа, задание — «была проблема» звучит, «была аптека» — нет */
+const HAVE_PAST_NOUN_IDS = new Set([
+  'n-vremya', 'n-dengi', 'n-kniga', 'n-telefon', 'n-rabota', 'n-zadanie', 'n-bilet', 'n-lekarstvo',
+])
+
+// ============================================================
+// A2: СРАВНЕНИЯ (урок 18) и ЦЕНЫ В ПРОШЕДШЕМ (урок 22)
+// ============================================================
+
+/** Прилагательные с русской сравнительной степенью: «дороже», «новее»… */
+export const COMP_ADJECTIVES: Word[] = ALL_WORDS.filter((w) => w.pos === 'adjective' && !!w.ruComp)
+
+/** Товары для сравнений и цен: еда/напитки/вещи (осмысленные пары) */
+const COMP_NOUNS = ALL_NOUNS.filter(
+  (n) => n.nounClass === 'food' || n.nounClass === 'drink' ||
+    (n.nounClass === 'thing' && n.id !== 'n-menu' && n.id !== 'n-schet'),
+)
+
+/** Товары «¿Cuánto costó…?» в прошлом: вещи + билет + одежда */
+const COST_PAST_NOUNS: Word[] = ALL_NOUNS.filter(
+  (n) => n.nounClass === 'thing' || n.nounClass === 'food' || n.nounClass === 'drink',
+).filter((n) => n.id !== 'n-menu' && n.id !== 'n-schet')
+
+/** Испанское прошедшее (indefinido) по инфинитиву:
+ *  регулярные — по окончанию, неправильные — таблица */
+const ES_PAST_IRREGULAR: Record<string, Record<EsPerson, string>> = {
+  ir: { '1s': 'fui', '2s': 'fuiste', '3s': 'fue', '1p': 'fuimos', '2p': 'fueron', '3p': 'fueron' },
+  estar: { '1s': 'estuve', '2s': 'estuviste', '3s': 'estuvo', '1p': 'estuvimos', '2p': 'estuvieron', '3p': 'estuvieron' },
+  tener: { '1s': 'tuve', '2s': 'tuviste', '3s': 'tuvo', '1p': 'tuvimos', '2p': 'tuvieron', '3p': 'tuvieron' },
+  hacer: { '1s': 'hice', '2s': 'hiciste', '3s': 'hizo', '1p': 'hicimos', '2p': 'hicieron', '3p': 'hicieron' },
+  querer: { '1s': 'quise', '2s': 'quisiste', '3s': 'quiso', '1p': 'quisimos', '2p': 'quisieron', '3p': 'quisieron' },
+  poder: { '1s': 'pude', '2s': 'pudiste', '3s': 'pudo', '1p': 'pudimos', '2p': 'pudieron', '3p': 'pudieron' },
+  saber: { '1s': 'supe', '2s': 'supiste', '3s': 'supo', '1p': 'supimos', '2p': 'supieron', '3p': 'supieron' },
+  decir: { '1s': 'dije', '2s': 'dijiste', '3s': 'dijo', '1p': 'dijimos', '2p': 'dijeron', '3p': 'dijeron' },
+  venir: { '1s': 'vine', '2s': 'viniste', '3s': 'vino', '1p': 'vinimos', '2p': 'vinieron', '3p': 'vinieron' },
+  traer: { '1s': 'traje', '2s': 'trajiste', '3s': 'trajo', '1p': 'trajimos', '2p': 'trajeron', '3p': 'trajeron' },
+  leer: { '1s': 'leí', '2s': 'leíste', '3s': 'leyó', '1p': 'leímos', '2p': 'leyeron', '3p': 'leyeron' },
+  oír: { '1s': 'oí', '2s': 'oíste', '3s': 'oyó', '1p': 'oímos', '2p': 'oyeron', '3p': 'oyeron' },
+  jugar: { '1s': 'jugué', '2s': 'jugaste', '3s': 'jugó', '1p': 'jugamos', '2p': 'jugaron', '3p': 'jugaron' },
+  pagar: { '1s': 'pagué', '2s': 'pagaste', '3s': 'pagó', '1p': 'pagamos', '2p': 'pagaron', '3p': 'pagaron' },
+  buscar: { '1s': 'busqué', '2s': 'buscaste', '3s': 'buscó', '1p': 'buscamos', '2p': 'buscaron', '3p': 'buscaron' },
+  empezar: { '1s': 'empecé', '2s': 'empezaste', '3s': 'empezó', '1p': 'empezamos', '2p': 'empezaron', '3p': 'empezaron' },
+}
+
+const ES_PAST_ENDINGS: Record<string, Record<string, string>> = {
+  ar: { '1s': 'é', '2s': 'aste', '3s': 'ó', '1p': 'amos', '2p': 'aron', '3p': 'aron' },
+  er: { '1s': 'í', '2s': 'iste', '3s': 'ió', '1p': 'imos', '2p': 'ieron', '3p': 'ieron' },
+  ir: { '1s': 'í', '2s': 'iste', '3s': 'ió', '1p': 'imos', '2p': 'ieron', '3p': 'ieron' },
+}
+
+/** Форма испанского прошедшего (indefinido) по инфинитиву и лицу */
+export function esPastForm(inf: string, person: EsPerson): string {
+  // составной глосс («amar / querer») спрягается по второму глаголу
+  const single = inf.includes(' / ') ? inf.split(' / ').pop()!.trim() : inf
+  const irr = ES_PAST_IRREGULAR[single]?.[person]
+  if (irr) return irr
+  const stem = single.slice(0, -2)
+  const end = single.slice(-2)
+  const p = person === '2p' ? '3p' : person
+  return stem + (ES_PAST_ENDINGS[end]?.[p] ?? '')
+}
+
 /** Фразы-формулы (для шаблонов «формула = фраза») */
 const GREETINGS = wordsByPos('phrase').filter((p) => !['ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-ya-ne-ponimayu', 'ph-govorite-medlennee'].includes(p.id))
 const SERVICE_PHRASES = ['ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est'].map(getWord)
@@ -477,7 +582,7 @@ export const TEMPLATES: Template[] = [
 
   // 7. У меня есть брат / У меня нет брата
   tpl('t-have-pos', 3, 'tener', [], ['aff', 'neg', 'yesno'],
-    [free('pron', SUBJECT_PRONOUNS), np('np', ALL_NOUNS, { case: 'nom', nounFilter: (n) => !['n-ulitsa', 'n-gorod', 'n-park', 'n-bolnitsa', 'n-kafe', 'n-kino', 'n-chelovek'].includes(n.id) })],
+    [free('pron', SUBJECT_PRONOUNS), np('np', ALL_NOUNS, { case: 'nom', nounFilter: (n) => !['n-ulitsa', 'n-gorod', 'n-park', 'n-bolnitsa', 'n-kafe', 'n-kino', 'n-chelovek', 'n-bol', 'n-zhar', 'n-razmer'].includes(n.id) && n.nounClass !== 'body' })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const cas = kind === 'neg' ? 'gen' : 'nom'
@@ -572,7 +677,7 @@ export const TEMPLATES: Template[] = [
 
   // 12. Мне нравится музыка
   tpl('t-like-np', 13, 'querer y poder', ['v-nravitsya'], ['aff', 'neg', 'yesno'],
-    [free('pron', ACTION_PRONOUNS), np('np', ALL_NOUNS, { dets: POSS, case: 'nom' })],
+    [free('pron', ACTION_PRONOUNS), np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const number = npNumber(fill, 'np')
@@ -837,6 +942,290 @@ export const TEMPLATES: Template[] = [
       const noun = fill['n'] as Word
       const es = noun.id === 'n-dozhd' ? 'está lloviendo' : noun.id === 'n-sneg' ? 'está nevando' : 'hace viento'
       return capitalize(`${(fill['adv'] as Word).es} ${es}.`)
+    },
+  ),
+
+  // ==========================================================
+  // A2 · ПРОШЕДШЕЕ ВРЕМЯ (уроки 15–17): «Вчера я работал»
+  // ==========================================================
+
+  // 27. Вчера я работал — маркер + действие без дополнения.
+  // Русское прошедшее — ruVerbPast (род по местоимению), испанское —
+  // indefinido по esInf ( irregular — таблица ES_PAST_IRREGULAR)
+  tpl('t-past-bare', 15, 'pasado', ['adv-vchera-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', PAST_MARKERS), free('pron', SUBJECT_PRONOUNS), free('v', PAST_BARE_VERBS)],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${ruPastOf(v, pron)}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const past = esPastForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${past} ${m.es}`
+      if (kind === 'yesno') return `¿${capitalize(past)} ${m.es}?`
+      return `${capitalize(core)}.`
+    },
+  ),
+
+  // 28. Вчера я прочитал книгу — прошедшее + прямое дополнение
+  tpl('t-past-obj', 16, 'pasado', ['adv-vchera-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', PAST_MARKERS), free('pron', ACTION_PRONOUNS), free('v', PAST_OBJ_VERBS), np('np', OBJ_NOUNS, { dets: 'poss', case: 'acc', nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${ruPastOf(v, pron)} ${ruNp(fill, 'np', 'acc')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const past = esPastForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      const core = `${neg}${past} ${group} ${m.es}`
+      if (kind === 'yesno') return `¿${capitalize(past)} ${group} ${m.es}?`
+      return `${capitalize(core)}.`
+    },
+  ),
+
+  // 29. У меня была книга / У меня не было времени — tener в прошлом
+  tpl('t-past-have', 17, 'pasado', ['adv-vchera-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', PAST_MARKERS), free('pron', SUBJECT_PRONOUNS), np('np', ALL_NOUNS, { case: 'nom', nounFilter: (n) => HAVE_PAST_NOUN_IDS.has(n.id) })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const cas = kind === 'neg' ? 'gen' : 'nom'
+      const group = ruNp(fill, 'np', cas)
+      const g = noun.gender ?? 'm'
+      const pl = npNumber(fill, 'np') === 'pl' || !!noun.pluralOnly
+      const was = pl ? 'были' : g === 'f' ? 'была' : g === 'n' ? 'было' : 'был'
+      const has = pron.pronoun?.hasForm ?? `у ${pron.pronoun?.gen}`
+      if (kind === 'neg') return `${capitalize(m.ru)} ${has} не было ${group}.`
+      return kind === 'yesno' ? `${capitalize(m.ru)} ${has} ${was} ${group}?` : `${capitalize(m.ru)} ${has} ${was} ${group}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const have = esPastForm('tener', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const group = kind === 'neg'
+        ? esNp(fill, 'np', { bare: true, barePl: true })
+        : esNp(fill, 'np', { massBare: true, barePl: true, wantUn: true })
+      if (kind === 'yesno') return `¿${capitalize(m.es)} ${neg + have} ${group}?`
+      return `${capitalize(m.es)} ${neg + have} ${group}.`
+    },
+  ),
+
+  // 30. Вчера шёл дождь — погода в прошлом (безлично)
+  tpl('t-past-weather', 15, 'pasado', ['n-dozhd', 'adv-vchera-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', PAST_MARKERS), free('n', ['n-dozhd', 'n-sneg'].map(getWord))],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const noun = fill['n'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${neg}шёл ${noun.ru}`
+      return kind === 'yesno' ? `${capitalize(m.ru)} шёл ${noun.ru}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const noun = fill['n'] as Word
+      const es = noun.id === 'n-dozhd' ? 'llovió' : 'nevó'
+      const neg = kind === 'neg' ? 'no ' : ''
+      if (kind === 'yesno') return `¿${capitalize(es)} ${m.es}?`
+      return `${capitalize(neg + es)} ${m.es}.`
+    },
+  ),
+
+  // 31. Где ты был? — вопрос о прошлом (род по местоимению)
+  tpl('t-qw-donde-past', 15, 'pasado', ['adv-vchera-vecherom'], ['qw'],
+    [free('pron', ['p-ty', 'p-vy', 'p-on', 'p-ona', 'p-my', 'p-oni'].map(getWord))],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const g = pron.pronoun?.impliedGender ?? 'm'
+      const pl = pron.pronoun?.impliedNumber === 'pl'
+      const was = pl ? 'были' : g === 'f' ? 'была' : 'был'
+      return capitalize(`где ${pron.ru} ${was}?`)
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const past = esPastForm('estar', esPersonOf(pron))
+      const skip = pron.es === 'tú'
+      return skip ? `¿Dónde ${past}?` : `¿Dónde ${past} ${pron.es}?`
+    },
+  ),
+
+  // 32. Что ты делал? — hacer в прошлом (курсовая пара ¿Qué hiciste?)
+  tpl('t-qw-que-past', 17, 'pasado', ['v-delat', 'adv-vchera-vecherom'], ['qw'],
+    [free('pron', ['p-ty', 'p-vy', 'p-on', 'p-ona'].map(getWord))],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const g = pron.pronoun?.impliedGender ?? 'm'
+      const was = g === 'f' ? 'делала' : 'делал'
+      return capitalize(`что ${pron.ru} ${was}?`)
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const past = esPastForm('hacer', esPersonOf(pron))
+      const skip = pron.es === 'tú'
+      return skip ? `¿Qué ${past}?` : `¿Qué ${past} ${pron.es}?`
+    },
+  ),
+
+  // ==========================================================
+  // A2 · СРАВНЕНИЯ (урок 18): «Кофе дороже воды»
+  // ==========================================================
+
+  // 33. Кофе дороже воды — сравнительная степень (ruComp) + genitivo.
+  // Испанский: más + adj + que
+  tpl('t-compar-adj', 18, 'comparaciones', ['adv-luchshe'], ['aff', 'neg', 'yesno'],
+    [np('np1', COMP_NOUNS, { number: 'sg', dets: 'poss', case: 'nom' }), free('adj', COMP_ADJECTIVES), np('np2', COMP_NOUNS, { number: 'sg', dets: 'none', case: 'gen', notSameNounAs: 'np1' })],
+    (fill, kind) => {
+      const g1 = ruNp(fill, 'np1')
+      const adj = fill['adj'] as Word
+      const g2 = ruNp(fill, 'np2', 'gen')
+      const core = `${capitalize(g1)} ${adj.ruComp} ${g2}`
+      if (kind === 'neg') return `${capitalize(g1)} не ${adj.ruComp} ${g2}.`
+      return kind === 'yesno' ? `${core}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const noun1 = fill['np1#noun'] as Word
+      const adj = fill['adj'] as Word
+      const g = esGenderOf(noun1)
+      const adjEs = g === 'f' && adj.esF ? adj.esF : adj.es
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${esNp(fill, 'np1')} ${neg}es más ${adjEs} que ${esNp(fill, 'np2')}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 34. Книга лучше фильма — mejor/peor БЕЗ «más»
+  tpl('t-compar-mejor', 18, 'comparaciones', ['adv-luchshe'], ['aff', 'neg', 'yesno'],
+    [np('np1', COMP_NOUNS, { number: 'sg', dets: 'poss', case: 'nom' }), free('x', ['adv-luchshe', 'adv-huzhe'].map(getWord)), np('np2', COMP_NOUNS, { number: 'sg', dets: 'none', case: 'gen', notSameNounAs: 'np1' })],
+    (fill, kind) => {
+      const g1 = ruNp(fill, 'np1')
+      const x = fill['x'] as Word
+      const g2 = ruNp(fill, 'np2', 'gen')
+      const core = `${capitalize(g1)} ${x.ru} ${g2}`
+      if (kind === 'neg') return `${capitalize(g1)} не ${x.ru} ${g2}.`
+      return kind === 'yesno' ? `${core}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const x = fill['x'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${esNp(fill, 'np1')} ${neg}es ${x.es} que ${esNp(fill, 'np2')}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // ==========================================================
+  // A2 · ТЕЛО И ЗДОРОВЬЕ (урок 19): «У меня болит голова»
+  // ==========================================================
+
+  // 35. У меня болит голова — болит/болят по числу ЧАСТИ ТЕЛА;
+  // le duele — «У него болит» (esDatOf)
+  tpl('t-duele', 19, 'salud', [], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS), np('np', BODY_PARTS, { number: 'any', dets: 'none', case: 'nom' })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const verb = npNumber(fill, 'np') === 'pl' ? 'болят' : 'болит'
+      const neg = kind === 'neg' ? 'не ' : ''
+      const has = pron.pronoun?.hasForm ?? `у ${pron.pronoun?.gen}`
+      const core = `${capitalize(has)} ${neg}${verb} ${ruNp(fill, 'np')}`
+      return kind === 'yesno' ? `${capitalize(has)} ${neg}${verb} ${ruNp(fill, 'np')}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const dat = esDatOf(pron)
+      const verb = npNumber(fill, 'np') === 'pl' ? 'duelen' : 'duele'
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${dat} ${verb} ${esNp(fill, 'np')}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // ==========================================================
+  // A2 · ТРАНСПОРТ (урок 20): «Я еду на автобусе»
+  // ==========================================================
+
+  // 36. Я еду на автобусе — ехать + транспорт (preposicional).
+  // Испанский: ir en + транспорт (без артикля)
+  tpl('t-transport', 20, 'transporte', ['v-ekhat'], ['aff', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), np('np', TRANSPORT_NOUNS, { number: 'sg', dets: 'none', case: 'prep' })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const ekhat = getWord('v-ekhat')
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruVerbForm(ekhat, pron)} на ${ruNp(fill, 'np', 'prep')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = esVerbForm('ir', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const noun = fill['np#noun'] as Word
+      const withSubj = `${neg}${esSubject(pron, v)} en ${esNounWord(noun, 'sg')}`
+      const bare = `${neg}${v} en ${esNounWord(noun, 'sg')}`
+      // yo/tú — подлежащее опускаем (esSubject), остальные — «Ella va en tren»
+      if (kind === 'yesno') {
+        const core = pron.es === 'yo' || pron.es === 'tú' ? bare : `${pron.es} ${neg}${v} en ${esNounWord(noun, 'sg')}`
+        return `¿${capitalize(core)}?`
+      }
+      return `${capitalize(withSubj)}.`
+    },
+  ),
+
+  // ==========================================================
+  // A2 · БОЛЬШИЕ ЧИСЛА И ЦЕНЫ (урок 22): «Сколько стоил билет?»
+  // ==========================================================
+
+  // 37. Сколько стоил билет? — costar в прошедшем (род по товару)
+  tpl('t-qw-cost-past', 22, 'precios', ['v-stoit', 'num-tysyacha'], ['qw'],
+    [np('np', COST_PAST_NOUNS, { number: 'any', dets: 'poss', case: 'nom' })],
+    (fill) => {
+      const noun = fill['np#noun'] as Word
+      const g = noun.gender ?? 'm'
+      const pl = npNumber(fill, 'np') === 'pl'
+      const stoit = pl ? 'стоили' : g === 'f' ? 'стоила' : g === 'n' ? 'стоило' : 'стоил'
+      return capitalize(`сколько ${stoit} ${ruNp(fill, 'np')}?`)
+    },
+    (fill) => {
+      const past = npNumber(fill, 'np') === 'pl' ? esPastForm('costar', '3p') : esPastForm('costar', '3s')
+      return `¿Cuánto ${past} ${esNp(fill, 'np')}?`
+    },
+  ),
+
+  // 38. Билет стоил пятьсот песо — цена в прошедшем
+  tpl('t-cost-past-num', 22, 'precios', ['v-stoit', 'num-tysyacha'], ['aff', 'yesno'],
+    [np('np', COST_PAST_NOUNS, { number: 'sg', dets: 'none', case: 'nom' }), free('num', ['num-dvesti', 'num-trista', 'num-chetyresta', 'num-pyatsot', 'num-shestsot', 'num-semsot', 'num-vosemsot', 'num-devyatsot', 'num-tysyacha'].map(getWord)), free('money', ['n-peso', 'n-rubli'].map(getWord))],
+    (fill, kind) => {
+      const noun = fill['np#noun'] as Word
+      const num = fill['num'] as Word
+      const money = fill['money'] as Word
+      const g = noun.gender ?? 'm'
+      const stoit = g === 'f' ? 'стоила' : g === 'n' ? 'стоило' : 'стоил'
+      const core = `${capitalize(ruNp(fill, 'np'))} ${stoit} ${num.ru} ${ruNounForm(money, 'gen', 'pl')}`
+      return kind === 'yesno' ? `${core}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const noun = fill['np#noun'] as Word
+      const num = fill['num'] as Word
+      const money = fill['money'] as Word
+      const past = esPastForm('costar', '3s')
+      const moneyEs = esNounWord(money, 'pl')
+      const core = `${capitalize(esNp(fill, 'np'))} ${past} ${num.es} ${moneyEs}`
+      return kind === 'yesno' ? `¿${core}?` : `${core}.`
     },
   ),
 ]

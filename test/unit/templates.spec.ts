@@ -67,6 +67,16 @@ describe('Шаблон «У меня есть/нет» (t-have-pos)', () => {
     expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-kniga' })).toBe('Tengo un libro.')
     expect(es('t-have-pos', { pron: 'p-vy', 'np#noun': 'n-dengi' })).toBe('Tienen dinero.')
   })
+
+  it('исп. neg: un/una отпадает — «No tengo hermano» (как учит tip урока)', () => {
+    // жалоба: «не всегда должен использоваться неопределённый артикль» —
+    // в отрицании «No tengo una casa» звучит неестественно
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' }, 'neg')).toBe('No tengo hermano.')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-dom' }, 'neg')).toBe('No tengo casa.')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-kniga' }, 'neg')).toBe('No tengo libro.')
+    // неисчисляемые голые и в утверждении: «No tienen dinero»
+    expect(es('t-have-pos', { pron: 'p-vy', 'np#noun': 'n-dengi' }, 'neg')).toBe('No tienen dinero.')
+  })
 })
 
 describe('Шаблон «Я хочу» (t-want-np)', () => {

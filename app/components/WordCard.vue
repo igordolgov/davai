@@ -297,7 +297,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
           :aria-label="t('words.markKnown') + ': ' + (word.ruAccent || word.ru)"
           @click.stop="emit('toggle-star')"
         )
-          | {{ starred ? '✓' : '✨' }} {{ t('words.markKnown') }}
+          AppIcon(:name="starred ? 'check' : 'sparkle'" class="mr-1 inline-block align-[-0.15em]")
+          | {{ t('words.markKnown') }}
         span.badge.badge-sm.font-medium(:class="statusBadge") {{ statusText }}
     // Транскрипция произношения — сразу под словом (по левому краю)
     RuTranscription(:text="word.ruAccent || word.ru")
@@ -318,7 +319,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
     // на испанском, в скобках, серым (по нему выбирается форма
     // прилагательного); рядом — мн.ч.
     p(class="text-[0.8125rem] text-base-content/60")
-      | {{ posLabel.emoji }} {{ posSingular }}
+      AppIcon(:name="posLabel.icon" class="mr-1 inline-block align-[-0.15em] opacity-80")
+      | {{ posSingular }}
       template(v-if="nounInfo")
         | &nbsp;({{ nounInfo.gender }})
         template(v-if="nounInfo.plural")
@@ -420,7 +422,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
 
     // Проекция «выучишь — узнаешь»
     p(v-if="unlock && unlock > 0" class="mt-0.5 text-[0.8125rem] text-secondary")
-      | ⚡ {{ t('words.youLearn', { n: unlock.toLocaleString('es-ES'), w: phrasesWord(unlock) }) }}
+      AppIcon(name="zap" class="mr-1.5 inline-block align-[-0.15em]")
+      | {{ t('words.youLearn', { n: unlock.toLocaleString('es-ES'), w: phrasesWord(unlock) }) }}
 
 // Модальное окно Conjugación / Formas: существующая информация
 // (все формы) + транскрипция с озвучкой каждой формы, ниже —

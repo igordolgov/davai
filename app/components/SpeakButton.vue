@@ -24,5 +24,5 @@ button.btn.btn-ghost.btn-sm.btn-circle(
   :aria-label="title"
   @click="speakRu(text)"
 )
-  span.text-lg 🔊
+  AppIcon(name="volume-2" class="text-lg")
 </template>

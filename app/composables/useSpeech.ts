@@ -134,7 +134,7 @@ export async function speakRu(text: string): Promise<void> {
       utter.lang = 'ru-RU'
       if (!warnedNoVoice) {
         warnedNoVoice = true
-        window.__davaiToast?.(NO_VOICE_WARN, '🔇')
+        window.__davaiToast?.(NO_VOICE_WARN, 'volume-x')
       }
     }
     utter.rate = 0.9

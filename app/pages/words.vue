@@ -32,7 +32,7 @@ watch([search, posFilter], () => {
 
 const posOptions = (Object.keys(POS_LABELS) as PartOfSpeech[]).map((pos) => ({
   pos,
-  label: `${POS_LABELS[pos].emoji} ${POS_LABELS[pos].es}`,
+  label: POS_LABELS[pos].es,
 }))
 
 const known = computed(() => knownSet(progress.value))
@@ -69,7 +69,7 @@ function toggleStar(id: string, starred: boolean) {
   setWordStar(id, starred)
   if (starred) {
     const w = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
-    w.__davaiToast?.(t('practice.starToast'), '✨')
+    w.__davaiToast?.(t('practice.starToast'), 'sparkle')
   }
 }
 </script>
@@ -108,5 +108,5 @@ p(class="text-base-content/60 mb-2") {{ t('words.subtitle', { n: ALL_WORDS.lengt
   button.btn.btn-outline.btn-sm.w-full(@click="limit += WORDS_PAGE")
     | {{ t('words.showMore') }}
 
-EmptyState(v-if="cards.length === 0" :text="t('words.empty')" icon="🔍")
+EmptyState(v-if="cards.length === 0" :text="t('words.empty')" icon="search")
 </template>

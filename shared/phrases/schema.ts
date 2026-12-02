@@ -109,6 +109,9 @@ export const PHRASE_GROUPS = [
   'reflexivos',
   'imperfecto',
   'futuro',
+  // новые группы
+  'imperativo',
+  'pronombre objeto',
 ] as const
 
 export type PhraseGroup = (typeof PHRASE_GROUPS)[number]

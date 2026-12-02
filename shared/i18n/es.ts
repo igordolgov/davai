@@ -13,6 +13,7 @@ export const ES = {
   'nav.phrases': 'Frases',
   'nav.practice': 'Práctica',
   'nav.review': 'Repaso',
+  'nav.reference': 'Guía',
   'nav.opportunities': 'Oportunidades',
   'nav.achievements': 'Logros',
   'nav.settings': 'Ajustes',
@@ -49,6 +50,15 @@ export const ES = {
   'lessons.practice': 'Práctica de la lección',
   'lessons.back': 'Todas las lecciones',
   'lessons.unlockHint': 'Lo que esto abre',
+  'lessons.theory': 'Chuleta de la lección',
+
+  // Guía
+  'reference.title': 'Guía',
+  'reference.subtitle': 'Reglas y chuletas A1–A2 del ruso: tablas, ejemplos y audio — con las palabras de tus lecciones',
+  'reference.levelAll': 'Todos los niveles',
+  'reference.search': 'Buscar regla…',
+  'reference.lesson': 'lección',
+  'reference.empty': 'No se encontró nada — prueba otra palabra',
 
   'words.title': 'Diccionario',
   'words.subtitle': '{n} palabras rusas más útiles',

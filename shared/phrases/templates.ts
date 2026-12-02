@@ -627,6 +627,32 @@ function budu(pron: Word): string {
 const GREETINGS = wordsByPos('phrase').filter((p) => !['ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-ya-ne-ponimayu', 'ph-govorite-medlennee'].includes(p.id))
 const SERVICE_PHRASES = ['ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est'].map(getWord)
 
+// Императив (урок 14+, зеркало t-imp-* в VAMOS): формы impT/impNegT/esImp —
+// в данных глаголов (verbs.ts). Гейт ph-dayte — императив осмыслен
+// вместе с «Дайте, пожалуйста»
+export const IMP_BARE_VERBS: Word[] = ['v-smotret', 'v-slushat', 'v-chitat', 'v-govorit'].map(getWord)
+export const IMP_PLACE_VERBS: Word[] = ['v-smotret', 'v-idti'].map(getWord)
+/** Испанский запрет «tú» (сослагательное): mira → no mires */
+const ES_IMP_NEG: Record<string, string> = {
+  'v-smotret': 'mires',
+  'v-idti': 'vengas',
+}
+
+// Прямое дополнение — местоимение (зеркало t-pron-do): его/её/их —
+// формы .acc местоимений; испанский перевод — cliticos lo/la/los
+export const OBJ_PRONOUNS: Word[] = ['p-on', 'p-ona', 'p-oni'].map(getWord)
+export const OBJ_VERBS: Word[] = ['v-liubit', 'v-slushat'].map(getWord)
+const OBJ_ES_CLITIC: Record<string, string> = {
+  'p-on': 'lo',
+  'p-ona': 'la',
+  'p-oni': 'los',
+}
+/** Conocer по лицам для «Я никого не знаю» (saber не идёт к людям) */
+const ES_CONOCER: Record<string, string> = {
+  '1s': 'conozco', '2s': 'conoces', '3s': 'conoce',
+  '1p': 'conocemos', '2p': 'conocen', '3p': 'conocen',
+}
+
 // ============================================================
 // Хелперы юнитов
 // ============================================================
@@ -1683,6 +1709,61 @@ export const TEMPLATES: Template[] = [
       const skip = pron.es === 'tú'
       return skip ? `¿Qué ${fut} ${m.es}?` : `¿Qué ${fut} ${pron.es} ${m.es}?`
     },
+  ),
+
+  // 48. Смотри! / Слушай! — императив без обстоятельства
+  tpl('t-imper-bare', 14, 'imperativo', ['ph-dayte'], ['aff'],
+    [free('v', IMP_BARE_VERBS)],
+    (fill) => capitalize((fill['v'] as Word).verb!.impT!),
+    (fill) => esClean(capitalize((fill['v'] as Word).verb!.esImp!)),
+  ),
+
+  // 49. Смотри сюда / Не ходи сюда — императив + направление
+  tpl('t-imper-place', 14, 'imperativo', ['ph-dayte'], ['aff', 'neg'],
+    [free('v', IMP_PLACE_VERBS)],
+    (fill, kind) => {
+      const v = fill['v'] as Word
+      const imp = kind === 'neg' ? (v.verb!.impNegT ?? v.verb!.impT!) : v.verb!.impT!
+      return kind === 'neg' ? `Не ${imp} сюда.` : `${capitalize(imp)} сюда.`
+    },
+    (fill, kind) => {
+      const v = fill['v'] as Word
+      const pos = v.verb!.esImp!
+      const neg = ES_IMP_NEG[v.id] ?? pos
+      return kind === 'neg' ? `No ${neg} aquí.` : `${capitalize(pos)} aquí.`
+    },
+  ),
+
+  // 50. Я его люблю — прямое дополнение-местоимение
+  tpl('t-pron-obj', 13, 'pronombre objeto', ['p-on', 'v-liubit'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), free('o', OBJ_PRONOUNS), free('v', OBJ_VERBS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const o = fill['o'] as Word
+      const v = fill['v'] as Word
+      const verb = ruVerbForm(v, pron)
+      const acc = o.pronoun?.acc ?? 'его'
+      if (kind === 'neg') return `${capitalize(pron.ru)} ${acc} не ${verb}.`
+      if (kind === 'yesno') return `${capitalize(pron.ru)} ${verb} ${acc}?`
+      return `${capitalize(pron.ru)} ${verb} ${acc}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const o = fill['o'] as Word
+      const v = fill['v'] as Word
+      const esV = esVerbForm(v.verb?.esInf ?? v.es, esPersonOf(pron))
+      const clitic = OBJ_ES_CLITIC[o.id] ?? 'lo'
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${clitic} ${esV}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 51. Я никого не знаю — conocer-семантика «знать» с отрицанием
+  tpl('t-pron-nadie', 13, 'pronombre objeto', ['p-on', 'v-znat'], ['neg'],
+    [free('pron', ACTION_PRONOUNS)],
+    (fill) => `${capitalize((fill['pron'] as Word).ru)} никого не ${ruVerbForm(getWord('v-znat'), fill['pron'] as Word)}.`,
+    (fill) => `${capitalize(`no ${ES_CONOCER[esPersonOf(fill['pron'] as Word)]} a nadie`)}.`,
   ),
 ]
 

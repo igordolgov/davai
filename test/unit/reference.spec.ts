@@ -1,0 +1,76 @@
+// Guía y teoría de lecciones (davai): estructura y consistencia
+import { describe, expect, it } from 'vitest'
+import { REFERENCE_TOPICS, getRefTopic } from '../../shared/data/reference'
+import { LESSON_THEORY } from '../../shared/data/lesson-theory'
+import { LESSONS } from '../../shared/data/lessons'
+
+describe('guía: estructura', () => {
+  it('los temas son únicos y tienen todos los campos', () => {
+    const ids = REFERENCE_TOPICS.map((t) => t.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const t of REFERENCE_TOPICS) {
+      expect(t.title.length, t.id).toBeGreaterThan(2)
+      expect(t.titleRu.length, t.id).toBeGreaterThan(2)
+      expect(t.summary.length, t.id).toBeGreaterThan(10)
+      expect(t.blocks.length, t.id).toBeGreaterThan(0)
+    }
+  })
+
+  it('las tablas no tienen cabeceras ni celdas vacías', () => {
+    for (const t of REFERENCE_TOPICS) {
+      for (const b of t.blocks) {
+        if (b.kind !== 'table') continue
+        expect(b.head.every((h) => h.length > 0), `${t.id}: cabecera`).toBe(true)
+        expect(b.head.length, `${t.id}: ancho`).toBeGreaterThanOrEqual(2)
+        for (const row of b.rows) {
+          expect(row.length, `${t.id}: ancho de fila`).toBe(b.head.length)
+          expect(row.every((c) => c.length > 0), `${t.id}: celda vacía «${row.join('|')}»`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('los ejemplos son bilingües y sin restos de borrador', () => {
+    const bad = ['TODO', 'XXX', '【', '前置']
+    for (const t of REFERENCE_TOPICS) {
+      for (const b of t.blocks) {
+        if (b.kind !== 'examples') continue
+        expect(b.items.length, t.id).toBeGreaterThan(0)
+        for (const ex of b.items) {
+          expect(ex.ru.length, t.id).toBeGreaterThan(2)
+          expect(ex.es.length, t.id).toBeGreaterThan(2)
+          for (const marker of bad) {
+            expect(ex.ru.includes(marker), `${t.id}: ${ex.ru}`).toBe(false)
+            expect(ex.es.includes(marker), `${t.id}: ${ex.es}`).toBe(false)
+          }
+        }
+      }
+    }
+  })
+
+  it('hay temas clave de A1 y A2', () => {
+    const ids = REFERENCE_TOPICS.map((t) => t.id)
+    for (const must of ['ref-sin-ser', 'ref-genero', 'ref-genitivo', 'ref-dativo', 'ref-imperativo']) {
+      expect(ids, must).toContain(must)
+    }
+    for (const must of ['ref-pasado', 'ref-aspecto', 'ref-movimiento']) {
+      expect(ids, must).toContain(must)
+    }
+    expect(getRefTopic('ref-genero')?.level).toBe('a1')
+    expect(getRefTopic('ref-pasado')?.level).toBe('a2')
+  })
+})
+
+describe('teoría de lecciones', () => {
+  it('cubre todas las lecciones', () => {
+    for (const l of LESSONS) {
+      const th = LESSON_THEORY[l.number]
+      expect(th, `lección ${l.number} sin teoría`).toBeDefined()
+      expect(th!.points.length, `lección ${l.number}`).toBeGreaterThanOrEqual(2)
+      for (const p of th!.points) {
+        expect(p.length, `lección ${l.number}`).toBeGreaterThan(10)
+        expect(p.includes('TODO')).toBe(false)
+      }
+    }
+  })
+})

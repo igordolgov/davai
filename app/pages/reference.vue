@@ -21,7 +21,10 @@ onMounted(() => {
 
 const userLevel = computed<LevelId>(() => (progress.value.settings.level ?? 'a1') as LevelId)
 
-// Filtros: nivel (A2 oculto hasta activarlo en lecciones), búsqueda
+// Filtros: nivel (A2 oculto hasta activarlo en lecciones), búsqueda.
+// LEVEL_FILTERS se declara aquí y no en la plantilla: las expresiones
+// de v-for no admiten sintaxis TS («as const» rompe la compilación de Vite)
+const LEVEL_FILTERS = ['all', 'a1', 'a2'] as const
 const levelFilter = ref<LevelId | 'all'>('all')
 const query = ref('')
 const openId = ref<string | null>(null)
@@ -64,7 +67,7 @@ p(class="text-base-content/60 mb-2") {{ t('reference.subtitle') }}
 .flex.flex-wrap.gap-2.mb-3
   .join
     button.join-item.btn.btn-sm(
-      v-for="lv in (['all', 'a1', 'a2'] as const)"
+      v-for="lv in LEVEL_FILTERS"
       :key="lv"
       :class="{ 'btn-primary': levelFilter === lv }"
       :disabled="lv === 'a2' && userLevel !== 'a2'"

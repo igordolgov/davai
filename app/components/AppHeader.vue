@@ -34,12 +34,22 @@ header.navbar.shadow-sm.sticky.top-0.z-40(class="bg-base-200/90 backdrop-blur-md
       li
         NuxtLink(to="/review") {{ t('nav.review') }}
       li
+        NuxtLink(to="/reference") {{ t('nav.reference') }}
+      li
         NuxtLink(to="/opportunities") {{ t('nav.opportunities') }}
       li
         NuxtLink(to="/achievements") {{ t('nav.achievements') }}
 
-  // Переключатели (правая часть)
+  // Переключатели (правая часть). Настройки — иконка в правом углу:
+  // видна и на мобильном, и на десктопе (раньше были только в нижней
+  // навигации, которая на десктопе скрыта, — на ПК их не было достать)
   .navbar-end(class="gap-0.5")
+    NuxtLink.btn.btn-ghost.btn-circle.btn-sm(
+      to="/settings"
+      :aria-label="t('nav.settings')"
+      :title="t('nav.settings')"
+    )
+      AppIcon(name="settings" class="text-base")
     ThemeSwitch
 
   // Нижняя навигация (мобильная) — рисуется отдельно в layout

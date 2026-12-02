@@ -174,8 +174,9 @@ export const LESSON_WORDS: string[][] = [
 
   // 26. Семья II: бабушка и дедушка, дяди и тёти, внуки
   ['n-abuelo', 'n-abuela', 'n-tio', 'n-tia', 'n-primo', 'n-sobrino', 'n-sobrina', 'n-nieto', 'n-nieta', 'n-padres', 'n-pareja'],
-  // 27. Животные: У меня есть собака, Я вижу кота
-  ['n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-vaca', 'n-cerdo', 'n-oso', 'n-leon', 'n-raton', 'n-serpiente'],
+  // 27. Животные и птицы: У меня есть собака, Я вижу кота, петух поёт
+  ['n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-vaca', 'n-cerdo', 'n-oso', 'n-leon', 'n-raton', 'n-serpiente',
+   'n-petukh', 'n-utka', 'n-golub', 'n-popugay', 'n-koza', 'n-yashcheritsa'],
   // 28. Природа: Я еду к морю, Лес большой
   ['n-arbol', 'n-flor', 'n-mar', 'n-montana', 'n-rio', 'n-lago', 'n-bosque', 'n-cielo', 'n-luna', 'n-estrella', 'n-campo'],
   // 29. Еда II: фрукты, овощи, приёмы пищи — Мне нравится мороженое
@@ -219,8 +220,10 @@ export const LESSON_WORDS: string[][] = [
   ['a-comodo', 'a-seco', 'a-mojado', 'a-pesado', 'a-ligero', 'n-suelo', 'n-estufa', 'n-sofa', 'n-alfombra', 'n-escalera'],
   // 45. Город III, работа и деньги II: Завод далеко, Совещение в понедельник
   ['n-fabrica', 'n-correo', 'n-puente', 'n-gasolinera', 'n-reunion', 'n-moneda', 'n-tarjeta'],
-  // 46. Еда III: Мне нравится салат, Я ем фасоль
-  ['n-ensalada', 'n-pimiento', 'n-galleta', 'n-maiz', 'n-frijol'],
+  // 46. Еда III: Мне нравится салат, Я ем фасоль — нут и чечевица бодеги,
+  // мороженое уже в уроке 29
+  ['n-ensalada', 'n-pimiento', 'n-galleta', 'n-maiz', 'n-frijol',
+   'n-nut', 'n-chechevitsa', 'n-konfeta', 'n-myod', 'n-gazirovka', 'n-kokteyl'],
   // 47. Животные II и природа II: У меня есть кролик, Остров далеко
   ['n-oveja', 'n-tortuga', 'n-mono', 'n-conejo', 'n-lobo', 'n-planta', 'n-isla'],
   // 48. Глаголы III: Я вожу машину, Он обнимает сына, Я арендую дом
@@ -237,4 +240,25 @@ export const LESSON_WORDS: string[][] = [
   ['n-komnata', 'n-kuhnya', 'n-stol', 'n-stul', 'n-dver', 'n-okno', 'n-krovat', 'n-vannaya'],
   // 54. Вещи I и II: Где мой ключ? Часы новые
   ['n-kluch', 'n-chasy', 'n-odezhda', 'n-rubashka', 'n-botinok', 'n-podarok', 'n-pismo', 'n-bumaga', 'n-karandash', 'n-ruchka', 'n-foto', 'n-film'],
+
+  // ============================================================
+  // УРОВЕНЬ A2, ВОЛНА 4, ПРОДОЛЖЕНИЕ (уроки 55–60): «то, что нужно
+  // говорить на Кубе» — насекомые, фрукты и viandas, морская еда,
+  // посуда, покупки.
+  // ============================================================
+
+  // 55. Насекомые: комар кусает, таракан бегает — repelente!
+  ['n-mukha', 'n-komar', 'n-pchela', 'n-babochka', 'n-pauk', 'n-muravey', 'n-tarakan'],
+  // 56. Фрукты Кубы: mango, piña, papaya (lechosa), mamey — ¡Está dulce!
+  ['n-mango', 'n-ananas', 'n-papaya', 'n-guava', 'n-mamey', 'n-avokado', 'n-arbuz', 'n-vinograd'],
+  // 57. Рыба и морепродукты: langosta — главное блюдо кубинских ресторанов
+  ['n-langust', 'n-krevetka', 'n-krab', 'n-osminog', 'n-kalmar', 'n-ulitka', 'n-moreprodukty', 'n-tunets', 'n-sardina'],
+  // 58. Овощи и viandas: юка/маланга/батат — гарниры Кубы;
+  // чеснок — база софрито (лук и перец — уроки 29, 46)
+  ['n-chesnok', 'n-kapusta', 'n-ogurets', 'n-tykva', 'n-yuka', 'n-malanga', 'n-batat'],
+  // 59. Посуда и кухня: la olla a presión — сердце кубинской кухни
+  ['n-kastryulya', 'n-skovoroda', 'n-durshlag', 'n-butylka', 'n-kuvshin', 'n-bokal', 'n-salfetka', 'n-stupka'],
+  // 60. За покупками на Кубе: бодега по карточкам (la libreta), агрорынок;
+  // меры рынка — media libra de carne, una docena de huevos
+  ['n-bodega', 'n-pekarnya', 'n-agrorynok', 'n-duzhina', 'n-funt', 'n-kilogramm'],
 ]

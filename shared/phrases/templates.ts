@@ -344,14 +344,14 @@ const GO_VERBS = VERBS_ALL.filter((v) => v.verb?.prepCases?.some((pc) => pc.c ==
 /** Счётные существительные (для числительных) */
 const COUNTABLE_NOUNS = ALL_NOUNS.filter(
   (n) => !n.singularOnly && !n.pluralOnly &&
-    (n.nounClass === 'family' || n.nounClass === 'thing' || n.nounClass === 'food' || n.nounClass === 'place' || n.nounClass === 'person'),
+    (n.nounClass === 'family' || n.nounClass === 'thing' || n.nounClass === 'food' || n.nounClass === 'place' || n.nounClass === 'person' || n.nounClass === 'animal'),
 )
 const OBJ_NOUNS = ALL_NOUNS.filter(
   // family/person/music/sport/transport: семантику отсекает verbObjCompatible
   // (objClasses глагола: ем еду, слушаю музыку, знаю маму, смотрю футбол;
   // collocations: «вожу машину» — да, «читаю поезд» — нет)
   (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.nounClass === 'thing' ||
-    n.nounClass === 'abstract' || n.nounClass === 'language' ||
+    n.nounClass === 'abstract' || n.nounClass === 'language' || n.nounClass === 'animal' ||
     n.nounClass === 'family' || n.nounClass === 'person' || n.nounClass === 'music' ||
     n.nounClass === 'sport' || n.nounClass === 'transport',
 )

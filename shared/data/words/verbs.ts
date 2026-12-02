@@ -214,7 +214,7 @@ export const VERBS_KEY: Word[] = [
     esForms: forms(['amo', 'amas', 'ama', 'amamos', 'aman', 'aman']),
     aspect: 'imp',
     transitive: true,
-    objClasses: ['family', 'person', 'thing', 'music', 'food', 'abstract'],
+    objClasses: ['family', 'person', 'thing', 'music', 'food', 'abstract', 'animal'],
     esInf: 'amar / querer',
     ruAccent: 'люби́ть',
   }), 'люби́ть'),

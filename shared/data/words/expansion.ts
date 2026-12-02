@@ -51,6 +51,12 @@ export const NOUNS_ANIMALS: Word[] = [
   acc(n('n-leon', 'лев', 'el león', 'm', 27, 'animal', { animate: true, ruAccent: 'лев' }), 'лев'),
   acc(n('n-raton', 'мышь', 'el ratón', 'f', 27, 'animal', { animate: true, ruAccent: 'мышь' }), 'мышь'),
   acc(n('n-serpiente', 'змея', 'la serpiente', 'f', 27, 'animal', { animate: true, ruAccent: 'змея́' }), 'змея́'),
+  acc(n('n-petukh', 'петух', 'el gallo', 'm', 27, 'animal', { animate: true, ruAccent: 'пету́х' }), 'пету́х'),
+  acc(n('n-utka', 'утка', 'el pato', 'f', 27, 'animal', { animate: true, ruAccent: 'у́тка' }), 'у́тка'),
+  acc(n('n-golub', 'голубь', 'la paloma', 'm', 27, 'animal', { animate: true, ruAccent: 'го́лубь' }), 'го́лубь'),
+  acc(n('n-popugay', 'попугай', 'el loro', 'm', 27, 'animal', { animate: true, ruAccent: 'попуга́й' }), 'попуга́й'),
+  acc(n('n-koza', 'коза', 'la cabra', 'f', 27, 'animal', { animate: true, ruAccent: 'коза́' }), 'коза́'),
+  acc(n('n-yashcheritsa', 'ящерица', 'la lagartija', 'f', 27, 'animal', { animate: true, ruAccent: 'я́щерица' }), 'я́щерица'),
 ]
 
 // ============================================================

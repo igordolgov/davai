@@ -236,6 +236,9 @@ export const TENER_NOUN_IDS: readonly string[] = [
   'n-sofa', 'n-alfombra', 'n-estufa', 'n-escalera',
   'n-komnata', 'n-kuhnya', 'n-stol', 'n-stul', 'n-krovat', 'n-vannaya',
   'n-mashina', 'n-camara', 'n-radio', 'n-video', 'n-piano',
+  // волна 4, продолжение: посуда (59) и фрукты (56) — домашний запас
+  'n-kastryulya', 'n-skovoroda', 'n-durshlag', 'n-butylka', 'n-kuvshin', 'n-bokal', 'n-salfetka', 'n-stupka',
+  'n-mango', 'n-ananas', 'n-papaya', 'n-avokado', 'n-mamey',
   'n-bota', 'n-guante', 'n-boton',
   // питомцы (урок 27, 47)
   'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso', 'n-tortuga', 'n-conejo', 'n-planta',
@@ -263,6 +266,8 @@ export const TENER_PLURAL_IDS: readonly string[] = [
   'n-komnata', 'n-kuhnya', 'n-stol', 'n-stul', 'n-krovat', 'n-vannaya',
   'n-pastilla', 'n-receta', 'n-moneda', 'n-tarjeta',
   'n-yaytso', 'n-yabloko', 'n-limon', 'n-naranja',
+  // волна 4, продолжение: посуда и фрукты — «две сковороды», «два манго»
+  'n-kastryulya', 'n-skovoroda', 'n-butylka', 'n-kuvshin', 'n-bokal', 'n-mango', 'n-arbuz', 'n-avokado',
 ]
 
 /** Еда и напитки (для «дать/платить/делать» — ручные списки) */
@@ -272,6 +277,11 @@ const FOOD_DRINK: readonly string[] = [
   'n-naranja', 'n-limon', 'n-fresa', 'n-papa-rus', 'n-cebolla', 'n-zanahoria', 'n-pastel', 'n-helado',
   'n-chocolate', 'n-jugo-rus', 'n-jamon', 'n-salchicha', 'n-desayuno', 'n-almuerzo', 'n-cena-rus',
   'n-ensalada', 'n-pimiento', 'n-galleta', 'n-maiz', 'n-frijol',
+  // волна 4, продолжение (46, 56–58): фрукты Кубы, viandas, морская еда, продукты
+  'n-mango', 'n-ananas', 'n-papaya', 'n-guava', 'n-mamey', 'n-avokado', 'n-arbuz', 'n-vinograd',
+  'n-chesnok', 'n-kapusta', 'n-ogurets', 'n-tykva', 'n-yuka', 'n-malanga', 'n-batat',
+  'n-langust', 'n-krevetka', 'n-krab', 'n-osminog', 'n-kalmar', 'n-ulitka', 'n-tunets', 'n-sardina',
+  'n-nut', 'n-chechevitsa', 'n-konfeta', 'n-myod', 'n-gazirovka', 'n-kokteyl',
 ]
 
 /** Глаголы, чьи грубые objClasses порождают абсурд — с точным списком.
@@ -288,7 +298,7 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
 
   // ---------- иметь/хотеть/искать/терять ----------
   'v-tener': { classes: [], nouns: TENER_NOUN_IDS },
-  'v-khotet': { classes: ['thing', 'food', 'drink'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo'] },
+  'v-khotet': { classes: ['thing', 'food', 'drink'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo', 'n-popugay', 'n-langust', 'n-krevetka'] },
   'v-buscar': { classes: [], nouns: ['n-telefon', 'n-kompyuter', 'n-sumka', 'n-kniga', 'n-mashina', 'n-dengi', 'n-rabota', 'n-dom', 'n-perro', 'n-gato', 'n-mapa', 'n-maleta', 'n-pasaporte', 'n-bilet'] },
   'v-terjat': { classes: [], nouns: ['n-dengi', 'n-telefon', 'n-sumka', 'n-pasaporte', 'n-maleta', 'n-mapa', 'n-bilet', 'n-kluch'] },
 

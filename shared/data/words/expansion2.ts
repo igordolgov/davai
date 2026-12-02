@@ -104,6 +104,23 @@ export const NOUNS_FOOD3: Word[] = [
     ruAccent: 'фасо́ль',
     plCases: { nom: 'фасоли', gen: 'фасолей', dat: 'фасолям', acc: 'фасоли', instr: 'фасолями', prep: 'фасолях' },
   }), 'фасо́ль'),
+  acc(n('n-nut', 'нут', 'el garbanzo', 'm', 46, 'food', { singularOnly: true, ruAccent: 'нут' }), 'нут'),
+  acc(n('n-chechevitsa', 'чечевица', 'la lenteja', 'f', 46, 'food', { singularOnly: true, ruAccent: 'чече́вица' }), 'чече́вица'),
+  acc(n('n-konfeta', 'конфета', 'el caramelo', 'f', 46, 'food', {
+    ruAccent: 'конфе́та',
+    plCases: { nom: 'конфеты', gen: 'конфет', dat: 'конфетам', acc: 'конфеты', instr: 'конфетами', prep: 'конфетах' },
+  }), 'конфе́та'),
+  acc(n('n-myod', 'мёд', 'la miel', 'm', 46, 'food', { singularOnly: true, ruAccent: 'мёд' }), 'мёд'),
+  acc(n('n-gazirovka', 'газировка', 'el refresco', 'f', 46, 'drink', {
+    esHint: 'На Кубе refresco — любая газировка; свежий сок — jugo',
+    ruAccent: 'газиро́вка',
+    plCases: { nom: 'газировки', gen: 'газировок', dat: 'газировкам', acc: 'газировки', instr: 'газировками', prep: 'газировках' },
+  }), 'газиро́вка'),
+  acc(n('n-kokteyl', 'коктейль', 'el batido', 'm', 46, 'drink', {
+    esHint: 'batido — молочный коктейль: batido de mamey, de plátano',
+    ruAccent: 'кокте́йль',
+    plCases: { nom: 'коктейли', gen: 'коктейлей', dat: 'коктейлям', acc: 'коктейли', instr: 'коктейлями', prep: 'коктейлях' },
+  }), 'кокте́йль'),
 ]
 
 // ============================================================
@@ -430,4 +447,259 @@ export const NOUNS_THINGS3: Word[] = [
     plCases: { nom: 'фото', gen: 'фото', dat: 'фото', acc: 'фото', instr: 'фото', prep: 'фото' },
   }), 'фо́то'),
   acc(n('n-film', 'фильм', 'la película', 'm', 54, 'thing', { ruAccent: 'фильм' }), 'фильм'),
+]
+
+// ============================================================
+// УРОВЕНЬ A2, ВОЛНА 4, ПРОДОЛЖЕНИЕ (уроки 55–60): «то, что нужно
+// говорить на Кубе» — насекомые, фрукты и viandas, морская еда,
+// посуда, покупки. Классы автоматически попадают в пулы движка;
+// курируемые списки — в collocations.ts (TENER, FOOD_DRINK).
+// ============================================================
+
+// ============================================================
+// Урок 55: насекомые — комар кусает, таракан бегает — repelente!
+// ============================================================
+export const NOUNS_INSECTS: Word[] = [
+  acc(n('n-mukha', 'муха', 'la mosca', 'f', 55, 'animal', { animate: true, ruAccent: 'му́ха' }), 'му́ха'),
+  acc(n('n-komar', 'комар', 'el mosquito', 'm', 55, 'animal', {
+    esHint: 'Комары на Кубе — главная летняя беда: repelente!',
+    animate: true,
+    ruAccent: 'кома́р',
+    plCases: { nom: 'комары́', gen: 'комаро́в', dat: 'комара́м', acc: 'комаро́в', instr: 'комара́ми', prep: 'комара́х' },
+  }), 'кома́р'),
+  acc(n('n-pchela', 'пчела', 'la abeja', 'f', 55, 'animal', {
+    animate: true,
+    ruAccent: 'пчела́',
+    plCases: { nom: 'пчёлы', gen: 'пчёл', dat: 'пчёлам', acc: 'пчёл', instr: 'пчёлами', prep: 'пчёлах' },
+  }), 'пчела́'),
+  acc(n('n-babochka', 'бабочка', 'la mariposa', 'f', 55, 'animal', {
+    animate: true,
+    ruAccent: 'ба́бочка',
+    plCases: { nom: 'ба́бочки', gen: 'ба́бочек', dat: 'ба́бочкам', acc: 'ба́бочек', instr: 'ба́бочками', prep: 'ба́бочках' },
+  }), 'ба́бочка'),
+  acc(n('n-pauk', 'паук', 'la araña', 'm', 55, 'animal', {
+    animate: true,
+    ruAccent: 'пау́к',
+    plCases: { nom: 'пауки́', gen: 'пауко́в', dat: 'паука́м', acc: 'пауко́в', instr: 'паука́ми', prep: 'паука́х' },
+  }), 'пау́к'),
+  acc(n('n-muravey', 'муравей', 'la hormiga', 'm', 55, 'animal', {
+    animate: true,
+    ruAccent: 'мураве́й',
+    sgCases: { gen: 'муравья́', dat: 'муравью́', acc: 'муравья́', instr: 'муравьём', prep: 'муравье́' },
+    plCases: { nom: 'муравьи́', gen: 'муравьёв', dat: 'муравья́м', acc: 'муравьёв', instr: 'муравья́ми', prep: 'муравья́х' },
+  }), 'мураве́й'),
+  acc(n('n-tarakan', 'таракан', 'la cucaracha', 'm', 55, 'animal', {
+    animate: true,
+    ruAccent: 'тара́кан',
+    plCases: { nom: 'тарака́ны', gen: 'тарака́нов', dat: 'тарака́нам', acc: 'тарака́нов', instr: 'тарака́нами', prep: 'тарака́нах' },
+  }), 'тара́кан'),
+]
+
+// ============================================================
+// Урок 56: фрукты Кубы — mango, piña, papaya (lechosa), mamey
+// (манго и авокадо — несклоняемые)
+// ============================================================
+export const NOUNS_FRUITS_CUBA: Word[] = [
+  acc(n('n-mango', 'манго', 'el mango', 'n', 56, 'food', {
+    ruAccent: 'ма́нго',
+    sgCases: { nom: 'манго', gen: 'манго', dat: 'манго', acc: 'манго', instr: 'манго', prep: 'манго' },
+    plCases: { nom: 'манго', gen: 'манго', dat: 'манго', acc: 'манго', instr: 'манго', prep: 'манго' },
+  }), 'ма́нго'),
+  acc(n('n-ananas', 'ананас', 'la piña', 'm', 56, 'food', {
+    ruAccent: 'анана́с',
+    plCases: { nom: 'анана́сы', gen: 'анана́сов', dat: 'анана́сам', acc: 'анана́сы', instr: 'анана́сами', prep: 'анана́сах' },
+  }), 'анана́с'),
+  acc(n('n-papaya', 'папайя', 'la papaya', 'f', 56, 'food', {
+    esHint: 'На Кубе папайю называют lechosa',
+    ruAccent: 'папа́йя',
+    plCases: { nom: 'папа́йи', gen: 'папа́й', dat: 'папа́йям', acc: 'папа́йи', instr: 'папа́йями', prep: 'папа́йях' },
+  }), 'папа́йя'),
+  acc(n('n-guava', 'гуава', 'la guayaba', 'f', 56, 'food', {
+    ruAccent: 'гуа́ва',
+    plCases: { nom: 'гуа́вы', gen: 'гуа́в', dat: 'гуа́вам', acc: 'гуа́вы', instr: 'гуа́вами', prep: 'гуа́вах' },
+  }), 'гуа́ва'),
+  acc(n('n-mamey', 'мамей', 'el mamey', 'm', 56, 'food', {
+    esHint: 'Красный сладкий фрукт; batido de mamey — любимый коктейль Кубы',
+    ruAccent: 'маме́й',
+    plCases: { nom: 'маме́и', gen: 'маме́ев', dat: 'маме́ям', acc: 'маме́и', instr: 'маме́ями', prep: 'маме́ях' },
+  }), 'маме́й'),
+  acc(n('n-avokado', 'авокадо', 'el aguacate', 'n', 56, 'food', {
+    ruAccent: 'авока́до',
+    sgCases: { nom: 'авокадо', gen: 'авокадо', dat: 'авокадо', acc: 'авокадо', instr: 'авокадо', prep: 'авокадо' },
+    plCases: { nom: 'авокадо', gen: 'авокадо', dat: 'авокадо', acc: 'авокадо', instr: 'авокадо', prep: 'авокадо' },
+  }), 'авока́до'),
+  acc(n('n-arbuz', 'арбуз', 'la sandía', 'm', 56, 'food', {
+    ruAccent: 'арбу́з',
+    plCases: { nom: 'арбу́зы', gen: 'арбу́зов', dat: 'арбу́зам', acc: 'арбу́зы', instr: 'арбу́зами', prep: 'арбу́зах' },
+  }), 'арбу́з'),
+  acc(n('n-vinograd', 'виноград', 'la uva', 'm', 56, 'food', { singularOnly: true, ruAccent: 'виногра́д' }), 'виногра́д'),
+]
+
+// ============================================================
+// Урок 57: рыба и морепродукты — langosta — главное блюдо
+// кубинских ресторанов; рыба (урок 5) — уже на тарелке
+// ============================================================
+export const NOUNS_SEAFOOD: Word[] = [
+  acc(n('n-langust', 'лангуст', 'la langosta', 'm', 57, 'food', {
+    esHint: 'langosta — главное блюдо кубинских ресторанов',
+    ruAccent: 'лангу́ст',
+    plCases: { nom: 'лангу́сты', gen: 'лангу́стов', dat: 'лангу́стам', acc: 'лангу́сты', instr: 'лангу́стами', prep: 'лангу́стах' },
+  }), 'лангу́ст'),
+  acc(n('n-krevetka', 'креветка', 'el camarón', 'f', 57, 'food', {
+    ruAccent: 'креве́тка',
+    plCases: { nom: 'кре́ветки', gen: 'кре́веток', dat: 'кре́веткам', acc: 'кре́веток', instr: 'кре́ветками', prep: 'кре́ветках' },
+  }), 'креве́тка'),
+  acc(n('n-krab', 'краб', 'el cangrejo', 'm', 57, 'food', {
+    ruAccent: 'краб',
+    plCases: { nom: 'кра́бы', gen: 'кра́бов', dat: 'кра́бам', acc: 'кра́бов', instr: 'кра́бами', prep: 'кра́бах' },
+  }), 'краб'),
+  acc(n('n-osminog', 'осьминог', 'el pulpo', 'm', 57, 'food', {
+    ruAccent: 'осьмино́г',
+    plCases: { nom: 'осьмино́ги', gen: 'осьмино́гов', dat: 'осьмино́гам', acc: 'осьмино́ги', instr: 'осьмино́гами', prep: 'осьмино́гах' },
+  }), 'осьмино́г'),
+  acc(n('n-kalmar', 'кальмар', 'el calamar', 'm', 57, 'food', {
+    ruAccent: 'кальма́р',
+    plCases: { nom: 'кальма́ры', gen: 'кальма́ров', dat: 'кальма́рам', acc: 'кальма́ры', instr: 'кальма́рами', prep: 'кальма́рах' },
+  }), 'кальма́р'),
+  acc(n('n-ulitka', 'улитка', 'el caracol', 'f', 57, 'food', {
+    ruAccent: 'ули́тка',
+    plCases: { nom: 'ули́тки', gen: 'ули́ток', dat: 'ули́ткам', acc: 'ули́ток', instr: 'ули́тками', prep: 'ули́тках' },
+  }), 'ули́тка'),
+  acc(n('n-moreprodukty', 'морепродукты', 'los mariscos', 'm', 57, 'food', {
+    pluralOnly: true,
+    ruAccent: 'морепроду́кты',
+    plCases: { nom: 'морепроду́кты', gen: 'морепроду́ктов', dat: 'морепроду́ктам', acc: 'морепроду́кты', instr: 'морепроду́ктами', prep: 'морепроду́ктах' },
+  }), 'морепроду́кты'),
+  acc(n('n-tunets', 'тунец', 'el atún', 'm', 57, 'food', {
+    esHint: 'В бодегах продают консервированный atún',
+    ruAccent: 'туне́ц',
+    plCases: { nom: 'туны́', gen: 'тунцо́в', dat: 'тунца́м', acc: 'тунцо́в', instr: 'тунца́ми', prep: 'тунца́х' },
+  }), 'туне́ц'),
+  acc(n('n-sardina', 'сардина', 'la sardina', 'f', 57, 'food', {
+    ruAccent: 'сарди́на',
+    plCases: { nom: 'сарди́ны', gen: 'сарди́н', dat: 'сарди́нам', acc: 'сарди́ны', instr: 'сарди́нами', prep: 'сарди́нах' },
+  }), 'сарди́на'),
+]
+
+// ============================================================
+// Урок 58: овощи и viandas — юка/маланга/батат — гарниры Кубы;
+// чеснок — база софрито (лук и перец — уроки 29, 46)
+// ============================================================
+export const NOUNS_VIANDAS: Word[] = [
+  acc(n('n-chesnok', 'чеснок', 'el ajo', 'm', 58, 'food', {
+    esHint: 'el mojo — кубинский чесночный соус',
+    singularOnly: true,
+    ruAccent: 'чесно́к',
+    sgCases: { nom: 'чеснок', gen: 'чеснока́', dat: 'чеснку́', acc: 'чеснок', instr: 'чесноко́м', prep: 'чесноке́' },
+  }), 'чесно́к'),
+  acc(n('n-kapusta', 'капуста', 'el repollo', 'f', 58, 'food', {
+    singularOnly: true,
+    ruAccent: 'капу́ста',
+    sgCases: { nom: 'капуста', gen: 'капусты', dat: 'капусте', acc: 'капусту', instr: 'капустой', prep: 'капусте' },
+  }), 'капу́ста'),
+  acc(n('n-ogurets', 'огурец', 'el pepino', 'm', 58, 'food', {
+    ruAccent: 'огу́рец',
+    sgCases: { nom: 'огурец', gen: 'огурца́', dat: 'огурцу́', acc: 'огурец', instr: 'огурцо́м', prep: 'огурце́' },
+    plCases: { nom: 'огурцы́', gen: 'огурцо́в', dat: 'огурца́м', acc: 'огурцы́', instr: 'огурца́ми', prep: 'огурца́х' },
+  }), 'огу́рец'),
+  acc(n('n-tykva', 'тыква', 'la calabaza', 'f', 58, 'food', { singularOnly: true, ruAccent: 'ты́ква' }), 'ты́ква'),
+  acc(n('n-yuka', 'юка', 'la yuca', 'f', 58, 'food', {
+    esHint: 'yuca con mojo — главный гарнир кубинского стола',
+    singularOnly: true,
+    ruAccent: 'ю́ка',
+    sgCases: { nom: 'юка', gen: 'ю́ки', dat: 'ю́ке', acc: 'ю́ку', instr: 'ю́кой', prep: 'ю́ке' },
+  }), 'ю́ка'),
+  acc(n('n-malanga', 'маланга', 'la malanga', 'f', 58, 'food', {
+    esHint: 'Корень вроде картошки — vianda Кубы',
+    singularOnly: true,
+    ruAccent: 'мала́нга',
+    sgCases: { nom: 'маланга', gen: 'мала́нги', dat: 'мала́нге', acc: 'мала́нгу', instr: 'мала́нгой', prep: 'мала́нге' },
+  }), 'мала́нга'),
+  acc(n('n-batat', 'батат', 'el boniato', 'm', 58, 'food', {
+    esHint: 'Сладкий картофель — тоже vianda',
+    singularOnly: true,
+    ruAccent: 'бата́т',
+    sgCases: { nom: 'батат', gen: 'бата́та', dat: 'бата́ту', acc: 'батат', instr: 'бата́том', prep: 'бата́те' },
+  }), 'бата́т'),
+]
+
+// ============================================================
+// Урок 59: посуда и кухня — la olla a presión — сердце
+// кубинской кухни, pilón — ступка для чеснока
+// (тарелка/вилка/ложка/нож — урок 30)
+// ============================================================
+export const NOUNS_KITCHEN: Word[] = [
+  acc(n('n-kastryulya', 'кастрюля', 'la olla', 'f', 59, 'thing', {
+    esHint: 'la olla a presión — скороварка: сердце каждой кубинской кухни',
+    ruAccent: 'кастрю́ля',
+    plCases: { nom: 'кастрю́ли', gen: 'кастрю́ль', dat: 'кастрю́лям', acc: 'кастрю́ли', instr: 'кастрю́лями', prep: 'кастрю́лях' },
+  }), 'кастрю́ля'),
+  acc(n('n-skovoroda', 'сковорода', 'la sartén', 'f', 59, 'thing', {
+    ruAccent: 'сковорода́',
+    sgCases: { nom: 'сковорода', gen: 'сковоро́ды', dat: 'сковоро́де', acc: 'сковороду́', instr: 'сковородо́й', prep: 'сковоро́де' },
+    plCases: { nom: 'сковоро́ды', gen: 'сковоро́д', dat: 'сковоро́дам', acc: 'сковоро́ды', instr: 'сковоро́дами', prep: 'сковоро́дах' },
+  }), 'сковорода́'),
+  acc(n('n-durshlag', 'дуршлаг', 'el colador', 'm', 59, 'thing', {
+    ruAccent: 'дуршла́г',
+    plCases: { nom: 'дуршла́ги', gen: 'дуршла́гов', dat: 'дуршла́гам', acc: 'дуршла́ги', instr: 'дуршла́гами', prep: 'дуршла́гах' },
+  }), 'дуршла́г'),
+  acc(n('n-butylka', 'бутылка', 'la botella', 'f', 59, 'thing', {
+    ruAccent: 'буты́лка',
+    plCases: { nom: 'бу́тылки', gen: 'бу́тылок', dat: 'бу́тылкам', acc: 'бу́тылки', instr: 'бу́тылками', prep: 'бу́тылках' },
+  }), 'бу́тылка'),
+  acc(n('n-kuvshin', 'кувшин', 'la jarra', 'm', 59, 'thing', {
+    ruAccent: 'кувши́н',
+    plCases: { nom: 'кувши́ны', gen: 'кувши́нов', dat: 'кувши́нам', acc: 'кувши́ны', instr: 'кувши́нами', prep: 'кувши́нах' },
+  }), 'кувши́н'),
+  acc(n('n-bokal', 'бокал', 'la copa', 'm', 59, 'thing', {
+    ruAccent: 'бока́л',
+    plCases: { nom: 'бока́лы', gen: 'бока́лов', dat: 'бока́лам', acc: 'бока́лы', instr: 'бока́лами', prep: 'бока́лах' },
+  }), 'бока́л'),
+  acc(n('n-salfetka', 'салфетка', 'la servilleta', 'f', 59, 'thing', {
+    ruAccent: 'салфе́тка',
+    plCases: { nom: 'са́лфетки', gen: 'са́лфеток', dat: 'са́лфеткам', acc: 'са́лфетки', instr: 'са́лфетками', prep: 'са́лфетках' },
+  }), 'салфе́тка'),
+  acc(n('n-stupka', 'ступка', 'el pilón', 'f', 59, 'thing', {
+    esHint: 'Деревянная ступка для чеснока и специй — pilón',
+    ruAccent: 'сту́пка',
+    plCases: { nom: 'сту́пки', gen: 'сту́пок', dat: 'сту́пкам', acc: 'сту́пки', instr: 'сту́пками', prep: 'сту́пках' },
+  }), 'сту́пка'),
+]
+
+// ============================================================
+// Урок 60: за покупками на Кубе — бодега по карточкам (la libreta),
+// агрорынок; меры рынка — media libra de carne, una docena de huevos
+// (цена — урок 39, продавец — урок 32)
+// ============================================================
+export const NOUNS_SHOPPING: Word[] = [
+  acc(n('n-bodega', 'бодега', 'la bodega', 'f', 60, 'place', {
+    esHint: 'Бодега — продуктовая лавка по карточкам (la libreta)',
+    ruAccent: 'боде́га',
+    plCases: { nom: 'боде́ги', gen: 'боде́г', dat: 'боде́гам', acc: 'боде́ги', instr: 'боде́гами', prep: 'боде́гах' },
+  }), 'боде́га'),
+  acc(n('n-pekarnya', 'пекарня', 'la panadería', 'f', 60, 'place', {
+    ruAccent: 'пека́рня',
+    sgCases: { nom: 'пекарня', gen: 'пека́рни', dat: 'пека́рне', acc: 'пека́рню', instr: 'пека́рней', prep: 'пека́рне' },
+    plCases: { nom: 'пека́рни', gen: 'пека́рен', dat: 'пека́рням', acc: 'пека́рни', instr: 'пека́рнями', prep: 'пека́рнях' },
+  }), 'пека́рня'),
+  acc(n('n-agrorynok', 'агрорынок', 'el agromercado', 'm', 60, 'place', {
+    esHint: 'Рынок сельхозпродукции: там свежие фрукты и овощи',
+    ruAccent: 'агроры́нок',
+    sgCases: { nom: 'агрорынок', gen: 'агроры́нка', dat: 'агроры́нку', acc: 'агрорынок', instr: 'агроры́нком', prep: 'агроры́нке' },
+    plCases: { nom: 'агроры́нки', gen: 'агроры́нков', dat: 'агроры́нкам', acc: 'агроры́нки', instr: 'агроры́нками', prep: 'агроры́нках' },
+  }), 'агроры́нок'),
+  acc(n('n-duzhina', 'дюжина', 'la docena', 'f', 60, 'thing', {
+    esHint: 'una docena de huevos — дюжина яиц; на Кубе яйца продают дюжинами',
+    ruAccent: 'дю́жина',
+    plCases: { nom: 'дю́жины', gen: 'дю́жин', dat: 'дю́жинам', acc: 'дю́жины', instr: 'дю́жинами', prep: 'дю́жинах' },
+  }), 'дю́жина'),
+  acc(n('n-funt', 'фунт', 'la libra', 'm', 60, 'thing', {
+    esHint: 'На агрорынках взвешивают в libras: media libra — полфунта',
+    ruAccent: 'фунт',
+    plCases: { nom: 'фу́нты', gen: 'фу́нтов', dat: 'фу́нтам', acc: 'фу́нты', instr: 'фу́нтами', prep: 'фу́нтах' },
+  }), 'фунт'),
+  acc(n('n-kilogramm', 'килограмм', 'el kilo', 'm', 60, 'thing', {
+    ruAccent: 'килогра́мм',
+    plCases: { nom: 'килогра́ммы', gen: 'килогра́ммов', dat: 'килогра́ммам', acc: 'килогра́ммы', instr: 'килогра́ммами', prep: 'килогра́ммах' },
+  }), 'килогра́мм'),
 ]

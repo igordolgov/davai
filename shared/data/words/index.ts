@@ -45,7 +45,7 @@ import {
   NOUNS_HOUSE2 as NOUNS_HOUSE2_W4,
   NOUNS_ABSTRACT,
   NOUNS_HOUSE3,
-  NOUNS_THINGS3,
+  NOUNS_THINGS3, NOUNS_INSECTS, NOUNS_FRUITS_CUBA, NOUNS_SEAFOOD, NOUNS_VIANDAS, NOUNS_KITCHEN, NOUNS_SHOPPING,
   NOUNS_MISC2,
   NOUNS_TRANSPORT3,
   VERBS3,
@@ -91,6 +91,13 @@ function buildAllWords(): Word[] {
     ...NOUNS_ABSTRACT,
     ...NOUNS_HOUSE3,
     ...NOUNS_THINGS3,
+    // Волна 4, продолжение (уроки 55–60): «то, что нужно говорить на Кубе»
+    ...NOUNS_INSECTS,
+    ...NOUNS_FRUITS_CUBA,
+    ...NOUNS_SEAFOOD,
+    ...NOUNS_VIANDAS,
+    ...NOUNS_KITCHEN,
+    ...NOUNS_SHOPPING,
     // Расширение A1–A2 (уроки 26–41)
     ...NOUNS_FAMILY2,
     ...NOUNS_ANIMALS,

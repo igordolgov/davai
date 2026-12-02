@@ -94,6 +94,12 @@ export const LESSONS: Lesson[] = [
   { number: 52, titleEs: 'Ideas y conceptos', hintEs: 'вопро́с, отве́т, и́мя, пра́вда — Я зна́ю отве́т' },
   { number: 53, titleEs: 'La casa y los muebles', hintEs: 'ко́мната, стол, дверь, окно́ — Дверь откры́та' },
   { number: 54, titleEs: 'Cosas I y II', hintEs: 'ключ, часы́, руба́шка, пода́рок — Где мой ключ?' },
+  { number: 55, titleEs: 'Los insectos', hintEs: 'муха, кома́р, пчела́, бабочка — repelente: ¡Los mosquitos son terribles!', unlocksFrom: 'Lección 55: «В квартире комар» — первые фразы о насекомых' },
+  { number: 56, titleEs: 'Frutas de Cuba', hintEs: 'ма́нго, анана́с, папа́йя (lechosa), маме́й — ¡Está dulce!' },
+  { number: 57, titleEs: 'Pescados y mariscos', hintEs: 'лангу́ст — главное блюдо кубинских ресторанов; кре́ветки, туне́ц' },
+  { number: 58, titleEs: 'Verduras y viandas', hintEs: 'ю́ка, мала́нга, бата́т — гарниры Кубы; че́снок — база софрито' },
+  { number: 59, titleEs: 'Utensilios de cocina', hintEs: 'кастрю́ля, сковорода́, дуршла́г — la olla a presión: сердце кубинской кухни', unlocksFrom: 'Lección 59: «Дай, пожалуйста, ложку» — что просят на кухне' },
+  { number: 60, titleEs: 'De compras en Cuba', hintEs: 'боде́га по карточкам (la libreta), агроры́нок; по́лфу́нта, дю́жина', unlocksFrom: 'Lección 60: «Я иду в бодегу» — куда ходят за едой' },
 ]
 
 /** Метаданные урока по номеру */

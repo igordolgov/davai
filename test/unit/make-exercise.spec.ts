@@ -7,12 +7,13 @@
 import { describe, it, expect } from 'vitest'
 import { emptyProgress } from '../../shared/types'
 import { ALL_WORDS, getWord } from '../../shared/data/words'
-import { makeExercise, hasPracticeMaterial, type Exercise } from '../../shared/practice'
+import { makeExercise, hasPracticeMaterial, lessonPool, type Exercise } from '../../shared/practice'
+import { TEMPLATES } from '../../shared/phrases/templates'
 
-/** Прогресс со словами первых 13 уроков (correct = 2 — «выучено») */
-function richProgress() {
+/** Прогресс со словами первых N уроков (correct = 2 — «выучено») */
+function richProgress(N = 13) {
   const p = emptyProgress()
-  for (const w of ALL_WORDS.filter((w) => w.lesson <= 13)) {
+  for (const w of ALL_WORDS.filter((w) => w.lesson <= N)) {
     p.words[w.id] = { correct: 2, wrong: 0 }
   }
   return p
@@ -168,6 +169,27 @@ describe('makeExercise', () => {
 })
 
 describe('Закрепление урока: тема урока в сборках', () => {
+  /** Детерминированный ГПСЧ (LCG) — статистические тесты без «прыжков» */
+  function seededRand(seed = 42) {
+    let s = seed
+    return () => {
+      s = (s * 1103515245 + 12345) % 2147483648
+      return s / 2147483648
+    }
+  }
+
+  /** «Урочная» сборка/фраза: есть слово урока ИЛИ шаблон принадлежит
+   *  уроку (грамматическая тема — например, прошедшее время урока 15).
+   *  id шаблона восстанавливается из phraseKey («t-id|0|aff») */
+  function isLessonBuild(ex: Exercise, lesson: number): boolean {
+    const lessonIds = new Set(lessonPool(lesson).map((w) => w.id))
+    const templateId = (ex.phraseKey ?? '').split('|')[0]
+    return (
+      ex.wordIds.some((id) => lessonIds.has(id)) ||
+      TEMPLATES.find((t) => t.id === templateId)?.lesson === lesson
+    )
+  }
+
   it('сборки фраз по уроку предпочитают слова урока (тема, а не только обзор)', () => {
     // Все слова уроков 1–13 «выучены»: сборки могут использовать любой
     // пройденный материал, но закрепление урока 13 (книга, музыка,
@@ -175,22 +197,89 @@ describe('Закрепление урока: тема урока в сборка
     // Раньше шаблон выбирался равномерно из всех доступных — тема
     // урока выпадала редко, практика состояла почти целиком
     // из старого материала
-    const p = richProgress()
-    let s = 11
-    const rand = () => {
-      s = (s * 1103515245 + 12345) % 2147483648
-      return s / 2147483648
-    }
-    const lessonIds = new Set(ALL_WORDS.filter((w) => w.lesson === 13).map((w) => w.id))
+    const N = 13
+    const p = richProgress(N)
+    const rand = seededRand(11)
+    const lessonIds = new Set(lessonPool(N).map((w) => w.id))
     let onTopic = 0
+    let onTopicOrGrammar = 0
     let total = 0
     for (let i = 0; i < 60; i++) {
-      const ex = makeExercise('build', p, rand, { lesson: 13 })
+      const ex = makeExercise('build', p, rand, { lesson: N })
       if (!ex) continue
       total++
       if (ex.wordIds.some((id) => lessonIds.has(id))) onTopic++
+      if (isLessonBuild(ex, N)) onTopicOrGrammar++
     }
     expect(total).toBeGreaterThan(40)
-    expect(onTopic).toBeGreaterThan(total * 0.5)
+    expect(onTopic).toBeGreaterThan(total * 0.3)
+    // слова урока или грамматическая тема урока — заметное большинство:
+    // целевая доля LESSON_BUILD_SHARE = 0.75, наблюдается 70–80%
+    expect(onTopicOrGrammar / total).toBeGreaterThan(0.65)
+  })
+
+  it('доля «урочных» сборок — в коридоре 70–80% и на грамматике A2', () => {
+    // Урок 15 (Pasado I): тема урока — прошедшее время. Фраза может не
+    // содержать слов урока, но собрана из шаблона урока (t-past-bare
+    // и др.) — это тоже «урочная» сборка
+    const N = 15
+    const p = richProgress(N)
+    const rand = seededRand(42)
+    let total = 0
+    let onTopic = 0
+    for (let i = 0; i < 80; i++) {
+      const ex = makeExercise('build', p, rand, { lesson: N })
+      if (!ex) continue
+      total++
+      if (isLessonBuild(ex, N)) onTopic++
+    }
+    expect(total).toBeGreaterThan(60)
+    expect(onTopic / total).toBeGreaterThan(0.65)
+  })
+
+  it('аудио-режим включает фразы: услышь целую фразу — выбери перевод', () => {
+    // Раньше аудио было только по отдельным словам. Половина аудио —
+    // фразы (AUDIO_PHRASE_SHARE = 0.5, с откатами на слово на бедных
+    // шаблонах наблюдается ~45–55%); у фразы 4 варианта с пояснениями
+    const p = richProgress(13)
+    const rand = seededRand(5)
+    let total = 0
+    let phrases = 0
+    for (let i = 0; i < 60; i++) {
+      const ex = makeExercise('audio', p, rand)
+      if (!ex) continue
+      total++
+      if (!ex.phraseKey) continue
+      phrases++
+      // озвучка — вся фраза; после проверки показывается текст
+      expect(ex.speak).toBeTruthy()
+      expect(ex.options.length).toBe(4)
+      // верный вариант — испанский перевод услышанной фразы
+      expect(ex.options[ex.answerIndex]).toBe(ex.questionEs)
+      // у каждого отвлекающего — пояснение «es «фраза»»
+      for (const o of ex.options) {
+        if (o === ex.questionEs) continue
+        expect(ex.optionNotes?.[o], o).toMatch(/^es «.+»$/)
+      }
+    }
+    expect(total).toBeGreaterThan(50)
+    expect(phrases / total).toBeGreaterThan(0.3)
+  })
+
+  it('фразы-аудио по уроку — на теме урока (та же доля, что у сборок)', () => {
+    const N = 15
+    const p = richProgress(N)
+    const rand = seededRand(11)
+    let phrases = 0
+    let onTopic = 0
+    for (let i = 0; i < 80; i++) {
+      const ex = makeExercise('audio', p, rand, { lesson: N })
+      if (!ex?.phraseKey) continue
+      phrases++
+      if (isLessonBuild(ex, N)) onTopic++
+    }
+    // фразы-аудио реально собираются в практике по уроку
+    expect(phrases).toBeGreaterThan(15)
+    expect(onTopic / phrases).toBeGreaterThan(0.55)
   })
 })

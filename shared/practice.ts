@@ -8,7 +8,7 @@
 // Четыре типа упражнений:
 // — «choice»  — тест с 4 вариантами (RU→ES и ES→RU);
 // — «build»   — собрать русскую фразу из плиток-слов;
-// — «audio»   — прослушать русское слово и выбрать перевод;
+// — «audio»   — прослушать русское слово или фразу и выбрать перевод;
 // — «active»  — увидеть испанский глосс и ввести слово по-русски.
 //
 // Пул слов общей практики — уже встречавшийся материал.
@@ -24,12 +24,30 @@ import { ruVerbPast } from './phrases/ru-morph'
 import { sampleFill, countTemplate } from './phrases/engine'
 import { knownSet } from './stats'
 import { phraseKey } from './phrases/schema'
-import type { Fill, Unit } from './phrases/schema'
+import type { Fill, Template, Unit } from './phrases/schema'
 import { WORD_TIPS, PHRASE_TIPS } from './data/word-tips'
 import type { WordTip } from './data/word-tips'
 import type { GramNumber, PartOfSpeech, RuCase } from './types'
 import { ruNounForm, ruNumberForm, stripAccent } from './phrases/ru-morph'
 import { tileKey } from './phrases/tile-colors'
+
+// ============================================================
+// Доли материалов в практике по уроку и в аудио-режиме
+// (зеркало vamos)
+// ============================================================
+
+/** Целевая доля «урочных» сборок/фраз в практике по уроку: «урочная»
+ *  фраза содержит слово урока ИЛИ собрана из шаблона этого урока
+ *  (грамматическая тема — например, прошедшее время в уроке
+ *  «Прошедшее время»). Остальные упражнения — повторение старого
+ *  материала. Жребий на каждое упражнение: при наличии обеих групп
+ *  доля держится около 75% (коридор 70–80%) */
+export const LESSON_BUILD_SHARE = 0.75
+
+/** Доля фраз среди аудио-упражнений: услышать ЦЕЛУЮ фразу и выбрать
+ *  перевод. Остальные аудио-упражнения — отдельные слова (как раньше).
+ *  В практике по уроку «урочность» фраз — та же LESSON_BUILD_SHARE */
+export const AUDIO_PHRASE_SHARE = 0.5
 
 // ============================================================
 // Авто-подсказка (на испанском — интерфейс и пояснения испанские)
@@ -399,6 +417,70 @@ export function phraseChoiceExercise(
     phraseKey: phraseKey(t.id, [0], kind),
     explanation: `${ru} — ${es}`,
     tip: phraseTip(templateId),
+  }
+}
+
+/**
+ * Упражнение «аудио с фразой» (зеркало vamos): услышать ЦЕЛУЮ русскую
+ * фразу и выбрать правильный перевод на испанский. Текст фразы
+ * показывается после проверки (аудио-карточка практики), после ответа
+ * фразу можно повторить вслух за микрофоном. Отвлекающие варианты —
+ * переводы других заполнений того же шаблона, у каждого пояснение
+ * «es «фраза»». null — если не набралось трёх отвлекающих: на бедном
+ * материале вызывающий откатывается на аудио по слову.
+ */
+export function phraseAudioExercise(
+  fill: Fill,
+  templateId: string,
+  kind: 'aff' | 'neg' | 'yesno' | 'qw',
+  known: Set<string>,
+  rand: () => number = Math.random,
+): Exercise | null {
+  const t = allTemplates().find((x) => x.id === templateId)!
+  const ru = t.render(fill, kind)
+  const es = t.es(fill, kind)
+  // Отвлекающие — переводы других заполнений ТОГО ЖЕ шаблона:
+  // правдоподобные, отличаются какой-то деталью (субъект, объект,
+  // место). Сначала близкие варианты — те же слова, другие формы и
+  // детали («твой студент» / «твои студенты»), затем любые заполнения
+  // шаблона из изученного материала — три различных перевода
+  // набираются надёжно
+  const ownIds = new Set(
+    Object.values(fill)
+      .filter((v): v is Word => !!v && typeof v === 'object' && 'id' in v)
+      .map((w) => w.id),
+  )
+  const distractors: string[] = []
+  const notes: Record<string, string> = {}
+  for (const scope of [ownIds, known]) {
+    for (let i = 0; i < 8 && distractors.length < 3; i++) {
+      const f2 = sampleFill(t, scope, rand)
+      if (!f2) continue
+      const es2 = t.es(f2, kind)
+      if (es2 === es || distractors.includes(es2)) continue
+      distractors.push(es2)
+      notes[es2] = `es «${t.render(f2, kind)}»`
+    }
+    if (distractors.length === 3) break
+  }
+  if (distractors.length < 3) return null
+  const options = shuffle([es, ...distractors], rand)
+  const answerIndex = options.findIndex((o) => o === es)
+  const wordIds = Object.values(fill)
+    .filter((v): v is Word => !!v && typeof v === 'object' && 'id' in v)
+    .map((w) => w.id)
+  return {
+    kind: 'audio',
+    questionRu: ru,
+    questionEs: es,
+    speak: stripAccent(ru),
+    options,
+    answerIndex,
+    wordIds,
+    phraseKey: phraseKey(t.id, [0], kind),
+    explanation: `${ru} — ${es}`,
+    tip: phraseTip(templateId),
+    optionNotes: notes,
   }
 }
 
@@ -876,6 +958,157 @@ export interface MakeExerciseOpts {
   pool?: Word[]
 }
 
+/**
+ * Выбор заливки в ПРАКТИКЕ ПО УРОКУ (зеркало vamos): ~LESSON_BUILD_SHARE
+ * упражнений — «урочные» (фраза содержит слово урока или шаблон
+ * принадлежит уроку — грамматическая тема), остальные — обзор.
+ *
+ * Раньше шаблон выбирался равномерно, и тема урока выпадала в ~13%
+ * сборок; кроме того, приоритет 👍 «нравится» перебивал «урочность».
+ * Теперь кандидаты собираются в две группы (урок / обзор), внутри
+ * группы приоритет: 👍 «нравится» → нейтральная → ⭐ «уже выучил»,
+ * 👎 «не нравится» не показывается вовсе. Какая группа пойдёт в
+ * упражнение — решает жребий LESSON_BUILD_SHARE: при наличии обеих
+ * групп доля «урочных» держится в коридоре 70–80%.
+ */
+function pickLessonFill(
+  templates: Template[],
+  lessonTemplates: Template[],
+  lessonIds: Set<string>,
+  lesson: number,
+  hiddenPhrases: Record<string, number>,
+  likedPhrases: Record<string, number>,
+  starredPhrases: Record<string, number>,
+  known: Set<string>,
+  rand: () => number,
+): FillPick | null {
+  const onTopic = (t: Template, fill: Fill): boolean =>
+    t.lesson === lesson ||
+    Object.values(fill).some(
+      (v) => !!v && typeof v === 'object' && lessonIds.has((v as Word).id),
+    )
+  // Ранг кандидата в группе: 👍 — 0, нейтральная — 1, ⭐ «уже выучил» — 2
+  const rank = (key: string): number => (likedPhrases[key] ? 0 : starredPhrases[key] ? 2 : 1)
+  // ФАЗА 1 — «урочные» шаблоны: ищем «урочную» заливку (перестаём,
+  // когда в группе урок уже есть кандидат лучше нейтральной, а в обзоре
+  // есть любой). ФАЗА 2 — добор недостающих групп на любых шаблонах.
+  // Посвящённые попытки надёжнее собирают «урочный» кандидат: тема
+  // урока не выпадает только из-за неудачного сэмплирования
+  const TOPIC_ATTEMPTS = 14
+  const EXTRA_ATTEMPTS = 8
+  let topic: FillPick | null = null
+  let topicRank = 3
+  let review: FillPick | null = null
+  let reviewRank = 3
+  const tryFill = (t: Template): void => {
+    const fill = sampleFill(t, known, rand)
+    if (!fill) return
+    const variant = t.variants[Math.floor(rand() * t.variants.length)]
+    const key = normalizePhraseKey(t.render(fill, variant))
+    if (hiddenPhrases[key]) return // 👎 — даже в запас не берём
+    const r = rank(key)
+    if (onTopic(t, fill)) {
+      if (r < topicRank) {
+        topicRank = r
+        topic = { fill, templateId: t.id, variant }
+      }
+    } else if (r < reviewRank) {
+      reviewRank = r
+      review = { fill, templateId: t.id, variant }
+    }
+  }
+  const src1 = lessonTemplates.length ? lessonTemplates : templates
+  for (let i = 0; i < TOPIC_ATTEMPTS && topicRank > 1; i++) {
+    const t = src1[Math.floor(rand() * src1.length)]!
+    // Если шаблон вообще может собрать «урочную» фразу — ищем внутри
+    // него до трёх заливок: у шаблонов с редкими словами урока
+    // «урочная» заливка выпадает лишь в ~15% сэмплов, и без добора
+    // внутри шаблона тема урока терялась из-за неудачного сэмплинга
+    for (let k = 0; k < 3 && topicRank > 1; k++) {
+      tryFill(t)
+    }
+  }
+  const src2 = templates
+  for (let i = 0; i < EXTRA_ATTEMPTS && (!topic || !review); i++) {
+    tryFill(src2[Math.floor(rand() * src2.length)]!)
+  }
+  // Жребий: ~LESSON_BUILD_SHARE упражнений — урок, остальные — обзор;
+  // когда одна из групп не собралась — берём что есть
+  return rand() < LESSON_BUILD_SHARE ? (topic ?? review) : (review ?? topic)
+}
+
+/** Шаблоны урока: принадлежат уроку (грамматическая тема), требуют его
+ *  слова (requires) или держат слово в статическом пуле юнита */
+function lessonFocusedTemplates(
+  templates: Template[],
+  lesson: number,
+  lessonIds: Set<string>,
+): Template[] {
+  const unitTouchesLesson = (u: Unit): boolean =>
+    Object.values(u).some(
+      (v) => Array.isArray(v) && v.some(
+        (x) => !!x && typeof x === 'object' && lessonIds.has((x as Word).id),
+      ),
+    )
+  return templates.filter(
+    (t) =>
+      t.lesson === lesson ||
+      t.requires.some((id) => lessonIds.has(id)) ||
+      t.units.some(unitTouchesLesson),
+  )
+}
+
+/**
+ * Аудио с фразой для makeExercise (зеркало vamos): в практике по уроку —
+ * «урочная» заливка (та же LESSON_BUILD_SHARE, что у сборок), в общей
+ * практике — встречавшийся материал. null — фраза не собралась (мало
+ * материала): вызывающий откатывается на аудио по слову.
+ */
+function makePhraseAudio(
+  progress: Progress,
+  known: Set<string>,
+  opts: MakeExerciseOpts,
+  rand: () => number,
+): Exercise | null {
+  const hiddenPhrases = progress.hiddenPhrases ?? {}
+  const likedPhrases = progress.likedPhrases ?? {}
+  const starredPhrases = progress.starredPhrases ?? {}
+  if (opts.lesson && opts.lesson > 0) {
+    if (known.size === 0) return null
+    const templates = allTemplates().filter((t) => countTemplate(t, known) > 0)
+    if (templates.length === 0) return null
+    const lessonIds = new Set(lessonPool(opts.lesson).map((w) => w.id))
+    const lessonTemplates = lessonFocusedTemplates(templates, opts.lesson, lessonIds)
+    const pick = pickLessonFill(
+      templates, lessonTemplates, lessonIds, opts.lesson,
+      hiddenPhrases, likedPhrases, starredPhrases, known, rand,
+    )
+    return pick ? phraseAudioExercise(pick.fill, pick.templateId, pick.variant, known, rand) : null
+  }
+  // Общая практика: встречавшийся материал — слова с попытками (уроки,
+  // предыдущие сессии) + изученное (knownSet, «Уже знал»)
+  const seen = new Set([
+    ...ALL_WORDS.filter((w) => {
+      const wp = progress.words[w.id]
+      return !!wp && (wp.correct > 0 || wp.wrong > 0)
+    }).map((w) => w.id),
+    ...known,
+  ])
+  const templates = allTemplates().filter((t) => countTemplate(t, seen) > 0)
+  for (let i = 0; i < 10; i++) {
+    const t = templates[Math.floor(rand() * templates.length)]
+    if (!t) break
+    const fill = sampleFill(t, seen, rand)
+    if (!fill) continue
+    const variant = t.variants[Math.floor(rand() * t.variants.length)]
+    // 👎 — скрытая фраза не показывается вовсе
+    if (hiddenPhrases[normalizePhraseKey(t.render(fill, variant))]) continue
+    const ex = phraseAudioExercise(fill, t.id, variant, seen, rand)
+    if (ex) return ex
+  }
+  return null
+}
+
 /** Скрытое/коллекционное заполнение шаблона для генератора упражнений */
 type FillPick = { fill: Fill; templateId: string; variant: 'aff' | 'neg' | 'yesno' | 'qw' }
 
@@ -899,6 +1132,16 @@ export function makeExercise(
     return wordChoiceExercise(word, ALL_WORDS, dir, rand, frontier, known)
   }
   if (kind === 'audio') {
+    // АУДИО С ФРАЗАМИ (зеркало vamos): часть аудио-упражнений — целые
+    // фразы (услышь фразу — выбери перевод), остальные — отдельные
+    // слова. В практике по уроку фразы «урочные» с той же долей
+    // LESSON_BUILD_SHARE, что и сборки. В режиме слабых слов (opts.pool)
+    // сессия словная — без фраз. Фраза не собралась (мало материала) —
+    // откат на слово: аудио-упражнение возвращается всегда
+    if (!opts.pool && rand() < AUDIO_PHRASE_SHARE) {
+      const phraseEx = makePhraseAudio(progress, known, opts, rand)
+      if (phraseEx) return phraseEx
+    }
     return audioExercise(word, ALL_WORDS, rand, frontier, known)
   }
   if (kind === 'active') {
@@ -911,9 +1154,9 @@ export function makeExercise(
     return activeExercise(word2, rand)
   }
   // build — только фразы, из встречавшегося материала (см. VAMOS-логику)
-  const starredPhrases = progress.starredPhrases ?? {}
-  const likedPhrases = progress.likedPhrases ?? {}
   const hiddenPhrases = progress.hiddenPhrases ?? {}
+  const likedPhrases = progress.likedPhrases ?? {}
+  const starredPhrases = progress.starredPhrases ?? {}
   if (opts.lesson && opts.lesson > 0) {
     if (known.size === 0) return null
     const templates = allTemplates().filter((t) => countTemplate(t, known) > 0)
@@ -921,63 +1164,15 @@ export function makeExercise(
     const knownMaxLesson = ALL_WORDS.filter((w) => known.has(w.id)).reduce(
       (m, w) => Math.max(m, w.lesson), 0,
     )
-    // ТЕМА УРОКА В СБОРКАХ: без приоритета сборки выбирают шаблон
-    // равномерно из всех доступных — закрепление урока почти не
-    // задевает его слова и тему. Теперь фраза по возможности
-    // содержит хотя бы одно слово урока; старый материал — обзор
+    // ПРАКТИКА ПО УРОКУ — во фразах только изученные слова (knownSet).
+    // Долю «урочных» сборок ведёт pickLessonFill (LESSON_BUILD_SHARE):
+    // слова урока или грамматическая тема урока — 70–80% сборок
     const lessonIds = new Set(lessonPool(opts.lesson).map((w) => w.id))
-    const fillOnTopic = (fill: Fill): boolean =>
-      Object.values(fill).some(
-        (v) => !!v && typeof v === 'object' && lessonIds.has((v as Word).id),
-      )
-    // Шаблоны, которые МОГУТ собрать фразу со словом урока: пулы
-    // юнитов (words/nouns/deps/verbs/…) или requires. Динамические
-    // пулы статически не видны — их ловит проверка заливки
-    const unitTouchesLesson = (u: Unit): boolean =>
-      Object.values(u).some(
-        (v) => Array.isArray(v) && v.some(
-          (x) => !!x && typeof x === 'object' && lessonIds.has((x as Word).id),
-        ),
-      )
-    const lessonTemplates = templates.filter(
-      (t) => t.requires.some((id) => lessonIds.has(id)) || t.units.some(unitTouchesLesson),
+    const lessonTemplates = lessonFocusedTemplates(templates, opts.lesson, lessonIds)
+    const picked = pickLessonFill(
+      templates, lessonTemplates, lessonIds, opts.lesson,
+      hiddenPhrases, likedPhrases, starredPhrases, known, rand,
     )
-    let neutral: FillPick | null = null
-    let starred: FillPick | null = null
-    let liked: FillPick | null = null
-    let topicNeutral: FillPick | null = null
-    let topicStarred: FillPick | null = null
-    let topicLiked: FillPick | null = null
-    for (let i = 0; i < 10; i++) {
-      // Первые попытки — «урочные» шаблоны; последние — любые:
-      // часть сборок остаётся повторением старого материала
-      const src = i < 7 && lessonTemplates.length ? lessonTemplates : templates
-      const t = src[Math.floor(rand() * src.length)]
-      const fill = sampleFill(t, known, rand)
-      if (!fill) continue
-      const kind2 = t.variants[Math.floor(rand() * t.variants.length)]
-      const key = normalizePhraseKey(t.render(fill, kind2))
-      if (hiddenPhrases[key]) continue
-      const onTopic = fillOnTopic(fill)
-      if (likedPhrases[key]) {
-        if (onTopic) {
-          if (!topicLiked) topicLiked = { fill, templateId: t.id, variant: kind2 }
-        } else if (!liked) liked = { fill, templateId: t.id, variant: kind2 }
-        continue
-      }
-      if (starredPhrases[key]) {
-        if (onTopic) {
-          if (!topicStarred) topicStarred = { fill, templateId: t.id, variant: kind2 }
-        } else if (!starred) starred = { fill, templateId: t.id, variant: kind2 }
-        continue
-      }
-      if (onTopic) {
-        if (!topicNeutral) topicNeutral = { fill, templateId: t.id, variant: kind2 }
-      } else if (!neutral) neutral = { fill, templateId: t.id, variant: kind2 }
-    }
-    // Приоритет: «урочные» фразы — тема закрепляемого урока; затем
-    // 👍 «нравится», нейтральные, «уже выучил» (запас)
-    const picked = topicLiked ?? liked ?? topicNeutral ?? neutral ?? topicStarred ?? starred
     return picked
       ? buildExercise(picked.fill, picked.templateId, picked.variant, rand, Math.max(knownMaxLesson, opts.lesson), known, opts.staged === true)
       : null

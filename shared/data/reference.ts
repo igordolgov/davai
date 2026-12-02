@@ -618,12 +618,111 @@ const refRescate: RefTopic = {
   ],
 }
 
+const refFuturo: RefTopic = {
+  id: 'ref-futuro',
+  title: 'Futuro: буду + infinitivo',
+  titleRu: 'Будущее время',
+  level: 'a2',
+  lesson: 25,
+  summary: 'я буду работать: una sola palabra «буду» + infinitivo — y el futuro perfectivo con prefijo',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Лицо', 'буду', 'Пример'],
+      rows: [
+        ['я', 'буду', 'Я бу́ду рабо́тать'],
+        ['ты', 'бу́дешь', 'Ты бу́дешь до́ма?'],
+        ['он/она', 'бу́дет', 'Он бу́дет в магази́не'],
+        ['мы', 'бу́дем', 'Мы бу́дем чита́ть'],
+        ['вы', 'бу́дете', 'Вы бу́дете до́ма?'],
+        ['они', 'бу́дут', 'Они́ бу́дут в шко́ле'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Два futuro: imperfectivo = бу́ду + infinitivo (Я бу́ду чита́ть — «voy a leer»), perfectivo = UNA palabra con prefijo (Я прочита́ю — «leeré»).',
+      '«бу́ду» sin infinitivo = «estaré»: За́втра я бу́ду до́ма — Mañana estaré en casa.',
+      'В la app: «За́втра я бу́ду рабо́тать», «У меня́ бу́дет вре́мя» — и вопрос: Что ты бу́дешь де́лать?',
+      'El presente ruso también sirve para futuro cercano con «за́втра»: За́втра я иду́ в шко́лу suena natural.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Завтра я буду работать', es: 'Mañana trabajaré' },
+      { ru: 'У меня будет время', es: 'Tendré tiempo' },
+      { ru: 'Завтра я буду дома', es: 'Mañana estaré en casa' },
+    ] },
+  ],
+}
+
+const refReflexivos: RefTopic = {
+  id: 'ref-reflexivos',
+  title: 'Verbos en -ся',
+  titleRu: 'Возвратные глаголы',
+  level: 'a2',
+  lesson: 23,
+  summary: 'моюсь, ложишься: el verbo mira al propio sujeto — -ся/-сь al final de todas las formas',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Лицо', 'мыться', 'ложиться', 'просыпаться'],
+      rows: [
+        ['я', 'мо́юсь', 'ложу́сь', 'просыпа́юсь'],
+        ['ты', 'мо́ешься', 'ло́жишься', 'просыпа́ешься'],
+        ['он/она', 'мо́ется', 'ло́жится', 'просыпа́ется'],
+        ['они', 'мо́ются', 'ло́жатся', 'просыпа́ются'],
+      ],
+    },
+    { kind: 'points', items: [
+      '-ся = la acción vuelve al sujeto: мы́ться (lavarse), ложи́ться (acostarse), просыпа́ться (despertarse).',
+      'Después de vocal la partícula es -сь: я мо́юсь, я ложу́сь — pero он мо́ется, он ло́жится.',
+      'El verbo se conjuga como siempre + -ся: igual que рабо́таю → рабо́таешь, просыпа́юсь → просыпа́ешься.',
+      '«нра́виться» también es -ся: Мне нра́вится ко́фе — por eso el verbo concuerda con el café (nominativo).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Утром я просыпаюсь в семь', es: 'De mañana me despierto a las siete' },
+      { ru: 'Я ложусь в одиннадцать', es: 'Me acuesto a las once' },
+      { ru: 'Я моюсь утром', es: 'Me ducho por la mañana' },
+    ] },
+  ],
+}
+
+const refInstrumental: RefTopic = {
+  id: 'ref-instrumental',
+  title: 'Instrumental: con quién y con qué',
+  titleRu: 'Творительный падеж',
+  level: 'a2',
+  lesson: 3,
+  summary: 'с бра́том, с сестро́й: el caso de «con» — y de la profesión en «рабо́тает врачо́м»',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Género', 'Terminación', 'Ejemplo', 'Traducción'],
+      rows: [
+        ['masculino', '-ом / -ем', 'с бра́том, с отцо́м', 'con mi hermano, con el padre'],
+        ['femenino -а', '-ой', 'с сестро́й', 'con mi hermana'],
+        ['femenino -я', '-ей', 'с семьёй', 'con la familia'],
+        ['plural', '-ами / -ями', 'с сёстрами, с роди́телями', 'con las hermanas, con los padres'],
+      ],
+    },
+    { kind: 'points', items: [
+      '«con» en ruso = с + instrumental: Я иду́ с бра́том — Voy con mi hermano.',
+      'La profesión después de «рабо́тать» va en instrumental: Он рабо́тает врачо́м — Trabaja de médico.',
+      'Las palabras de familia ya están en la app (урок 3): с ма́мой, с па́пой, с бра́том, с сестро́й — úsalas en frases reales.',
+      'En los masculinos el acento suele moverse al final: оте́ц → с отцо́м, брат → с бра́том.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Я иду с братом', es: 'Voy con mi hermano' },
+      { ru: 'Он говорит с отцом', es: 'Habla con su padre' },
+      { ru: 'Он работает врачом', es: 'Trabaja de médico' },
+    ] },
+  ],
+}
+
 /** Todos los temas (orden = niveles y lecciones) */
 export const REFERENCE_TOPICS: RefTopic[] = [
   refSinSer,
   refPreguntas,
   refPosesivos,
   refGenero,
+  refPadezhi,
   refPresente,
   refGenitivo,
   refDativo,
@@ -631,10 +730,12 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refPreposicion,
   refGustar,
   // A2
-  refPadezhi,
   refPasado,
   refAspecto,
+  refFuturo,
   refMovimiento,
+  refReflexivos,
+  refInstrumental,
   refImpersonal,
   refImperativo,
   refNumeros,

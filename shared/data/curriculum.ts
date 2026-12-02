@@ -165,4 +165,43 @@ export const LESSON_WORDS: string[][] = [
   [
     'adv-segodnya-vecherom', 'adv-skoro',
   ],
+
+  // ============================================================
+  // УРОВЕНЬ A2, ВОЛНА 3 (уроки 26–41): расширение словаря до
+  // полного покрытия A1–A2 (зеркало vamos). Грамматика изучена —
+  // новые слова сразу работают во всех временах и шаблонах.
+  // ============================================================
+
+  // 26. Семья II: бабушка и дедушка, дяди и тёти, внуки
+  ['n-abuelo', 'n-abuela', 'n-tio', 'n-tia', 'n-primo', 'n-sobrino', 'n-sobrina', 'n-nieto', 'n-nieta', 'n-padres', 'n-pareja'],
+  // 27. Животные: У меня есть собака, Я вижу кота
+  ['n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-vaca', 'n-cerdo', 'n-oso', 'n-leon', 'n-raton', 'n-serpiente'],
+  // 28. Природа: Я еду к морю, Лес большой
+  ['n-arbol', 'n-flor', 'n-mar', 'n-montana', 'n-rio', 'n-lago', 'n-bosque', 'n-cielo', 'n-luna', 'n-estrella', 'n-campo'],
+  // 29. Еда II: фрукты, овощи, приёмы пищи — Мне нравится мороженое
+  ['n-naranja', 'n-limon', 'n-fresa', 'n-papa-rus', 'n-cebolla', 'n-zanahoria', 'n-pastel', 'n-helado', 'n-chocolate', 'n-jugo-rus', 'n-jamon', 'n-salchicha', 'n-desayuno', 'n-almuerzo', 'n-cena-rus'],
+  // 30. Дом и кухня: посуда и техника — Кухня чистая
+  ['n-sala', 'n-jardin', 'n-pared', 'n-nevera', 'n-plato', 'n-tenedor', 'n-cuchara', 'n-cuchillo', 'n-toalla', 'n-jabon', 'n-espejo', 'n-lampara'],
+  // 31. Город II и направления: Поверните направо, Идите прямо
+  ['n-museo', 'n-iglesia', 'n-biblioteca', 'n-oficina', 'n-plaza', 'n-supermercado', 'n-bar', 'n-teatro', 'n-esquina', 'n-semaforo', 'adv-derecha', 'adv-izquierda', 'adv-recto'],
+  // 32. Профессии II: Повар работает здесь
+  ['n-cocinero', 'n-camarero', 'n-policia', 'n-ingeniero', 'n-enfermera', 'n-vendedor', 'n-taxista', 'n-conductor', 'n-jefe'],
+  // 33. Тело II: У меня болит горло уже есть — рот, нос, лицо
+  ['n-boca', 'n-nariz', 'n-oreja', 'n-pelo-rus', 'n-cara-rus', 'n-dedo-rus', 'n-hombro', 'n-rodilla', 'n-cuello', 'n-corazon-rus'],
+  // 34. Транспорт II и поездки: такси, чемодан, паспорт
+  ['n-taxi', 'n-metro-rus', 'n-barco', 'n-maleta', 'n-mapa', 'n-pasaporte', 'n-chofer'],
+  // 35. Одежда II: юбка, носки, очки
+  ['n-falda', 'n-blusa', 'n-sueter', 'n-calcetines', 'n-cinturon', 'n-botas', 'n-pijama', 'n-lentes-rus', 'n-bufanda'],
+  // 36. Спорт и отдых: концерт, вечеринка, прогулка
+  ['n-partido', 'n-equipo', 'n-concierto', 'n-fiesta', 'n-baile', 'n-guitarra', 'n-paseo', 'n-vacaciones', 'n-juguete'],
+  // 37. Эмоции и характер: Он злой, Она умная
+  ['a-zloy', 'a-nervioso-rus', 'a-aburrido-rus', 'a-simpatico-rus', 'a-serio-rus', 'a-inteligente-rus', 'a-tonto', 'a-gordo-rus', 'a-delgado-rus', 'a-lleno-rus', 'a-vacio-rus', 'a-abierto-rus', 'a-cerrado-rus', 'a-peligroso'],
+  // 38. Глаголы II: спрашивать, отвечать, учить, рисовать
+  ['v-preguntar', 'v-responder', 'v-vender-rus', 'v-gastar', 'v-reir-rus', 'v-lavar', 'v-cepillar-rus', 'v-visitar', 'v-olvidar', 'v-ensenar-rus', 'v-dibujar', 'v-cambiar', 'v-llorar', 'v-gritar'],
+  // 39. Школа и работа: тетрадь, экзамен, зарплата
+  ['n-cuaderno', 'n-mochila', 'n-clase-rus', 'n-examen', 'n-universidad', 'n-empresa', 'n-sueldo', 'n-colega', 'n-precio', 'n-internet', 'n-mensaje', 'n-televisor'],
+  // 40. Порядковые: первый, второй, последний
+  ['a-primero-rus', 'a-segundo-rus', 'a-tercero-rus', 'a-ultimo-rus'],
+  // 41. Страны и национальности: Я из России
+  ['n-pais', 'n-rusia', 'n-moscu', 'n-espana', 'n-mexico', 'n-america', 'n-rusia-nac', 'n-espanol-nac', 'n-mexicano', 'n-americano'],
 ]

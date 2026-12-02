@@ -13,6 +13,26 @@ import { DETERMINERS, PRONOUNS } from './pronouns'
 import { NUMBERS } from './numbers'
 import { NOUNS } from './nouns'
 import { VERBS } from './verbs'
+import {
+  ADJECTIVES_EMOTIONS,
+  ADVERBS_DIRECTION,
+  NOUNS_ANIMALS,
+  NOUNS_BODY2,
+  NOUNS_CITY2,
+  NOUNS_CLOTHES2,
+  NOUNS_COUNTRIES,
+  NOUNS_FAMILY2,
+  NOUNS_FOOD2,
+  NOUNS_HOUSE2,
+  NOUNS_NATIONALITY,
+  NOUNS_NATURE,
+  NOUNS_PROF2,
+  NOUNS_SCHOOL,
+  NOUNS_SPORT,
+  NOUNS_TRANSPORT2,
+  ORDINALS,
+  VERBS_EXPANSION,
+} from './expansion'
 
 /**
  * Все слова приложения (A1: 14 уроков; A2: уроки 15–22 — переключатель).
@@ -36,6 +56,25 @@ function buildAllWords(): Word[] {
     ...ADJECTIVES,
     ...NUMBERS,
     ...MISC,
+    // Расширение A1–A2 (уроки 26–41)
+    ...NOUNS_FAMILY2,
+    ...NOUNS_ANIMALS,
+    ...NOUNS_NATURE,
+    ...NOUNS_FOOD2,
+    ...NOUNS_HOUSE2,
+    ...NOUNS_CITY2,
+    ...ADVERBS_DIRECTION,
+    ...NOUNS_PROF2,
+    ...NOUNS_BODY2,
+    ...NOUNS_TRANSPORT2,
+    ...NOUNS_CLOTHES2,
+    ...NOUNS_SPORT,
+    ...NOUNS_SCHOOL,
+    ...NOUNS_COUNTRIES,
+    ...NOUNS_NATIONALITY,
+    ...ADJECTIVES_EMOTIONS,
+    ...ORDINALS,
+    ...VERBS_EXPANSION,
   ]
   return raw.map((w) => {
     const lesson = lessonOf.get(w.id)

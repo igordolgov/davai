@@ -55,6 +55,27 @@ export const LESSONS: Lesson[] = [
   { number: 23, titleEs: 'Mi día: verbos reflexivos', hintEs: 'Я встаю́ в семь — Me levanto a las siete; У́тром я мо́юсь; ¿A qué hora te levantas?' },
   { number: 24, titleEs: 'Pasado habitual: imperfecto', hintEs: 'Ра́ньше я рабо́тал — Antes trabajaba; «вчера» → купи́л, «ра́ньше» → покупа́л' },
   { number: 25, titleEs: 'Futuro simple', hintEs: 'За́втра я бу́ду рабо́тать — Mañana trabajaré; бу́ду + infinitivo' },
+
+  // =========================================================
+  // УРОВЕНЬ A2, ВОЛНА 3 (26–41): расширение словаря до полного
+  // покрытия A1–A2 (зеркало vamos). Грамматика уже изучена.
+  // =========================================================
+  { number: 26, titleEs: 'La familia II', hintEs: 'ба́бушка, де́душка, дя́дя — toda la familia: У меня́ есть внук' },
+  { number: 27, titleEs: 'Los animales', hintEs: 'собака, кошка, медве́дь — У меня́ есть собака' },
+  { number: 28, titleEs: 'La naturaleza', hintEs: 'мо́ре, гора́, лес — Я е́ду к мо́рю' },
+  { number: 29, titleEs: 'La comida II', hintEs: 'апельси́н, су́п, торт — Мне нра́вится моро́женое' },
+  { number: 30, titleEs: 'La casa y la cocina', hintEs: 'холоди́льник, таре́лка, ви́лка — Ку́хня чи́стая' },
+  { number: 31, titleEs: 'La ciudad II y direcciones', hintEs: 'музе́й, напра́во, пря́мо — Иди́те пря́мо' },
+  { number: 32, titleEs: 'Las profesiones II', hintEs: 'по́вар, инжене́р, на́чальник — Нача́льник мно́го рабо́тает' },
+  { number: 33, titleEs: 'El cuerpo II', hintEs: 'рот, нос, лицо́, се́рдце — У меня́ бо́лит го́рло' },
+  { number: 34, titleEs: 'Transporte II y viajes', hintEs: 'такси, чемода́н, па́спорт — Где мой чемода́н?' },
+  { number: 35, titleEs: 'La ropa II', hintEs: 'ю́бка, но́ски, о́чки — Но́ски но́вые' },
+  { number: 36, titleEs: 'Deporte y ocio', hintEs: 'конце́рт, вече́ринка, прогу́лка — Мне нра́вится футбо́л' },
+  { number: 37, titleEs: 'Emociones y carácter', hintEs: 'злой, у́мный, симпати́чный — Он зо́л' },
+  { number: 38, titleEs: 'Verbos II', hintEs: 'спра́шивать, отвеча́ть, учи́ть — Я рису́ю соба́ку' },
+  { number: 39, titleEs: 'Escuela y trabajo', hintEs: 'тетра́дь, экза́мен, зарпла́та — Я пишу́ сообще́ние' },
+  { number: 40, titleEs: 'Ordinales', hintEs: 'пе́рвый, второ́й, после́дний — пе́рвый день' },
+  { number: 41, titleEs: 'Países y nacionalidades', hintEs: 'Ро́ссия, Москва́, Испа́ния — Я из Росси́и' },
 ]
 
 /** Метаданные урока по номеру */

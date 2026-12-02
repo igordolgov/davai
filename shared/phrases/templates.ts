@@ -229,6 +229,11 @@ export function esNp(
 // ============================================================
 
 export const ALL_NOUNS: Word[] = ALL_WORDS.filter((w) => w.pos === 'noun')
+
+/** Страны (урок 41) для «Я из России» / «Я еду в Россию» */
+export const COUNTRIES: Word[] = ALL_NOUNS.filter((w) =>
+  ['n-rusia', 'n-moscu', 'n-espana', 'n-mexico', 'n-america'].includes(w.id),
+)
 export const DETERMINERS_ALL: Word[] = ALL_WORDS.filter((w) => w.pos === 'possessive')
 const NOUNS_BY_CLASS = (cls: string) => ALL_NOUNS.filter((n) => n.nounClass === cls)
 export const SUBJECT_PRONOUNS: Word[] = ['p-ya', 'p-ty', 'p-on', 'p-ona', 'p-my', 'p-vy', 'p-oni'].map(getWord)
@@ -245,7 +250,8 @@ const PROFESSION_PAIRS: Record<string, string> = {
 }
 
 /** Профессии, согласованные с полом местоимения */
-const MALE_ONLY = new Set(['n-muzhchina'])
+// национальности на -ец/-ан — только м.р.: «Она — мексиканец» нет
+const MALE_ONLY = new Set(['n-muzhchina', 'n-rusia-nac', 'n-espanol-nac', 'n-mexicano', 'n-americano'])
 function professionsFor(pron: Word): Word[] {
   const f = pron.pronoun?.impliedGender === 'f'
   return NOUNS_BY_CLASS('person').filter((n) => {
@@ -358,6 +364,8 @@ export const PAST_BARE_VERBS: Word[] = [
   'v-rabotat', 'v-zhit', 'v-dumat', 'v-govorit', 'v-idti', 'v-ekhat',
   'v-est', 'v-pit', 'v-gulyat', 'v-otdykhat', 'v-tancevat', 'v-pet',
   'v-begat', 'v-plavat', 'v-puthestvovat', 'v-igrat',
+  // волна 3 (урок 38): непереходные — «Вчера я смеялся/плакал»
+  'v-reir-rus', 'v-llorar', 'v-gritar',
 ].map(getWord)
 
 /** Глаголы «смогу + инф» (урок 25, t-fut-poder): те же полные без
@@ -372,6 +380,9 @@ export const PAST_OBJ_VERBS: Word[] = [
   'v-chitat', 'v-pisat', 'v-slushat', 'v-smotret', 'v-est', 'v-pit',
   'v-delat', 'v-znat', 'v-pokupat', 'v-gotovit', 'v-ubirat',
   'v-prinosit', 'v-slyshat', 'v-terjat', 'v-vyigryvat',
+  // волна 3 (урок 38): переходные — «Вчера я купил карту»
+  'v-vender-rus', 'v-gastar', 'v-lavar', 'v-cepillar-rus', 'v-visitar',
+  'v-olvidar', 'v-ensenar-rus', 'v-dibujar', 'v-cambiar', 'v-preguntar', 'v-responder',
 ].map(getWord)
 
 /** Русское прошедшее по роду/числу подлежащего (шёл/шла/шли) */
@@ -1764,6 +1775,24 @@ export const TEMPLATES: Template[] = [
     [free('pron', ACTION_PRONOUNS)],
     (fill) => `${capitalize((fill['pron'] as Word).ru)} никого не ${ruVerbForm(getWord('v-znat'), fill['pron'] as Word)}.`,
     (fill) => `${capitalize(`no ${ES_CONOCER[esPersonOf(fill['pron'] as Word)]} a nadie`)}.`,
+  ),
+  // ==========================================================
+  // СТРАНЫ (урок 41): Откуда ты? — Я из России
+  // ==========================================================
+  tpl('t-pais-de', 41, 'страны', [], ['aff', 'yesno', 'qw'],
+    [free('pais', COUNTRIES)],
+    (fill, kind) => {
+      const pais = fill['pais'] as Word
+      if (kind === 'qw') return 'Откуда ты?'
+      if (kind === 'yesno') return `Ты из ${pais.sgCases?.gen ?? pais.ru}?`
+      return `Я из ${pais.sgCases?.gen ?? pais.ru}.`
+    },
+    (fill, kind) => {
+      const pais = fill['pais'] as Word
+      if (kind === 'qw') return '¿De dónde eres?'
+      if (kind === 'yesno') return `¿Eres de ${pais.es}?`
+      return `Soy de ${pais.es}.`
+    },
   ),
 ]
 

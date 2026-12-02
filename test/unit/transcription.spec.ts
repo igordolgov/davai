@@ -145,7 +145,9 @@ describe('ударение форм глагола (formsAccent → Conjugación
     // «во́ду» — ударение на «о» (NOUN_STRESS); раньше эвристика
     // ставила его на последний слог: «vadú» — ошибка
     expect(transcribeRu('Мы платим за воду.', 'lat')).toBe("mi plát'im za vódu")
-    expect(transcribeRu('Он смотрит телевизор.', 'lat')).toBe("on smótr'it t'il'iv'izór")
+    // «телеви́зор» — словарное ударение (урок 39); безударная финальная «о»
+    // редуцируется (аканье) → izár, ударная «и» остаётся í
+    expect(transcribeRu('Он смотрит телевизор.', 'lat')).toBe("on smótr'it t'il'iv'ízar")
     expect(transcribeRu('Я плачу за кофе.', 'lat')).toBe('ya plachú za kóf\'i')
   })
 })

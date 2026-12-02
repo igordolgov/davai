@@ -112,6 +112,8 @@ export const PHRASE_GROUPS = [
   // новые группы
   'imperativo',
   'pronombre objeto',
+  // A2 волна 3 (расширение словаря)
+  'страны',
 ] as const
 
 export type PhraseGroup = (typeof PHRASE_GROUPS)[number]

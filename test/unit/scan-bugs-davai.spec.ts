@@ -12,6 +12,10 @@
 // - bare-перфект «не съели» нет: PAST_BARE_VERBS без v-est/v-pit в hedv?
 //   — v-est/v-pit есть, но с маркерами длительности не генерируют
 //   голый перфект: проверяем сканом
+//
+// Память: фраз проверяются ПОТОЧНО (колбэк walkFills), не кэшируются:
+// полный словарь A1–A2 даёт ~5 млн фраз — кэш всех строк вылетал
+// по памяти воркера (SIGABRT).
 import { describe, it, expect } from 'vitest'
 import { ALL_WORDS } from '../../shared/data/words'
 import { allTemplates } from '../../shared/phrases/templates'
@@ -20,64 +24,57 @@ import type { Fill, PhraseKind } from '../../shared/phrases/schema'
 
 const ALL = new Set(ALL_WORDS.map((w) => w.id))
 
-let CACHE: { id: string; ru: string; es: string }[] | null = null
+/** Классы проверок скана: regex → человеческое название */
+const CHECKS: { name: string; ru: RegExp; es?: RegExp }[] = [
+  {
+    name: 'Вы + твой/твоя',
+    ru: /(?:[Вв]ы\s)(?:не\s)?[а-яё]+\s[^?.]*\bтво[йяёюи]\b/,
+  },
+  {
+    name: 'Сестра — не женщина / Отец — мужчина',
+    ru: /(?:сестра|брат|отец|мать|мама|папа|сын|дочь|семья)\s?(?:—|не)\s?(?:—\s?)?(?:мужчина|женщина|мальчик|девочка|ребёнок)/,
+  },
+  {
+    name: 'иду в врача (движение — только к местам)',
+    ru: /(?:иду|еду)\s+в\s+(?:врача|папу|маму|сестру|брата|студента|учителя|друга|доктора)/,
+    es: /(?:Voy|Vas|Va|Vamos|Van) a (?:el|la) (?:padre|madre|médico|hermana|hermano|estudiante)/,
+  },
+  {
+    name: 'голый перфект «не съели/выпили»',
+    ru: /(?:не\s)?(?:съел|съела|съели|выпил|выпила|выпили)\s*[?.]*$/,
+  },
+  {
+    name: '(Какая-то) сестра/отец — родня без неопределённости',
+    ru: /\(как(?:ая|ой)-то\) (?:отец|мать|мама|папа|сестра|брат|семья|сын|дочь)/,
+  },
+]
 
-/** Перебор всех фраз всех шаблонов — один раз на прогон (кэш модуля) */
-function allPhrases(): { id: string; ru: string; es: string }[] {
-  if (CACHE) return CACHE
-  const out: { id: string; ru: string; es: string }[] = []
+/** Один проход по всем фразам: собирает нарушения всех классов */
+function scanViolations(): { check: string; template: string; text: string }[] {
+  const out: { check: string; template: string; text: string }[] = []
   for (const t of allTemplates()) {
     walkFills(t, ALL, (fill: Fill, kind: PhraseKind) => {
+      let ru = ''
+      let es = ''
       try {
-        out.push({
-          id: t.id,
-          ru: t.render(fill, kind),
-          es: (t as unknown as { es?: (f: Fill, k: PhraseKind) => string }).es?.(fill, kind) ?? '',
-        })
+        ru = t.render(fill, kind)
+        es = (t as unknown as { es?: (f: Fill, k: PhraseKind) => string }).es?.(fill, kind) ?? ''
       } catch {
-        /* шаблон с недостроенной заливкой не даёт фразы */
+        return // шаблон с недостроенной заливкой не даёт фразы
+      }
+      for (const c of CHECKS) {
+        if (c.ru.test(ru)) out.push({ check: c.name, template: t.id, text: ru })
+        if (c.es && c.es.test(es)) out.push({ check: `${c.name} (es)`, template: t.id, text: es })
       }
     })
   }
-  CACHE = out
   return out
 }
 
 describe('жалобы «так не говорят» — зеркальные классы в davai', () => {
-  it('нет «Вы + твой/твоя/твоё» в русских промптах', () => {
-    const re = /(?:[Вв]ы\s)(?:не\s)?[а-яё]+\s[^?.]*\bтво[йяёюи]\b/
-    for (const { id, ru } of allPhrases()) {
-      expect(`${id}: ${ru}`, ru).not.toMatch(re)
-    }
-  }, 120_000)
-
-  it('нет «Сестра — не женщина» / «Отец — мужчина»', () => {
-    const re = /(?:сестра|брат|отец|мать|мама|папа|сын|дочь|семья)\s?(?:—|не)\s?(?:—\s?)?(?:мужчина|женщина|мальчик|девочка|ребёнок)/
-    for (const { id, ru } of allPhrases()) {
-      expect(`${id}: ${ru}`, ru).not.toMatch(re)
-    }
-  }, 120_000)
-
-  it('нет «иду в врача» (движение — только к местам)', () => {
-    const re = /(?:иду|еду)\s+в\s+(?:врача|папу|маму|сестру|брата|студента|учителя|друга|доктора)/
-    const reEs = /(?:Voy|Vas|Va|Vamos|Van) a (?:el|la) (?:padre|madre|médico|hermana|hermano|estudiante)/
-    for (const { id, ru, es } of allPhrases()) {
-      expect(`${id}: ${ru}`, ru).not.toMatch(re)
-      expect(`${id}: ${es}`, es).not.toMatch(reEs)
-    }
-  }, 120_000)
-
-  it('нет голого перфекта «не съели/выпили» в конце фразы', () => {
-    const re = /(?:не\s)?(?:съел|съела|съели|выпил|выпила|выпили)\s*[?.]*$/
-    for (const { id, ru } of allPhrases()) {
-      expect(`${id}: ${ru}`, ru).not.toMatch(re)
-    }
-  }, 120_000)
-
-  it('нет «(Какая-то) сестра/отец» — родня без неопределённости', () => {
-    const re = /\(как(?:ая|ой)-то\) (?:отец|мать|мама|папа|сестра|брат|семья|сын|дочь)/
-    for (const { id, ru } of allPhrases()) {
-      expect(`${id}: ${ru}`, ru).not.toMatch(re)
-    }
-  }, 120_000)
+  it('скан всех фраз — ни один класс не нарушен', () => {
+    const bad = scanViolations()
+    for (const v of bad) expect(`${v.check} [${v.template}]: ${v.text}`).toBe('')
+    expect(bad.length).toBe(0)
+  }, 300_000)
 })

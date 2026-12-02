@@ -13,16 +13,16 @@ import { tileKey } from '../../shared/phrases/tile-colors'
 import type { RuCase } from '../../shared/types'
 
 describe('Словарь DAVAI', () => {
-  it('число слов соответствует ожиданию (433: A1 182 + A2 81 + волна 3 170)', () => {
-    expect(WORD_COUNT).toBe(433)
-    expect(ALL_WORDS.length).toBe(433)
+  it('число слов соответствует ожиданию (550: A1 182 + A2 81 + волна 3 170 + волна 4 117)', () => {
+    expect(WORD_COUNT).toBe(550)
+    expect(ALL_WORDS.length).toBe(550)
   })
 
-  it('41 урок в curriculum и lessons согласованы (A1 1–14 + A2 15–41)', () => {
-    expect(LESSON_WORDS.length).toBe(41)
-    expect(LESSONS.length).toBe(41)
+  it('54 урока в curriculum и lessons согласованы (A1 1–14 + A2 15–54)', () => {
+    expect(LESSON_WORDS.length).toBe(54)
+    expect(LESSONS.length).toBe(54)
     const nums = LESSONS.map((l) => l.number).sort((a, b) => a - b)
-    expect(nums).toEqual(Array.from({ length: 41 }, (_, i) => i + 1))
+    expect(nums).toEqual(Array.from({ length: 54 }, (_, i) => i + 1))
   })
 
   it('все слова покрыты ровно одним уроком', () => {
@@ -61,7 +61,7 @@ describe('Словарь DAVAI', () => {
   it('слова lessons указывают на корректный номер урока', () => {
     for (const w of ALL_WORDS) {
       expect(w.lesson, w.id).toBeGreaterThanOrEqual(1)
-      expect(w.lesson, w.id).toBeLessThanOrEqual(41)
+      expect(w.lesson, w.id).toBeLessThanOrEqual(54)
       expect(wordsByLesson(w.lesson).some((x) => x.id === w.id), w.id).toBe(true)
     }
   })

@@ -33,6 +33,25 @@ import {
   ORDINALS,
   VERBS_EXPANSION,
 } from './expansion'
+import {
+  ADJECTIVES_COLORS2,
+  ADJECTIVES_PEOPLE2,
+  ADJECTIVES_PROPS,
+  ADVERBS_PLACE3,
+  NOUNS_ANIMALS2,
+  NOUNS_CITY3,
+  NOUNS_FOOD3,
+  NOUNS_HEALTH2,
+  NOUNS_HOUSE2 as NOUNS_HOUSE2_W4,
+  NOUNS_ABSTRACT,
+  NOUNS_HOUSE3,
+  NOUNS_THINGS3,
+  NOUNS_MISC2,
+  NOUNS_TRANSPORT3,
+  VERBS3,
+} from './expansion2'
+// расширение волны 3 (уроки 26–41) уже экспортирует NOUNS_HOUSE2 —
+// волну 4 импортируем под алиасом NOUNS_HOUSE2_W4
 
 /**
  * Все слова приложения (A1: 14 уроков; A2: уроки 15–22 — переключатель).
@@ -56,6 +75,22 @@ function buildAllWords(): Word[] {
     ...ADJECTIVES,
     ...NUMBERS,
     ...MISC,
+    // Волна 4 (уроки 42–51): добивание A1–A2 до полного покрытия
+    ...ADJECTIVES_COLORS2,
+    ...NOUNS_HEALTH2,
+    ...ADJECTIVES_PROPS,
+    ...NOUNS_HOUSE2_W4,
+    ...NOUNS_CITY3,
+    ...NOUNS_FOOD3,
+    ...NOUNS_ANIMALS2,
+    ...VERBS3,
+    ...NOUNS_TRANSPORT3,
+    ...ADVERBS_PLACE3,
+    ...ADJECTIVES_PEOPLE2,
+    ...NOUNS_MISC2,
+    ...NOUNS_ABSTRACT,
+    ...NOUNS_HOUSE3,
+    ...NOUNS_THINGS3,
     // Расширение A1–A2 (уроки 26–41)
     ...NOUNS_FAMILY2,
     ...NOUNS_ANIMALS,

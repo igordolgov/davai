@@ -204,4 +204,37 @@ export const LESSON_WORDS: string[][] = [
   ['a-primero-rus', 'a-segundo-rus', 'a-tercero-rus', 'a-ultimo-rus'],
   // 41. Страны и национальности: Я из России
   ['n-pais', 'n-rusia', 'n-moscu', 'n-espana', 'n-mexico', 'n-america', 'n-rusia-nac', 'n-espanol-nac', 'n-mexicano', 'n-americano'],
+
+  // ============================================================
+  // УРОВЕНЬ A2, ВОЛНА 4 (уроки 42–51): добивание A1–A2 до
+  // полного покрытия CEFR (зеркало волн 3 vamos). Грамматика
+  // изучена — новая лексика работает во всех временах и шаблонах.
+  // ============================================================
+
+  // 42. Цвета II: серый, коричневый, розовый — Афишка серая
+  ['a-gris', 'a-marron', 'a-rosa', 'a-naranja', 'a-morado'],
+  // 43. Здоровье II: У меня кашель, Мне нужен рецепт
+  ['n-resfriado', 'n-gripe', 'n-tos', 'n-pastilla', 'n-receta', 'n-cita', 'n-piel', 'n-labio'],
+  // 44. Дом II и посуда II: Кухня чистая, Диван удобный, Полотенце мокрое
+  ['a-comodo', 'a-seco', 'a-mojado', 'a-pesado', 'a-ligero', 'n-suelo', 'n-estufa', 'n-sofa', 'n-alfombra', 'n-escalera'],
+  // 45. Город III, работа и деньги II: Завод далеко, Совещение в понедельник
+  ['n-fabrica', 'n-correo', 'n-puente', 'n-gasolinera', 'n-reunion', 'n-moneda', 'n-tarjeta'],
+  // 46. Еда III: Мне нравится салат, Я ем фасоль
+  ['n-ensalada', 'n-pimiento', 'n-galleta', 'n-maiz', 'n-frijol'],
+  // 47. Животные II и природа II: У меня есть кролик, Остров далеко
+  ['n-oveja', 'n-tortuga', 'n-mono', 'n-conejo', 'n-lobo', 'n-planta', 'n-isla'],
+  // 48. Глаголы III: Я вожу машину, Он обнимает сына, Я арендую дом
+  ['v-manejar', 'v-odiar', 'v-sonreir', 'v-besar', 'v-abrazar', 'v-entrar', 'v-servir', 'v-alquilar', 'v-regresar', 'v-invitar', 'v-ofrecer'],
+  // 49. Транспорт III и связь: Я еду на машине, Я слушаю радио
+  ['n-mashina', 'n-vuelo', 'n-radio', 'n-video', 'n-piano', 'n-camara'],
+  // 50. Наречия места: Кошка наверху, Рядом магазин
+  ['adv-quizas', 'adv-arriba', 'adv-abajo', 'adv-delante', 'adv-detras', 'adv-enfrente', 'adv-cerca'],
+  // 51. Люди, одежда и misc: Юрист работает здесь, Сапоги новые, Он женат
+  ['a-sorprendido', 'a-enamorado', 'a-antipatico', 'a-casado', 'a-soltero', 'n-abogado', 'n-empleado', 'n-peluquero', 'n-chica', 'n-leccion', 'n-bota', 'n-guante', 'n-boton', 'n-nacionalidad', 'num-millon', 'n-mitad'],
+  // 52. Абстрактные понятия: Я знаю ответ, У меня есть идея
+  ['n-mundo', 'n-amor', 'n-problema', 'n-pregunta', 'n-respuesta', 'n-palabra', 'n-nombre', 'n-cosa', 'n-lugar', 'n-parte', 'n-manera', 'n-razon', 'n-verdad', 'n-idea', 'n-historia'],
+  // 53. Дом и мебель: Стол в комнате, Дверь открыта
+  ['n-komnata', 'n-kuhnya', 'n-stol', 'n-stul', 'n-dver', 'n-okno', 'n-krovat', 'n-vannaya'],
+  // 54. Вещи I и II: Где мой ключ? Часы новые
+  ['n-kluch', 'n-chasy', 'n-odezhda', 'n-rubashka', 'n-botinok', 'n-podarok', 'n-pismo', 'n-bumaga', 'n-karandash', 'n-ruchka', 'n-foto', 'n-film'],
 ]

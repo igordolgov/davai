@@ -10,6 +10,7 @@ import type { Fill, PhraseKind, Template, Unit } from './schema'
 import type { GramNumber, RuCase, VerbPerson, Word } from '../types'
 import { ALL_WORDS, getWord, wordsByPos } from '../data/words'
 import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase, ruVerbPast } from './ru-morph'
+import { TENER_NOUN_IDS, VERB_OBJ_ALLOWED, adjSemCompatible, adjPersonCompatible, verbObjAllowedNouns } from './collocations'
 
 // ============================================================
 // Хелперы испанского перевода
@@ -34,11 +35,17 @@ function esBase(noun: Word): string {
   return esPrimary(noun).replace(/^(el|la|los|las)\s+/, '')
 }
 
-/** Регулярное испанское мн.ч.: libro → libros, ciudad → ciudades */
+/** Регулярное испанское мн.ч.: libro → libros, ciudad → ciudades.
+ *  Особые правила: -ón/-ión — ударение уходит (botón → botones,
+ *  lección → lecciones, reunión → reuniones); -z → -ces (lápiz → lápices) */
 function esPlural(base: string): string {
-  const last = base.slice(-1).toLowerCase()
+  const b = base.normalize('NFC')
+  const last = b.slice(-1).toLowerCase()
   if ('aeiouáéíóú'.includes(last)) return base + 's'
-  if (base.endsWith('z')) return base.slice(0, -1) + 'ces'
+  if (b.endsWith('z')) return base.slice(0, -1) + 'ces'
+  // ударение уходит во мн.ч.: botón → botones, autobús → autobuses, inglés → ingleses
+  if (b.endsWith('ón')) return b.slice(0, -2) + 'ones'
+  if (/[úéí]s$/.test(b)) return b.replace(/ú/g, 'u').replace(/é/g, 'e').replace(/í/g, 'i') + 'es'
   return base + 'es'
 }
 
@@ -297,8 +304,12 @@ function possFamilyOk(pron: Word | undefined, noun: Word, chosen?: Fill): boolea
   return true
 }
 
-/** Глагол × дополнение: семантика objClasses (comer -> еда, leer -> вещи) */
+/** Глагол × дополнение: белый список сочетаемости (collocations.ts) —
+ *  «пишу кровать», «вожу книгу» исключены; запись ЗАМЕНЯЕТ грубые
+ *  objClasses (как в vamos); без записи — objClasses из данных глагола */
 export function verbObjCompatible(verb: Word, noun: Word): boolean {
+  const rule = VERB_OBJ_ALLOWED[verb.id]
+  if (rule) return rule.classes.includes(noun.nounClass as never) || rule.nouns.includes(noun.id)
   const cls = verb.verb?.objClasses
   if (!cls) return true
   return cls.includes(noun.nounClass ?? 'thing')
@@ -313,7 +324,9 @@ export function adjNounCompatible(adj: Word, noun: Word): boolean {
   if (ADJ_ONLY_FOOD.has(adj.id)) {
     return noun.nounClass === 'food' || noun.nounClass === 'drink' || noun.nounClass === 'thing'
   }
-  return true
+  // белый список коллокаций: «уставшая кровать», «сильная минута»,
+  // «знаменитый карандаш», «Семья серая» — не генерируем
+  return adjSemCompatible(adj, noun)
 }
 
 /** Глаголы для «Я хочу + инфинитив» (без модальных, «нравиться» и возвратных:
@@ -334,11 +347,13 @@ const COUNTABLE_NOUNS = ALL_NOUNS.filter(
     (n.nounClass === 'family' || n.nounClass === 'thing' || n.nounClass === 'food' || n.nounClass === 'place' || n.nounClass === 'person'),
 )
 const OBJ_NOUNS = ALL_NOUNS.filter(
-  // family/person/music/sport: семантику отсекает verbObjCompatible
-  // (objClasses глагола: ем еду, слушаю музыку, знаю маму, смотрю футбол)
+  // family/person/music/sport/transport: семантику отсекает verbObjCompatible
+  // (objClasses глагола: ем еду, слушаю музыку, знаю маму, смотрю футбол;
+  // collocations: «вожу машину» — да, «читаю поезд» — нет)
   (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.nounClass === 'thing' ||
     n.nounClass === 'abstract' || n.nounClass === 'language' ||
-    n.nounClass === 'family' || n.nounClass === 'person' || n.nounClass === 'music' || n.nounClass === 'sport',
+    n.nounClass === 'family' || n.nounClass === 'person' || n.nounClass === 'music' ||
+    n.nounClass === 'sport' || n.nounClass === 'transport',
 )
 const WANT_NOUNS = ALL_NOUNS.filter(
   (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.nounClass === 'thing',
@@ -668,7 +683,7 @@ const ES_CONOCER: Record<string, string> = {
 // Хелперы юнитов
 // ============================================================
 
-function free(role: string, words: Word[]): Unit {
+function free(role: string, words: Word[] | ((chosen: Fill) => Word[])): Unit {
   return { kind: 'free', role, words }
 }
 function np(
@@ -797,7 +812,7 @@ export const TEMPLATES: Template[] = [
 
   // 7. У меня есть брат / У меня нет брата
   tpl('t-have-pos', 3, 'tener', [], ['aff', 'neg', 'yesno'],
-    [free('pron', SUBJECT_PRONOUNS), np('np', ALL_NOUNS, { case: 'nom', nounFilter: (n) => !['n-ulitsa', 'n-gorod', 'n-park', 'n-bolnitsa', 'n-kafe', 'n-kino', 'n-chelovek', 'n-bol', 'n-zhar', 'n-razmer'].includes(n.id) && n.nounClass !== 'body' })],
+    [free('pron', SUBJECT_PRONOUNS), np('np', ALL_NOUNS, { case: 'nom', nounFilter: (n) => TENER_NOUN_IDS.includes(n.id) && !['n-ulitsa', 'n-gorod', 'n-park', 'n-bolnitsa', 'n-kafe', 'n-kino', 'n-chelovek', 'n-bol', 'n-zhar', 'n-razmer'].includes(n.id) && n.nounClass !== 'body' })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const cas = kind === 'neg' ? 'gen' : 'nom'
@@ -1010,9 +1025,13 @@ export const TEMPLATES: Template[] = [
     },
   ),
 
-  // 18. Дом большой
+  // 18. Дом большой — прилагательное согласуется с существительным
+  //  И по смыслу («уставшая кровать», «Семья серая» — нет)
   tpl('t-np-adj', 9, 'adjetivos', [], ['aff', 'neg', 'yesno'],
-    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom' }), free('adj', ALL_ADJECTIVES)],
+    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom' }), free('adj', (chosen) => {
+      const noun = chosen['np#noun'] as Word | null
+      return noun ? ALL_ADJECTIVES.filter((a) => adjNounCompatible(a, noun)) : ALL_ADJECTIVES
+    })],
     (fill, kind) => {
       const group = ruNp(fill, 'np')
       const adj = fill['adj'] as Word
@@ -1037,9 +1056,10 @@ export const TEMPLATES: Template[] = [
     },
   ),
 
-  // 19. Я хороший / Она красивая
+  // 19. Я хороший / Она красивая — только прилагательные про людей
+  //  («Я удобный», «Я сухой» — нет)
   tpl('t-pron-adj', 9, 'adjetivos', [], ['aff', 'neg', 'yesno'],
-    [free('pron', SUBJECT_PRONOUNS), free('adj', ALL_ADJECTIVES)],
+    [free('pron', SUBJECT_PRONOUNS), free('adj', ALL_ADJECTIVES.filter(adjPersonCompatible))],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const adj = fill['adj'] as Word
@@ -1081,8 +1101,10 @@ export const TEMPLATES: Template[] = [
       const count = num.numValue ?? 1
       const noun = fill['np#noun'] as Word
       const number: GramNumber = count === 1 ? 'sg' : 'pl'
+      // «un millón de libros» — с millón испанский требует «de»
+      const millionDe = count >= 1000000 ? ' de' : ''
       const numEs = count === 1 ? (esGenderOf(noun) === 'f' ? 'una' : 'un') : num.es
-      return `${capitalize(esHave(pron))} ${numEs} ${esNounWord(noun, number)}.`
+      return `${capitalize(esHave(pron))} ${numEs}${millionDe} ${esNounWord(noun, number)}.`
     },
   ),
 
@@ -1098,7 +1120,9 @@ export const TEMPLATES: Template[] = [
     (fill) => {
       const pron = fill['pron'] as Word
       const num = fill['num'] as Word
-      return capitalize(`${esHave(pron)} ${num.es} años.`)
+      // «un millón de años» — с millón испанский требует «de»
+      const years = (num.numValue ?? 0) >= 1000000 ? 'de años' : 'años'
+      return capitalize(`${esHave(pron)} ${num.es} ${years}.`)
     },
   ),
 

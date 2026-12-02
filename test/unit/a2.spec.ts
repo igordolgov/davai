@@ -291,18 +291,23 @@ describe('A2 DAVAI: изоляция классов body/transport', () => {
     expect(likeUnit.nounFilter!(w('n-golova'))).toBe(false)
     expect(likeUnit.nounFilter!(w('n-avtobus'))).toBe(true)
   })
-  it('транспорт не попадает в «я хочу…» и «я читаю…»', () => {
+  it('транспорт не попадает в «я хочу…», в «я читаю…» отсекается collocations', () => {
     const want = T('t-want-np')
     const wantUnit = want.units[1] as { nouns: Word[] }
     expect(wantUnit.nouns.some((n) => n.id === 'n-avtobus')).toBe(false)
+    // пул дополнений включает транспорт (для «вожу машину»),
+    // но семантику отсекает verbObjCompatible: «читаю автобус» — нет
     const obj = T('t-verb-obj')
-    const objUnit = obj.units[2] as { nouns: Word[] }
-    expect(objUnit.nouns.some((n) => n.id === 'n-avtobus')).toBe(false)
+    const objUnit = obj.units[2] as { nounFilter?: (n: Word, chosen: Fill) => boolean }
+    const leer = getWord('v-chitat')
+    expect(objUnit.nounFilter!(w('n-avtobus'), { v: leer })).toBe(false)
+    expect(objUnit.nounFilter!(w('n-kniga'), { v: leer })).toBe(true)
   })
   it('пулы A2 заполнены', () => {
-    // волна 3 (уроки 26–41): +10 частей тела, +3 транспорта
-    expect(BODY_PARTS.length).toBe(19)
-    expect(TRANSPORT_NOUNS.length).toBe(8)
+    // волна 3 (уроки 26–41): +10 частей тела, +3 транспорта;
+    // волна 4 (42–51): +2 части тела (кожа, губа), +1 транспорт (машина)
+    expect(BODY_PARTS.length).toBe(21)
+    expect(TRANSPORT_NOUNS.length).toBe(9)
     expect(PAST_MARKERS.length).toBe(5)
     expect(PAST_BARE_VERBS.length).toBe(19)
     expect(PAST_OBJ_VERBS.length).toBe(26)
@@ -319,9 +324,9 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     expect(lessonLevel(25)).toBe('a2')
     expect(A1_LAST_LESSON).toBe(14)
     expect(lessonsOfLevel('a1').length).toBe(14)
-    expect(lessonsOfLevel('a2').length).toBe(27)
+    expect(lessonsOfLevel('a2').length).toBe(40)
     expect(levelMaxLesson('a1')).toBe(14)
-    expect(levelMaxLesson('a2')).toBe(41)
+    expect(levelMaxLesson('a2')).toBe(54)
   })
   it('шаблоны прошедшего не активны на словаре A1 (гейт маркера)', () => {
     const a1 = new Set(LESSON_WORDS.slice(0, 14).flat())
@@ -344,7 +349,7 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     const lessons = progressByLessons(p, 'a1')
     expect(lessons.length).toBe(14)
     expect(lessons.find((l) => l.number === 15)).toBeUndefined()
-    expect(progressByLessons(p, 'a2').length).toBe(27)
+    expect(progressByLessons(p, 'a2').length).toBe(40)
     void ALL_WORDS
   })
 })

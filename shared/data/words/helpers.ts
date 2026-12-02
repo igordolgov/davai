@@ -130,11 +130,18 @@ export function ruAAcc(mAcc: string): AdjectiveForms {
 /**
  * Испанское мн.ч.: гласная в конце → +s, согласная → +es; обрабатывает
  * каждое слово фразы, включая скобки: rico (sabroso) → ricos (sabrosos).
- * Для мн.ч. формы прилагательного в модальном окне «Formas».
+ * Особые правила:
+ * — слова на -ón/-ión (ударение уходит): botón → botones, lección → lecciones;
+ * — слова на -z: lápiz → lápices (z → c).
+ * Для мн.ч. формы прилагательного и существительного в «Formas».
  */
 export function esPlural(es: string): string {
   return es.replace(/[a-záéíóúñü]+/gi, (w) => {
-    const lw = w.toLowerCase()
+    const lw = w.normalize('NFC').toLowerCase()
+    if (lw.endsWith('z')) return w.slice(0, -1) + 'ces'
+    // ударение уходит: lección → lecciones, autobús → autobuses
+    if (lw.endsWith('ón')) return w.slice(0, -2) + 'ones'
+    if (/[úéí]s$/.test(lw)) return w.replace(/ú/g, 'u').replace(/é/g, 'e').replace(/í/g, 'i') + 'es'
     return /[aeiouáéíóúü]$/.test(lw) ? w + 's' : w + 'es'
   })
 }

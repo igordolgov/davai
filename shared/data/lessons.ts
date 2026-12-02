@@ -76,6 +76,24 @@ export const LESSONS: Lesson[] = [
   { number: 39, titleEs: 'Escuela y trabajo', hintEs: 'тетра́дь, экза́мен, зарпла́та — Я пишу́ сообще́ние' },
   { number: 40, titleEs: 'Ordinales', hintEs: 'пе́рвый, второ́й, после́дний — пе́рвый день' },
   { number: 41, titleEs: 'Países y nacionalidades', hintEs: 'Ро́ссия, Москва́, Испа́ния — Я из Росси́и' },
+
+  // =========================================================
+  // УРОВЕНЬ A2, ВОЛНА 4 (42–51): добивание A1–A2 до полного
+  // покрытия CEFR (зеркало волн 3 vamos). Грамматика уже изучена.
+  // =========================================================
+  { number: 42, titleEs: 'Colores II', hintEs: 'се́рый, кори́чневый, ро́зовый — Её сума́ серая' },
+  { number: 43, titleEs: 'La salud II', hintEs: 'ка́шель, грипп, табле́тка — У меня́ кашель' },
+  { number: 44, titleEs: 'La casa II y la cocina II', hintEs: 'по́л, дива́н, ча́шка — Дива́н ста́рый' },
+  { number: 45, titleEs: 'La ciudad III, el trabajo y el dinero', hintEs: 'заво́д, по́чта, совеща́ние — Заво́д далеко́' },
+  { number: 46, titleEs: 'La comida III', hintEs: 'сала́т, пе́рец, фасо́ль — Я ем фасо́ль' },
+  { number: 47, titleEs: 'Animales II y naturaleza II', hintEs: 'черепа́ха, кро́лик, о́стров — У меня́ есть кро́лик' },
+  { number: 48, titleEs: 'Verbos III', hintEs: 'води́ть, обнима́ть, арендова́ть — Я вожу́ маши́ну' },
+  { number: 49, titleEs: 'Transporte III y conexión', hintEs: 'маши́на, ра́дио, фотоаппара́т — Я е́ду на маши́не' },
+  { number: 50, titleEs: 'Adverbios de lugar', hintEs: 'наве́рное, наверху́, ря́дом — Ко́шка наверху́; Ря́дом магази́н' },
+  { number: 51, titleEs: 'Gente, ropa y misceláneos', hintEs: 'юри́ст, сапоги́, миллио́н — Юри́ст рабо́тает здесь' },
+  { number: 52, titleEs: 'Ideas y conceptos', hintEs: 'вопро́с, отве́т, и́мя, пра́вда — Я зна́ю отве́т' },
+  { number: 53, titleEs: 'La casa y los muebles', hintEs: 'ко́мната, стол, дверь, окно́ — Дверь откры́та' },
+  { number: 54, titleEs: 'Cosas I y II', hintEs: 'ключ, часы́, руба́шка, пода́рок — Где мой ключ?' },
 ]
 
 /** Метаданные урока по номеру */

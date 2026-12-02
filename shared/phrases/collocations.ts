@@ -79,6 +79,18 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
   'a-abierto-rus': ['thing', 'place'],
   'a-cerrado-rus': ['thing', 'place'],
   'a-peligroso': ['thing', 'place', 'animal'],
+  // Состояния и свойства предметов (урок 51, волна 4)
+  'a-comodo': ['thing', 'place'],
+  'a-seco': ['thing'],
+  'a-mojado': ['thing'],
+  'a-pesado': ['thing'],
+  'a-ligero': ['thing'],
+  // Люди (уроки 42–51): удивлённый/влюблённый/несимпатичный/женатый/холостой
+  'a-sorprendido': ['person', 'family'],
+  'a-enamorado': ['person', 'family'],
+  'a-antipatico': ['person', 'family'],
+  'a-casado': ['person', 'family'],
+  'a-soltero': ['person', 'family'],
 
   // Внешность и размер: люди и осязаемое
   'a-bonito': ['person', 'family', 'thing', 'place'],
@@ -110,6 +122,12 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
   'a-verde': ['thing', 'food', 'drink', 'place'],
   'a-azul': ['thing', 'food', 'drink', 'place'],
   'a-amarillo': ['thing', 'food', 'drink', 'place'],
+  // Цвета II (урок 42, волна 4): как базовые цвета
+  'a-gris': ['thing', 'food', 'drink', 'place'],
+  'a-marron': ['thing', 'food', 'drink', 'place'],
+  'a-rosa': ['thing', 'food', 'drink', 'place'],
+  'a-naranja': ['thing', 'food', 'drink', 'place'],
+  'a-morado': ['thing', 'food', 'drink', 'place'],
 
   // Вкус и богатство: еда/напитки — «вкусный», люди/семья — «богатый»
   'a-rico': ['food', 'drink', 'person', 'family'],
@@ -128,36 +146,47 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
 
 /** Отдельные существительные, разрешённые поверх классов */
 export const ADJ_NOUN_EXCEPTIONS: Record<string, readonly string[]> = {
-  // лёгкий/трудный — только задачи, языки и понятия: «лёгкая кровать»,
-  // «трудное молоко», «деньги лёгкие» — не генерируем
-  'a-facil': ['n-problema', 'n-pregunta', 'n-respuesta', 'n-espanol', 'n-ruso', 'n-ingles', 'n-historia', 'n-palabra', 'n-dia'],
-  'a-dificil': ['n-problema', 'n-pregunta', 'n-respuesta', 'n-espanol', 'n-ruso', 'n-ingles', 'n-historia', 'n-palabra', 'n-dia', 'n-tiempo', 'n-vida'],
-  // быстрый/медленный — люди, машина, еда (fast food), ответ
-  'a-rapido': ['n-carro', 'n-comida', 'n-respuesta'],
-  'a-lento': ['n-carro'],
-  // дешёвый/дорогой о жизни и музыке: «жизнь здесь дешёвая», «дешёвая музыка»
-  'a-caro': ['n-vida', 'n-musica'],
-  'a-barato': ['n-vida', 'n-musica'],
+  // лёгкий/трудный — только задачи, языки и понятия: «лёгкая кровать» — нет
+  'a-facil': ['n-zadanie', 'n-palabra', 'n-leccion', 'n-den'],
+  'a-dificil': ['n-zadanie', 'n-palabra', 'n-leccion', 'n-vremya', 'n-zhizn'],
+  // быстрый/медленный — люди, машина, ответ
+  'a-rapido': ['n-mashina', 'n-avtobus', 'n-respuesta'],
+  'a-lento': ['n-mashina', 'n-avtobus'],
+  // дешёвый/дорогой — жизнь и музыка: «жизнь здесь дешёвая»
+  'a-caro': ['n-zhizn', 'n-muzyka'],
+  'a-barato': ['n-zhizn', 'n-muzyka'],
   // богатый — о городе: «богатый город»
-  'a-rico': ['n-ciudad'],
+  'a-rico': ['n-gorod'],
 }
 
 /** Запрещённые пары «прилагательное × существительное» — сильнее классов:
  *  цвета не описывают фильмы и фото («чёрный фильм», «красное фото» —
  *  по-испански только «película en blanco y negro», «foto en blanco y negro») */
 export const ADJ_NOUN_DENY: Record<string, readonly string[]> = {
-  'a-blanco': ['n-pelicula', 'n-foto'],
-  'a-negro': ['n-pelicula', 'n-foto'],
-  'a-rojo': ['n-pelicula', 'n-foto'],
-  'a-verde': ['n-pelicula', 'n-foto'],
-  'a-azul': ['n-pelicula', 'n-foto'],
-  'a-amarillo': ['n-pelicula', 'n-foto'],
-  // размер не описывает вещество/блюдо целиком: «маленькая соль»,
-  // «маленькое мясо» — не генерируем (жалоба пользователя)
-  'a-pequeno': ['n-sal', 'n-carne'],
-  // температура не описывает стекло и раму: «горячее окно» — не генерируем
-  'a-caliente': ['n-ventana'],
-  'a-frio': ['n-ventana'],
+  // цвета не описывают фильм/фото («película en blanco y negro»)
+  'a-blanco': ['n-film', 'n-foto'],
+  'a-negro': ['n-film', 'n-foto'],
+  'a-rojo': ['n-film', 'n-foto'],
+  'a-verde': ['n-film', 'n-foto'],
+  'a-azul': ['n-film', 'n-foto'],
+  'a-amarillo': ['n-film', 'n-foto'],
+  'a-gris': ['n-film', 'n-foto'],
+  'a-marron': ['n-film', 'n-foto'],
+  'a-rosa': ['n-film', 'n-foto'],
+  'a-naranja': ['n-film', 'n-foto'],
+  'a-morado': ['n-film', 'n-foto'],
+  // размер не описывает вещество и длительность: «маленькая соль»,
+  // «маленькая минута», «большой год» — не генерируем
+  'a-pequeno': ['n-sol', 'n-myaso', 'n-minuta', 'n-chas', 'n-vremya', 'n-god', 'n-mesyats', 'n-nedelya', 'n-den', 'n-utro', 'n-vecher', 'n-noch'],
+  'a-grande': ['n-minuta', 'n-chas', 'n-vremya', 'n-god', 'n-mesyats', 'n-nedelya', 'n-utro', 'n-vecher', 'n-noch'],
+  // температура не про стекло: «горячее окно» — нет
+  'a-caliente': ['n-okno'],
+  'a-frio': ['n-okno'],
+  // «удивлённый дом», «женатый стол» — нет
+  'a-sorprendido': ['n-dom', 'n-shkola'],
+  'a-enamorado': ['n-dom', 'n-shkola'],
+  'a-casado': ['n-krovat', 'n-stol', 'n-sofa'],
+  'a-soltero': ['n-krovat', 'n-stol', 'n-sofa'],
 }
 
 /** Прилагательное семантически сочетается с существительным? */
@@ -191,84 +220,122 @@ export interface VerbObjRule {
 /** «Иметь»: семья, имущество, время — но не еда («мало курицы»),
  *  не музыка/жизнь/слово («есть музыка») и не абстрактные дни */
 export const TENER_NOUN_IDS: readonly string[] = [
-  // семья и близкие
-  'n-padre', 'n-madre', 'n-hijo', 'n-hija', 'n-hermano', 'n-hermana', 'n-familia', 'n-amigo', 'n-amiga', 'n-nino', 'n-nina',
-  // имущество и вещи
-  'n-casa', 'n-carro', 'n-telefono', 'n-computadora', 'n-libro', 'n-llave', 'n-reloj', 'n-ropa', 'n-camisa', 'n-zapato',
-  'n-bolsa', 'n-pelicula', 'n-foto', 'n-regalo', 'n-carta', 'n-papel', 'n-lapiz', 'n-pluma', 'n-mesa', 'n-silla', 'n-cama', 'n-cosa',
-  // время, деньги, работа, мысли
-  'n-tiempo', 'n-dinero', 'n-trabajo', 'n-problema', 'n-pregunta', 'n-respuesta', 'n-idea', 'n-historia',
-  // волна 3 (уроки 26–41): семья II, питомцы, вещи дома и школы, поездки
+  // семья и близкие (урок 3, 26)
+  'n-semya', 'n-mama', 'n-papa', 'n-mat', 'n-otets', 'n-brat', 'n-sestra', 'n-syn', 'n-doch',
+  'n-zhena', 'n-muzh', 'n-rebenok', 'n-drug', 'n-podruga',
   'n-abuelo', 'n-abuela', 'n-tio', 'n-tia', 'n-primo', 'n-sobrino', 'n-sobrina', 'n-nieto', 'n-nieta', 'n-pareja',
-  'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso',
-  'n-nevera', 'n-plato', 'n-espejo', 'n-lampara', 'n-juguete', 'n-guitarra',
-  'n-maleta', 'n-mapa', 'n-pasaporte', 'n-cuaderno', 'n-mochila', 'n-mensaje', 'n-televisor',
+  // еда и напитки дома (урок 5, 22, 29, 46)
+  'n-khleb', 'n-voda', 'n-kofe', 'n-chay', 'n-sakhar', 'n-sol', 'n-sup', 'n-myaso', 'n-ryba', 'n-syr',
+  'n-yaytso', 'n-yabloko', 'n-frukt', 'n-ris', 'n-kuritsa', 'n-maslo', 'n-menu',
+  'n-naranja', 'n-limon', 'n-fresa', 'n-papa-rus', 'n-cebolla', 'n-zanahoria', 'n-pastel', 'n-helado',
+  'n-chocolate', 'n-jugo-rus', 'n-jamon', 'n-salchicha', 'n-desayuno', 'n-almuerzo', 'n-cena-rus',
+  'n-ensalada', 'n-pimiento', 'n-galleta', 'n-maiz', 'n-frijol',
+  // имущество и вещи (урок 13, 15, 16, 22, 30, 44, 49, 51)
+  'n-dom', 'n-kniga', 'n-telefon', 'n-kompyuter', 'n-sumka', 'n-igra', 'n-zadanie', 'n-schet',
+  'n-lekarstvo', 'n-nevera', 'n-plato', 'n-espejo', 'n-lampara', 'n-juguete', 'n-guitarra',
+  'n-sofa', 'n-alfombra', 'n-estufa', 'n-escalera',
+  'n-komnata', 'n-kuhnya', 'n-stol', 'n-stul', 'n-krovat', 'n-vannaya',
+  'n-mashina', 'n-camara', 'n-radio', 'n-video', 'n-piano',
+  'n-bota', 'n-guante', 'n-boton',
+  // питомцы (урок 27, 47)
+  'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso', 'n-tortuga', 'n-conejo', 'n-planta',
+  // время, деньги, работа, мысли (урок 10, 11, 13, 39, 45)
+  'n-vremya', 'n-dengi', 'n-rabota', 'n-problema', 'n-pregunta', 'n-respuesta', 'n-idea', 'n-historia',
+  'n-zadanie', 'n-moneda', 'n-tarjeta',
+  'n-problema', 'n-pregunta', 'n-respuesta', 'n-idea', 'n-historia', 'n-palabra', 'n-nombre', 'n-cosa', 'n-lugar', 'n-parte', 'n-manera', 'n-razon', 'n-verdad',
+  // поездки и школа (урок 20, 34, 39)
+  'n-maleta', 'n-mapa', 'n-pasaporte', 'n-cuaderno', 'n-mochila', 'n-mensaje', 'n-televisor', 'n-bilet',
 ]
 
 /** Существительные, естественно звучащие во мн.ч. с числом:
  *  «два брата», «три книги» — но не «три отца», «трое денег» */
 export const TENER_PLURAL_IDS: readonly string[] = [
-  'n-hijo', 'n-hija', 'n-hermano', 'n-hermana', 'n-amigo', 'n-amiga', 'n-nino', 'n-nina',
-  'n-casa', 'n-carro', 'n-telefono', 'n-computadora', 'n-libro', 'n-llave', 'n-reloj', 'n-camisa', 'n-zapato',
-  'n-bolsa', 'n-pelicula', 'n-foto', 'n-regalo', 'n-carta', 'n-lapiz', 'n-pluma', 'n-mesa', 'n-silla', 'n-cama', 'n-cosa',
-  'n-problema', 'n-pregunta', 'n-respuesta', 'n-idea', 'n-historia', 'n-trabajo',
-  // волна 3
+  // семья
+  'n-brat', 'n-sestra', 'n-syn', 'n-doch', 'n-drug', 'n-podruga', 'n-rebenok',
   'n-primo', 'n-sobrino', 'n-sobrina', 'n-nieto', 'n-nieta',
-  'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso',
+  // питомцы
+  'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso', 'n-tortuga', 'n-conejo',
+  // вещи и имущество
+  'n-kniga', 'n-telefon', 'n-kompyuter', 'n-sumka', 'n-igra', 'n-zadanie',
   'n-plato', 'n-juguete', 'n-guitarra', 'n-cuaderno', 'n-mochila', 'n-mensaje',
+  'n-mashina', 'n-camara', 'n-bota', 'n-guante', 'n-boton',
+  'n-sofa', 'n-alfombra', 'n-estufa', 'n-escalera',
+  'n-komnata', 'n-kuhnya', 'n-stol', 'n-stul', 'n-krovat', 'n-vannaya',
+  'n-pastilla', 'n-receta', 'n-moneda', 'n-tarjeta',
+  'n-yaytso', 'n-yabloko', 'n-limon', 'n-naranja',
 ]
 
 /** Еда и напитки (для «дать/платить/делать» — ручные списки) */
 const FOOD_DRINK: readonly string[] = [
-  'n-agua', 'n-comida', 'n-pan', 'n-leche', 'n-queso', 'n-huevo', 'n-carne', 'n-pollo', 'n-pescado',
-  'n-arroz', 'n-fruta', 'n-manzana', 'n-platano', 'n-tomate', 'n-cafe', 'n-cerveza', 'n-jugo', 'n-vino',
-  'n-azucar', 'n-sal',
-  // волна 3 (урок 29): фрукты, овощи, блюда
-  'n-naranja', 'n-limon', 'n-fresa', 'n-papa-rus', 'n-cebolla', 'n-zanahoria',
-  'n-pastel', 'n-helado', 'n-chocolate', 'n-jugo-rus', 'n-jamon', 'n-salchicha',
+  'n-khleb', 'n-voda', 'n-kofe', 'n-chay', 'n-sakhar', 'n-sol', 'n-sup', 'n-myaso', 'n-ryba', 'n-syr',
+  'n-yaytso', 'n-yabloko', 'n-frukt', 'n-ris', 'n-kuritsa', 'n-maslo', 'n-menu',
+  'n-naranja', 'n-limon', 'n-fresa', 'n-papa-rus', 'n-cebolla', 'n-zanahoria', 'n-pastel', 'n-helado',
+  'n-chocolate', 'n-jugo-rus', 'n-jamon', 'n-salchicha', 'n-desayuno', 'n-almuerzo', 'n-cena-rus',
+  'n-ensalada', 'n-pimiento', 'n-galleta', 'n-maiz', 'n-frijol',
 ]
 
-/** Глаголы, чьи грубые objClasses порождают абсурд — с точным списком */
+/** Глаголы, чьи грубые objClasses порождают абсурд — с точным списком.
+ *  Запись ЗАМЕНЯЕТ грубые objClasses (как в vamos). id — реальные слова
+ *  davai: «читаю жизнь», «вожу книгу», «отвечаю маму» (нужен дательный) — не генерируем. */
 export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   // ---------- чтение/письмо/память/речь: «читаю жизнь», «верю историю» — нет ----------
-  'v-leer': { classes: [], nouns: ['n-libro', 'n-carta', 'n-papel', 'n-palabra', 'n-historia'] },
-  'v-escribir': { classes: [], nouns: ['n-libro', 'n-carta', 'n-palabra', 'n-nombre', 'n-historia'] },
-  'v-recordar': { classes: [], nouns: ['n-nombre', 'n-foto', 'n-idea', 'n-historia', 'n-respuesta'] },
-  'v-decir': { classes: [], nouns: ['n-palabra', 'n-verdad', 'n-nombre'] },
-  'v-creer': { classes: [], nouns: [] }, // creer — только с людьми и в наречных шаблонах
+  'v-chitat': { classes: [], nouns: ['n-kniga', 'n-palabra', 'n-historia', 'n-menu'] },
+  'v-pisat': { classes: [], nouns: ['n-mensaje', 'n-kniga', 'n-historia', 'n-nombre', 'n-palabra'] },
+  'v-znat': { classes: [], nouns: ['n-respuesta', 'n-historia', 'n-palabra', 'n-nombre', 'n-leccion'] },
+  'v-govorit': { classes: [], nouns: ['n-verdad'] },
+  'v-slushat': { classes: [], nouns: ['n-muzyka', 'n-pesnya', 'n-radio', 'n-historia'] },
+  'v-smotret': { classes: [], nouns: ['n-futbol', 'n-sport', 'n-video', 'n-televisor'] },
 
-  // ---------- иметь/хотеть/нуждаться/ждать/искать ----------
+  // ---------- иметь/хотеть/искать/терять ----------
   'v-tener': { classes: [], nouns: TENER_NOUN_IDS },
-  'v-necesitar': { classes: ['thing'], nouns: ['n-tiempo', 'n-dinero', 'n-trabajo', 'n-respuesta'] },
-  'v-esperar': { classes: [], nouns: ['n-respuesta'] }, // лица — в шаблоне с личным «a»
-  'v-buscar': { classes: [], nouns: ['n-telefono', 'n-computadora', 'n-llave', 'n-libro', 'n-carro', 'n-bolsa', 'n-ropa', 'n-camisa', 'n-zapato', 'n-reloj', 'n-pluma', 'n-lapiz', 'n-dinero', 'n-trabajo', 'n-casa'] },
+  'v-khotet': { classes: ['thing', 'food', 'drink'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo'] },
+  'v-buscar': { classes: [], nouns: ['n-telefon', 'n-kompyuter', 'n-sumka', 'n-kniga', 'n-mashina', 'n-dengi', 'n-rabota', 'n-dom', 'n-perro', 'n-gato', 'n-mapa', 'n-maleta', 'n-pasaporte', 'n-bilet'] },
+  'v-terjat': { classes: [], nouns: ['n-dengi', 'n-telefon', 'n-sumka', 'n-pasaporte', 'n-maleta', 'n-mapa', 'n-bilet', 'n-kluch'] },
 
-  // ---------- волна 3 (глаголы II, урок 38) ----------
-  'v-preguntar': { classes: [], nouns: ['n-pregunta', 'n-palabra'] },
-  'v-responder': { classes: [], nouns: ['n-pregunta', 'n-palabra', 'n-respuesta'] },
-  'v-gastar': { classes: [], nouns: ['n-dinero', 'n-sueldo'] },
-  'v-olvidar': { classes: ['abstract'], nouns: ['n-nombre', 'n-libro', 'n-llave', 'n-telefono', 'n-palabra', 'n-cumpleanos'] },
-  'v-ensenar-rus': { classes: ['language'], nouns: ['n-palabra', 'n-espanol', 'n-ingles', 'n-historia'] },
-  'v-cambiar': { classes: [], nouns: ['n-dinero', 'n-ropa', 'n-camisa', 'n-idea'] },
+  // ---------- давать/предлагать/приносить: «даю стол» — нет ----------
+  'v-dar': { classes: [], nouns: [...FOOD_DRINK, 'n-kniga', 'n-dengi', 'n-telefon', 'n-kompyuter', 'n-sumka', 'n-lekarstvo', 'n-pastilla', 'n-bilet'] },
+  'v-ofrecer': { classes: ['food', 'drink'], nouns: ['n-rabota', 'n-dengi', 'n-pomoshch'] },
+  'v-prinosit': { classes: ['food', 'drink'], nouns: ['n-kniga', 'n-lekarstvo', 'n-pastilla', 'n-sumka'] },
+
+  // ---------- покупать/платить/тратить/продавать/менять ----------
+  'v-pokupat': { classes: ['thing', 'food', 'drink'], nouns: ['n-mashina', 'n-bilet'] },
+  'v-vender-rus': { classes: ['food', 'drink'], nouns: ['n-mashina', 'n-kniga', 'n-telefon'] },
+  'v-cambiar': { classes: ['money'], nouns: ['n-telefon'] },
+
+  // ---------- пользоваться/носить/оставлять/убирать: «использую кровать» — нет ----------
+  'v-lavar': { classes: [], nouns: ['n-plato', 'n-tenedor', 'n-cuchara', 'n-cuchillo', 'n-suelo', 'n-mashina', 'n-espejo', 'n-toalla'] },
+  'v-cepillar-rus': { classes: [], nouns: ['n-bota', 'n-mashina', 'n-zub'] },
+  'v-ubirat': { classes: [], nouns: ['n-suelo', 'n-dom', 'n-sofa', 'n-alfombra', 'n-estufa'] },
+  'v-primeryat': { classes: [], nouns: ['n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-palto', 'n-shlyapa', 'n-bota'] },
+  'v-llevar': { classes: [], nouns: ['n-sumka', 'n-maleta', 'n-pasaporte', 'n-bilet', 'n-dengi', 'n-telefon', 'n-kluch', 'n-chasy'] },
+
+  // ---------- начинать/заканчивать/учить/рисовать ----------
+  'v-olvidar': { classes: ['abstract'], nouns: ['n-telefon', 'n-nombre', 'n-palabra', 'n-leccion', 'n-mapa', 'n-maleta', 'n-sumka'] },
+  'v-ensenar-rus': { classes: ['person', 'family'], nouns: ['n-palabra', 'n-leccion', 'n-historia'] },
+  'v-dibujar': { classes: ['animal'], nouns: ['n-dom', 'n-flor', 'n-arbol'] },
+
+  // ---------- волна 4 (глаголы III, урок 48) ----------
+  'v-manejar': { classes: [], nouns: ['n-mashina', 'n-avtobus', 'n-taxi', 'n-mototsikl', 'n-poezd'] },
+  'v-odiar': { classes: ['food', 'drink'], nouns: ['n-rabota', 'n-telefon'] },
+  'v-alquilar': { classes: [], nouns: ['n-dom', 'n-mashina', 'n-avtobus', 'n-velosiped'] },
+  'v-responder': { classes: [], nouns: [] }, // «отвечаю маму» — нужен дательный; без дополнения
   // querer: + животные — «Хочу собаку»
-  'v-querer': { classes: ['thing', 'food', 'drink'], nouns: ['n-tiempo', 'n-dinero', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso'] },
+  'v-querer': { classes: ['thing', 'food', 'drink'], nouns: ['n-vremya', 'n-dengi', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso', 'n-tortuga', 'n-conejo'] },
 
-  // ---------- давать/делать/платить/класть: «даю стол», «плачу деньги» — нет ----------
-  'v-dar': { classes: [], nouns: ['n-regalo', 'n-libro', 'n-foto', 'n-carta', 'n-papel', 'n-lapiz', 'n-pluma', 'n-llave', 'n-bolsa', 'n-dinero', 'n-telefono', 'n-computadora', 'n-ropa', 'n-camisa', 'n-zapato', 'n-reloj', 'n-palabra', ...FOOD_DRINK] },
-  'v-hacer': { classes: [], nouns: ['n-comida', 'n-pan', 'n-cafe', 'n-jugo', 'n-vino', 'n-cerveza', 'n-carne', 'n-pollo', 'n-pescado', 'n-arroz', 'n-huevo', 'n-queso', 'n-fruta', 'n-manzana', 'n-platano', 'n-tomate', 'n-foto', 'n-trabajo', 'n-musica'] },
-  'v-poner': { classes: [], nouns: ['n-mesa', 'n-libro', 'n-ropa', 'n-pluma', 'n-lapiz', 'n-llave', 'n-bolsa', 'n-telefono', 'n-dinero', 'n-comida', 'n-pan', 'n-carne', 'n-pollo', 'n-pescado', 'n-arroz', 'n-huevo', 'n-queso', 'n-fruta', 'n-manzana', 'n-platano', 'n-tomate', 'n-sal', 'n-azucar'] },
+// ---------- давать/делать/платить/класть: «даю стол», «плачу деньги» — нет ----------
+  'v-hacer': { classes: [], nouns: ['n-sup', 'n-desayuno', 'n-almuerzo', 'n-cena-rus', 'n-kofe', 'n-chay', 'n-zadanie', 'n-foto', 'n-ensalada'] },
+  'v-poner': { classes: [], nouns: [...FOOD_DRINK, 'n-kniga', 'n-telefon', 'n-kluch', 'n-chasy'] },
 
   // ---------- пользоваться/носить/оставлять/открывать: «использую кровать» — нет ----------
-  'v-usar': { classes: [], nouns: ['n-telefono', 'n-computadora', 'n-lapiz', 'n-pluma', 'n-papel', 'n-llave', 'n-carro', 'n-mesa', 'n-silla', 'n-bolsa', 'n-ropa', 'n-camisa', 'n-zapato', 'n-reloj', 'n-libro'] },
-  'v-llevar': { classes: [], nouns: ['n-ropa', 'n-camisa', 'n-zapato', 'n-bolsa', 'n-llave', 'n-telefono', 'n-dinero', 'n-reloj', 'n-libro', 'n-pluma', 'n-lapiz', 'n-computadora', 'n-regalo', 'n-carta'] },
-  'v-dejar': { classes: [], nouns: ['n-libro', 'n-llave', 'n-bolsa', 'n-carta', 'n-regalo', 'n-papel', 'n-dinero', 'n-telefono', 'n-lapiz', 'n-pluma', 'n-comida'] },
-  'v-abrir': { classes: [], nouns: ['n-puerta', 'n-ventana', 'n-libro', 'n-bolsa', 'n-carta'] },
-  'v-cerrar': { classes: [], nouns: ['n-puerta', 'n-ventana', 'n-libro', 'n-bolsa', 'n-carta'] },
+  'v-usar': { classes: [], nouns: ['n-telefon', 'n-kompyuter', 'n-sumka', 'n-mashina', 'n-radio', 'n-camara', 'n-kniga', 'n-video'] },
+  'v-dejar': { classes: [], nouns: ['n-kniga', 'n-sumka', 'n-telefon', 'n-dengi', 'n-mensaje', 'n-bilet', 'n-pasaporte', 'n-kluch'] },
+  'v-abrir': { classes: [], nouns: ['n-dver', 'n-okno', 'n-kniga', 'n-sumka', 'n-mensaje'] },
+  'v-cerrar': { classes: [], nouns: ['n-dver', 'n-okno', 'n-kniga', 'n-sumka', 'n-mensaje'] },
 
   // ---------- начинать/заканчивать/изучать/есть: «ем воду», «начинаю жизнь» — нет ----------
   'v-comer': { classes: ['food'], nouns: [] }, // напитки — только beber
-  'v-empezar': { classes: [], nouns: ['n-libro', 'n-trabajo', 'n-historia', 'n-pelicula'] },
-  'v-terminar': { classes: [], nouns: ['n-libro', 'n-trabajo', 'n-historia', 'n-pelicula'] },
+  'v-empezar': { classes: [], nouns: ['n-kniga', 'n-rabota', 'n-historia', 'n-leccion'] },
+  'v-terminar': { classes: [], nouns: ['n-kniga', 'n-rabota', 'n-historia', 'n-leccion'] },
   'v-estudiar': { classes: ['language'], nouns: ['n-palabra', 'n-historia'] },
   'v-aprender': { classes: ['language'], nouns: ['n-palabra', 'n-historia'] },
 }

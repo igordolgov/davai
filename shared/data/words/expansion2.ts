@@ -55,7 +55,11 @@ export const ADJECTIVES_PROPS: Word[] = [
 ]
 
 export const NOUNS_HOUSE2: Word[] = [
-  acc(n('n-suelo', 'пол', 'el suelo', 'm', 44, 'thing', { singularOnly: true, ruAccent: 'по́л' }), 'по́л'),
+  acc(n('n-suelo', 'пол', 'el suelo', 'm', 44, 'thing', {
+    singularOnly: true,
+    sgCases: { gen: 'пола́', dat: 'полу́', acc: 'пол', instr: 'поло́м', prep: 'на полу́' },
+    ruAccent: 'по́л',
+  }), 'по́л'),
   acc(n('n-estufa', 'плита', 'la estufa', 'f', 44, 'thing', { ruAccent: 'плита́' }), 'плита́'),
   acc(n('n-sofa', 'диван', 'el sofá', 'm', 44, 'thing', { ruAccent: 'дива́н' }), 'дива́н'),
   acc(n('n-alfombra', 'ковёр', 'la alfombra', 'm', 44, 'thing', {
@@ -73,7 +77,10 @@ export const NOUNS_HOUSE2: Word[] = [
 export const NOUNS_CITY3: Word[] = [
   acc(n('n-fabrica', 'завод', 'la fábrica', 'm', 45, 'place', { ruAccent: 'заво́д' }), 'заво́д'),
   acc(n('n-correo', 'почта', 'el correo', 'f', 45, 'place', { ruAccent: 'по́чта' }), 'по́чта'),
-  acc(n('n-puente', 'мост', 'el puente', 'm', 45, 'place', { ruAccent: 'мост' }), 'мост'),
+  acc(n('n-puente', 'мост', 'el puente', 'm', 45, 'place', {
+    sgCases: { gen: 'моста́', dat: 'мосту́', acc: 'мост', instr: 'мосто́м', prep: 'на мосту́' },
+    ruAccent: 'мост',
+  }), 'мост'),
   acc(n('n-gasolinera', 'заправка', 'la gasolinera', 'f', 45, 'place', {
     ruAccent: 'запра́вка',
     plCases: { nom: 'заправки', gen: 'заправок', dat: 'заправкам', acc: 'заправки', instr: 'заправками', prep: 'заправках' },
@@ -339,6 +346,7 @@ export const NOUNS_ABSTRACT: Word[] = [
     singularOnly: true,
     ruAccent: 'любовь',
     sgCases: { gen: 'любви', dat: 'любви', acc: 'любовь', instr: 'любовью', prep: 'любви' },
+    plCases: { nom: 'любви', gen: 'любове́й', dat: 'любовя́м', acc: 'любви', instr: 'любовя́ми', prep: 'любовя́х' },
   }), 'любовь'),
   acc(n('n-problema', 'проблема', 'el problema', 'f', 52, 'abstract', { ruAccent: 'пробле́ма' }), 'пробле́ма'),
   acc(n('n-pregunta', 'вопрос', 'la pregunta', 'm', 52, 'abstract', { ruAccent: 'вопро́с' }), 'вопро́с'),

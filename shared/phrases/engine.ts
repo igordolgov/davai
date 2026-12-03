@@ -126,7 +126,7 @@ function unitAt(unit: Unit, known: Set<string>, chosen: Fill, idx: number): void
     const ways = nums.length * dets.length * adjs.length
     if (rest < ways) {
       chosen[`${unit.role}#noun`] = noun
-      chosen[`${unit.role}#unit`] = unit
+      chosen[`${unit.role}#unit`] = unit as unknown as GramNumber | Word | null
       const num = nums[rest % nums.length]
       rest = Math.floor(rest / nums.length)
       chosen[`${unit.role}#number`] = num
@@ -141,7 +141,7 @@ function unitAt(unit: Unit, known: Set<string>, chosen: Fill, idx: number): void
   }
   // не должно случаться при корректном idx
   chosen[`${unit.role}#noun`] = nouns[0]
-  chosen[`${unit.role}#unit`] = unit
+  chosen[`${unit.role}#unit`] = unit as unknown as GramNumber | Word | null
 }
 
 /** Слова заполнения (для озвучки): всё, кроме ссылки на юнит */
@@ -183,23 +183,31 @@ export function countTemplate(t: Template, known: Set<string>): number {
       delete chosen[unit.role]
       return sum
     }
-    const w = unitWays(unit, known, chosen)
-    if (w === 0) return 0
-    // пробное заполнение noun для фильтров последующих осей
     const nouns = npNouns(unit, known, chosen)
-    if (nouns.length) {
-      chosen[`${unit.role}#noun`] = nouns[0]
-      chosen[`${unit.role}#unit`] = unit
-      chosen[`${unit.role}#number`] = unitNumbers(nouns[0], npUnitNumber(unit, chosen))[0]
+    if (!nouns.length) return 0
+    // Точный подсчёт: ось np раскрывается ПО КАЖДОМУ существительному —
+    // фильтры последующих осей могут зависеть от выбранного существительного
+    // (notSameNounAs, «сравниваем однородное»), проба одного nouns[0]
+    // занижала/завышала счёт (count ≠ enumerate)
+    let sum = 0
+    for (const noun of nouns) {
+      const nums = unitNumbers(noun, npUnitNumber(unit, chosen))
+      if (!nums.length) continue
+      chosen[`${unit.role}#noun`] = noun
+      chosen[`${unit.role}#unit`] = unit as unknown as GramNumber | Word | null
+      chosen[`${unit.role}#number`] = nums[0]
       chosen[`${unit.role}#det`] = null
       chosen[`${unit.role}#adj`] = null
-    }
-    const rest = rec(i + 1)
-    if (nouns.length) {
+      const detWays = npDets(unit, known, chosen).length
+      const adjWays = npAdjs(unit, noun, known).length
+      if (detWays && adjWays) sum += nums.length * detWays * adjWays * rec(i + 1)
       delete chosen[`${unit.role}#noun`]
       delete chosen[`${unit.role}#unit`]
+      delete chosen[`${unit.role}#number`]
+      delete chosen[`${unit.role}#det`]
+      delete chosen[`${unit.role}#adj`]
     }
-    return w * rest
+    return sum
   }
   return rec(0) * t.variants.length
 }
@@ -326,7 +334,7 @@ export function sampleFill(t: Template, known: Set<string>, rand: () => number =
     const adjs = npAdjs(unit, noun, known)
     if (!dets.length || !adjs.length) return null
     chosen[`${unit.role}#noun`] = noun
-    chosen[`${unit.role}#unit`] = unit
+    chosen[`${unit.role}#unit`] = unit as unknown as GramNumber | Word | null
     chosen[`${unit.role}#number`] = pick(nums)
     chosen[`${unit.role}#det`] = dets.length ? pick(dets) : null
     chosen[`${unit.role}#adj`] = adjs.length ? pick(adjs) : null

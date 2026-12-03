@@ -347,6 +347,11 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   'v-tener': { classes: [], nouns: TENER_NOUN_IDS },
   'v-khotet': { classes: ['thing', 'food', 'drink'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo', 'n-popugay', 'n-langust', 'n-krevetka'] },
   'v-buscar': { classes: [], nouns: ['n-telefon', 'n-kompyuter', 'n-sumka', 'n-kniga', 'n-mashina', 'n-dengi', 'n-rabota', 'n-dom', 'n-perro', 'n-gato', 'n-mapa', 'n-maleta', 'n-pasaporte', 'n-bilet'] },
+  // забывать: имя/историю/ключ/телефон — «забывал грипп», «забывал
+  // половины» не говорят (аудит фраз; болезни и абстракции — не объект)
+  'v-olvidar': { classes: [], nouns: ['n-nombre', 'n-historia', 'n-telefon', 'n-kluch', 'n-palabra', 'n-pasaporte', 'n-sumka', 'n-mensaje', 'n-cita'] },
+  // выигрывать: матч/футбол — «выигрывал наш спорт» нет (спорт не «выигрывают»)
+  'v-vyigryvat': { classes: [], nouns: ['n-partido', 'n-futbol'] },
   'v-terjat': { classes: [], nouns: ['n-dengi', 'n-telefon', 'n-sumka', 'n-pasaporte', 'n-maleta', 'n-mapa', 'n-bilet', 'n-kluch'] },
 
   // ---------- давать/предлагать/приносить: «даю стол» — нет ----------

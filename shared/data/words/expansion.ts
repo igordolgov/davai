@@ -98,7 +98,10 @@ export const NOUNS_NATURE: Word[] = [
   acc(n('n-montana', 'гора', 'la montaña', 'f', 28, 'place', { ruAccent: 'гора́' }), 'гора́'),
   acc(n('n-rio', 'река', 'el río', 'f', 28, 'place', { ruAccent: 'река́' }), 'река́'),
   acc(n('n-lago', 'озеро', 'el lago', 'n', 28, 'place', { ruAccent: 'о́зеро' }), 'о́зеро'),
-  acc(n('n-bosque', 'лес', 'el bosque', 'm', 28, 'place', { ruAccent: 'лес' }), 'лес'),
+  acc(n('n-bosque', 'лес', 'el bosque', 'm', 28, 'place', {
+    sgCases: { gen: 'леса', dat: 'лесу', acc: 'лес', instr: 'лесом', prep: 'лесу́' },
+    ruAccent: 'лес',
+  }), 'лес'),
   acc(n('n-cielo', 'небо', 'el cielo', 'n', 28, 'thing', { ruAccent: 'не́бо' }), 'не́бо'),
   acc(n('n-luna', 'луна', 'la luna', 'f', 28, 'thing', { ruAccent: 'луна́' }), 'луна́'),
   acc(n('n-estrella', 'звезда', 'la estrella', 'f', 28, 'thing', { ruAccent: 'звезда́' }), 'звезда́'),
@@ -141,7 +144,10 @@ export const NOUNS_HOUSE2: Word[] = [
     plCases: { nom: 'гости́ные', gen: 'гости́ных', dat: 'гости́ным', acc: 'гости́ные', instr: 'гости́ными', prep: 'гости́ных' },
     ruAccent: 'гости́ная',
   }), 'гости́ная'),
-  acc(n('n-jardin', 'сад', 'el jardín', 'm', 30, 'place', { ruAccent: 'сад' }), 'сад'),
+  acc(n('n-jardin', 'сад', 'el jardín', 'm', 30, 'place', {
+    sgCases: { gen: 'сада', dat: 'саду', acc: 'сад', instr: 'садом', prep: 'саду́' },
+    ruAccent: 'сад',
+  }), 'сад'),
   acc(n('n-pared', 'стена', 'la pared', 'f', 30, 'thing', { ruAccent: 'стена́' }), 'стена́'),
   acc(n('n-nevera', 'холодильник', 'la nevera', 'm', 30, 'thing', { ruAccent: 'холоди́льник' }), 'холоди́льник'),
   acc(n('n-plato', 'тарелка', 'el plato', 'f', 30, 'thing', { ruAccent: 'таре́лка' }), 'таре́лка'),
@@ -159,14 +165,22 @@ export const NOUNS_HOUSE2: Word[] = [
 // ============================================================
 export const NOUNS_CITY2: Word[] = [
   acc(n('n-museo', 'музей', 'el museo', 'm', 31, 'place', { ruAccent: 'музе́й' }), 'музе́й'),
-  acc(n('n-iglesia', 'церковь', 'la iglesia', 'f', 31, 'place', { ruAccent: 'це́рковь' }), 'це́рковь'),
+  acc(n('n-iglesia', 'церковь', 'la iglesia', 'f', 31, 'place', {
+    sgCases: { gen: 'це́ркви', dat: 'це́ркви', acc: 'це́рковь', instr: 'це́рковью', prep: 'це́ркви' },
+    plCases: { nom: 'це́ркви', gen: 'церкве́й', dat: 'церквя́м', acc: 'це́ркви', instr: 'церквя́ми', prep: 'церквя́х' },
+    ruAccent: 'це́рковь',
+  }), 'це́рковь'),
   acc(n('n-biblioteca', 'библиотека', 'la biblioteca', 'f', 31, 'place', { ruAccent: 'библиоте́ка' }), 'библиоте́ка'),
   acc(n('n-oficina', 'офис', 'la oficina', 'm', 31, 'place', { ruAccent: 'о́фис' }), 'о́фис'),
   acc(n('n-plaza', 'площадь', 'la plaza', 'f', 31, 'place', { ruAccent: 'пло́щадь' }), 'пло́щадь'),
   acc(n('n-supermercado', 'супермаркет', 'el supermercado', 'm', 31, 'place', { ruAccent: 'супермарке́т' }), 'супермарке́т'),
   acc(n('n-bar', 'бар', 'el bar', 'm', 31, 'place', { ruAccent: 'бар' }), 'бар'),
   acc(n('n-teatro', 'театр', 'el teatro', 'm', 31, 'place', { ruAccent: 'теа́тр' }), 'теа́тр'),
-  acc(n('n-esquina', 'угол', 'la esquina', 'm', 31, 'place', { ruAccent: 'у́гол' }), 'у́гол'),
+  acc(n('n-esquina', 'угол', 'la esquina', 'm', 31, 'place', {
+    sgCases: { gen: 'угла́', dat: 'углу́', acc: 'у́гол', instr: 'у́глом', prep: 'углу́' },
+    plCases: { nom: 'углы́', gen: 'угло́в', dat: 'угла́м', acc: 'углы́', instr: 'угла́ми', prep: 'угла́х' },
+    ruAccent: 'у́гол',
+  }), 'у́гол'),
   acc(n('n-semaforo', 'светофор', 'el semáforo', 'm', 31, 'thing', { ruAccent: 'светофо́р' }), 'светофо́р'),
 ]
 
@@ -182,7 +196,12 @@ export const ADVERBS_DIRECTION: Word[] = [
 export const NOUNS_PROF2: Word[] = [
   acc(n('n-cocinero', 'повар', 'el cocinero', 'm', 32, 'person', { animate: true, ruAccent: 'по́вар' }), 'по́вар'),
   acc(n('n-camarero', 'официант', 'el camarero', 'm', 32, 'person', { animate: true, ruAccent: 'официа́нт' }), 'официа́нт'),
-  acc(n('n-policia', 'полицейский', 'el policía', 'm', 32, 'person', { animate: true, ruAccent: 'полице́йский' }), 'полице́йский'),
+  acc(n('n-policia', 'полицейский', 'el policía', 'm', 32, 'person', {
+    animate: true,
+    sgCases: { gen: 'полице́йского', dat: 'полице́йскому', acc: 'полице́йского', instr: 'полице́йским', prep: 'полице́йском' },
+    plCases: { nom: 'полице́йские', gen: 'полице́йских', dat: 'полице́йским', acc: 'полице́йских', instr: 'полице́йскими', prep: 'полице́йских' },
+    ruAccent: 'полице́йский',
+  }), 'полице́йский'),
   acc(n('n-ingeniero', 'инженер', 'el ingeniero', 'm', 32, 'person', { animate: true, ruAccent: 'инжене́р' }), 'инжене́р'),
   acc(n('n-enfermera', 'медсестра', 'la enfermera', 'f', 32, 'person', { animate: true, ruAccent: 'медсестра́' }), 'медсестра́'),
   acc(n('n-vendedor', 'продавец', 'el vendedor', 'm', 32, 'person', { animate: true, ruAccent: 'продаве́ц' }), 'продаве́ц'),
@@ -217,7 +236,7 @@ export const NOUNS_BODY2: Word[] = [
   }), 'плечо́'),
   acc(n('n-rodilla', 'колено', 'la rodilla', 'n', 33, 'body', { ruAccent: 'коле́но' }), 'коле́но'),
   acc(n('n-cuello', 'шея', 'el cuello', 'f', 33, 'body', { ruAccent: 'шея' }), 'шея'),
-  acc(n('n-corazon-rus', 'сердце', 'el corazón', 'n', 33, 'body', { ruAccent: 'се́рдце' }), 'се́рдце'),
+  acc(n('n-corazon-rus', 'сердце', 'el corazón', 'n', 33, 'body', { singularOnly: true, ruAccent: 'се́рдце' }), 'се́рдце'),
 ]
 
 // ============================================================

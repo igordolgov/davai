@@ -275,7 +275,8 @@ function builtClass(pos: number): string {
   const word = builtWords.value[pos] ?? ''
   const base = `${TILE} word-tile`
   if (!revealed.value) return `${base} ${posClass(word) || 'word-tile--plain'}`
-  const expected = props.answerTiles[pos] !== undefined ? tileKey(props.answerTiles[pos]!) : ''
+  const ref = matchedTiles.value ?? props.answerTiles
+  const expected = ref[pos] !== undefined ? tileKey(ref[pos]!) : ''
   return `${base} ${tileKey(word) === expected ? 'btn-success' : 'btn-error'}`
 }
 
@@ -303,6 +304,17 @@ const LEGEND: Array<{ cls: string; key: string }> = [
 const isCorrect = computed(() => {
   const candidates = [props.answerTiles.join(' '), ...(props.altAnswers ?? [])]
   return candidates.some((c) => tileKey(built.value) === tileKey(c))
+})
+
+/** Эталон, совпавший с собранной фразой: основной или alt-порядок слов.
+ *  Подсветка позиций после проверки сверяется с НИМ — верный
+ *  «Дайте рис, пожалуйста» не красит плитки красным */
+const matchedTiles = computed<string[] | null>(() => {
+  const candidates = [props.answerTiles, ...(props.altAnswers ?? []).map((a) => a.split(' '))]
+  for (const c of candidates) {
+    if (tileKey(c.join(' ')) === tileKey(built.value)) return c
+  }
+  return null
 })
 
 function check() {

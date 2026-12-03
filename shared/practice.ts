@@ -858,7 +858,14 @@ export function buildExercise(
   const wordIds = Object.values(fill)
     .filter((v): v is Word => !!v && typeof v === 'object' && 'id' in v)
     .map((w) => w.id)
-  const altAnswers = pronounDroppedVariants(fill, answerTiles)
+  // Допустимые отклонения от эталона: alt-порядки слов шаблона
+  // («Дайте, пожалуйста, рис» = «Дайте рис, пожалуйста») + сборка
+  // с опущенным подлежащим-местоимением. Без дубликатов и без повтора эталона
+  const mainKey = answerTiles.map((w) => w.toLowerCase()).join(' ')
+  const altAnswers = [
+    ...pronounDroppedVariants(fill, answerTiles),
+    ...(t.alt ? t.alt(fill, kind) : []).map((s) => stripPunct(s).join(' ').toLowerCase()),
+  ].filter((a, i, arr) => a !== '' && a !== mainKey && arr.indexOf(a) === i)
   const stages = staged ? buildStages(answerTiles, fill, maxLesson, rand, known) : undefined
   const tileWords = tilePosMap(answerTiles, distractors, fill)
   return {

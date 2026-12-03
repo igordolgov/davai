@@ -50,12 +50,12 @@ const pron = (id: string) => {
 
 describe('Шаблон «У меня есть/нет» (t-have-pos)', () => {
   it('aff: у меня есть + им.п.', () => {
-    expect(ru('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' })).toBe('У меня есть брат.')
+    expect(ru('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' })).toBe('У меня есть брат')
   })
 
   it('neg: у меня нет + род.п.', () => {
-    expect(ru('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' }, 'neg')).toBe('У меня нет брата.')
-    expect(ru('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-vremya' }, 'neg')).toBe('У меня нет времени.')
+    expect(ru('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' }, 'neg')).toBe('У меня нет брата')
+    expect(ru('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-vremya' }, 'neg')).toBe('У меня нет времени')
   })
 
   it('yesno: у тебя есть брат?', () => {
@@ -63,28 +63,28 @@ describe('Шаблон «У меня есть/нет» (t-have-pos)', () => {
   })
 
   it('исп.: счётные с un/una, неисчисляемые без артикля', () => {
-    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' })).toBe('Tengo un hermano.')
-    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-voda' })).toBe('Tengo agua.')
-    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-kniga' })).toBe('Tengo un libro.')
-    expect(es('t-have-pos', { pron: 'p-vy', 'np#noun': 'n-dengi' })).toBe('Tienen dinero.')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' })).toBe('Tengo un hermano')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-voda' })).toBe('Tengo agua')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-kniga' })).toBe('Tengo un libro')
+    expect(es('t-have-pos', { pron: 'p-vy', 'np#noun': 'n-dengi' })).toBe('Tienen dinero')
   })
 
   it('исп. neg: un/una отпадает — «No tengo hermano» (как учит tip урока)', () => {
     // жалоба: «не всегда должен использоваться неопределённый артикль» —
     // в отрицании «No tengo una casa» звучит неестественно
-    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' }, 'neg')).toBe('No tengo hermano.')
-    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-dom' }, 'neg')).toBe('No tengo casa.')
-    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-kniga' }, 'neg')).toBe('No tengo libro.')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-brat' }, 'neg')).toBe('No tengo hermano')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-dom' }, 'neg')).toBe('No tengo casa')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-kniga' }, 'neg')).toBe('No tengo libro')
     // неисчисляемые голые и в утверждении: «No tienen dinero»
-    expect(es('t-have-pos', { pron: 'p-vy', 'np#noun': 'n-dengi' }, 'neg')).toBe('No tienen dinero.')
+    expect(es('t-have-pos', { pron: 'p-vy', 'np#noun': 'n-dengi' }, 'neg')).toBe('No tienen dinero')
   })
 })
 
 describe('Шаблон «Я хочу» (t-want-np)', () => {
   it('спряжение по местоимению: хочу/хочешь/хотим', () => {
-    expect(ru('t-want-np', { pron: 'p-ya', 'np#noun': 'n-kofe' })).toBe('Я хочу кофе.')
-    expect(ru('t-want-np', { pron: 'p-ty', 'np#noun': 'n-voda' })).toBe('Ты хочешь воду.')
-    expect(ru('t-want-np', { pron: 'p-my', 'np#noun': 'n-yabloko' })).toBe('Мы хотим яблоко.')
+    expect(ru('t-want-np', { pron: 'p-ya', 'np#noun': 'n-kofe' })).toBe('Я хочу кофе')
+    expect(ru('t-want-np', { pron: 'p-ty', 'np#noun': 'n-voda' })).toBe('Ты хочешь воду')
+    expect(ru('t-want-np', { pron: 'p-my', 'np#noun': 'n-yabloko' })).toBe('Мы хотим яблоко')
   })
 
   it('вин.п. ж.р.: воду (не «вода»)', () => {
@@ -92,154 +92,170 @@ describe('Шаблон «Я хочу» (t-want-np)', () => {
   })
 
   it('исп. bare: Quiero café / Quiero agua', () => {
-    expect(es('t-want-np', { pron: 'p-ya', 'np#noun': 'n-kofe' })).toBe('Quiero café.')
-    expect(es('t-want-np', { pron: 'p-ya', 'np#noun': 'n-yabloko' })).toBe('Quiero manzana.')
+    expect(es('t-want-np', { pron: 'p-ya', 'np#noun': 'n-kofe' })).toBe('Quiero café')
+    expect(es('t-want-np', { pron: 'p-ya', 'np#noun': 'n-yabloko' })).toBe('Quiero manzana')
   })
 
   it('neg: Я не хочу кофе', () => {
-    expect(ru('t-want-np', { pron: 'p-ya', 'np#noun': 'n-kofe' }, 'neg')).toBe('Я не хочу кофе.')
-    expect(es('t-want-np', { pron: 'p-ya', 'np#noun': 'n-kofe' }, 'neg')).toBe('No quiero café.')
+    expect(ru('t-want-np', { pron: 'p-ya', 'np#noun': 'n-kofe' }, 'neg')).toBe('Я не хочу кофе')
+    expect(es('t-want-np', { pron: 'p-ya', 'np#noun': 'n-kofe' }, 'neg')).toBe('No quiero café')
   })
 })
 
 describe('Шаблон «Я студент» (t-pron-prof) и «Она моя сестра» (t-pron-poss)', () => {
   it('без связки: Я студент / Она врач', () => {
-    expect(ru('t-pron-prof', { pron: 'p-ya', 'np#noun': 'n-student' })).toBe('Я студент.')
-    expect(ru('t-pron-prof', { pron: 'p-ona', 'np#noun': 'n-vrach' })).toBe('Она врач.')
+    expect(ru('t-pron-prof', { pron: 'p-ya', 'np#noun': 'n-student' })).toBe('Я студент')
+    expect(ru('t-pron-prof', { pron: 'p-ona', 'np#noun': 'n-vrach' })).toBe('Она врач')
   })
 
   it('род согласован: она студентка (не «студент»)', () => {
-    expect(ru('t-pron-prof', { pron: 'p-ona', 'np#noun': 'n-studentka' })).toBe('Она студентка.')
+    expect(ru('t-pron-prof', { pron: 'p-ona', 'np#noun': 'n-studentka' })).toBe('Она студентка')
   })
 
   it('pl по местоимению: Мы русские', () => {
-    expect(ru('t-pron-prof', { pron: 'p-my', 'np#noun': 'n-russkiy', npNum: 'pl' })).toBe('Мы русские.')
+    expect(ru('t-pron-prof', { pron: 'p-my', 'np#noun': 'n-russkiy', npNum: 'pl' })).toBe('Мы русские')
   })
 
   it('poss: Он мой брат / Она моя сестра', () => {
-    expect(ru('t-pron-poss', { pron: 'p-on', 'np#noun': 'n-brat', 'np#det': 'det-moy' })).toBe('Он мой брат.')
-    expect(ru('t-pron-poss', { pron: 'p-ona', 'np#noun': 'n-sestra', 'np#det': 'det-moy' })).toBe('Она моя сестра.')
+    expect(ru('t-pron-poss', { pron: 'p-on', 'np#noun': 'n-brat', 'np#det': 'det-moy' })).toBe('Он мой брат')
+    expect(ru('t-pron-poss', { pron: 'p-ona', 'np#noun': 'n-sestra', 'np#det': 'det-moy' })).toBe('Она моя сестра')
   })
 
   it('исп.: soy/es + bare (без артикля профессии)', () => {
-    expect(es('t-pron-prof', { pron: 'p-ya', 'np#noun': 'n-student' })).toBe('Soy estudiante.')
-    expect(es('t-pron-prof', { pron: 'p-ona', 'np#noun': 'n-kubinka' })).toBe('Ella es cubana.')
+    expect(es('t-pron-prof', { pron: 'p-ya', 'np#noun': 'n-student' })).toBe('Soy estudiante')
+    expect(es('t-pron-prof', { pron: 'p-ona', 'np#noun': 'n-kubinka' })).toBe('Ella es cubana')
   })
 })
 
 describe('Шаблон «Мне нравится» (t-like-np)', () => {
   it('число: нравится/нравятся + им.п.', () => {
-    expect(ru('t-like-np', { pron: 'p-ya', 'np#noun': 'n-muzyka', 'npNum': 'sg' })).toBe('Мне нравится музыка.')
-    expect(ru('t-like-np', { pron: 'p-ya', 'np#noun': 'n-muzyka', 'npNum': 'pl' })).toBe('Мне нравятся музыки.')
+    expect(ru('t-like-np', { pron: 'p-ya', 'np#noun': 'n-muzyka', 'npNum': 'sg' })).toBe('Мне нравится музыка')
+    expect(ru('t-like-np', { pron: 'p-ya', 'np#noun': 'n-muzyka', 'npNum': 'pl' })).toBe('Мне нравятся музыки')
   })
 
   it('исп.: Me gusta / Me gustan', () => {
-    expect(es('t-like-np', { pron: 'p-ya', 'np#noun': 'n-muzyka', 'npNum': 'sg' })).toBe('Me gusta la música.')
-    expect(es('t-like-np', { pron: 'p-ya', 'np#noun': 'n-muzyka', 'npNum': 'pl' })).toBe('Me gustan las músicas.')
+    expect(es('t-like-np', { pron: 'p-ya', 'np#noun': 'n-muzyka', 'npNum': 'sg' })).toBe('Me gusta la música')
+    expect(es('t-like-np', { pron: 'p-ya', 'np#noun': 'n-muzyka', 'npNum': 'pl' })).toBe('Me gustan las músicas')
   })
 })
 
 describe('Шаблон «Я читаю книгу» (t-verb-obj)', () => {
   it('спряжение + вин.п.', () => {
-    expect(ru('t-verb-obj', { pron: 'p-ya', v: 'v-chitat', 'np#noun': 'n-kniga' })).toBe('Я читаю книгу.')
-    expect(ru('t-verb-obj', { pron: 'p-ona', v: 'v-est', 'np#noun': 'n-khleb' })).toBe('Она ест хлеб.')
+    expect(ru('t-verb-obj', { pron: 'p-ya', v: 'v-chitat', 'np#noun': 'n-kniga' })).toBe('Я читаю книгу')
+    expect(ru('t-verb-obj', { pron: 'p-ona', v: 'v-est', 'np#noun': 'n-khleb' })).toBe('Она ест хлеб')
   })
 
   it('исп.: Leo un libro / como pollo', () => {
-    expect(es('t-verb-obj', { pron: 'p-ya', v: 'v-chitat', 'np#noun': 'n-kniga' })).toBe('Leo un libro.')
+    expect(es('t-verb-obj', { pron: 'p-ya', v: 'v-chitat', 'np#noun': 'n-kniga' })).toBe('Leo un libro')
   })
 })
 
 describe('Шаблон движения и места', () => {
   it('иду в + вин.: В магазин / на работу', () => {
-    expect(ru('t-go-to', { pron: 'p-ya', v: 'v-idti', 'np#noun': 'n-magazin' })).toBe('Я иду в магазин.')
-    expect(ru('t-go-to', { pron: 'p-ya', v: 'v-idti', 'np#noun': 'n-rabota' })).toBe('Я иду на работу.')
+    expect(ru('t-go-to', { pron: 'p-ya', v: 'v-idti', 'np#noun': 'n-magazin' })).toBe('Я иду в магазин')
+    expect(ru('t-go-to', { pron: 'p-ya', v: 'v-idti', 'np#noun': 'n-rabota' })).toBe('Я иду на работу')
   })
 
   it('исп.: al / a la (сокращение a+el)', () => {
-    expect(es('t-go-to', { pron: 'p-ya', v: 'v-idti', 'np#noun': 'n-magazin' })).toBe('Voy a la tienda.')
-    expect(es('t-go-to', { pron: 'p-ya', v: 'v-idti', 'np#noun': 'n-park' })).toBe('Voy al parque.')
+    expect(es('t-go-to', { pron: 'p-ya', v: 'v-idti', 'np#noun': 'n-magazin' })).toBe('Voy a la tienda')
+    expect(es('t-go-to', { pron: 'p-ya', v: 'v-idti', 'np#noun': 'n-park' })).toBe('Voy al parque')
   })
 
   it('живу в + предл.: В городе / в доме', () => {
-    expect(ru('t-verb-place', { pron: 'p-ya', v: 'v-zhit', 'np#noun': 'n-gorod' })).toBe('Я живу в городе.')
-    expect(ru('t-verb-place', { pron: 'p-ya', v: 'v-rabotat', 'np#noun': 'n-shkola' })).toBe('Я работаю в школе.')
+    expect(ru('t-verb-place', { pron: 'p-ya', v: 'v-zhit', 'np#noun': 'n-gorod' })).toBe('Я живу в городе')
+    expect(ru('t-verb-place', { pron: 'p-ya', v: 'v-rabotat', 'np#noun': 'n-shkola' })).toBe('Я работаю в школе')
   })
 
   it('исп.: Vivo en la ciudad / Trabajas en la escuela', () => {
-    expect(es('t-verb-place', { pron: 'p-ya', v: 'v-zhit', 'np#noun': 'n-gorod' })).toBe('Vivo en la ciudad.')
-    expect(es('t-verb-place', { pron: 'p-ty', v: 'v-rabotat', 'np#noun': 'n-shkola' })).toBe('Trabajas en la escuela.')
+    expect(es('t-verb-place', { pron: 'p-ya', v: 'v-zhit', 'np#noun': 'n-gorod' })).toBe('Vivo en la ciudad')
+    expect(es('t-verb-place', { pron: 'p-ty', v: 'v-rabotat', 'np#noun': 'n-shkola' })).toBe('Trabajas en la escuela')
   })
 })
 
 describe('Шаблон «Дом большой» (t-np-adj)', () => {
   it('согласование прил. с сущ.: Дом большой / Школа новая', () => {
-    expect(ru('t-np-adj', { 'np#noun': 'n-dom', adj: 'a-bolshoy' })).toBe('Дом большой.')
-    expect(ru('t-np-adj', { 'np#noun': 'n-shkola', adj: 'a-novyy' })).toBe('Школа новая.')
-    expect(ru('t-np-adj', { 'np#noun': 'n-dom', adj: 'a-bolshoy' }, 'neg')).toBe('Дом не большой.')
+    expect(ru('t-np-adj', { 'np#noun': 'n-dom', adj: 'a-bolshoy' })).toBe('Дом большой')
+    expect(ru('t-np-adj', { 'np#noun': 'n-shkola', adj: 'a-novyy' })).toBe('Школа новая')
+    expect(ru('t-np-adj', { 'np#noun': 'n-dom', adj: 'a-bolshoy' }, 'neg')).toBe('Дом не большой')
   })
 
   it('исп.: артикль глосса определяет род прил.: La casa es grande', () => {
-    expect(es('t-np-adj', { 'np#noun': 'n-dom', adj: 'a-bolshoy' })).toBe('La casa es grande.')
-    expect(es('t-np-adj', { 'np#noun': 'n-moloko', adj: 'a-vkusnyy' })).toBe('La leche es rica.')
+    expect(es('t-np-adj', { 'np#noun': 'n-dom', adj: 'a-bolshoy' })).toBe('La casa es grande')
+    expect(es('t-np-adj', { 'np#noun': 'n-moloko', adj: 'a-vkusnyy' })).toBe('La leche es rica')
   })
 
   it('с det: Эта школа новая', () => {
-    expect(ru('t-np-adj', { 'np#noun': 'n-shkola', 'np#det': 'det-etot', adj: 'a-novyy' })).toBe('Эта школа новая.')
+    expect(ru('t-np-adj', { 'np#noun': 'n-shkola', 'np#det': 'det-etot', adj: 'a-novyy' })).toBe('Эта школа новая')
   })
 })
 
 describe('Шаблон «Я хороший» (t-pron-adj)', () => {
   it('согласование по местуимению: Я хороший / Она красивая', () => {
-    expect(ru('t-pron-adj', { pron: 'p-ya', adj: 'a-khoroshiy' })).toBe('Я хороший.')
-    expect(ru('t-pron-adj', { pron: 'p-ona', adj: 'a-krasivyy' })).toBe('Она красивая.')
+    expect(ru('t-pron-adj', { pron: 'p-ya', adj: 'a-khoroshiy' })).toBe('Я хороший')
+    expect(ru('t-pron-adj', { pron: 'p-ona', adj: 'a-krasivyy' })).toBe('Она красивая')
   })
 
   it('исп.: Soy bueno / Ella es bonita', () => {
-    expect(es('t-pron-adj', { pron: 'p-ya', adj: 'a-khoroshiy' })).toBe('Soy bueno.')
-    expect(es('t-pron-adj', { pron: 'p-ona', adj: 'a-krasivyy' })).toBe('Ella es bonita.')
+    expect(es('t-pron-adj', { pron: 'p-ya', adj: 'a-khoroshiy' })).toBe('Soy bueno')
+    expect(es('t-pron-adj', { pron: 'p-ona', adj: 'a-krasivyy' })).toBe('Ella es bonita')
   })
 })
 
 describe('Шаблоны чисел и возраста', () => {
   it('мне пять лет / мне один год / мне два года', () => {
-    expect(ru('t-age', { pron: 'p-ya', num: 'num-pyat' })).toBe('Мне пять лет.')
-    expect(ru('t-age', { pron: 'p-ya', num: 'num-odin' })).toBe('Мне один год.')
-    expect(ru('t-age', { pron: 'p-ya', num: 'num-dva' })).toBe('Мне два года.')
-    expect(es('t-age', { pron: 'p-ya', num: 'num-pyat' })).toBe('Tengo cinco años.')
+    expect(ru('t-age', { pron: 'p-ya', num: 'num-pyat' })).toBe('Мне пять лет')
+    expect(ru('t-age', { pron: 'p-ya', num: 'num-odin' })).toBe('Мне один год')
+    expect(ru('t-age', { pron: 'p-ya', num: 'num-dva' })).toBe('Мне два года')
+    expect(es('t-age', { pron: 'p-ya', num: 'num-pyat' })).toBe('Tengo cinco años')
   })
 
   it('у меня два брата (род. ед.) / пять книг (род. мн.)', () => {
-    expect(ru('t-num-have', { pron: 'p-ya', num: 'num-dva', 'np#noun': 'n-brat' })).toBe('У меня два брата.')
-    expect(ru('t-num-have', { pron: 'p-ya', num: 'num-pyat', 'np#noun': 'n-kniga' })).toBe('У меня пять книг.')
-    expect(ru('t-num-have', { pron: 'p-ya', num: 'num-odin', 'np#noun': 'n-kniga' })).toBe('У меня одна книга.')
+    expect(ru('t-num-have', { pron: 'p-ya', num: 'num-dva', 'np#noun': 'n-brat' })).toBe('У меня два брата')
+    expect(ru('t-num-have', { pron: 'p-ya', num: 'num-pyat', 'np#noun': 'n-kniga' })).toBe('У меня пять книг')
+    expect(ru('t-num-have', { pron: 'p-ya', num: 'num-odin', 'np#noun': 'n-kniga' })).toBe('У меня одна книга')
   })
 })
 
 describe('Шаблон кафе (t-polite-cafe) и стоимости', () => {
   it('Дайте, пожалуйста, кофе/воду', () => {
-    expect(ru('t-polite-cafe', { 'np#noun': 'n-kofe' })).toBe('Дайте, пожалуйста, кофе.')
-    expect(ru('t-polite-cafe', { 'np#noun': 'n-voda' })).toBe('Дайте, пожалуйста, воду.')
-    expect(es('t-polite-cafe', { 'np#noun': 'n-kofe' })).toBe('Deme un café, por favor.')
-    expect(es('t-polite-cafe', { 'np#noun': 'n-voda' })).toBe('Deme agua, por favor.')
+    expect(ru('t-polite-cafe', { 'np#noun': 'n-kofe' })).toBe('Дайте, пожалуйста, кофе')
+    expect(ru('t-polite-cafe', { 'np#noun': 'n-voda' })).toBe('Дайте, пожалуйста, воду')
+    expect(es('t-polite-cafe', { 'np#noun': 'n-kofe' })).toBe('Deme un café, por favor')
+    expect(es('t-polite-cafe', { 'np#noun': 'n-voda' })).toBe('Deme agua, por favor')
+  })
+
+  it('alt: «Дайте рис, пожалуйста» — второй допустимый порядок слов', () => {
+    // «Дайте, пожалуйста, рис» = «Дайте рис, пожалуйста» — принимаем оба
+    const t = T('t-polite-cafe')
+    expect(t.alt).toBeTruthy()
+    expect(t.alt!(fillOf('t-polite-cafe', { 'np#noun': 'n-ris' }), 'aff')).toEqual([
+      'Дайте рис, пожалуйста',
+    ])
   })
 
   it('Сколько стоит + исп. ¿Cuánto cuesta?', () => {
     expect(ru('t-cost-q', { 'np#noun': 'n-kniga' }, 'qw')).toBe('Сколько стоит книга?')
     expect(es('t-cost-q', { 'np#noun': 'n-kniga' }, 'qw')).toBe('¿Cuánto cuesta el libro?')
   })
+
+  it('число: cuesta/cuestan + стоит/стоят («мои фрукты»)', () => {
+    expect(ru('t-cost-q', { 'np#noun': 'n-kniga', 'np#det': 'det-moy' }, 'qw')).toBe('Сколько стоит моя книга?')
+    expect(es('t-cost-q', { 'np#noun': 'n-kniga', 'np#det': 'det-moy' }, 'qw')).toBe('¿Cuánto cuesta mi libro?')
+    expect(ru('t-cost-q', { 'np#noun': 'n-frukt', 'np#det': 'det-moy', npNum: 'pl' }, 'qw')).toBe('Сколько стоят мои фрукты?')
+    expect(es('t-cost-q', { 'np#noun': 'n-frukt', 'np#det': 'det-moy', npNum: 'pl' }, 'qw')).toBe('¿Cuánto cuestan mis frutas?')
+  })
 })
 
 describe('Погода', () => {
   it('Сегодня холодно → Hoy hace frío', () => {
-    expect(ru('t-weather-temp', { adv: 'adv-segodnya', x: 'adv-kholodno' })).toBe('Сегодня холодно.')
-    expect(es('t-weather-temp', { adv: 'adv-segodnya', x: 'adv-kholodno' })).toBe('Hoy hace frío.')
+    expect(ru('t-weather-temp', { adv: 'adv-segodnya', x: 'adv-kholodno' })).toBe('Сегодня холодно')
+    expect(es('t-weather-temp', { adv: 'adv-segodnya', x: 'adv-kholodno' })).toBe('Hoy hace frío')
   })
 
   it('Сегодня идёт дождь / дует ветер', () => {
-    expect(ru('t-weather-precip', { adv: 'adv-segodnya', n: 'n-dozhd' })).toBe('Сегодня идёт дождь.')
-    expect(ru('t-weather-precip', { adv: 'adv-segodnya', n: 'n-veter' })).toBe('Сегодня дует ветер.')
-    expect(es('t-weather-precip', { adv: 'adv-segodnya', n: 'n-dozhd' })).toBe('Hoy está lloviendo.')
+    expect(ru('t-weather-precip', { adv: 'adv-segodnya', n: 'n-dozhd' })).toBe('Сегодня идёт дождь')
+    expect(ru('t-weather-precip', { adv: 'adv-segodnya', n: 'n-veter' })).toBe('Сегодня дует ветер')
+    expect(es('t-weather-precip', { adv: 'adv-segodnya', n: 'n-dozhd' })).toBe('Hoy está lloviendo')
   })
 })
 
@@ -323,9 +339,9 @@ describe('Семантика сочетаемости (жалобы «так н�
   })
 
   it('t-ubirat: «Я убираю дом.» ⇄ «Limpio la casa.»', () => {
-    expect(ru('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' })).toBe('Я убираю дом.')
-    expect(es('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' })).toBe('Limpio la casa.')
-    expect(ru('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' }, 'neg')).toBe('Я не убираю дом.')
+    expect(ru('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' })).toBe('Я убираю дом')
+    expect(es('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' })).toBe('Limpio la casa')
+    expect(ru('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' }, 'neg')).toBe('Я не убираю дом')
     expect(es('t-ubirat', { pron: 'p-vy', 'np#noun': 'n-dom' }, 'yesno')).toBe('¿Limpian la casa?')
   })
 

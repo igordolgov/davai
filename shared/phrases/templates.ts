@@ -706,6 +706,12 @@ const POSS = 'poss-dem' as const
 // Шаблоны
 // ============================================================
 
+/** Точки в конце повествовательных предложений нет (зеркало vamos):
+ *  «Сегодня холодно», «Дайте, пожалуйста, рис». Вопрос «?» и «!» остаются */
+function trimFinalDot(s: string): string {
+  return s.replace(/\.+$/, '').trimEnd()
+}
+
 function tpl(
   id: string,
   lesson: number,
@@ -715,8 +721,19 @@ function tpl(
   units: Unit[],
   render: (fill: Fill, kind: PhraseKind) => string,
   es: (fill: Fill, kind: PhraseKind) => string,
+  alt?: (fill: Fill, kind: PhraseKind) => string[],
 ): Template {
-  return { id, lesson, group, requires, variants, units, render, es }
+  return {
+    id,
+    lesson,
+    group,
+    requires,
+    variants,
+    units,
+    render: (fill, kind) => trimFinalDot(render(fill, kind)),
+    es: (fill, kind) => trimFinalDot(es(fill, kind)),
+    ...(alt ? { alt: (fill: Fill, kind: PhraseKind) => alt(fill, kind).map(trimFinalDot) } : {}),
+  }
 }
 
 export const TEMPLATES: Template[] = [
@@ -785,9 +802,11 @@ export const TEMPLATES: Template[] = [
     },
   ),
 
-  // 6. Он мой брат (семья с притяжательными)
+  // 6. Он мой брат (семья с притяжательными).
+  // detFilter possDetOk: «Я мой сын», «Ты твой сын» («Eres tu hijo») —
+  // не генерируем: возвратное притяжательное при таком подлежащем — бессмыслица
   tpl('t-pron-poss', 3, 'presentación', [], ['aff', 'neg', 'yesno'],
-    [free('pron', ['p-ya', 'p-ty', 'p-on', 'p-ona'].map(getWord)), np('np', NOUNS_BY_CLASS('family'), { number: 'sg', dets: 'poss', case: 'nom', nounFilter: (n, chosen) => possFamilyOk(chosen['pron'] as Word, n, chosen) })],
+    [free('pron', ['p-ya', 'p-ty', 'p-on', 'p-ona'].map(getWord)), np('np', NOUNS_BY_CLASS('family'), { number: 'sg', dets: 'poss', case: 'nom', detFilter: (d, chosen) => possDetOk(chosen['pron'] as Word | undefined, d), nounFilter: (n, chosen) => possFamilyOk(chosen['pron'] as Word, n, chosen) })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const group = ruNp(fill, 'np')
@@ -1160,6 +1179,7 @@ export const TEMPLATES: Template[] = [
   ),
 
   // 23. Дайте, пожалуйста, кофе
+  // alt: порядок «пожалуйста» свободен — «Дайте рис, пожалуйста» тоже верно
   tpl('t-polite-cafe', 14, 'café y tienda', [], ['aff'],
     [np('np', CAFE_NOUNS, { number: 'sg', dets: 'none', case: 'acc', esBare: true })],
     (fill) => `Дайте, пожалуйста, ${ruNp(fill, 'np')}.`,
@@ -1172,13 +1192,23 @@ export const TEMPLATES: Template[] = [
       const un = portion || countable ? esUn(gender) + ' ' : ''
       return `Deme ${un}${esNounWord(noun, 'sg')}, por favor.`
     },
+    (fill) => [`Дайте ${ruNp(fill, 'np')}, пожалуйста.`],
   ),
 
-  // 24. Сколько стоит книга?
+  // 24. Сколько стоит книга? / Сколько стоят мои фрукты?
+  // Согласование числа: cuesta/cuestan, стоит/стоят (как в t-qw-cost-past)
   tpl('t-cost-q', 14, 'café y tienda', [], ['qw'],
     [np('np', ALL_NOUNS.filter((n) => n.nounClass === 'thing' || n.nounClass === 'food' || n.nounClass === 'drink'), { dets: POSS, case: 'nom' })],
-    (fill) => `Сколько стоит ${ruNp(fill, 'np')}?`,
-    (fill) => `¿Cuánto cuesta ${esNp(fill, 'np')}?`,
+    (fill) => {
+      const noun = fill['np#noun'] as Word
+      const pl = npNumber(fill, 'np') === 'pl' || noun.pluralOnly === true
+      return `Сколько ${pl ? 'стоят' : 'стоит'} ${ruNp(fill, 'np')}?`
+    },
+    (fill) => {
+      const noun = fill['np#noun'] as Word
+      const pl = npNumber(fill, 'np') === 'pl' || noun.pluralOnly === true
+      return `¿Cuánto ${pl ? 'cuestan' : 'cuesta'} ${esNp(fill, 'np')}?`
+    },
   ),
 
   // 25. Сегодня холодно

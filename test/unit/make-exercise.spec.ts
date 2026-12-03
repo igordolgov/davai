@@ -7,8 +7,9 @@
 import { describe, it, expect } from 'vitest'
 import { emptyProgress } from '../../shared/types'
 import { ALL_WORDS, getWord } from '../../shared/data/words'
-import { makeExercise, hasPracticeMaterial, lessonPool, type Exercise } from '../../shared/practice'
+import { makeExercise, buildExercise, hasPracticeMaterial, lessonPool, type Exercise } from '../../shared/practice'
 import { TEMPLATES } from '../../shared/phrases/templates'
+import type { Fill } from '../../shared/phrases/schema'
 
 /** Прогресс со словами первых N уроков (correct = 2 — «выучено») */
 function richProgress(N = 13) {
@@ -37,6 +38,25 @@ describe('makeExercise', () => {
     for (const w of answer) expect(ex!.tiles).toContain(w.toLowerCase())
     expect(ex!.tiles!.length).toBeGreaterThan(answer.length)
     expect(ex!.hint.length).toBeGreaterThan(0)
+  })
+
+  it('build принимает alt-порядок: «Дайте рис, пожалуйста»', () => {
+    // Жалоба пользователя: «Деме аррос, пор фавор» — app предлагала
+    // «Дайте пожалуйста рис» и не принимала «Дайте рис, пожалуйста»
+    const t = TEMPLATES.find((x) => x.id === 't-polite-cafe')!
+    const fill: Fill = {
+      'np#noun': getWord('n-ris'),
+      'np#det': null,
+      'np#adj': null,
+      'np#number': 'sg',
+      'np#unit': t.units[0],
+    }
+    const ex = buildExercise(fill, 't-polite-cafe', 'aff', Math.random, 60)
+    expect(ex.kind).toBe('build')
+    expect(ex.answerTiles!.join(' ').toLowerCase()).toBe('дайте пожалуйста рис')
+    // alt-порядок — среди допустимых ответов; эталон в них не повторяется
+    expect(ex.altAnswers).toContain('дайте рис пожалуйста')
+    expect(ex.altAnswers).not.toContain('дайте пожалуйста рис')
   })
 
   it('audio — озвучка и варианты переводов', () => {

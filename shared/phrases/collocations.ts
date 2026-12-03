@@ -41,6 +41,27 @@ import type { NounClass, Word } from '../types'
 /** Классы существительных, которые прилагательное описывает корректно.
  *  Пустой список = только существительные из ADJ_NOUN_EXCEPTIONS. */
 export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
+  // ==== Реальные прилагательные словаря (a-* из adjectives.ts) ====
+  // Вкус: только еда и напитки — «вкусный телефон», «вкусный человек» — нет
+  'a-vkusnyy': ['food', 'drink'],
+  // Цена: предметы, еда, напитки; места — только с ценой (исключения):
+  // «дешёвая школа», «дешёвый парк» — нет
+  'a-dorogoy': ['thing', 'food', 'drink'],
+  'a-deshevy': ['thing', 'food', 'drink'],
+  // Длина: предметы и места — «Мы — длинные», «длинный кофе» — не
+  // генерируем (жалоба пользователя); про людей тоже не говорят
+  'a-dlinnyy': ['thing', 'place'],
+  'a-korotkiy': ['thing', 'place'],
+  // Сила: люди и напитки («крепкий кофе»); дождь/ветер/боль/лекарство —
+  // исключения: «сильный суп», «слабый хлеб» — нет
+  'a-silnyy': ['person', 'family', 'drink'],
+  'a-slabyy': ['person', 'family', 'drink'],
+  // Красота: люди и осязаемое («красивые деньги» — нет)
+  'a-krasivyy': ['person', 'family', 'thing', 'place'],
+
+  // ==== Записи ниже — ключи-заготовки из vamos (a-caro, a-blanco, a-zloy…):
+  // таких id в словаре davai нет — строки инертны, оставлены для мержа ====
+
   // Состояния человека (estar): только одушевлённые
   'a-cansado': ['person', 'family'],
   'a-contento': ['person', 'family'],
@@ -157,6 +178,17 @@ export const ADJ_NOUN_EXCEPTIONS: Record<string, readonly string[]> = {
   'a-barato': ['n-zhizn', 'n-muzyka'],
   // богатый — о городе: «богатый город»
   'a-rico': ['n-gorod'],
+  // ==== Реальные прилагательные словаря ====
+  // длинный/короткий — произведения и день: «длинная книга»,
+  // «длинная песня», «длинный день» (un día largo — обычная фраза)
+  'a-dlinnyy': ['n-kniga', 'n-pesnya', 'n-igra', 'n-den'],
+  'a-korotkiy': ['n-kniga', 'n-pesnya', 'n-igra', 'n-den'],
+  // сила — о дожде, ветре, боли и лекарствах: «сильный дождь», «слабая боль»
+  'a-silnyy': ['n-dozhd', 'n-veter', 'n-bol', 'n-lekarstvo'],
+  'a-slabyy': ['n-dozhd', 'n-veter', 'n-bol', 'n-lekarstvo'],
+  // цена — о местах с ценой и о жизни: «дешёвый ресторан», «дешёвая жизнь»
+  'a-dorogoy': ['n-restoran', 'n-kafe', 'n-magazin', 'n-zhizn'],
+  'a-deshevy': ['n-restoran', 'n-kafe', 'n-magazin', 'n-zhizn'],
 }
 
 /** Запрещённые пары «прилагательное × существительное» — сильнее классов:
@@ -187,6 +219,21 @@ export const ADJ_NOUN_DENY: Record<string, readonly string[]> = {
   'a-enamorado': ['n-dom', 'n-shkola'],
   'a-casado': ['n-krovat', 'n-stol', 'n-sofa'],
   'a-soltero': ['n-krovat', 'n-stol', 'n-sofa'],
+  // ==== Реальные прилагательные словаря ====
+  // размер и новизна — не про длительности и погоду: «большой час»,
+  // «новый дождь», «старая погода» — не генерируем
+  'a-bolshoy': ['n-minuta', 'n-chas', 'n-vremya', 'n-nedelya', 'n-mesyats', 'n-god'],
+  'a-malenkiy': ['n-minuta', 'n-chas', 'n-vremya', 'n-nedelya', 'n-mesyats', 'n-god'],
+  // «новый день» — допустимо (cada día es nuevo), остальное время и погода — нет
+  'a-novyy': ['n-minuta', 'n-chas', 'n-vremya', 'n-nedelya', 'n-mesyats', 'n-god', 'n-noch', 'n-vecher', 'n-utro', 'n-pogoda', 'n-zhar', 'n-dozhd', 'n-sneg', 'n-veter', 'n-solntse'],
+  'a-staryy': ['n-minuta', 'n-chas', 'n-vremya', 'n-nedelya', 'n-mesyats', 'n-god', 'n-noch', 'n-vecher', 'n-utro', 'n-den', 'n-pogoda', 'n-zhar', 'n-dozhd', 'n-sneg', 'n-veter', 'n-solntse'],
+  // красота — не про деньги: «красивые деньги» — нет
+  'a-krasivyy': ['n-peso', 'n-rubli', 'n-dengi'],
+  // цена — не про длительности: «дешёвый час» — нет
+  'a-dorogoy': ['n-minuta', 'n-chas', 'n-vremya', 'n-nedelya', 'n-mesyats', 'n-god'],
+  'a-deshevy': ['n-minuta', 'n-chas', 'n-vremya', 'n-nedelya', 'n-mesyats', 'n-god'],
+  // вкус — не про соль: «вкусная соль» — нет
+  'a-vkusnyy': ['n-sol'],
 }
 
 /** Прилагательное семантически сочетается с существительным? */

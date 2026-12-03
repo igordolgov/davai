@@ -4,7 +4,8 @@
 // ============================================================
 import { describe, expect, it } from 'vitest'
 import { allTemplates } from '../../shared/phrases/templates'
-import { sampleFill, countTemplate } from '../../shared/phrases/engine'
+import { sampleFill, countTemplate, enumerateTemplate, walkFills } from '../../shared/phrases/engine'
+import { adjSemCompatible, adjPersonCompatible, verbObjCompatible } from '../../shared/phrases/collocations'
 import type { Template } from '../../shared/phrases/schema'
 import type { Fill, PhraseKind } from '../../shared/phrases/schema'
 import { ALL_WORDS, getWord } from '../../shared/data/words'
@@ -278,4 +279,96 @@ describe('Все шаблоны: рендер не содержит мусора
       }
     }
   })
+})
+
+describe('Семантика сочетаемости (жалобы «так не говорят»)', () => {
+  const w = (id: string): Word => getWord(id)
+  const ALL = new Set(ALL_WORDS.map((x) => x.id))
+
+  it('длинный/короткий — предметы и места, не люди и не напитки', () => {
+    expect(adjSemCompatible(w('a-dlinnyy'), w('n-ulitsa'))).toBe(true)
+    expect(adjSemCompatible(w('a-dlinnyy'), w('n-kniga'))).toBe(true)
+    expect(adjSemCompatible(w('a-korotkiy'), w('n-den'))).toBe(true)
+    expect(adjSemCompatible(w('a-dlinnyy'), w('n-kofe'))).toBe(false)
+    expect(adjSemCompatible(w('a-dlinnyy'), w('n-drug'))).toBe(false)
+    expect(adjPersonCompatible(w('a-dlinnyy'))).toBe(false)
+    expect(adjPersonCompatible(w('a-korotkiy'))).toBe(false)
+    expect(adjPersonCompatible(w('a-vkusnyy'))).toBe(false)
+    expect(adjPersonCompatible(w('a-deshevy'))).toBe(false)
+    expect(adjPersonCompatible(w('a-silnyy'))).toBe(true)
+  })
+
+  it('размер/новизна — не про длительности и погоду («большой час», «новый дождь» нет)', () => {
+    expect(adjSemCompatible(w('a-bolshoy'), w('n-chas'))).toBe(false)
+    expect(adjSemCompatible(w('a-malenkiy'), w('n-minuta'))).toBe(false)
+    expect(adjSemCompatible(w('a-novyy'), w('n-dozhd'))).toBe(false)
+    expect(adjSemCompatible(w('a-staryy'), w('n-den'))).toBe(false)
+    expect(adjSemCompatible(w('a-novyy'), w('n-den'))).toBe(true)
+    expect(adjSemCompatible(w('a-bolshoy'), w('n-dom'))).toBe(true)
+  })
+
+  it('сила — люди, напитки, дождь/ветер/боль/лекарство; «сильный суп» нет', () => {
+    expect(adjSemCompatible(w('a-silnyy'), w('n-kofe'))).toBe(true)
+    expect(adjSemCompatible(w('a-silnyy'), w('n-chay'))).toBe(true)
+    expect(adjSemCompatible(w('a-silnyy'), w('n-dozhd'))).toBe(true)
+    expect(adjSemCompatible(w('a-silnyy'), w('n-bol'))).toBe(true)
+    expect(adjSemCompatible(w('a-silnyy'), w('n-myaso'))).toBe(false)
+    expect(adjSemCompatible(w('a-slabyy'), w('n-khleb'))).toBe(false)
+  })
+
+  it('убирать — только помещения: карандаш/книгу не «убирают» (здесь их нет — дом в своём шаблоне)', () => {
+    expect(verbObjCompatible(w('v-ubirat'), w('n-kniga'))).toBe(false)
+    expect(verbObjCompatible(w('v-ubirat'), w('n-telefon'))).toBe(false)
+    expect(verbObjCompatible(w('v-ubirat'), w('n-dom'))).toBe(true)
+  })
+
+  it('t-ubirat: «Я убираю дом.» ⇄ «Limpio la casa.»', () => {
+    expect(ru('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' })).toBe('Я убираю дом.')
+    expect(es('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' })).toBe('Limpio la casa.')
+    expect(ru('t-ubirat', { pron: 'p-ya', 'np#noun': 'n-dom' }, 'neg')).toBe('Я не убираю дом.')
+    expect(es('t-ubirat', { pron: 'p-vy', 'np#noun': 'n-dom' }, 'yesno')).toBe('¿Limpian la casa?')
+  })
+
+  it('t-pron-adj: только качества про людей («Мы — длинные» не собирается)', () => {
+    const t = T('t-pron-adj')
+    walkFills(t, ALL, (fill, kind) => {
+      const ruPhrase = t.render(fill, kind)
+      expect(ruPhrase, ruPhrase).not.toMatch(/(?:длинн|коротк|вкусн|дорог|дешёв)/i)
+    }, { maxLeaves: 50_000 })
+  })
+
+  it('t-np-adj: прилагательное совместимо с существительным («вкусная машина», «голова дешёвая» нет)', () => {
+    const t = T('t-np-adj')
+    walkFills(t, ALL, (fill) => {
+      const adj = fill['adj'] as Word
+      const noun = fill['np#noun'] as Word
+      expect(noun.nounClass, `body в общей оси: ${noun.id}`).not.toBe('body')
+      expect(adjSemCompatible(adj, noun), `${adj.id} × ${noun.id}`).toBe(true)
+    }, { maxLeaves: 200_000 })
+  })
+
+  it('t-compar-adj: оба члена сравнения совместимы с прилагательным («кофе короче чая» нет)', () => {
+    const t = T('t-compar-adj')
+    walkFills(t, ALL, (fill) => {
+      const adj = fill['adj'] as Word
+      const n1 = fill['np1#noun'] as Word
+      const n2 = fill['np2#noun'] as Word
+      expect(adjSemCompatible(adj, n1), `${adj.id} × ${n1.id}`).toBe(true)
+      expect(adjSemCompatible(adj, n2), `${adj.id} × ${n2.id}`).toBe(true)
+    }, { maxLeaves: 200_000 })
+    // подсчёт совпадает с перечислением: на полном словаре пространство
+    // ~2 млн фраз — перечисляем целиком малый словарь
+    const small = new Set([
+      'adv-luchshe',
+      'a-dlinnyy', 'a-korotkiy', 'a-silnyy', 'a-slabyy', 'a-dorogoy', 'a-deshevy', 'a-novyy', 'a-bolshoy',
+      'n-kniga', 'n-pesnya', 'n-igra', 'n-den', 'n-kofe', 'n-chay', 'n-dom', 'n-ulitsa', 'n-kuritsa', 'n-sol',
+      'det-moy', 'det-tvoy', 'det-ego', 'det-eyo', 'det-nash', 'det-vash',
+    ])
+    const ready = new Set([...small].filter((id) => {
+      try { getWord(id); return true } catch { return false }
+    }))
+    const { phrases, total } = enumerateTemplate(t, ready, 0, 200_000)
+    expect(phrases.length).toBe(total)
+    expect(total).toBe(countTemplate(t, ready))
+  }, 180_000)
 })

@@ -305,8 +305,8 @@ function possFamilyOk(pron: Word | undefined, noun: Word, chosen?: Fill): boolea
 }
 
 /** Глагол × дополнение: белый список сочетаемости (collocations.ts) —
- *  «пишу кровать», «вожу книгу» исключены; запись ЗАМЕНЯЕТ грубые
- *  objClasses (как в vamos); без записи — objClasses из данных глагола */
+ *  «пишу кровать», «вожу книгу», «убираю книгу» исключены; запись ЗАМЕНЯЕТ
+ *  грубые objClasses (как в vamos); без записи — objClasses из данных */
 export function verbObjCompatible(verb: Word, noun: Word): boolean {
   const rule = VERB_OBJ_ALLOWED[verb.id]
   if (rule) return rule.classes.includes(noun.nounClass as never) || rule.nouns.includes(noun.id)
@@ -315,17 +315,11 @@ export function verbObjCompatible(verb: Word, noun: Word): boolean {
   return cls.includes(noun.nounClass ?? 'thing')
 }
 
-/** Прилагательное × существительное: семантическая совместимость */
-const ADJ_ONLY_FOOD = new Set(['a-vkusnyy', 'a-deshevy', 'a-dorogoy'])
-const ADJ_NOT_PERSON = new Set(['a-vkusnyy'])
-
+/** Прилагательное × существительное: семантическая совместимость —
+ *  единый белый список из collocations: «Мы — длинные», «вкусный телефон»,
+ *  «вкусная соль», «большой час», «новый дождь» — не генерируем
+ *  (легаси-наборы заменены таблицами collocations, они строже) */
 export function adjNounCompatible(adj: Word, noun: Word): boolean {
-  if (ADJ_NOT_PERSON.has(adj.id) && (noun.nounClass === 'person' || noun.nounClass === 'family')) return false
-  if (ADJ_ONLY_FOOD.has(adj.id)) {
-    return noun.nounClass === 'food' || noun.nounClass === 'drink' || noun.nounClass === 'thing'
-  }
-  // белый список коллокаций: «уставшая кровать», «сильная минута»,
-  // «знаменитый карандаш», «Семья серая» — не генерируем
   return adjSemCompatible(adj, noun)
 }
 
@@ -956,6 +950,26 @@ export const TEMPLATES: Template[] = [
     },
   ),
 
+  // 13-b. Я убираю дом — limpiar только о ПОМЕЩЕНИЯХ: в общих глагольных
+  // осях ubirat закрыт белым списком («Вчера я убрал книгу» — не говорят,
+  // жалоба пользователя), здесь — естественное дополнение: дом
+  tpl('t-ubirat', 16, 'verbo + objeto', ['v-ubirat'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), np('np', [getWord('n-dom')], { dets: 'poss', case: 'acc', detFilter: (d, chosen) => possDetOk(chosen['pron'] as Word | undefined, d) })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruVerbForm(getWord('v-ubirat'), pron)} ${ruNp(fill, 'np')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const esV = esVerbForm('limpiar', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${esV} ${esNp(fill, 'np')}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
   // 14. Я живу в городе / работаю в школе
   tpl('t-verb-place', 8, 'verbo + lugar', [], ['aff', 'neg', 'yesno'],
     [free('pron', ACTION_PRONOUNS), free('v', PLACE_VERBS), np('np', PLACE_NOUNS, { number: 'sg', case: 'prep', nounFilter: (n, chosen) => placeOk(chosen['v'] as Word, n) })],
@@ -1026,9 +1040,11 @@ export const TEMPLATES: Template[] = [
   ),
 
   // 18. Дом большой — прилагательное согласуется с существительным
-  //  И по смыслу («уставшая кровать», «Семья серая» — нет)
+  //  и по смыслу («уставшая кровать», «Семья серая», «Мы — длинные»,
+  //  «вкусный телефон», «новый дождь» — нет); части тела — только
+  //  в «У меня болит» (жалобы пользователя)
   tpl('t-np-adj', 9, 'adjetivos', [], ['aff', 'neg', 'yesno'],
-    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom' }), free('adj', (chosen) => {
+    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' }), free('adj', (chosen) => {
       const noun = chosen['np#noun'] as Word | null
       return noun ? ALL_ADJECTIVES.filter((a) => adjNounCompatible(a, noun)) : ALL_ADJECTIVES
     })],
@@ -1057,7 +1073,7 @@ export const TEMPLATES: Template[] = [
   ),
 
   // 19. Я хороший / Она красивая — только прилагательные про людей
-  //  («Я удобный», «Я сухой» — нет)
+  //  («Я удобный», «Я сухой», «Мы — длинные», «Вы — вкусные» — нет)
   tpl('t-pron-adj', 9, 'adjetivos', [], ['aff', 'neg', 'yesno'],
     [free('pron', SUBJECT_PRONOUNS), free('adj', ALL_ADJECTIVES.filter(adjPersonCompatible))],
     (fill, kind) => {
@@ -1073,14 +1089,17 @@ export const TEMPLATES: Template[] = [
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const adj = fill['adj'] as Word
-      const g = (pron.pronoun?.impliedGender ?? 'm') === 'f'
+      const fem = (pron.pronoun?.impliedGender ?? 'm') === 'f'
+      const pl = pron.pronoun?.impliedNumber === 'pl'
       const ser = esSer(pron)
-      const adjEs = g && adj.esF ? adj.esF : adj.es
+      // согласование рода И числа: Nosotros somos pequeños, Ellas son fuertes
+      const base = fem && adj.esF ? adj.esF : adj.es
+      const adjEs = pl ? esPlural(base) : base
       const neg = kind === 'neg' ? 'no ' : ''
       const skip = pron.es === 'yo' || pron.es === 'tú' || pron.es === 'ustedes'
-      const core = `${neg}${ser} ${adjEs}`
-      if (kind === 'yesno') return `¿${skip ? '' : pron.es + ' '}${neg}${ser} ${adjEs}?`
-      return skip ? `${capitalize(core)}.` : `${capitalize(pron.es + ' ' + core)}.`
+      const subj = skip ? '' : capitalize(pron.es) + ' '
+      const core = `${subj}${neg}${ser} ${adjEs}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
 
@@ -1325,10 +1344,12 @@ export const TEMPLATES: Template[] = [
   // A2 · СРАВНЕНИЯ (урок 18): «Кофе дороже воды»
   // ==========================================================
 
-  // 33. Кофе дороже воды — сравнительная степень (ruComp) + genitivo.
-  // Испанский: más + adj + que
+  // 31. Его машина быстрее моего — más + прилагательное + que (ruComp + genitivo).
+  // Прилагательное — ПЕРВОЙ осью: оба существительных фильтруются
+  // по совместимости с ним («кофе короче чая», «суп сильнее хлеба» —
+  // не генерируем, жалоба пользователя «машина не менее быстрая, чем рубашка»)
   tpl('t-compar-adj', 18, 'comparaciones', ['adv-luchshe'], ['aff', 'neg', 'yesno'],
-    [np('np1', COMP_NOUNS, { number: 'sg', dets: 'poss', case: 'nom' }), free('adj', COMP_ADJECTIVES), np('np2', COMP_NOUNS, { number: 'sg', dets: 'none', case: 'gen', notSameNounAs: 'np1' })],
+    [free('adj', COMP_ADJECTIVES), np('np1', COMP_NOUNS, { number: 'sg', dets: 'poss', case: 'nom', nounFilter: (n, chosen) => !chosen['adj'] || adjSemCompatible(chosen['adj'] as Word, n) }), np('np2', COMP_NOUNS, { number: 'sg', dets: 'none', case: 'gen', notSameNounAs: 'np1', nounFilter: (n, chosen) => !chosen['adj'] || adjSemCompatible(chosen['adj'] as Word, n) })],
     (fill, kind) => {
       const g1 = ruNp(fill, 'np1')
       const adj = fill['adj'] as Word

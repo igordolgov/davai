@@ -481,8 +481,10 @@ export const FUT_RU_PERF: Record<string, [string, string, string, string, string
 
 /** Русские «быть в месте» (урок 25, estar в будущем): «Завтра я буду
  *  дома / на работе / в школе». Идиоматические формы — не «в доме»,
- *  «в работе», «на улице» через «в»; остальные места — «в + предл. п.» */
-const FUT_PLACE_RU: Record<string, string> = {
+ *  «в работе», «на улице» через «в»; остальные места — «в + предл. п.»
+ *  Единая карта локатива для t-fut-place и t-verb-place (аудит предлогов:
+ *  «живу в улице», «буду в заправке/фирме/мосте» — нет). */
+const PLACE_PREP_RU: Record<string, string> = {
   'n-dom': 'дома',
   'n-rabota': 'на работе',
   'n-ulitsa': 'на улице',
@@ -499,6 +501,36 @@ const FUT_PLACE_RU: Record<string, string> = {
   'n-montana': 'в гора́х',
   'n-puente': 'на мосту́',
   'n-iglesia': 'в це́ркви',
+  // «на» вместо «в» (аудит предлогов: «в заправке», «в фирме», «в море» — нет)
+  'n-gasolinera': 'на заправке',
+  'n-empresa': 'на фирме',
+  'n-mar': 'на море',
+  'n-rio': 'на реке',
+  'n-lago': 'на озере',
+  'n-kuhnya': 'на кухне',
+}
+
+/** Направление к месту («иду …»): идиоматическое «на» вместо «в» —
+ *  на работу/на улицу/на вокзал/на завод/на почту/на мост/на остров/
+ *  на площадь/на угол/на агрорынок/на заправку/на фирму/на море/
+ *  на реку/на озеро. Отсутствующие — регулярное «в» (в магазин, в парк).
+ *  (аудит предлогов: «на парк», «в вокзал», «в остров» — нет) */
+const PLACE_ACC_NA: ReadonlySet<string> = new Set([
+  'n-rabota', 'n-ulitsa', 'n-vokzal', 'n-fabrica', 'n-correo', 'n-puente',
+  'n-gasolinera', 'n-isla', 'n-plaza', 'n-esquina', 'n-agrorynok',
+  'n-mar', 'n-rio', 'n-lago', 'n-empresa', 'n-kuhnya',
+])
+
+/** Полные формы направления с особой формой слова: «в горы» (мн.ч.) —
+ *  обычного «в + вин. ед.ч.» недостаточно */
+const PLACE_ACC_FORM: Record<string, string> = {
+  'n-montana': 'в горы',
+}
+
+/** Фрагмент направления для фразы «Я иду …»: особая форма или «в/на + вин.» */
+function placeAccRu(noun: Word, groupRu: string): string {
+  if (PLACE_ACC_FORM[noun.id]) return PLACE_ACC_FORM[noun.id]!
+  return `${PLACE_ACC_NA.has(noun.id) ? 'на' : 'в'} ${groupRu}`
 }
 
 /** Лицо → индекс массива форм [я, ты, он/она, мы, вы, они] */
@@ -1033,8 +1065,10 @@ export const TEMPLATES: Template[] = [
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const verb = fill['v'] as Word
+      const noun = fill['np#noun'] as Word
       const neg = kind === 'neg' ? 'не ' : ''
-      const core = `${pron.ru} ${neg}${ruVerbForm(verb, pron)} в ${ruNp(fill, 'np')}`
+      const place = PLACE_PREP_RU[noun.id] ?? `в ${ruNp(fill, 'np', 'prep')}`
+      const core = `${pron.ru} ${neg}${ruVerbForm(verb, pron)} ${place}`
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
     (fill, kind) => {
@@ -1047,16 +1081,52 @@ export const TEMPLATES: Template[] = [
     },
   ),
 
+  // 14b. Я говорю с мамой — «с + творительный» ↔ «con» (аудит предлогов:
+  // соответствие предлогов — русское «с» + тв. = испанское «con»;
+  // раньше предлог «с» не входил ни в один шаблон).
+  // Только члены семьи-«обращения»: без определителя испанское
+  // «hablo con mamá» звучит естественно («con madre», «con hijo» — нет)
+  tpl('t-hablar-con', 8, 'verbo + con quién', [], ['aff', 'neg', 'yesno'],
+    [
+      free('pron', ACTION_PRONOUNS),
+      free('v', [getWord('v-govorit')]),
+      np('np', ['n-mama', 'n-papa', 'n-abuelo', 'n-abuela', 'n-tio', 'n-tia'].map(getWord), {
+        dets: 'poss',
+        case: 'instr',
+        number: 'sg',
+        detFilter: (d, chosen) => possDetOk(chosen['pron'] as Word | undefined, d),
+      }),
+    ],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const govorit = getWord('v-govorit')
+      const neg = kind === 'neg' ? 'не ' : ''
+      const group = ruNp(fill, 'np', 'instr')
+      const core = `${pron.ru} ${neg}${ruVerbForm(govorit, pron)} с ${group}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const det = fill['np#det'] as Word | null
+      const esV = esVerbForm('hablar', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      // без «мой/твой» — обращение без артикля: «Hablo con mamá»;
+      // с определителем — «Hablo con mi mamá»
+      const group = det ? esNp(fill, 'np') : esNp(fill, 'np', { bare: true })
+      const core = `${neg}${esV} con ${group}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
   // 15. Я иду в магазин / на работу
   tpl('t-go-to', 7, 'verbo + lugar', [], ['aff', 'neg', 'yesno'],
-    [free('pron', ACTION_PRONOUNS), free('v', GO_VERBS), np('np', PLACE_NOUNS, { number: 'sg', case: 'acc', nounFilter: (n) => n.id !== 'n-dom' })],
+    [free('pron', ACTION_PRONOUNS), free('v', GO_VERBS), np('np', PLACE_NOUNS, { number: 'sg', case: 'acc', nounFilter: (n) => goPlaceOk(n) && n.id !== 'n-dom' })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const verb = fill['v'] as Word
       const neg = kind === 'neg' ? 'не ' : ''
-      const prepWord = goPrepRu(verb, fill['np#noun'] as Word)
-      const group = ruNp(fill, 'np')
-      const core = `${pron.ru} ${neg}${ruVerbForm(verb, pron)} ${prepWord} ${group}`
+      const place = placeAccRu(fill['np#noun'] as Word, ruNp(fill, 'np', 'acc'))
+      const core = `${pron.ru} ${neg}${ruVerbForm(verb, pron)} ${place}`
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
     (fill, kind) => {
@@ -1807,14 +1877,14 @@ export const TEMPLATES: Template[] = [
   // → «буду дома» (русское «буду» совпадает с будущим «быть»);
   // en casa — идиома без артикля, остальные места — с артиклем
   tpl('t-fut-place', 25, 'futuro', ['adv-segodnya-vecherom'], ['aff', 'neg', 'yesno'],
-    [free('m', FUT_MARKERS), free('pron', SUBJECT_PRONOUNS), np('np', PLACE_NOUNS, { number: 'sg', case: 'prep' })],
+    [free('m', FUT_MARKERS), free('pron', SUBJECT_PRONOUNS), np('np', PLACE_NOUNS, { number: 'sg', case: 'prep', nounFilter: goPlaceOk })],
     (fill, kind) => {
       const m = fill['m'] as Word
       const pron = fill['pron'] as Word
       const noun = fill['np#noun'] as Word
       const neg = kind === 'neg' ? 'не ' : ''
-      const loc = FUT_PLACE_RU[noun.id] ?? `в ${ruNp(fill, 'np', 'prep')}`
-      const core = `${m.ru} ${pron.ru} ${neg}${budu(pron)} ${loc}`
+      const place = PLACE_PREP_RU[noun.id] ?? `в ${ruNp(fill, 'np', 'prep')}`
+      const core = `${m.ru} ${pron.ru} ${neg}${budu(pron)} ${place}`
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
     (fill, kind) => {
@@ -1946,13 +2016,10 @@ export const TEMPLATES: Template[] = [
   ),
 ]
 
-/** «в/на» для движения: на работу, в магазин */
-function goPrepRu(verb: Word, noun: Word): string {
-  const pcs = verb.verb?.prepCases ?? []
-  const na = pcs.find((pc) => pc.p === 'на')
-  const v = pcs.find((pc) => pc.p === 'в')
-  const useNa = na && ['n-rabota', 'n-ulitsa', 'n-park'].includes(noun.id)
-  return useNa ? 'на' : v ? 'в' : na ? 'на' : 'в'
+/** Пустые/неестественные места в шаблонах перемещения и локации:
+ *  «иду в место», «буду в стране» — не говорят */
+function goPlaceOk(n: Word): boolean {
+  return n.id !== 'n-lugar' && n.id !== 'n-pais'
 }
 
 /** Все шаблоны (сортировка по уроку — стабильный порядок в списке) */

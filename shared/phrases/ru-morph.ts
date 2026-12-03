@@ -160,18 +160,22 @@ function isAnimate(word: Word): boolean {
  * Беглая основа твёрдых м.р.: кубинец → кубинц, подарок → подарк.
  * (день/учитель обрабатываются как мягкая основа без беглых)
  * Особые случаи:
+ * — «-ёнок» до «-ок» (ребёнок → ребёнк-, не «ребён»);
+ * — «человек» без беглой (человека, человеком, не «челова»);
  * — «-ок» беглая только в многосложных (подарок → подарк), но не в
  *   односложных: сок → сока (о сохраняется);
  * — «палец» сохраняет «ь» во всех косвенных (пальца, пальцы).
  */
 function flayStem(base: string): string {
   if (base === 'палец') return 'пальц'
+  if (base === 'человек') return 'человек'
   if (base.endsWith('ец')) return base.slice(0, -2) + 'ц'
+  // ребёнок → ребёнк- (беглая «о» перед «к», не весь суффикс)
+  if (base.endsWith('ёнок')) return base.replace(/ёнок$/, 'ёнк')
   if (base.endsWith('ек') || base.endsWith('ок')) {
     const hasMoreThanOneVowel = [...base].filter((c) => 'аеёиоуыэюя'.includes(c)).length > 1
     if (hasMoreThanOneVowel) return base.slice(0, -2)
   }
-  if (base.endsWith('ёнок')) return base.slice(0, -3)
   return base
 }
 
@@ -308,7 +312,8 @@ function sgForm(word: Word, cas: RuCase): string {
       case 'gen': return stem + 'а'
       case 'dat': return stem + 'у'
       case 'acc': return anim ? stem + 'а' : base
-      case 'instr': return stem + 'ем'
+      // «отцом» — ударное окончание после «ц»; «кубинцем» — безударное «ем»
+      case 'instr': return stem + (base === 'отец' ? 'ом' : 'ем')
       case 'prep': return stem + 'е'
     }
   }

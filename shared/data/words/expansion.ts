@@ -21,7 +21,7 @@ export const NOUNS_FAMILY2: Word[] = [
   acc(n('n-abuelo', 'дедушка', 'el abuelo', 'm', 26, 'family', { animate: true, ruAccent: 'де́душка' }), 'де́душка'),
   acc(n('n-abuela', 'бабушка', 'la abuela', 'f', 26, 'family', { animate: true, ruAccent: 'ба́бушка' }), 'ба́бушка'),
   acc(n('n-tio', 'дядя', 'el tío', 'm', 26, 'family', { animate: true, ruAccent: 'дя́дя' }), 'дя́дя'),
-  acc(n('n-tia', 'тётя', 'la tía', 'f', 26, 'family', { animate: true, ruAccent: 'тё́тя' }), 'тё́тя'),
+  acc(n('n-tia', 'тётя', 'la tía', 'f', 26, 'family', { animate: true, ruAccent: 'тётя' }), 'тётя'),
   acc(n('n-primo', 'кузен', 'el primo', 'm', 26, 'family', { animate: true, ruAccent: 'ку́зен' }), 'ку́зен'),
   acc(n('n-sobrino', 'племянник', 'el sobrino', 'm', 26, 'family', { animate: true, ruAccent: 'племя́нник' }), 'племя́нник'),
   acc(n('n-sobrina', 'племянница', 'la sobrina', 'f', 26, 'family', { animate: true, ruAccent: 'племя́нница' }), 'племя́нница'),
@@ -44,13 +44,34 @@ export const NOUNS_ANIMALS: Word[] = [
   acc(n('n-perro', 'собака', 'el perro', 'f', 27, 'animal', { animate: true, ruAccent: 'собака́' }), 'собака́'),
   acc(n('n-gato', 'кошка', 'el gato', 'f', 27, 'animal', { animate: true, ruAccent: 'ко́шка' }), 'ко́шка'),
   acc(n('n-pajaro', 'птица', 'el pájaro', 'f', 27, 'animal', { animate: true, ruAccent: 'пти́ца' }), 'пти́ца'),
-  acc(n('n-caballo', 'лошадь', 'el caballo', 'f', 27, 'animal', { animate: true, ruAccent: 'ло́шадь' }), 'ло́шадь'),
+  acc(n('n-caballo', 'лошадь', 'el caballo', 'f', 27, 'animal', {
+    // Р. мн. «лошадей» (плоское «лошад» неверно)
+    animate: true,
+    plCases: { nom: 'ло́шади', gen: 'лошаде́й', dat: 'лошадя́м', acc: 'лошаде́й', instr: 'лошадя́ми', prep: 'лошадя́х' },
+    ruAccent: 'ло́шадь',
+  }), 'ло́шадь'),
   acc(n('n-vaca', 'корова', 'la vaca', 'f', 27, 'animal', { animate: true, ruAccent: 'коро́ва' }), 'коро́ва'),
-  acc(n('n-cerdo', 'свинья', 'el cerdo', 'f', 27, 'animal', { animate: true, ruAccent: 'свинья́' }), 'свинья́'),
+  acc(n('n-cerdo', 'свинья', 'el cerdo', 'f', 27, 'animal', {
+    // Р. мн. «свиней» (плоское «свинь» неверно)
+    animate: true,
+    plCases: { nom: 'свиньи́', gen: 'сви́ней', dat: 'свинья́м', acc: 'сви́ней', instr: 'свинья́ми', prep: 'свинья́х' },
+    ruAccent: 'свинья́',
+  }), 'свинья́'),
   acc(n('n-oso', 'медведь', 'el oso', 'm', 27, 'animal', { animate: true, ruAccent: 'медве́дь' }), 'медве́дь'),
-  acc(n('n-leon', 'лев', 'el león', 'm', 27, 'animal', { animate: true, ruAccent: 'лев' }), 'лев'),
+  acc(n('n-leon', 'лев', 'el león', 'm', 27, 'animal', {
+    // беглое «е»: лев → льва, льву...; pl: львы́/льво́в
+    animate: true,
+    sgCases: { gen: 'льва́', dat: 'льву́', acc: 'льва́', instr: 'льво́м', prep: 'льве́' },
+    plCases: { nom: 'львы́', gen: 'льво́в', dat: 'льва́м', acc: 'льво́в', instr: 'льва́ми', prep: 'льва́х' },
+    ruAccent: 'лев',
+  }), 'лев'),
   acc(n('n-raton', 'мышь', 'el ratón', 'f', 27, 'animal', { animate: true, ruAccent: 'мышь' }), 'мышь'),
-  acc(n('n-serpiente', 'змея', 'la serpiente', 'f', 27, 'animal', { animate: true, ruAccent: 'змея́' }), 'змея́'),
+  acc(n('n-serpiente', 'змея', 'la serpiente', 'f', 27, 'animal', {
+    // Р. мн. «змей» (плоское «зме» неверно)
+    animate: true,
+    plCases: { nom: 'змеи́', gen: 'зме́й', dat: 'змея́м', acc: 'зме́й', instr: 'змея́ми', prep: 'змея́х' },
+    ruAccent: 'змея́',
+  }), 'змея́'),
   acc(n('n-petukh', 'петух', 'el gallo', 'm', 27, 'animal', { animate: true, ruAccent: 'пету́х' }), 'пету́х'),
   acc(n('n-utka', 'утка', 'el pato', 'f', 27, 'animal', { animate: true, ruAccent: 'у́тка' }), 'у́тка'),
   acc(n('n-golub', 'голубь', 'la paloma', 'm', 27, 'animal', { animate: true, ruAccent: 'го́лубь' }), 'го́лубь'),
@@ -63,8 +84,16 @@ export const NOUNS_ANIMALS: Word[] = [
 // Урок 28: природа
 // ============================================================
 export const NOUNS_NATURE: Word[] = [
-  acc(n('n-arbol', 'дерево', 'el árbol', 'n', 28, 'thing', { ruAccent: 'де́рево' }), 'де́рево'),
-  acc(n('n-flor', 'цветок', 'la flor', 'm', 28, 'thing', { ruAccent: 'цвето́к' }), 'цвето́к'),
+  acc(n('n-arbol', 'дерево', 'el árbol', 'n', 28, 'thing', {
+    // Р. мн. «деревьев» — с «ь» (деревьев, не «деревев»)
+    plCases: { nom: 'дерева́', gen: 'дере́вьев', dat: 'дерева́м', acc: 'дерева́', instr: 'дерева́ми', prep: 'дерева́х' },
+    ruAccent: 'де́рево',
+  }), 'де́рево'),
+  acc(n('n-flor', 'цветок', 'la flor', 'm', 28, 'thing', {
+    // pl: цветы́ (не «цветки́»); Р. мн. цвето́в
+    plCases: { nom: 'цветы́', gen: 'цвето́в', dat: 'цвета́м', acc: 'цветы́', instr: 'цвета́ми', prep: 'цвета́х' },
+    ruAccent: 'цвето́к',
+  }), 'цвето́к'),
   acc(n('n-mar', 'море', 'el mar', 'n', 28, 'place', { ruAccent: 'мо́ре' }), 'мо́ре'),
   acc(n('n-montana', 'гора', 'la montaña', 'f', 28, 'place', { ruAccent: 'гора́' }), 'гора́'),
   acc(n('n-rio', 'река', 'el río', 'f', 28, 'place', { ruAccent: 'река́' }), 'река́'),
@@ -87,7 +116,12 @@ export const NOUNS_FOOD2: Word[] = [
   acc(n('n-cebolla', 'лук', 'la cebolla', 'm', 29, 'food', { ruAccent: 'лук' }), 'лук'),
   acc(n('n-zanahoria', 'морковь', 'la zanahoria', 'f', 29, 'food', { ruAccent: 'мо́рковь' }), 'мо́рковь'),
   acc(n('n-pastel', 'торт', 'el pastel', 'm', 29, 'food', { ruAccent: 'торт' }), 'торт'),
-  acc(n('n-helado', 'мороженое', 'el helado', 'n', 29, 'food', { ruAccent: 'моро́женое' }), 'моро́женое'),
+  acc(n('n-helado', 'мороженое', 'el helado', 'n', 29, 'food', {
+    singularOnly: true,
+    // субстантивированное прилагательное: косвенные на -ого/-ому/-ым
+    sgCases: { gen: 'моро́женого', dat: 'моро́женому', acc: 'моро́женое', instr: 'моро́женым', prep: 'моро́женом' },
+    ruAccent: 'моро́женое',
+  }), 'моро́женое'),
   acc(n('n-chocolate', 'шоколад', 'el chocolate', 'm', 29, 'food', { ruAccent: 'шокола́д' }), 'шокола́д'),
   acc(n('n-jugo-rus', 'сок', 'el jugo', 'm', 29, 'drink', { ruAccent: 'сок' }), 'сок'),
   acc(n('n-jamon', 'ветчина', 'el jamón', 'f', 29, 'food', { ruAccent: 'ветчина́' }), 'ветчина́'),
@@ -101,11 +135,16 @@ export const NOUNS_FOOD2: Word[] = [
 // Урок 30: дом и кухня
 // ============================================================
 export const NOUNS_HOUSE2: Word[] = [
-  acc(n('n-sala', 'гостиная', 'la sala', 'f', 30, 'place', { ruAccent: 'гости́ная' }), 'гости́ная'),
+  acc(n('n-sala', 'гостиная', 'la sala', 'f', 30, 'place', {
+    // субстантивированное прилагательное на «-ая»: косвенные на «-ой»
+    sgCases: { gen: 'гости́ной', dat: 'гости́ной', acc: 'гости́ную', instr: 'гости́ной', prep: 'гости́ной' },
+    plCases: { nom: 'гости́ные', gen: 'гости́ных', dat: 'гости́ным', acc: 'гости́ные', instr: 'гости́ными', prep: 'гости́ных' },
+    ruAccent: 'гости́ная',
+  }), 'гости́ная'),
   acc(n('n-jardin', 'сад', 'el jardín', 'm', 30, 'place', { ruAccent: 'сад' }), 'сад'),
   acc(n('n-pared', 'стена', 'la pared', 'f', 30, 'thing', { ruAccent: 'стена́' }), 'стена́'),
   acc(n('n-nevera', 'холодильник', 'la nevera', 'm', 30, 'thing', { ruAccent: 'холоди́льник' }), 'холоди́льник'),
-  acc(n('n-plato', 'тарелка', 'el plato', 'f', 30, 'thing', { ruAccent: 'та́релка' }), 'та́релка'),
+  acc(n('n-plato', 'тарелка', 'el plato', 'f', 30, 'thing', { ruAccent: 'таре́лка' }), 'таре́лка'),
   acc(n('n-tenedor', 'вилка', 'el tenedor', 'f', 30, 'thing', { ruAccent: 'ви́лка' }), 'ви́лка'),
   acc(n('n-cuchara', 'ложка', 'la cuchara', 'f', 30, 'thing', { ruAccent: 'ло́жка' }), 'ло́жка'),
   acc(n('n-cuchillo', 'нож', 'el cuchillo', 'm', 30, 'thing', { ruAccent: 'нож' }), 'нож'),
@@ -158,7 +197,11 @@ export const NOUNS_PROF2: Word[] = [
 export const NOUNS_BODY2: Word[] = [
   acc(n('n-boca', 'рот', 'la boca', 'm', 33, 'body', { ruAccent: 'рот' }), 'рот'),
   acc(n('n-nariz', 'нос', 'la nariz', 'm', 33, 'body', { ruAccent: 'нос' }), 'нос'),
-  acc(n('n-oreja', 'ухо', 'la oreja', 'n', 33, 'body', { ruAccent: 'у́хо' }), 'у́хо'),
+  acc(n('n-oreja', 'ухо', 'la oreja', 'n', 33, 'body', {
+    // нерегулярное мн.ч.: ухо → уши, Р. ушей
+    plCases: { nom: 'у́ши', gen: 'уше́й', dat: 'у́шам', acc: 'у́ши', instr: 'у́шами', prep: 'у́шах' },
+    ruAccent: 'у́хо',
+  }), 'у́хо'),
   acc(n('n-pelo-rus', 'волосы', 'el pelo', 'm', 33, 'body', {
     pluralOnly: true,
     esInvariable: true,
@@ -167,7 +210,11 @@ export const NOUNS_BODY2: Word[] = [
   }), 'во́лосы'),
   acc(n('n-cara-rus', 'лицо', 'la cara', 'n', 33, 'body', { ruAccent: 'лицо́' }), 'лицо́'),
   acc(n('n-dedo-rus', 'палец', 'el dedo', 'm', 33, 'body', { ruAccent: 'па́лец' }), 'па́лец'),
-  acc(n('n-hombro', 'плечо', 'el hombro', 'n', 33, 'body', { ruAccent: 'плечо́' }), 'плечо́'),
+  acc(n('n-hombro', 'плечо', 'el hombro', 'n', 33, 'body', {
+    // нерегулярное мн.ч.: плечо → плечи, Р. плеч
+    plCases: { nom: 'пле́чи', gen: 'пле́ч', dat: 'плеча́м', acc: 'пле́чи', instr: 'плеча́ми', prep: 'плеча́х' },
+    ruAccent: 'плечо́',
+  }), 'плечо́'),
   acc(n('n-rodilla', 'колено', 'la rodilla', 'n', 33, 'body', { ruAccent: 'коле́но' }), 'коле́но'),
   acc(n('n-cuello', 'шея', 'el cuello', 'f', 33, 'body', { ruAccent: 'шея' }), 'шея'),
   acc(n('n-corazon-rus', 'сердце', 'el corazón', 'n', 33, 'body', { ruAccent: 'се́рдце' }), 'се́рдце'),
@@ -216,9 +263,9 @@ export const NOUNS_CLOTHES2: Word[] = [
   acc(n('n-lentes-rus', 'очки', 'los lentes', 'n', 35, 'thing', {
     pluralOnly: true,
     esInvariable: true,
-    plCases: { nom: 'о́чки', gen: 'очко́в', dat: 'очка́м', acc: 'о́чки', instr: 'очка́ми', prep: 'очках' },
-    ruAccent: 'о́чки',
-  }), 'о́чки'),
+    plCases: { nom: 'очки́', gen: 'очко́в', dat: 'очка́м', acc: 'очки́', instr: 'очка́ми', prep: 'очках' },
+    ruAccent: 'очки́',
+  }), 'очки́'),
   acc(n('n-bufanda', 'шарф', 'la bufanda', 'm', 35, 'thing', { ruAccent: 'шарф' }), 'шарф'),
 ]
 
@@ -229,7 +276,7 @@ export const NOUNS_SPORT: Word[] = [
   acc(n('n-partido', 'матч', 'el partido', 'm', 36, 'sport', { ruAccent: 'матч' }), 'матч'),
   acc(n('n-equipo', 'команда', 'el equipo', 'f', 36, 'thing', { ruAccent: 'кома́нда' }), 'кома́нда'),
   acc(n('n-concierto', 'концерт', 'el concierto', 'm', 36, 'thing', { ruAccent: 'конце́рт' }), 'конце́рт'),
-  acc(n('n-fiesta', 'вечеринка', 'la fiesta', 'f', 36, 'thing', { ruAccent: 'вече́ринка' }), 'вече́ринка'),
+  acc(n('n-fiesta', 'вечеринка', 'la fiesta', 'f', 36, 'thing', { ruAccent: 'вечери́нка' }), 'вечери́нка'),
   acc(n('n-baile', 'танец', 'el baile', 'm', 36, 'thing', { ruAccent: 'та́нец' }), 'та́нец'),
   acc(n('n-guitarra', 'гитара', 'la guitarra', 'f', 36, 'thing', { ruAccent: 'гита́ра' }), 'гита́ра'),
   acc(n('n-paseo', 'прогулка', 'el paseo', 'f', 36, 'thing', { ruAccent: 'прогу́лка' }), 'прогу́лка'),
@@ -281,7 +328,7 @@ export const NOUNS_COUNTRIES: Word[] = [
     ruAccent: 'Испа́ния',
   }), 'Испа́ния'),
   acc(n('n-mexico', 'Мексика', 'México', 'f', 41, 'place', {
-    sgCases: { gen: 'МЕ́ксики', dat: 'МЕ́ксике', acc: 'МЕ́ксику', instr: 'МЕ́ксикой', prep: 'МЕ́ксике' },
+    sgCases: { gen: 'Ме́ксики', dat: 'Ме́ксике', acc: 'Ме́ксику', instr: 'Ме́ксикой', prep: 'Ме́ксике' },
     ruAccent: 'Ме́ксика',
   }), 'Ме́ксика'),
   acc(n('n-america', 'Америка', 'América', 'f', 41, 'place', {
@@ -291,7 +338,7 @@ export const NOUNS_COUNTRIES: Word[] = [
 ]
 
 export const NOUNS_NATIONALITY: Word[] = [
-  acc(n('n-rusia-nac', 'россиянин', 'el ruso', 'm', 41, 'person', { animate: true, ruAccent: 'россияни́н' }), 'россияни́н'),
+  acc(n('n-rusia-nac', 'россиянин', 'el ruso', 'm', 41, 'person', { animate: true, ruAccent: 'россия́нин' }), 'россия́нин'),
   acc(n('n-espanol-nac', 'испанец', 'el español', 'm', 41, 'person', { animate: true, ruAccent: 'испа́нец' }), 'испа́нец'),
   acc(n('n-mexicano', 'мексиканец', 'el mexicano', 'm', 41, 'person', { animate: true, ruAccent: 'мексика́нец' }), 'мексика́нец'),
   acc(n('n-americano', 'американец', 'el americano', 'm', 41, 'person', { animate: true, ruAccent: 'америка́нец' }), 'америка́нец'),
@@ -353,7 +400,7 @@ export const VERBS_EXPANSION: Word[] = [
   }), 'отвеча́ть'),
   acc(v('v-vender-rus', 'продавать', 'vender', 38, {
     forms: forms(['продаю', 'продаёшь', 'продаёт', 'продаём', 'продаёте', 'продают']),
-    formsAccent: forms(['продаю́', 'продаёшь', 'продаё́т', 'продаём', 'продаёте', 'продаю́т']),
+    formsAccent: forms(['продаю́', 'продаёшь', 'продаёт', 'продаём', 'продаёте', 'продаю́т']),
     esForms: forms(['vendo', 'vendes', 'vende', 'vendemos', 'venden', 'venden']),
     aspect: 'imp',
     transitive: true,

@@ -207,7 +207,7 @@ export const VERBS3: Word[] = [
   }, { ruAccent: 'служи́ть' }), 'служи́ть'),
   acc(v('v-alquilar', 'арендовать', 'alquilar', 48, {
     forms: forms(['арендую', 'арендуешь', 'арендует', 'арендуем', 'арендуете', 'арендуют']),
-    formsAccent: forms(['аре́ндую', 'аре́ндуешь', 'аре́ндует', 'аре́ндуем', 'аре́ндуете', 'аре́ндуют']),
+    formsAccent: forms(['аренду́ю', 'аренду́ешь', 'аренду́ет', 'аренду́ем', 'аренду́ете', 'аренду́ют']),
     esForms: forms(['alquilo', 'alquilas', 'alquila', 'alquilamos', 'alquilan', 'alquilan']),
     aspect: 'imp',
     transitive: true,
@@ -238,7 +238,7 @@ export const VERBS3: Word[] = [
     transitive: true,
     objClasses: ['food', 'drink', 'thing'],
     esInf: 'ofrecer',
-  }, { ruAccent: 'предлага́ть' }), 'предлага́ть'),
+  }, { ruAccent: 'предла́гать' }), 'предла́гать'),
 ]
 
 // ============================================================
@@ -384,7 +384,7 @@ export const NOUNS_HOUSE3: Word[] = [
   acc(n('n-stol', 'стол', 'la mesa', 'm', 53, 'thing', { ruAccent: 'стол' }), 'стол'),
   acc(n('n-stul', 'стул', 'la silla', 'm', 53, 'thing', {
     ruAccent: 'стул',
-    plCases: { nom: 'стулья', gen: 'стульев', dat: 'стульям', acc: 'стулья', instr: 'стульями', prep: 'стульях' },
+    plCases: { nom: 'сту́лья', gen: 'сту́льев', dat: 'сту́льям', acc: 'сту́лья', instr: 'сту́льями', prep: 'сту́льях' },
   }), 'стул'),
   acc(n('n-dver', 'дверь', 'la puerta', 'f', 53, 'thing', {
     ruAccent: 'дверь',
@@ -573,7 +573,7 @@ export const NOUNS_SEAFOOD: Word[] = [
   acc(n('n-tunets', 'тунец', 'el atún', 'm', 57, 'food', {
     esHint: 'В бодегах продают консервированный atún',
     ruAccent: 'туне́ц',
-    plCases: { nom: 'туны́', gen: 'тунцо́в', dat: 'тунца́м', acc: 'тунцо́в', instr: 'тунца́ми', prep: 'тунца́х' },
+    plCases: { nom: 'тунцы́', gen: 'тунцо́в', dat: 'тунца́м', acc: 'тунцо́в', instr: 'тунца́ми', prep: 'тунца́х' },
   }), 'туне́ц'),
   acc(n('n-sardina', 'сардина', 'la sardina', 'f', 57, 'food', {
     ruAccent: 'сарди́на',
@@ -590,7 +590,7 @@ export const NOUNS_VIANDAS: Word[] = [
     esHint: 'el mojo — кубинский чесночный соус',
     singularOnly: true,
     ruAccent: 'чесно́к',
-    sgCases: { nom: 'чеснок', gen: 'чеснока́', dat: 'чеснку́', acc: 'чеснок', instr: 'чесноко́м', prep: 'чесноке́' },
+    sgCases: { nom: 'чеснок', gen: 'чеснока́', dat: 'чесноку́', acc: 'чеснок', instr: 'чесноко́м', prep: 'чесноке́' },
   }), 'чесно́к'),
   acc(n('n-kapusta', 'капуста', 'el repollo', 'f', 58, 'food', {
     singularOnly: true,
@@ -598,10 +598,10 @@ export const NOUNS_VIANDAS: Word[] = [
     sgCases: { nom: 'капуста', gen: 'капусты', dat: 'капусте', acc: 'капусту', instr: 'капустой', prep: 'капусте' },
   }), 'капу́ста'),
   acc(n('n-ogurets', 'огурец', 'el pepino', 'm', 58, 'food', {
-    ruAccent: 'огу́рец',
+    ruAccent: 'огуре́ц',
     sgCases: { nom: 'огурец', gen: 'огурца́', dat: 'огурцу́', acc: 'огурец', instr: 'огурцо́м', prep: 'огурце́' },
     plCases: { nom: 'огурцы́', gen: 'огурцо́в', dat: 'огурца́м', acc: 'огурцы́', instr: 'огурца́ми', prep: 'огурца́х' },
-  }), 'огу́рец'),
+  }), 'огуре́ц'),
   acc(n('n-tykva', 'тыква', 'la calabaza', 'f', 58, 'food', { singularOnly: true, ruAccent: 'ты́ква' }), 'ты́ква'),
   acc(n('n-yuka', 'юка', 'la yuca', 'f', 58, 'food', {
     esHint: 'yuca con mojo — главный гарнир кубинского стола',
@@ -636,7 +636,7 @@ export const NOUNS_KITCHEN: Word[] = [
   }), 'кастрю́ля'),
   acc(n('n-skovoroda', 'сковорода', 'la sartén', 'f', 59, 'thing', {
     ruAccent: 'сковорода́',
-    sgCases: { nom: 'сковорода', gen: 'сковоро́ды', dat: 'сковоро́де', acc: 'сковороду́', instr: 'сковородо́й', prep: 'сковоро́де' },
+    sgCases: { nom: 'сковорода', gen: 'сковороды́', dat: 'сковороде́', acc: 'сковороду́', instr: 'сковородо́й', prep: 'сковороде́' },
     plCases: { nom: 'сковоро́ды', gen: 'сковоро́д', dat: 'сковоро́дам', acc: 'сковоро́ды', instr: 'сковоро́дами', prep: 'сковоро́дах' },
   }), 'сковорода́'),
   acc(n('n-durshlag', 'дуршлаг', 'el colador', 'm', 59, 'thing', {
@@ -645,8 +645,8 @@ export const NOUNS_KITCHEN: Word[] = [
   }), 'дуршла́г'),
   acc(n('n-butylka', 'бутылка', 'la botella', 'f', 59, 'thing', {
     ruAccent: 'буты́лка',
-    plCases: { nom: 'бу́тылки', gen: 'бу́тылок', dat: 'бу́тылкам', acc: 'бу́тылки', instr: 'бу́тылками', prep: 'бу́тылках' },
-  }), 'бу́тылка'),
+    plCases: { nom: 'буты́лки', gen: 'буты́лок', dat: 'буты́лкам', acc: 'буты́лки', instr: 'буты́лками', prep: 'буты́лках' },
+  }), 'буты́лка'),
   acc(n('n-kuvshin', 'кувшин', 'la jarra', 'm', 59, 'thing', {
     ruAccent: 'кувши́н',
     plCases: { nom: 'кувши́ны', gen: 'кувши́нов', dat: 'кувши́нам', acc: 'кувши́ны', instr: 'кувши́нами', prep: 'кувши́нах' },
@@ -656,9 +656,9 @@ export const NOUNS_KITCHEN: Word[] = [
     plCases: { nom: 'бока́лы', gen: 'бока́лов', dat: 'бока́лам', acc: 'бока́лы', instr: 'бока́лами', prep: 'бока́лах' },
   }), 'бока́л'),
   acc(n('n-salfetka', 'салфетка', 'la servilleta', 'f', 59, 'thing', {
-    ruAccent: 'салфе́тка',
+    ruAccent: 'са́лфетка',
     plCases: { nom: 'са́лфетки', gen: 'са́лфеток', dat: 'са́лфеткам', acc: 'са́лфетки', instr: 'са́лфетками', prep: 'са́лфетках' },
-  }), 'салфе́тка'),
+  }), 'са́лфетка'),
   acc(n('n-stupka', 'ступка', 'el pilón', 'f', 59, 'thing', {
     esHint: 'Деревянная ступка для чеснока и специй — pilón',
     ruAccent: 'сту́пка',

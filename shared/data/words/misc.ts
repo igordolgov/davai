@@ -117,7 +117,7 @@ export const PHRASES_SERVICE: Word[] = [
 export const ADVERBS_PAST: Word[] = [
   acc(adv('adv-vchera-vecherom', 'вчера вечером', 'anoche', 15, { ruAccent: 'вчера́ ве́чером' }), 'вчера́ ве́чером'),
   acc(adv('adv-na-proshloy-nedele', 'на прошлой неделе', 'la semana pasada', 15, { ruAccent: 'на про́шлой неде́ле' }), 'на про́шлой неде́ле'),
-  acc(adv('adv-v-proshlom-mesyatse', 'в прошлом месяце', 'el mes pasado', 15, { ruAccent: 'в про́шлом меся́це' }), 'в про́шлом меся́це'),
+  acc(adv('adv-v-proshlom-mesyatse', 'в прошлом месяце', 'el mes pasado', 15, { ruAccent: 'в про́шлом ме́сяце' }), 'в про́шлом ме́сяце'),
   acc(adv('adv-v-proshlom-godu', 'в прошлом году', 'el año pasado', 15, { ruAccent: 'в про́шлом году́' }), 'в про́шлом году́'),
 ]
 

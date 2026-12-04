@@ -24,13 +24,21 @@
 // держит ДВЕ строки плиток (min-h-[94px] на мобильном): фраза дорастает
 // с одной строки до двух без сдвига кнопки — карточка не меняет размер.
 // ============================================================
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
-import { targetedHint } from '#shared/phrases/diff-hint'
 import { POS_TILE_COLOR, tileKey } from '#shared/phrases/tile-colors'
-import { resolveTilePos } from '#shared/practice'
 import type { PartOfSpeech } from '#shared/types'
+
+// Тяжёлые модули подсказок/словаря — ленивые динамические импорты:
+// чанк практики уже грузится движком к моменту первого упражнения,
+// а роут-чанк «Практики» остаётся лёгким (не префетчит словарь)
+const diffHintApi = ref<Awaited<typeof import('#shared/phrases/diff-hint')> | null>(null)
+const practiceApi = ref<Awaited<typeof import('#shared/practice')> | null>(null)
+onMounted(() => {
+  void import('#shared/phrases/diff-hint').then((m) => (diffHintApi.value = m))
+  void import('#shared/practice').then((m) => (practiceApi.value = m))
+})
 import RuTranscription from './RuTranscription.vue'
 
 // withDefaults: Vue приводит отсутствующий boolean-проп к false —
@@ -114,7 +122,7 @@ const colorOn = computed(() => props.colorTiles && !staged.value)
  *  плитку, что бы ни случилось при генерации */
 function posClass(tile: string): string {
   if (!colorOn.value) return ''
-  const pos = props.tileWords?.[tileKey(tile)] ?? resolveTilePos(tile)
+  const pos = props.tileWords?.[tileKey(tile)] ?? practiceApi.value?.resolveTilePos(tile)
   const color = pos ? POS_TILE_COLOR[pos] : undefined
   return color ? `word-tile--${color}` : ''
 }
@@ -331,7 +339,7 @@ function check() {
  *  и показывается общий tip шаблона (why/hack). */
 const focusHint = computed<string | null>(() => {
   if (!revealed.value || isCorrect.value) return null
-  return targetedHint(builtWords.value, props.answerTiles, props.altAnswers)
+  return diffHintApi.value?.targetedHint(builtWords.value, props.answerTiles, props.altAnswers) ?? null
 })
 
 // ============================================================

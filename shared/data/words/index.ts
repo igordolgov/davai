@@ -50,6 +50,11 @@ import {
   NOUNS_TRANSPORT3,
   VERBS3,
 } from './expansion2'
+
+// Лёгкая часть переехала в ../pos — re-export для совместимости
+// (тесты и ленивые страницы импортируют как раньше)
+export { POS_LABELS } from '../../pos'
+
 // расширение волны 3 (уроки 26–41) уже экспортирует NOUNS_HOUSE2 —
 // волну 4 импортируем под алиасом NOUNS_HOUSE2_W4
 
@@ -157,17 +162,3 @@ export function wordsByLesson(lesson: number): Word[] {
   return ALL_WORDS.filter((w) => w.lesson === lesson)
 }
 
-/** Человеческое название части речи (интерфейс — испанский) */
-export const POS_LABELS: Record<PartOfSpeech, { es: string; icon: string }> = {
-  pronoun: { es: 'pronombres', icon: 'user' },
-  possessive: { es: 'posesivos', icon: 'handshake' },
-  verb: { es: 'verbos', icon: 'activity' },
-  noun: { es: 'sustantivos', icon: 'package' },
-  adjective: { es: 'adjetivos', icon: 'palette' },
-  preposition: { es: 'preposiciones', icon: 'compass' },
-  adverb: { es: 'adverbios', icon: 'clock' },
-  question: { es: 'preguntas', icon: 'circle-question-mark' },
-  conjunction: { es: 'conjunciones', icon: 'link' },
-  number: { es: 'números', icon: 'hash' },
-  phrase: { es: 'frases', icon: 'message-circle' },
-}

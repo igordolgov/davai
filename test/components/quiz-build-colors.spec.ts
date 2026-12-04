@@ -7,9 +7,16 @@
 //    просьба пользователя;
 // 3) собранная фраза без роли — нейтрально серая (.word-tile--plain).
 // ============================================================
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
 import QuizBuild from '../../app/components/QuizBuild.vue'
+
+// Ленивый импорт QuizBuild (fallback resolveTilePos) — прогреваем
+// кеш модуля до mount(): динамический импорт компонента тогда
+// резолвится мгновенно и плитки красятся в тесте
+beforeAll(async () => {
+  await import('../../shared/practice')
+})
 
 const BASE = {
   tiles: ['дела́', 'как', 'крокодил'],
@@ -45,12 +52,14 @@ describe('QuizBuild: цвет по роли и серая обводка нер�
     }
   })
 
-  it('переключатель ВКЛ: без tileWords словарные плитки красятся через страховку', () => {
+  it('переключатель ВКЛ: без tileWords словарные плитки красятся через страховку', async () => {
     // tileWords не передан (старое упражнение, сбой генерации):
-    // fallback resolveTilePos по всему словарю возвращает роль
+    // fallback resolveTilePos по всему словарю возвращает роль.
+    // Роль приходит через ленивый импорт движка — ждём его резолва
     const w = mount(QuizBuild, {
       props: { tiles: ['спасибо'], answerTiles: ['спасибо'], hint: 'Gracias', colorTiles: true },
     })
+    await flushPromises()
     const pool = w.findAll('button.word-tile')
     expect(pool[0]!.classes()).toContain('word-tile--plain') // формула → нейтральная
   })

@@ -22,7 +22,7 @@ import { LESSONS } from './data/lessons'
 import { allTemplates, FUT_RU_PERF } from './phrases/templates'
 import { ruVerbPast } from './phrases/ru-morph'
 import { sampleFill, countTemplate } from './phrases/engine'
-import { knownSet } from './stats'
+import { knownSet, normalizePhraseKey } from './progress-core'
 import { phraseKey } from './phrases/schema'
 import type { Fill, Template, Unit } from './phrases/schema'
 import { WORD_TIPS, PHRASE_TIPS } from './data/word-tips'
@@ -30,6 +30,11 @@ import type { WordTip } from './data/word-tips'
 import type { GramNumber, PartOfSpeech, RuCase } from './types'
 import { ruNounForm, ruNumberForm, stripAccent } from './phrases/ru-morph'
 import { tileKey } from './phrases/tile-colors'
+
+// Лёгкая часть переехала в ./progress-core — re-export для совместимости
+// (тесты и ленивые страницы импортируют как раньше)
+export { normalizePhraseKey, phraseStarKey, starExercise, starWord, unstarWord, likePhrase, hidePhrase, normalizeTyped } from './progress-core'
+
 
 // ============================================================
 // Доли материалов в практике по уроку и в аудио-режиме
@@ -188,92 +193,17 @@ function stripPunct(s: string): string[] {
 // «Уже выучил»: слово или фраза попадаются реже (не исчезают)
 // ============================================================
 
-/** Нормализованное предложение: ключ для пометки фраз (по-русски — целевой язык) */
-export function normalizePhraseKey(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/ё/g, 'е')
-    .replace(/[¿?¡!.,]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
-/** Ключ пометки для упражнения: фраза (если это фраза) или null */
-export function phraseStarKey(ex: Exercise): string | null {
-  if (ex.kind === 'build') {
-    return ex.answerTiles ? normalizePhraseKey(ex.answerTiles.join(' ')) : null
-  }
-  if (ex.phraseKey && ex.questionRu) return normalizePhraseKey(ex.questionRu)
-  return null
-}
 
-/** Пометить упражнение «уже выучил» */
-export function starExercise(progress: Progress, ex: Exercise, now: number = Date.now()): void {
-  const pkey = phraseStarKey(ex)
-  if (pkey) {
-    progress.starredPhrases = { ...progress.starredPhrases, [pkey]: now }
-    return
-  }
-  for (const id of ex.wordIds) {
-    const wp = progress.words[id] ?? { correct: 0, wrong: 0 }
-    progress.words[id] = { ...wp, star: now }
-  }
-}
 
-/** «Уже знал» из словаря: подтвердил знание слова на странице «Слова» */
-export function starWord(progress: Progress, wordId: string, now: number = Date.now()): void {
-  const wp = progress.words[wordId] ?? { correct: 0, wrong: 0 }
-  progress.words[wordId] = { ...wp, star: now }
-}
 
-/** Снять пометку «уже знал»: счётчики и «выученность» сохраняются */
-export function unstarWord(progress: Progress, wordId: string): void {
-  const wp = progress.words[wordId]
-  if (!wp?.star) return
-  progress.words[wordId] = { correct: wp.correct, wrong: wp.wrong, knownAt: wp.knownAt }
-}
 
 // ============================================================
 // «Нравится» / «не нравится» — личная реакция на фразу
 // ============================================================
 
-/** Добавить фразу в личную коллекцию («нравится»): показывать чаще */
-export function likePhrase(progress: Progress, ex: Exercise, now: number = Date.now()): string | null {
-  const pkey = phraseStarKey(ex)
-  if (!pkey) return null
-  progress.likedPhrases = { ...(progress.likedPhrases ?? {}), [pkey]: now }
-  if (progress.hiddenPhrases?.[pkey]) {
-    const hidden = { ...progress.hiddenPhrases }
-    delete hidden[pkey]
-    progress.hiddenPhrases = hidden
-  }
-  return pkey
-}
 
-/** Скрыть фразу («не нравится»): вообще не показывать в практике */
-export function hidePhrase(progress: Progress, ex: Exercise, now: number = Date.now()): string | null {
-  const pkey = phraseStarKey(ex)
-  if (!pkey) return null
-  progress.hiddenPhrases = { ...(progress.hiddenPhrases ?? {}), [pkey]: now }
-  if (progress.likedPhrases?.[pkey]) {
-    const liked = { ...progress.likedPhrases }
-    delete liked[pkey]
-    progress.likedPhrases = liked
-  }
-  return pkey
-}
 
-/** Нормализация русского ввода: нижний регистр, ё→е, без пунктуации */
-export function normalizeTyped(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/ё/g, 'е')
-    .replace(/[¿?¡!.,]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
 /**
  * Слово пригодно для «Активного перевода» (ES → RU вводом):

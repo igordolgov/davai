@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { emptyProgress } from '../../shared/types'
 import { ALL_WORDS, getWord } from '../../shared/data/words'
-import { makeExercise, buildExercise, hasPracticeMaterial, lessonPool, type Exercise } from '../../shared/practice'
+import { makeExercise, buildExercise, hasPracticeMaterial, lessonPool, normalizePhraseKey, type Exercise } from '../../shared/practice'
 import { TEMPLATES } from '../../shared/phrases/templates'
 import type { Fill } from '../../shared/phrases/schema'
 
@@ -168,11 +168,14 @@ describe('makeExercise', () => {
 
   it('помеченная «уже выучил» фраза не возвращается генератором, пока есть другие', () => {
     const p = richProgress()
-    // Помечаем все фразы одного шаблона через конкретное предложение
+    // Помечаем все фразы одного шаблона через конкретное предложение.
+    // Ключ — НОРМАЛИЗОВАННЫЙ (как его хранит приложение: phraseStarKey →
+    // normalizePhraseKey убирает знаки: «Дайте, пожалуйста» → «дайте пожалуйста»);
+    // сырой ключ с запятыми не находился и помеченная фраза возвращалась
     let seen: string[] = []
     for (let i = 0; i < 40; i++) {
       const ex = makeExercise('build', p)
-      if (ex) seen.push((ex.answerTiles ?? []).join(' ').toLowerCase())
+      if (ex) seen.push(normalizePhraseKey((ex.answerTiles ?? []).join(' ')))
     }
     expect(seen.length).toBeGreaterThan(0)
     const target = seen[0]!
@@ -182,7 +185,7 @@ describe('makeExercise', () => {
     for (let i = 0; i < 30; i++) {
       const ex = makeExercise('build', p)
       if (!ex) continue
-      const s = (ex.answerTiles ?? []).join(' ').toLowerCase()
+      const s = normalizePhraseKey((ex.answerTiles ?? []).join(' '))
       expect(s, `${s} — помеченная фраза вернулась`).not.toBe(target)
     }
   })

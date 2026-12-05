@@ -77,7 +77,8 @@ function npAdjs(unit: Extract<Unit, { kind: 'np' }>, noun: Word, known: Set<stri
   if (!unit.withAdj) return [null]
   const words = ALL_ADJECTIVES.filter((a) => known.has(a.id) && adjCompatible(a, noun))
   if (!words.length) return unit.adjRequired ? [] : [null]
-  return unit.adjRequired ? words : [null].concat(words)
+  if (unit.adjRequired) return words
+  return [null, ...words]
 }
 
 // ============================================================

@@ -139,6 +139,13 @@ export interface VerbData {
   impNegT?: string
   /** Испанский императив «tú» для перевода: mira, lee */
   esImp?: string
+  /**
+   * Ударение инфинитива (люби́ть): Conjugación, подсказки и
+   * транскрипция фраз. По факту дублирует Word.ruAccent — но данные
+   * слов пишут его внутри verb-объекта (v('v-liubit', …, { ruAccent: 'люби́ть' })),
+   * поэтому поле допустимо и в VerbData.
+   */
+  ruAccent?: string
 }
 
 /** Данные местоимения (личного) */
@@ -188,6 +195,8 @@ export interface DeterminerData {
   cases?: DetCases
   /** Косвенные падежи с ударением (моего́/моей́/мои́х) — окно «Formas» */
   casesAccent?: DetCases
+  /** Ударение им. м.р. (э́тот): как у VerbData — данные пишут его внутри det-объекта */
+  ruAccent?: string
 }
 
 /** Слово словаря — центральная сущность приложения */

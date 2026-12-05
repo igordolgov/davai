@@ -372,7 +372,8 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   'v-llevar': { classes: [], nouns: ['n-sumka', 'n-maleta', 'n-pasaporte', 'n-bilet', 'n-dengi', 'n-telefon', 'n-kluch', 'n-chasy'] },
 
   // ---------- начинать/заканчивать/учить/рисовать ----------
-  'v-olvidar': { classes: ['abstract'], nouns: ['n-telefon', 'n-nombre', 'n-palabra', 'n-leccion', 'n-mapa', 'n-maleta', 'n-sumka'] },
+  // (v-olvidar задан выше, в аудите фраз — здесь дубль с classes:['abstract']
+  //  перебивал аудированную версию: «забывал совесть» генерировалась)
   'v-ensenar-rus': { classes: ['person', 'family'], nouns: ['n-palabra', 'n-leccion', 'n-historia'] },
   'v-dibujar': { classes: ['animal'], nouns: ['n-dom', 'n-flor', 'n-arbol'] },
 

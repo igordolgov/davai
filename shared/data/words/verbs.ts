@@ -224,10 +224,9 @@ export const VERBS_KEY: Word[] = [
     esForms: forms(['gusto', 'gustas', 'gusta', 'gustamos', 'gustan', 'gustan']),
     aspect: 'imp',
     special: 'like',
-    esHint: 'en ruso: «мне нравится + nominativo» — la cosa es el sujeto',
     esInf: 'gustar',
     ruAccent: 'нра́виться',
-  }), 'нра́виться'),
+  }, { esHint: 'en ruso: «мне нравится + nominativo» — la cosa es el sujeto' }), 'нра́виться'),
   acc(v('v-davat', 'давать', 'dar', 11, {
     forms: { '1s': 'даю', '2s': 'даёшь', '3s': 'даёт', '1p': 'даём', '2p': 'даёте', '3p': 'дают' },
     formsAccent: { '1s': 'даю́', '2s': 'даёшь', '3s': 'даёт', '1p': 'даём', '2p': 'даёте', '3p': 'даю́т' },

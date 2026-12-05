@@ -612,6 +612,10 @@ const ES_PAST_IRREGULAR: Record<string, Record<EsPerson, string>> = {
   // ver — неправильный в indefinido: vi/vio (регулярка давала «vió/ví»)
   // (аудит фраз; зеркало фикса vamos)
   ver: { '1s': 'vi', '2s': 'viste', '3s': 'vio', '1p': 'vimos', '2p': 'vieron', '3p': 'vieron' },
+  // reír/sonreír: ударное «í» выпадает в 3л (rió), -ír в стем не
+  // режется — без таблицы регулярка давала «Re anoche» вместо «Rió»
+  reír: { '1s': 'reí', '2s': 'reíste', '3s': 'rió', '1p': 'reímos', '2p': 'rieron', '3p': 'rieron' },
+  sonreír: { '1s': 'sonreí', '2s': 'sonreíste', '3s': 'sonrió', '1p': 'sonreímos', '2p': 'sonrieron', '3p': 'sonrieron' },
 }
 
 const ES_PAST_ENDINGS: Record<string, Record<string, string>> = {
@@ -1412,6 +1416,16 @@ export const TEMPLATES: Template[] = [
       if (kind === 'yesno') return `¿${capitalize(past)} ${m.es}?`
       return `${capitalize(core)}.`
     },
+    // alt: обстоятельство времени свободно — «Ты не кричал на прошлой
+    // неделе», «Вы работали вчера?» тоже верны
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruPastOf(v, pron)} ${m.ru}`
+      return [kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`]
+    },
   ),
 
   // 28. Вчера я прочитал книгу — прошедшее + прямое дополнение
@@ -1435,6 +1449,16 @@ export const TEMPLATES: Template[] = [
       const core = `${neg}${past} ${group} ${m.es}`
       if (kind === 'yesno') return `¿${capitalize(past)} ${group} ${m.es}?`
       return `${capitalize(core)}.`
+    },
+    // alt: обстоятельство времени — в конец: «Я не приносил рыбы
+    // вчера вечером», «Она готовила мой шоколад в прошлом году?»
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruPastOf(v, pron)} ${ruNp(fill, 'np', 'acc')} ${m.ru}`
+      return [kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`]
     },
   ),
 
@@ -1464,6 +1488,24 @@ export const TEMPLATES: Template[] = [
         : esNp(fill, 'np', { massBare: true, barePl: true, wantUn: true })
       if (kind === 'yesno') return `¿${capitalize(m.es)} ${neg + have} ${group}?`
       return `${capitalize(m.es)} ${neg + have} ${group}.`
+    },
+    // alt: обстоятельство времени — в конец: «У вас не было книги
+    // в прошлом месяце», «У тебя были задания вчера?»
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const cas = kind === 'neg' ? 'gen' : 'nom'
+      const group = ruNp(fill, 'np', cas)
+      const g = noun.gender ?? 'm'
+      const pl = npNumber(fill, 'np') === 'pl' || !!noun.pluralOnly
+      const was = pl ? 'были' : g === 'f' ? 'была' : g === 'n' ? 'было' : 'был'
+      const has = pron.pronoun?.hasForm ?? `у ${pron.pronoun?.gen}`
+      const end = kind === 'yesno' ? '?' : '.'
+      const core = kind === 'neg'
+        ? `${has} не было ${group} ${m.ru}`
+        : `${has} ${was} ${group} ${m.ru}`
+      return [`${capitalize(core)}${end}`]
     },
   ),
 
@@ -1698,6 +1740,8 @@ export const TEMPLATES: Template[] = [
       const core = `${capitalize(pron.ru)} ${neg}${ruVerbForm(v, pron)} ${hour}`
       return kind === 'yesno' ? `${capitalize(pron.ru)} ${ruVerbForm(v, pron)} ${hour}?` : `${core}.`
     },
+    // alt: обстоятельство времени — в начало: «В шесть часов он
+    // бреется?», «В пять часов они не моются.»
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const num = fill['num'] as Word
@@ -1708,6 +1752,16 @@ export const TEMPLATES: Template[] = [
       if (kind === 'neg') return `No ${refl} ${hour}.`
       if (kind === 'yesno') return `¿${capitalize(refl)} ${hour}?`
       return `${capitalize(refl)} ${hour}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const num = fill['num'] as Word
+      const v = fill['v'] as Word
+      const h = num.numValue ?? 2
+      const hour = h === 1 ? 'в час' : `в ${num.ru} ${h <= 4 ? 'часа' : 'часов'}`
+      const neg = kind === 'neg' ? 'не ' : ''
+      const end = kind === 'yesno' ? '?' : '.'
+      return [`${capitalize(`${hour} ${pron.ru} ${neg}${ruVerbForm(v, pron)}`)}${end}`]
     },
   ),
 
@@ -1732,6 +1786,8 @@ export const TEMPLATES: Template[] = [
       const core = `${capitalize(m.ru)} ${pron.ru} ${neg}${ruVerbForm(v, pron)}`
       return kind === 'yesno' ? `${capitalize(pron.ru)} ${ruVerbForm(v, pron)} ${m.ru}?` : `${core}.`
     },
+    // alt: часть дня свободна: «Вечером они не моются.» → «Они не
+    // моются вечером.», «Ты красишься утром?» → «Утром ты красишься?»
     (fill, kind) => {
       const m = fill['m'] as Word
       const pron = fill['pron'] as Word
@@ -1740,6 +1796,14 @@ export const TEMPLATES: Template[] = [
       const neg = kind === 'neg' ? 'no ' : ''
       if (kind === 'yesno') return `¿${capitalize(refl)} ${m.es}?`
       return `${capitalize(neg + refl)} ${m.es}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      if (kind === 'yesno') return [`${capitalize(`${m.ru} ${pron.ru} ${ruVerbForm(v, pron)}`)}?`]
+      return [`${capitalize(`${pron.ru} ${neg}${ruVerbForm(v, pron)} ${m.ru}`)}.`]
     },
   ),
 
@@ -1829,6 +1893,8 @@ export const TEMPLATES: Template[] = [
       const core = `${m.ru} ${pron.ru} ${neg}${budu(pron)} ${v.ru}`
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
+    // alt: обстоятельство времени — в конец («Ты будешь плавать
+    // завтра?»); «скоро» в конце не говорят — его не переносим
     (fill, kind) => {
       const m = fill['m'] as Word
       const pron = fill['pron'] as Word
@@ -1838,6 +1904,15 @@ export const TEMPLATES: Template[] = [
       const core = `${neg}${fut} ${m.es}`
       if (kind === 'yesno') return `¿${capitalize(fut)} ${m.es}?`
       return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      if (m.id === 'adv-skoro') return []
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${budu(pron)} ${v.ru} ${m.ru}`
+      return [kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`]
     },
   ),
 
@@ -1853,6 +1928,8 @@ export const TEMPLATES: Template[] = [
       const core = `${m.ru} ${pron.ru} ${neg}${futRuOf(v, pron)} ${ruNp(fill, 'np', 'acc')}`
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
+    // alt: обстоятельство времени — в конец: «Завтра я буду мыть наши
+    // ножи» → «Я буду мыть наши ножи завтра»; «скоро» не переносим
     (fill, kind) => {
       const m = fill['m'] as Word
       const pron = fill['pron'] as Word
@@ -1863,6 +1940,15 @@ export const TEMPLATES: Template[] = [
       const core = `${neg}${fut} ${group} ${m.es}`
       if (kind === 'yesno') return `¿${capitalize(fut)} ${group} ${m.es}?`
       return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      if (m.id === 'adv-skoro') return []
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${futRuOf(v, pron)} ${ruNp(fill, 'np', 'acc')} ${m.ru}`
+      return [kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`]
     },
   ),
 
@@ -1890,6 +1976,22 @@ export const TEMPLATES: Template[] = [
       if (kind === 'yesno') return `¿${capitalize(m.es)} ${neg + fut} ${group}?`
       return `${capitalize(m.es)} ${neg + fut} ${group}.`
     },
+    // alt: обстоятельство времени — в конец: «У него будет работа
+    // завтра», «Скоро у тебя не будет лекарства» → «У тебя не будет
+    // лекарства скоро» звучит хуже — но «завтра»/«сегодня вечером»
+    // в конце естественны
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      if (m.id === 'adv-skoro') return []
+      const pron = fill['pron'] as Word
+      const has = pron.pronoun?.hasForm ?? `у ${pron.pronoun?.gen}`
+      if (kind === 'neg') return [`${capitalize(`${has} не будет ${ruNp(fill, 'np', 'gen')} ${m.ru}`)}.`]
+      const group = ruNp(fill, 'np', 'nom')
+      const pl = npNumber(fill, 'np') === 'pl' || (fill['np#noun'] as Word).pluralOnly === true
+      const be = pl ? 'будут' : 'будет'
+      const core = `${has} ${be} ${group} ${m.ru}`
+      return [kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`]
+    },
   ),
 
   // 46a. Завтра я буду дома — estar в будущем + место: «estaré en casa»
@@ -1906,6 +2008,8 @@ export const TEMPLATES: Template[] = [
       const core = `${m.ru} ${pron.ru} ${neg}${budu(pron)} ${place}`
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
+    // alt: обстоятельство времени — в конец: «Сегодня вечером он будет
+    // в театре» → «Он будет в театре сегодня вечером»; «скоро» не переносим
     (fill, kind) => {
       const m = fill['m'] as Word
       const pron = fill['pron'] as Word
@@ -1915,6 +2019,16 @@ export const TEMPLATES: Template[] = [
       const place = noun.id === 'n-dom' ? 'casa' : esNp(fill, 'np')
       if (kind === 'yesno') return `¿${capitalize(m.es)} ${neg}${fut} en ${place}?`
       return `${capitalize(m.es)} ${neg}${fut} en ${place}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      if (m.id === 'adv-skoro') return []
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const place = PLACE_PREP_RU[noun.id] ?? `в ${ruNp(fill, 'np', 'prep')}`
+      const core = `${pron.ru} ${neg}${budu(pron)} ${place} ${m.ru}`
+      return [kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`]
     },
   ),
 
@@ -2007,13 +2121,26 @@ export const TEMPLATES: Template[] = [
       const core = `${neg}${clitic} ${esV}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
+    // alt: местоимение-дополнение свободно: «Ты его слушаешь» /
+    // «Ты слушаешь его», «Он не любит его» / «Он его не любит»
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const o = fill['o'] as Word
+      const v = fill['v'] as Word
+      const verb = ruVerbForm(v, pron)
+      const acc = o.pronoun?.acc ?? 'его'
+      if (kind === 'neg') return [`${pron.ru} не ${verb} ${acc}.`]
+      return [`${pron.ru} ${acc} ${verb}${kind === 'yesno' ? '?' : '.'}`]
+    },
   ),
 
   // 51. Я никого не знаю — conocer-семантика «знать» с отрицанием
+  // alt: порядок слов свободен — «Он не знает никого» тоже верно
   tpl('t-pron-nadie', 13, 'pronombre objeto', ['p-on', 'v-znat'], ['neg'],
     [free('pron', ACTION_PRONOUNS)],
     (fill) => `${capitalize((fill['pron'] as Word).ru)} никого не ${ruVerbForm(getWord('v-znat'), fill['pron'] as Word)}.`,
     (fill) => `${capitalize(`no ${ES_CONOCER[esPersonOf(fill['pron'] as Word)]} a nadie`)}.`,
+    (fill) => [`${(fill['pron'] as Word).ru} не ${ruVerbForm(getWord('v-znat'), fill['pron'] as Word)} никого.`],
   ),
   // ==========================================================
   // СТРАНЫ (урок 41): Откуда ты? — Я из России

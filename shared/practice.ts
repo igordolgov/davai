@@ -80,11 +80,12 @@ const GENDER_ES: Record<string, string> = { m: 'masculino', f: 'femenino', n: 'n
  * у глаголов — спряжение, у прилагательных — согласование.
  */
 export function autoWordTip(word: Word): WordTip {
+  const plain = stripAccent(word.ruAccent ?? word.ru)
   if (word.pos === 'noun') {
     const g = GENDER_ES[word.gender ?? 'm'] ?? 'masculino'
     const indecl = word.sgCases ? ' (no se declina)' : ''
     return {
-      why: `«${word.ruAccent ?? word.ru}» es un sustantivo ${g}${indecl}; en español: ${word.es}.`,
+      why: `«${plain}» es un sustantivo ${g}${indecl}; en español: ${word.es}.`,
       hack: `Aprende el sustantivo con su género: el/la «${word.es}». En ruso el género se ve en la terminación (-а/-я — femenino, consonante — masculino, -о/-е — neutro).`,
     }
   }
@@ -92,19 +93,19 @@ export function autoWordTip(word: Word): WordTip {
     // Формы с ударением (Conjugación) — если заданы
     const f = word.verb.formsAccent ?? word.verb.forms
     return {
-      why: `«${word.ruAccent ?? word.ru}» (${word.es}). Presente: я ${f['1s']}, ты ${f['2s']}, он/она ${f['3s']}, мы ${f['1p']}, вы ${f['2p']}, они ${f['3p']}.`,
+      why: `«${plain}» (${word.es}). Presente: я ${f['1s']}, ты ${f['2s']}, он/она ${f['3s']}, мы ${f['1p']}, вы ${f['2p']}, они ${f['3p']}.`,
       hack: `La terminación -ишь/-ит/-им/-ите/-ат marca la 2ª conjugación; -ешь/-ет/-ем/-ете/-ут/-аю... la 1ª. Lee las seis formas en voz alta: el patrón se fija solo.`,
     }
   }
   if (word.pos === 'adjective' && word.adj) {
     const a = word.adj
     return {
-      why: `«${word.ruAccent ?? word.ru}» (${word.es}) concuerda en género: ${a.m} → ${a.f} (fem.), ${a.n} (neutro), plural ${a.pl}.`,
+      why: `«${plain}» (${word.es}) concuerda en género: ${a.m} → ${a.f} (fem.), ${a.n} (neutro), plural ${a.pl}.`,
       hack: `El adjetivo «copia» al sustantivo: la casa pequeña, el carro pequeño.`,
     }
   }
   return {
-    why: `«${word.ruAccent ?? word.ru}» significa «${word.es}» (${POS_ES[word.pos]}).`,
+    why: `«${plain}» significa «${word.es}» (${POS_ES[word.pos]}).`,
     hack: `Aprende la palabra dentro de una frase corta: empezará a salir sola.`,
   }
 }
@@ -255,6 +256,11 @@ export function entryLesson(progress: Progress): number {
 /** Направление теста-выбора: видишь испанский → русский («es-ru») или наоборот */
 type WordChoiceDir = 'es-ru' | 'ru-es'
 
+/** Русское слово БЕЗ ударений — для показа в режиме практики: метки
+ *  ударения (смея́ться) — обучающий разбор в карточке слова, в
+ *  упражнениях они только шумят (просьба пользователя) */
+const ruPlain = (w: Word): string => stripAccent(w.ruAccent ?? w.ru)
+
 /** Отвлекающие той же части речи, не дальше фронтира пользователя */
 function distractorCandidates(
   word: Word,
@@ -285,17 +291,18 @@ export function wordChoiceExercise(
   const esRu = dir === 'es-ru'
   // es-ru: видишь испанский глосс → выбери русское слово (кириллица)
   // ru-es: видишь русское слово → выбери испанский перевод (родной)
-  // Отвлекающие — той же части речи, без дубликатов.
-  const answer = esRu ? word.ruAccent ?? word.ru : word.es
+  // Отвлекающие — той же части речи, без дубликатов. Русские варианты
+  // — без ударений (ruPlain)
+  const answer = esRu ? ruPlain(word) : word.es
   const seen = new Set([answer])
   const distractors: string[] = []
   const notes: Record<string, string> = {}
   for (const w of shuffle(distractorCandidates(word, all, maxLesson, known), rand)) {
-    const opt = esRu ? w.ruAccent ?? w.ru : w.es
+    const opt = esRu ? ruPlain(w) : w.es
     if (seen.has(opt)) continue
     seen.add(opt)
     distractors.push(opt)
-    notes[opt] = esRu ? `es «${w.es}»` : `es «${w.ruAccent ?? w.ru}»`
+    notes[opt] = esRu ? `es «${w.es}»` : `es «${ruPlain(w)}»`
     if (distractors.length === 3) break
   }
   const options = shuffle([answer, ...distractors], rand)
@@ -303,14 +310,14 @@ export function wordChoiceExercise(
   return {
     kind: 'choice',
     questionEs: esRu ? word.es : undefined,
-    questionRu: esRu ? undefined : word.ruAccent ?? word.ru,
+    questionRu: esRu ? undefined : ruPlain(word),
     // es-ru: правильный русский ответ — для озвучки после проверки
-    answerRu: esRu ? stripAccent(word.ruAccent ?? word.ru) : undefined,
+    answerRu: esRu ? ruPlain(word) : undefined,
     answerEs: esRu ? undefined : word.es,
     options,
     answerIndex,
     wordIds: [word.id],
-    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
+    explanation: `${ruPlain(word)} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
     optionNotes: notes,
   }
@@ -340,12 +347,12 @@ export function phraseChoiceExercise(
     .map((w) => w.id)
   return {
     kind: 'choice',
-    questionRu: ru,
+    questionRu: stripAccent(ru),
     options,
     answerIndex,
     wordIds,
     phraseKey: phraseKey(t.id, [0], kind),
-    explanation: `${ru} — ${es}`,
+    explanation: `${stripAccent(ru)} — ${es}`,
     tip: phraseTip(templateId),
   }
 }
@@ -389,7 +396,7 @@ export function phraseAudioExercise(
       const es2 = t.es(f2, kind)
       if (es2 === es || distractors.includes(es2)) continue
       distractors.push(es2)
-      notes[es2] = `es «${t.render(f2, kind)}»`
+      notes[es2] = `es «${stripAccent(t.render(f2, kind))}»`
     }
     if (distractors.length === 3) break
   }
@@ -401,14 +408,14 @@ export function phraseAudioExercise(
     .map((w) => w.id)
   return {
     kind: 'audio',
-    questionRu: ru,
+    questionRu: stripAccent(ru),
     questionEs: es,
     speak: stripAccent(ru),
     options,
     answerIndex,
     wordIds,
     phraseKey: phraseKey(t.id, [0], kind),
-    explanation: `${ru} — ${es}`,
+    explanation: `${stripAccent(ru)} — ${es}`,
     tip: phraseTip(templateId),
     optionNotes: notes,
   }
@@ -778,7 +785,9 @@ export function buildExercise(
 ): Exercise {
   const t = allTemplates().find((t) => t.id === templateId)!
   const ru = t.render(fill, kind)
-  const answerTiles = stripPunct(ru)
+  // Плитки без ударений — в режиме практики русские слова показываются
+  // без меток (транскрипция ниже всё равно ставит ударение по словарю)
+  const answerTiles = stripPunct(ru).map(stripAccent)
   const distractors = buildDistractors(answerTiles, maxLesson, rand, known)
   // Плитки в нижнем регистре: заглавная буква выдавала бы начало фразы
   const tiles = shuffle(
@@ -811,7 +820,7 @@ export function buildExercise(
     answerIndex: -1,
     wordIds,
     phraseKey: phraseKey(t.id, [0], kind),
-    explanation: ru,
+    explanation: stripAccent(ru),
     tip: phraseTip(templateId),
   }
 }
@@ -833,19 +842,19 @@ export function audioExercise(
     if (seen.has(opt)) continue
     seen.add(opt)
     distractors.push(opt)
-    notes[opt] = `es «${w.ruAccent ?? w.ru}»`
+    notes[opt] = `es «${ruPlain(w)}»`
     if (distractors.length === 3) break
   }
   const options = shuffle([answer, ...distractors], rand)
   const answerIndex = options.findIndex((o) => o === answer)
   return {
     kind: 'audio',
-    questionRu: word.ruAccent ?? word.ru,
+    questionRu: ruPlain(word),
     speak: stripAccent(word.ruAccent ?? word.ru),
     options,
     answerIndex,
     wordIds: [word.id],
-    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
+    explanation: `${ruPlain(word)} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
     optionNotes: notes,
   }
@@ -868,7 +877,7 @@ export function activeExercise(word: Word, rand: () => number = Math.random): Ex
     typeAnswer: word.ru.toLowerCase(),
     ...(alts.length ? { altTypeAnswers: alts } : {}),
     wordIds: [word.id],
-    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
+    explanation: `${ruPlain(word)} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
   }
 }

@@ -10,6 +10,7 @@ import { useT } from '~/composables/useI18n'
 import { speakRu, unlockSpeech } from '~/composables/useSpeech'
 import { useProgress, applyAnswer, markAlreadyKnown, likeExercise, dislikeExercise } from '~/composables/useProgress'
 import { levelMaxLesson, type LevelId } from '#shared/data/lessons'
+import { stripAccent } from '#shared/phrases/ru-morph'
 import type { Exercise, ExerciseKind } from '#shared/practice'
 import QuizChoice from '~/components/QuizChoice.vue'
 import QuizBuild from '~/components/QuizBuild.vue'
@@ -287,7 +288,7 @@ async function onAnswered(correct: boolean) {
   const newly = await applyAnswer(current.value, correct)
   if (correct) correctCount.value++
   else wrongCount.value++
-  if (newly.length) newWords.value = [...newWords.value, ...newly.map((w) => ({ ru: w.ruAccent || w.ru, es: w.es }))]
+  if (newly.length) newWords.value = [...newWords.value, ...newly.map((w) => ({ ru: stripAccent(w.ruAccent || w.ru), es: w.es }))]
 }
 
 function goNext() {

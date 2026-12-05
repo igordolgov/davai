@@ -21,6 +21,7 @@ import { srsQueue } from '#shared/srs-queue'
 import { srsDueCount, SRS_SESSION_LIMIT } from '#shared/srs'
 import { weakWords, knownWordsCount } from '#shared/stats'
 import { pluralEs } from '#shared/i18n/plural'
+import { stripAccent } from '#shared/phrases/ru-morph'
 import type { Word } from '#shared/types'
 import Flashcard from '~/components/Flashcard.vue'
 import SpeakButton from '~/components/SpeakButton.vue'
@@ -167,10 +168,10 @@ section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2(v-else-if="mode =
     p(class="text-xs text-base-content/55") {{ t('review.weakHint') }}
     .divide-y(v-if="weak.length")
       .flex.items-center.gap-2(v-for="w in weak" :key="w.word.id" class="py-1.5")
-        span.font-semibold.text-primary {{ w.word.ruAccent || w.word.ru }}
+        span.font-semibold.text-primary {{ stripAccent(w.word.ruAccent || w.word.ru) }}
         span.truncate(class="text-sm text-base-content/60") {{ w.word.es }}
         span.badge.badge-error.badge-outline.badge-sm.ml-auto.shrink-0 {{ t('review.weakErrors', { n: w.wrong }) }}
-        SpeakButton(:text="w.word.ruAccent || w.word.ru")
+        SpeakButton(:text="stripAccent(w.word.ruAccent || w.word.ru)")
     EmptyState(v-else :text="t('review.weakEmpty')" icon="party-popper")
     button.btn.btn-primary.btn-sm(v-if="weak.length" @click="trainWeak()")
       AppIcon(name="target" class="mr-1.5 inline-block align-[-0.15em]")

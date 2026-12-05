@@ -7,6 +7,7 @@
 // Правила регулярные для нашего словаря, исключения — в таблицах.
 // ============================================================
 
+import { RU_CASES } from '../types'
 import type { AdjectiveForms, GramNumber, Gender, RuCase, Word } from '../types'
 
 // ============================================================
@@ -329,12 +330,22 @@ function sgForm(word: Word, cas: RuCase): string {
   }
 }
 
-/** Форма мн.ч. */
+/** Несклоняемое заимствование (кофе, метро, кино, такси, меню, песо):
+ *  падежи ед.ч. заданы в sgCases и все совпадают с базой — во
+ *  мн.ч. формы тоже не меняются («Твои метро здесь», не «метра» —
+ *  регулярное окончание среднего рода давало «-а») */
+function indeclinable(word: Word): boolean {
+  const sc = word.sgCases
+  return !!sc && RU_CASES.every((c) => !sc[c] || sc[c] === word.ru)
+}
+
 function plForm(word: Word, cas: RuCase): string {
-  const plNom = plNomForm(word)
   // Нерегулярные формы мн.ч. — приоритет
   const manual = word.plCases?.[cas]
   if (manual) return manual
+  // Несклоняемое: во всех падежах база
+  if (indeclinable(word)) return word.ru
+  const plNom = plNomForm(word)
   const anim = isAnimate(word)
   switch (cas) {
     case 'nom': return plNom
@@ -350,6 +361,7 @@ function plForm(word: Word, cas: RuCase): string {
 export function plNomForm(word: Word): string {
   if (word.plCases?.nom) return word.plCases.nom
   if (word.nounPlural) return word.nounPlural
+  if (indeclinable(word)) return word.ru
   const base = word.ru
   if (PLURAL_EXCEPTIONS[base]) return PLURAL_EXCEPTIONS[base]
   return regularPluralNom(base, word.gender ?? 'm')
@@ -581,14 +593,28 @@ export function ruNumberNoun(word: Word, noun: Word, count: number): string {
 // Глаголы
 // ============================================================
 
-/** Прошедшее время глагола: работал/работала/работали */
+/** Прошедшее время глагола: работал/работала/работали.
+ *  Возвратные на -ться: смеяться → смеялся/смеялась/смеялись —
+ *  раньше «-ться» не узнавалось как «-ть» и форма бралась как есть
+ *  («вы смеятьсяи», t-past-bare) */
 export function ruVerbPast(word: Word, gender: Gender, number: GramNumber): string {
   const v = word.verb
   if (!v) return word.ru
-  const pastM = v.pastM ?? (word.ru.endsWith('ть') ? word.ru.slice(0, -2) + 'л' : word.ru)
+  const refl = word.ru.endsWith('ться')
+  const pastM = v.pastM ?? (refl
+    ? word.ru.slice(0, -4) + 'лся'
+    : word.ru.endsWith('ть') ? word.ru.slice(0, -2) + 'л' : word.ru)
   // Нерегулярные формы ж.р./мн.ч. (шёл → шла/шли) — в данных
-  if (number === 'pl') return v.pastPl ?? pastM.replace(/ё/g, 'е') + 'и'
-  if (gender === 'f') return v.pastF ?? pastM.replace(/ё/g, 'е') + 'а'
+  if (number === 'pl') {
+    if (v.pastPl) return v.pastPl
+    if (refl) return pastM.replace(/лся$/, '') + 'лись'
+    return pastM.replace(/ё/g, 'е') + 'и'
+  }
+  if (gender === 'f') {
+    if (v.pastF) return v.pastF
+    if (refl) return pastM.replace(/лся$/, '') + 'лась'
+    return pastM.replace(/ё/g, 'е') + 'а'
+  }
   return pastM
 }
 

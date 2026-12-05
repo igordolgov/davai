@@ -78,7 +78,12 @@ describe('частные правила', () => {
     expect(transcribeWord('кра́сного')).toBe('кра́снава')
     expect(transcribeWord('всего́')).toBe('фсʼиво́') // с мягкое перед и
     expect(transcribeWord('моего́')).toBe('майиво́')
-    expect(transcribeWord('мно́го')).toBe('мно́га') // ударное о — г сохраняется
+    expect(transcribeWord('мно́го')).toBe('мно́га') // ударное о — г сохраняется (корневое, не окончание)
+    // «никого́»: г → в даже под ударением, ударное «о» остаётся «о»
+    // (жалоба на транскрипцию «никого» в сборке фразы)
+    expect(transcribeWord('никого')).toBe('нʼикаво́')
+    expect(transcribeWord('никого́')).toBe('нʼикаво́')
+    expect(transcribeWord('большо́го')).toBe('балʼшо́ва')
   })
 
   it('гк → [хк], немые сочетания', () => {
@@ -299,7 +304,10 @@ describe('латинская транскрипция', () => {
     // У прилагательных ударение закреплено за слогом от начала:
     // хоро́ший → хоро́шее/хоро́шая; э́тот → э́того/э́той; на́ш → на́ша/на́шего
     expect(transcribeWord('хорошее', 'lat')).toBe('jaróshiyi')
-    expect(transcribeWord('хорошая', 'lat')).toBe('jaróshayi')
+    // Безударное «я» после гласной — [айа]: «хорошая» → [joróshaya]
+    // (раньше было [ийи] — жалоба «sv'idán'iyi» на «до свидания»)
+    expect(transcribeWord('хорошая', 'lat')).toBe('jaróshaya')
+    expect(transcribeWord('свидания', 'lat')).toBe("sv'idán'iya")
     expect(transcribeWord('этого', 'lat')).toBe('étava')
     expect(transcribeWord('этой', 'lat')).toBe('étay')
     expect(transcribeWord('наша', 'lat')).toBe('násha')

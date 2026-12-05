@@ -16,6 +16,7 @@
 // ============================================================
 import { computed, ref } from 'vue'
 import type { Word } from '#shared/types'
+import { stripAccent } from '#shared/phrases/ru-morph'
 import { useT } from '~/composables/useI18n'
 import { speakRu } from '~/composables/useSpeech'
 import SpeakButton from './SpeakButton.vue'
@@ -31,14 +32,15 @@ const emit = defineEmits<{ rate: [ok: boolean] }>()
 const t = useT()
 const flipped = ref(false)
 
-/** Русское слово с ударением — на лице карточки */
-const front = computed(() => props.word.ruAccent || props.word.ru)
+/** Русское слово БЕЗ ударения — в режиме практики метки убраны
+ *  (просьба пользователя); озвучка тоже по чистой форме */
+const front = computed(() => stripAccent(props.word.ruAccent || props.word.ru))
 
 function flip() {
   if (flipped.value) return
   flipped.value = true
   // Озвучка русского слова внутри жеста клика — не блокируется
-  void speakRu(props.word.ruAccent || props.word.ru)
+  void speakRu(front.value)
 }
 
 // ============================================================

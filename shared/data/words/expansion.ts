@@ -116,7 +116,7 @@ export const NOUNS_FOOD2: Word[] = [
   acc(n('n-limon', 'лимон', 'el limón', 'm', 29, 'food', { ruAccent: 'лимо́н' }), 'лимо́н'),
   acc(n('n-fresa', 'клубника', 'la fresa', 'f', 29, 'food', { ruAccent: 'клу́бника' }), 'клу́бника'),
   acc(n('n-papa-rus', 'картошка', 'la papa', 'f', 29, 'food', { ruAccent: 'карто́шка' }), 'карто́шка'),
-  acc(n('n-cebolla', 'лук', 'la cebolla', 'm', 29, 'food', { ruAccent: 'лук' }), 'лук'),
+  acc(n('n-cebolla', 'лук', 'la cebolla', 'm', 29, 'food', { singularOnly: true, ruAccent: 'лук' }), 'лук'),
   acc(n('n-zanahoria', 'морковь', 'la zanahoria', 'f', 29, 'food', { ruAccent: 'мо́рковь' }), 'мо́рковь'),
   acc(n('n-pastel', 'торт', 'el pastel', 'm', 29, 'food', { ruAccent: 'торт' }), 'торт'),
   acc(n('n-helado', 'мороженое', 'el helado', 'n', 29, 'food', {

@@ -15,4 +15,4 @@ export const WORD_TOTAL = 607
 export const TEMPLATE_TOTAL = 57
 
 /** Миллионы комбинаций фраз (формат футера: «3,1») */
-export const PHRASES_MLN = '3,1'
+export const PHRASES_MLN = '2,5'

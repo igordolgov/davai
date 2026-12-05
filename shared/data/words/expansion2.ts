@@ -365,7 +365,7 @@ export const NOUNS_ABSTRACT: Word[] = [
   }), 'часть'),
   acc(n('n-manera', 'способ', 'la manera', 'm', 52, 'abstract', { ruAccent: 'спо́соб' }), 'спо́соб'),
   acc(n('n-razon', 'причина', 'la razón', 'f', 52, 'abstract', { ruAccent: 'причи́на' }), 'причи́на'),
-  acc(n('n-verdad', 'правда', 'la verdad', 'f', 52, 'abstract', { ruAccent: 'пра́вда' }), 'пра́вда'),
+  acc(n('n-verdad', 'правда', 'la verdad', 'f', 52, 'abstract', { singularOnly: true, ruAccent: 'пра́вда' }), 'пра́вда'),
   acc(n('n-idea', 'идея', 'la idea', 'f', 52, 'abstract', {
     ruAccent: 'иде́я',
     sgCases: { nom: 'идея', gen: 'идеи', dat: 'идее', acc: 'идею', instr: 'идеей', prep: 'идее' },
@@ -548,7 +548,10 @@ export const NOUNS_FRUITS_CUBA: Word[] = [
 // кубинских ресторанов; рыба (урок 5) — уже на тарелке
 // ============================================================
 export const NOUNS_SEAFOOD: Word[] = [
+  // морепродукты — класс food, но по-русски одушевлённые:
+  // «ешь нашего краба», не «наш краб» (аудит фраз; зеркало vamos)
   acc(n('n-langust', 'лангуст', 'la langosta', 'm', 57, 'food', {
+    animate: true,
     esHint: 'langosta — главное блюдо кубинских ресторанов',
     ruAccent: 'лангу́ст',
     plCases: { nom: 'лангу́сты', gen: 'лангу́стов', dat: 'лангу́стам', acc: 'лангу́сты', instr: 'лангу́стами', prep: 'лангу́стах' },
@@ -558,14 +561,17 @@ export const NOUNS_SEAFOOD: Word[] = [
     plCases: { nom: 'кре́ветки', gen: 'кре́веток', dat: 'кре́веткам', acc: 'кре́веток', instr: 'кре́ветками', prep: 'кре́ветках' },
   }), 'креве́тка'),
   acc(n('n-krab', 'краб', 'el cangrejo', 'm', 57, 'food', {
+    animate: true,
     ruAccent: 'краб',
     plCases: { nom: 'кра́бы', gen: 'кра́бов', dat: 'кра́бам', acc: 'кра́бов', instr: 'кра́бами', prep: 'кра́бах' },
   }), 'краб'),
   acc(n('n-osminog', 'осьминог', 'el pulpo', 'm', 57, 'food', {
+    animate: true,
     ruAccent: 'осьмино́г',
     plCases: { nom: 'осьмино́ги', gen: 'осьмино́гов', dat: 'осьмино́гам', acc: 'осьмино́ги', instr: 'осьмино́гами', prep: 'осьмино́гах' },
   }), 'осьмино́г'),
   acc(n('n-kalmar', 'кальмар', 'el calamar', 'm', 57, 'food', {
+    animate: true,
     ruAccent: 'кальма́р',
     plCases: { nom: 'кальма́ры', gen: 'кальма́ров', dat: 'кальма́рам', acc: 'кальма́ры', instr: 'кальма́рами', prep: 'кальма́рах' },
   }), 'кальма́р'),

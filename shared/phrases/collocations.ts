@@ -232,7 +232,8 @@ export const ADJ_NOUN_DENY: Record<string, readonly string[]> = {
   // цена — не про длительности: «дешёвый час» — нет
   'a-dorogoy': ['n-minuta', 'n-chas', 'n-vremya', 'n-nedelya', 'n-mesyats', 'n-god'],
   'a-deshevy': ['n-minuta', 'n-chas', 'n-vremya', 'n-nedelya', 'n-mesyats', 'n-god'],
-  // вкус — не про соль: «вкусная соль» — нет
+  // вкус — не про соль: «вкусная соль» — нет (в исключениях запись
+  // РАЗРЕШАЛА «вкусную соль» — перенесено в запрет)
   'a-vkusnyy': ['n-sol'],
 }
 
@@ -262,6 +263,9 @@ export function adjPersonCompatible(adj: Word): boolean {
 export interface VerbObjRule {
   classes: readonly NounClass[]
   nouns: readonly string[]
+  /** Точечный запрет внутри разрешённых классов:
+   *  готовить (food) — но «готовить соль/мёд» нет */
+  deny?: readonly string[]
 }
 
 /** «Иметь»: семья, имущество, время — но не еда («мало курицы»),
@@ -341,11 +345,17 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   'v-znat': { classes: [], nouns: ['n-respuesta', 'n-historia', 'n-palabra', 'n-nombre', 'n-leccion'] },
   'v-govorit': { classes: [], nouns: ['n-verdad'] },
   'v-slushat': { classes: [], nouns: ['n-muzyka', 'n-pesnya', 'n-radio', 'n-historia'] },
-  'v-smotret': { classes: [], nouns: ['n-futbol', 'n-sport', 'n-video', 'n-televisor'] },
+  // смотреть: то, что смотрят — «смотрел спорт/стул» нет (аудит фраз)
+  'v-smotret': { classes: [], nouns: ['n-futbol', 'n-video', 'n-televisor', 'n-film', 'n-partido', 'n-foto'] },
+  // целовать/обнимать: семья, пара и близкие — «целую студентку/учителя» нет
+  // (аудит фраз; зеркало vamos)
+  'v-besar': { classes: [], nouns: ['n-mama', 'n-papa', 'n-brat', 'n-sestra', 'n-abuelo', 'n-abuela', 'n-syn', 'n-doch', 'n-muzh', 'n-zhena', 'n-drug', 'n-podruga'] },
+  'v-abrazar': { classes: [], nouns: ['n-mama', 'n-papa', 'n-brat', 'n-sestra', 'n-abuelo', 'n-abuela', 'n-syn', 'n-doch', 'n-muzh', 'n-zhena', 'n-drug', 'n-podruga'] },
 
   // ---------- иметь/хотеть/искать/терять ----------
   'v-tener': { classes: [], nouns: TENER_NOUN_IDS },
-  'v-khotet': { classes: ['thing', 'food', 'drink'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo', 'n-popugay', 'n-langust', 'n-krevetka'] },
+  // «хочу танец/сообщение» нет — deny внутри thing (аудит фраз; зеркало vamos)
+  'v-khotet': { classes: ['thing', 'food', 'drink'], deny: ['n-baile', 'n-mensaje'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo', 'n-popugay', 'n-langust', 'n-krevetka'] },
   'v-buscar': { classes: [], nouns: ['n-telefon', 'n-kompyuter', 'n-sumka', 'n-kniga', 'n-mashina', 'n-dengi', 'n-rabota', 'n-dom', 'n-perro', 'n-gato', 'n-mapa', 'n-maleta', 'n-pasaporte', 'n-bilet'] },
   // забывать: имя/историю/ключ/телефон — «забывал грипп», «забывал
   // половины» не говорят (аудит фраз; болезни и абстракции — не объект)
@@ -368,13 +378,16 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   'v-lavar': { classes: [], nouns: ['n-plato', 'n-tenedor', 'n-cuchara', 'n-cuchillo', 'n-suelo', 'n-mashina', 'n-espejo', 'n-toalla'] },
   'v-cepillar-rus': { classes: [], nouns: ['n-bota', 'n-mashina', 'n-zub'] },
   'v-ubirat': { classes: [], nouns: ['n-suelo', 'n-dom', 'n-sofa', 'n-alfombra', 'n-estufa'] },
+  // готовить: продукты — «готовил соль/сахар/мёд/масло» нет (аудит фраз;
+  // зеркало правила v-cocinar в vamos)
+  'v-gotovit': { classes: ['food'], deny: ['n-sol', 'n-sakhar', 'n-myod', 'n-maslo'], nouns: [] },
   'v-primeryat': { classes: [], nouns: ['n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-palto', 'n-shlyapa', 'n-bota'] },
   'v-llevar': { classes: [], nouns: ['n-sumka', 'n-maleta', 'n-pasaporte', 'n-bilet', 'n-dengi', 'n-telefon', 'n-kluch', 'n-chasy'] },
 
   // ---------- начинать/заканчивать/учить/рисовать ----------
   // (v-olvidar задан выше, в аудите фраз — здесь дубль с classes:['abstract']
   //  перебивал аудированную версию: «забывал совесть» генерировалась)
-  'v-ensenar-rus': { classes: ['person', 'family'], nouns: ['n-palabra', 'n-leccion', 'n-historia'] },
+  'v-ensenar-rus': { classes: [], nouns: ['n-student', 'n-studentka', 'n-rebenok', 'n-palabra', 'n-leccion', 'n-historia'] },
   'v-dibujar': { classes: ['animal'], nouns: ['n-dom', 'n-flor', 'n-arbol'] },
 
   // ---------- волна 4 (глаголы III, урок 48) ----------
@@ -412,13 +425,44 @@ export function verbObjAllowedNouns(verb: Word, nouns: Word[]): Word[] {
     return nouns.filter((n) => cls.includes(n.nounClass as never))
   }
   return nouns.filter(
-    (n) => rule.classes.includes(n.nounClass as never) || rule.nouns.includes(n.id),
+    (n) =>
+      !rule.deny?.includes(n.id) &&
+      (rule.classes.includes(n.nounClass as never) || rule.nouns.includes(n.id)),
   )
 }
 
 /** Глагол сочетается с существительным-дополнением? */
 export function verbObjCompatible(verb: Word, noun: Word): boolean {
   return verbObjAllowedNouns(verb, [noun]).length > 0
+}
+
+/**
+ * Существительные, которые МОГУТ сравниваться по этому качеству —
+ * оба члена сравнения (аудит фраз; зеркало vamos). Пул убирает
+ * межкатегорный абсурд: «экзамен длиннее телевизора»,
+ * «папайя новее капусты» не генерируются.
+ */
+const COMP_ADJ_NOUNS: Record<string, readonly string[]> = {
+  // новый/старый: техника, транспорт, жильё, одежда — с «возрастом»;
+  // еда/напитки — «свежее», не «новее»
+  'a-novyy': [
+    'n-telefon', 'n-kompyuter', 'n-televisor', 'n-mashina', 'n-mototsikl', 'n-velosiped', 'n-dom',
+    'n-chasy', 'n-radio', 'n-camara', 'n-kniga', 'n-futbolka', 'n-platye', 'n-kurtka', 'n-palto',
+  ],
+  'a-staryy': [
+    'n-telefon', 'n-kompyuter', 'n-televisor', 'n-mashina', 'n-mototsikl', 'n-velosiped', 'n-dom',
+    'n-chasy', 'n-radio', 'n-camara', 'n-kniga', 'n-futbolka', 'n-platye', 'n-kurtka', 'n-palto',
+  ],
+  // длинный/короткий: фильмы, песни, игры, день и одежда по длине;
+  // «экзамен длиннее телевизора», «вечеринка длиннее команды» — нет
+  'a-dlinnyy': ['n-film', 'n-pesnya', 'n-igra', 'n-kniga', 'n-den', 'n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-palto'],
+  'a-korotkiy': ['n-film', 'n-pesnya', 'n-igra', 'n-kniga', 'n-den', 'n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-palto'],
+}
+
+/** Прилагательное в сравнении сочетается с существительным? */
+export function compNounOk(adj: Word, noun: Word): boolean {
+  const pool = COMP_ADJ_NOUNS[adj.id]
+  return pool ? pool.includes(noun.id) : true
 }
 
 // ============================================================

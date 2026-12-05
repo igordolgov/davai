@@ -10,7 +10,7 @@ import type { Fill, PhraseKind, Template, Unit } from './schema'
 import type { GramNumber, RuCase, VerbPerson, Word } from '../types'
 import { ALL_WORDS, getWord, wordsByPos } from '../data/words'
 import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase, ruVerbPast } from './ru-morph'
-import { TENER_NOUN_IDS, VERB_OBJ_ALLOWED, adjSemCompatible, adjPersonCompatible, verbObjAllowedNouns } from './collocations'
+import { TENER_NOUN_IDS, VERB_OBJ_ALLOWED, adjSemCompatible, adjPersonCompatible, compNounOk, verbObjAllowedNouns } from './collocations'
 
 // ============================================================
 // Хелперы испанского перевода
@@ -318,7 +318,12 @@ function possFamilyOk(pron: Word | undefined, noun: Word, chosen?: Fill): boolea
  *  грубые objClasses (как в vamos); без записи — objClasses из данных */
 export function verbObjCompatible(verb: Word, noun: Word): boolean {
   const rule = VERB_OBJ_ALLOWED[verb.id]
-  if (rule) return rule.classes.includes(noun.nounClass as never) || rule.nouns.includes(noun.id)
+  if (rule) {
+    // deny — точечный запрет внутри разрешённого класса
+    // («готовил соль/сахар/мёд/масло» нет) (аудит фраз; зеркало vamos)
+    if (rule.deny?.includes(noun.id)) return false
+    return rule.classes.includes(noun.nounClass as never) || rule.nouns.includes(noun.id)
+  }
   const cls = verb.verb?.objClasses
   if (!cls) return true
   return cls.includes(noun.nounClass ?? 'thing')
@@ -347,6 +352,12 @@ const GO_VERBS = VERBS_ALL.filter((v) => v.verb?.prepCases?.some((pc) => pc.c ==
 /** Города и страны не считаются с числительными: «шесть Испани» — нет */
 const NON_COUNTABLE_IDS: ReadonlySet<string> = new Set([
   'n-espana', 'n-mexico', 'n-america', 'n-rusia', 'n-moscu', 'n-pais',
+])
+
+/** Страны: «нравится моя Америка» нет — без притяжательных в like */
+const LIKE_COUNTRY_IDS: ReadonlySet<string> = new Set([
+  'n-espana', 'n-mexico', 'n-america', 'n-rusia', 'n-colombia', 'n-argentina',
+  'n-cuba', 'n-peru', 'n-chile', 'n-estados-unidos',
 ])
 /** Национальности: «Где мой мексиканец» не говорят — poss без национальностей */
 const NATIONALITY_IDS: ReadonlySet<string> = new Set([
@@ -598,6 +609,9 @@ const ES_PAST_IRREGULAR: Record<string, Record<EsPerson, string>> = {
   pagar: { '1s': 'pagué', '2s': 'pagaste', '3s': 'pagó', '1p': 'pagamos', '2p': 'pagaron', '3p': 'pagaron' },
   buscar: { '1s': 'busqué', '2s': 'buscaste', '3s': 'buscó', '1p': 'buscamos', '2p': 'buscaron', '3p': 'buscaron' },
   empezar: { '1s': 'empecé', '2s': 'empezaste', '3s': 'empezó', '1p': 'empezamos', '2p': 'empezaron', '3p': 'empezaron' },
+  // ver — неправильный в indefinido: vi/vio (регулярка давала «vió/ví»)
+  // (аудит фраз; зеркало фикса vamos)
+  ver: { '1s': 'vi', '2s': 'viste', '3s': 'vio', '1p': 'vimos', '2p': 'vieron', '3p': 'vieron' },
 }
 
 const ES_PAST_ENDINGS: Record<string, Record<string, string>> = {
@@ -627,6 +641,9 @@ export function esPastForm(inf: string, person: EsPerson): string {
 const ES_IMP_IRREGULAR: Record<string, Record<EsPerson, string>> = {
   ser: { '1s': 'era', '2s': 'eras', '3s': 'era', '1p': 'éramos', '2p': 'eran', '3p': 'eran' },
   ir: { '1s': 'iba', '2s': 'ibas', '3s': 'iba', '1p': 'íbamos', '2p': 'iban', '3p': 'iban' },
+  // ver — неправильный в imperfecto: veía (не «vía» — это «дорога»)
+  // (аудит фраз; зеркало фикса vamos)
+  ver: { '1s': 'veía', '2s': 'veías', '3s': 'veía', '1p': 'veíamos', '2p': 'veían', '3p': 'veían' },
 }
 
 const ES_IMP_ENDINGS: Record<string, Record<string, string>> = {
@@ -989,7 +1006,9 @@ export const TEMPLATES: Template[] = [
 
   // 12. Мне нравится музыка
   tpl('t-like-np', 13, 'querer y poder', ['v-nravitsya'], ['aff', 'neg', 'yesno'],
-    [free('pron', ACTION_PRONOUNS), np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' })],
+    // погоду и страны не «любят с моим/нашим»: «нравится моя погода»,
+    // «наша Америка» — не говорят (аудит фраз)
+    [free('pron', ACTION_PRONOUNS), np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' && n.id !== 'n-pogoda' && !LIKE_COUNTRY_IDS.has(n.id) })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const number = npNumber(fill, 'np')
@@ -1514,11 +1533,11 @@ export const TEMPLATES: Template[] = [
   // по совместимости с ним («кофе короче чая», «суп сильнее хлеба» —
   // не генерируем, жалоба пользователя «машина не менее быстрая, чем рубашка»)
   tpl('t-compar-adj', 18, 'comparaciones', ['adv-luchshe'], ['aff', 'neg', 'yesno'],
-    [free('adj', COMP_ADJECTIVES), np('np1', COMP_NOUNS, { number: 'sg', dets: 'poss', case: 'nom', nounFilter: (n, chosen) => !chosen['adj'] || adjSemCompatible(chosen['adj'] as Word, n) }), np('np2', COMP_NOUNS, { number: 'sg', dets: 'none', case: 'gen', notSameNounAs: 'np1', nounFilter: (n, chosen) =>
+    [free('adj', COMP_ADJECTIVES), np('np1', COMP_NOUNS, { number: 'sg', dets: 'poss', case: 'nom', nounFilter: (n, chosen) => !chosen['adj'] || (adjSemCompatible(chosen['adj'] as Word, n) && compNounOk(chosen['adj'] as Word, n)) }), np('np2', COMP_NOUNS, { number: 'sg', dets: 'none', case: 'gen', notSameNounAs: 'np1', nounFilter: (n, chosen) =>
       // сравниваем однородное: «молоко старше телевизора» / «фасоль хуже
       // стены» нет (аудит фраз); цена/размер всё равно проходят —
       // «виноград дороже игрушки» — естественный вопрос
-      (!chosen['adj'] || adjSemCompatible(chosen['adj'] as Word, n)) &&
+      (!chosen['adj'] || (adjSemCompatible(chosen['adj'] as Word, n) && compNounOk(chosen['adj'] as Word, n))) &&
       (!chosen['np1#noun'] || (chosen['np1#noun'] as Word).nounClass === n.nounClass) })],
     (fill, kind) => {
       const g1 = ruNp(fill, 'np1')

@@ -51,6 +51,9 @@ export const LESSON_WORDS: string[][] = [
     'n-dom', 'n-rabota', 'n-shkola', 'n-magazin', 'n-restoran', 'n-gorod',
     'n-ulitsa', 'n-park', 'n-bolnitsa', 'n-kafe',
     'prep-v', 'prep-na', 'prep-u', 'prep-s', 'prep-bez',
+    // слитые формы «с + местоимение»: Я иду с тобой — Voy contigo
+    // (испанское conmigo/contigo — тоже одно слово)
+    'p-somnoy', 'p-stoboy',
     'conj-i', 'conj-no', 'conj-a', 'conj-ili',
   ],
   // 8. Глаголы I: работать, жить, читать — настоящее время

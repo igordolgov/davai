@@ -7,7 +7,7 @@
 // ============================================================
 
 import type { Fill, PhraseKind, Template, Unit } from './schema'
-import type { GramNumber, RuCase, VerbPerson, Word } from '../types'
+import type { Gender, GramNumber, RuCase, VerbPerson, Word } from '../types'
 import { ALL_WORDS, getWord, wordsByPos } from '../data/words'
 import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase, ruVerbPast } from './ru-morph'
 import { TENER_NOUN_IDS, VERB_OBJ_ALLOWED, adjSemCompatible, adjPersonCompatible, compNounOk, verbObjAllowedNouns } from './collocations'
@@ -408,6 +408,67 @@ const CAFE_NOUNS = ALL_NOUNS.filter(
   (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.id === 'n-menu',
 )
 const PLACE_NOUNS = NOUNS_BY_CLASS('place')
+
+// ============================================================
+// ВОЛНА 4 ТЕМ (зеркало vamos e06a8de): «со мной/с тобой»,
+// «Я чищу зубы», «такой же …, как», «уже + время»
+// ============================================================
+
+/** Слитые формы «с + местоимение» (урок 7): испанское con + mí/ti
+ *  тоже сливается в ОДНО слово (conmigo/contigo) */
+export const CON_PRONOUNS: Word[] = ['p-somnoy', 'p-stoboy'].map(getWord)
+
+/** Глаголы движения для «идти/ехать/входить/возвращаться с кем-то» */
+const VIA_VERBS: Word[] = ['v-idti', 'v-ekhat', 'v-entrar', 'v-regresar'].map(getWord)
+
+/** Глаголы-состояния для «уже + время» (длительность до сих пор,
+ *  без дополнения): Vivo aquí desde hace dos años */
+export const DURATIVE_VERBS: Word[] = ['v-zhit', 'v-rabotat', 'v-gulyat', 'v-otdykhat'].map(getWord)
+
+/** Существительные длительности: «уже два года», «уже три недели» */
+export const DUR_NOUNS: Word[] = ['n-god', 'n-mesyats', 'n-den', 'n-nedelya', 'n-chas', 'n-minuta'].map(getWord)
+
+/** Русская форма «уже + время» при «один» (ед.ч.): неделя/минута —
+ *  винительный падеж («уже неделю», не «уже неделя») */
+const DESDE_HACE_RU_SG: Record<string, string> = {
+  'n-god': 'год', 'n-mesyats': 'месяц', 'n-den': 'день',
+  'n-nedelya': 'неделю', 'n-chas': 'час', 'n-minuta': 'минуту',
+}
+
+/** Возвратные с ЧАСТЬЮ ТЕЛА (зеркало t-refl-body): «Я чищу зубы» —
+ *  Me cepillo los dientes. Русские глаголы переходные (чищу/мою —
+ *  «-ся» исчезает), испанские — возвратные (cepillarse/lavarse) */
+export const REFL_BODY_VERBS: Word[] = ['v-cepillar-rus', 'v-lavar'].map(getWord)
+
+/** Часть тела по глаголу: чистить — зубы, мыть — руки/лицо.
+ *  «Мою зубы» не говорят — это чищу (как ES cepillarse) */
+const REFL_BODY_NOUNS: Record<string, string[]> = {
+  'v-cepillar-rus': ['n-zub'],
+  'v-lavar': ['n-ruka', 'n-cara-rus'],
+}
+
+/** Все части тела пула (fallback для подсчёта до выбора глагола) */
+const REFL_BODY_NOUN_LIST: Word[] = [...new Set(Object.values(REFL_BODY_NOUNS).flat())].map(getWord)
+
+/** Число части тела: зубы/руки — мн.ч., лицо — ед.ч. (и в RU, и в ES) */
+const REFL_BODY_NUMBER: Record<string, 'sg' | 'pl'> = {
+  'n-zub': 'pl', 'n-ruka': 'pl', 'n-cara-rus': 'sg',
+}
+
+/** Возвратный испанский инфинитив по русскому глаголу:
+ *  cepillar → cepillarse, lavar → lavarse (esInf в данных —
+ *  переходный: он работает в t-verb-obj/t-past-obj) */
+const REFL_BODY_ES_INF: Record<string, string> = {
+  'v-cepillar-rus': 'cepillarse',
+  'v-lavar': 'lavarse',
+}
+
+/** Русское «такой же» по роду подлежащего; в отрицании — без «же»:
+ *  «не такой дорогой, как» звучит сравнением, «не такой же» — спором */
+function tanRuOf(g: Gender, kind: PhraseKind): string {
+  if (kind === 'neg') return g === 'f' ? 'такая' : g === 'n' ? 'такое' : 'такой'
+  return g === 'f' ? 'такая же' : g === 'n' ? 'такое же' : 'такой же'
+}
 
 // ============================================================
 // A2: ПРОШЕДШЕЕ ВРЕМЯ (уроки 15–17) — Pretérito (pasado)
@@ -1162,6 +1223,44 @@ export const TEMPLATES: Template[] = [
     },
   ),
 
+  // 14c. Я иду с тобой / Ты идёшь со мной — Voy contigo / Vienes conmigo
+  // (зеркало t-via-con-pron в VAMOS). Комбинации только естественные:
+  // «с тобой» — с я/мы, «со мной» — все, кроме я и мы («мы идём
+  // со мной», «ты идёшь с тобой» не генерируем). Без отрицания:
+  // русское отрицание движения требует вида («не хожу/не поеду»)
+  tpl('t-via-con-pron', 7, 'verbo + con quién', ['p-somnoy', 'p-stoboy', 'v-idti'], ['aff', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS), free('v', VIA_VERBS), {
+      kind: 'free',
+      role: 'o',
+      words: (chosen) => {
+        const s = chosen['pron'] as Word | undefined
+        if (!s) return CON_PRONOUNS
+        // «я/мы … с тобой»; остальные — «со мной»
+        if (s.id === 'p-ya' || s.id === 'p-my') return [getWord('p-stoboy')]
+        return [getWord('p-somnoy')]
+      },
+    }],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const o = fill['o'] as Word
+      // «со мной» — эвфония уже в глоссе слова (p-somnoy)
+      const core = `${pron.ru} ${ruVerbForm(v, pron)} ${o.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const o = fill['o'] as Word
+      const vEs = esVerbForm(v.verb?.esInf ?? v.es, esPersonOf(pron))
+      // yo/tú — подлежащее опускаем (норма es-419), остальные — с ним
+      const core = pron.es === 'yo' || pron.es === 'tú'
+        ? `${vEs} ${o.es}`
+        : `${pron.es} ${vEs} ${o.es}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
   // 15. Я иду в магазин / на работу
   tpl('t-go-to', 7, 'verbo + lugar', [], ['aff', 'neg', 'yesno'],
     [free('pron', ACTION_PRONOUNS), free('v', GO_VERBS), np('np', PLACE_NOUNS, { number: 'sg', case: 'acc', nounFilter: (n) => goPlaceOk(n) && n.id !== 'n-dom' })],
@@ -1314,9 +1413,10 @@ export const TEMPLATES: Template[] = [
       // «un millón de libros» — с millón испанский требует «de»
       const millionDe = count >= 1000000 ? ' de' : ''
       const numEs = count === 1 ? (esGenderOf(noun) === 'f' ? 'una' : 'un') : num.es
-      // род числа: doscientas casas, quinientas libras (аудит: «doscientos plantas» нет)
+      // род числа: doscientas casas, quinientas libras (аудит: «doscientos plantas» нет);
+      // замена -os → -as: «doscienientas» (slice) больше не появляется
       const numEsAgreed =
-        esGenderOf(noun) === 'f' && /cientos$/.test(numEs) ? numEs.slice(0, -3) + 'ientas' : numEs
+        esGenderOf(noun) === 'f' && /cientos$/.test(numEs) ? numEs.replace(/os$/, 'as') : numEs
       return `${capitalize(esHave(pron))} ${numEsAgreed}${millionDe} ${esNounWord(noun, number)}.`
     },
   ),
@@ -1352,6 +1452,48 @@ export const TEMPLATES: Template[] = [
       if (p === '2s') return '¿Cuántos años tienes?'
       if (p === '2p') return '¿Cuántos años tiene usted?'
       return `¿Cuántos años tiene ${pron.es}?`
+    },
+  ),
+
+  // 22b. Я живу здесь уже два года — Vivo aquí desde hace dos años
+  // (зеркало t-desde-hace в VAMOS). Продолжительность ДО СИХ ПОР:
+  // настоящее + «уже + время». «уже год/неделю» — ед.ч., вин.п.,
+  // без «один»; «тысяча» исключена («уже тысячу лет» — нужен вин.
+  // падеж, которого у числительного нет). Без отрицания: «не живу
+  // здесь уже два года» — редкий, путаный смысл
+  tpl('t-desde-hace', 10, 'números', ['v-zhit', 'n-god'], ['aff', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS), free('v', DURATIVE_VERBS), free('num', wordsByPos('number').filter((x) => x.id !== 'num-tysyacha')), free('o', DUR_NOUNS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const num = fill['num'] as Word
+      const noun = fill['o'] as Word
+      const count = num.numValue ?? 1
+      // «уже год» (ед.ч. — винительный: «уже неделю»), дальше «уже два года»
+      const dur = count === 1
+        ? `уже ${DESDE_HACE_RU_SG[noun.id] ?? noun.ru}`
+        : `уже ${ruNumberNoun(num, noun, count)}`
+      const core = `${pron.ru} ${ruVerbForm(v, pron)} здесь ${dur}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const num = fill['num'] as Word
+      const noun = fill['o'] as Word
+      const count = num.numValue ?? 1
+      const vEs = esVerbForm(v.verb?.esInf ?? v.es, esPersonOf(pron))
+      // yo/tú — подлежащее опускаем (норма es-419)
+      const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : `${pron.es} `
+      // «un año / una hora»; сотни согласуются: doscientas semanas;
+      // «un millón de años» — с millón испанский требует «de»
+      const g = esGenderOf(noun)
+      let numEs = count === 1 ? (g === 'f' ? 'una' : 'un') : num.es
+      if (count > 1 && g === 'f' && /cientos$/.test(numEs)) numEs = numEs.replace(/os$/, 'as')
+      const de = num.id === 'num-millon' ? ' de' : ''
+      const nounEs = esNounWord(noun, count === 1 ? 'sg' : 'pl')
+      const core = `${subj}${vEs} aquí desde hace ${numEs}${de} ${nounEs}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
 
@@ -1641,6 +1783,41 @@ export const TEMPLATES: Template[] = [
     },
   ),
 
+  // 34b. Кофе такой же дорогой, как чай — tan + adj + como (зеркало
+  // t-compar-tan-como в VAMOS). Равенство на пуле товаров t-compar-adj:
+  // оба члена фильтруются по прилагательному, второй — однородный.
+  // Русский: «такой/такая же» согласуется с подлежащим, отрицание —
+  // «не такой» (без «же»: «не такой же» звучит спором)
+  tpl('t-compar-tan-como', 18, 'comparaciones', ['adv-luchshe'], ['aff', 'neg', 'yesno'],
+    [free('adj', COMP_ADJECTIVES), np('np1', COMP_NOUNS, { number: 'sg', dets: 'poss', case: 'nom', nounFilter: (n, chosen) => !chosen['adj'] || (adjSemCompatible(chosen['adj'] as Word, n) && compNounOk(chosen['adj'] as Word, n)) }), np('np2', COMP_NOUNS, { number: 'sg', dets: 'none', case: 'nom', notSameNounAs: 'np1', nounFilter: (n, chosen) =>
+      // «такой же быстрый, как» — второй член того же класса:
+      // «молоко такое же старое, как телевизор» нет
+      (!chosen['adj'] || (adjSemCompatible(chosen['adj'] as Word, n) && compNounOk(chosen['adj'] as Word, n))) &&
+      (!chosen['np1#noun'] || (chosen['np1#noun'] as Word).nounClass === n.nounClass) })],
+    (fill, kind) => {
+      const g1 = ruNp(fill, 'np1')
+      const adj = fill['adj'] as Word
+      const noun1 = fill['np1#noun'] as Word
+      const g = noun1.gender ?? 'm'
+      const anim = noun1.animate ?? (noun1.nounClass === 'person' || noun1.nounClass === 'family' || noun1.nounClass === 'animal')
+      const adjRu = adj.adj ? ruAdjForm(adj.adj, 'nom', g, 'sg', anim) : adj.ru
+      const g2 = ruNp(fill, 'np2')
+      const tanRu = tanRuOf(g, kind)
+      if (kind === 'neg') return `${capitalize(g1)} не ${tanRu} ${adjRu}, как ${g2}.`
+      const core = `${capitalize(g1)} ${tanRu} ${adjRu}, как ${g2}`
+      return kind === 'yesno' ? `${core}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const noun1 = fill['np1#noun'] as Word
+      const adj = fill['adj'] as Word
+      const g = esGenderOf(noun1)
+      const adjEs = esAdjWord(adj, g, 'sg')
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${esNp(fill, 'np1')} ${neg}es tan ${adjEs} como ${esNp(fill, 'np2')}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
   // ==========================================================
   // A2 · ТЕЛО И ЗДОРОВЬЕ (урок 19): «У меня болит голова»
   // ==========================================================
@@ -1841,6 +2018,48 @@ export const TEMPLATES: Template[] = [
       const refl = esReflForm(v.verb?.esInf ?? '', esPersonOf(pron))
       const skip = pron.es === 'tú'
       return skip ? `¿A qué hora ${refl}?` : `¿A qué hora ${refl} ${pron.es}?`
+    },
+  ),
+
+  // 41b. Я чищу зубы — Me cepillo los dientes (зеркало t-refl-body
+  // в VAMOS). Часть тела у «мыть/чистить» — БЕЗ притяжательного:
+  // по-испански с артиклем (los dientes), по-русски вообще без него
+  // («мою руки», не «мою мои руки»). Часть тела своя у каждого —
+  // пул зависит от глагола («мою зубы» нет — это чищу, cepillarse)
+  tpl('t-refl-body', 38, 'reflexivos', ['v-cepillar-rus', 'v-lavar'], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS), free('v', REFL_BODY_VERBS), {
+      kind: 'free',
+      role: 'o',
+      words: (chosen) => {
+        const v = chosen['v'] as Word | undefined
+        const ids: string[] = v ? REFL_BODY_NOUNS[v.id] ?? [] : REFL_BODY_NOUN_LIST.map((x) => x.id)
+        return ids.map(getWord)
+      },
+    }],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const noun = fill['o'] as Word
+      const num = REFL_BODY_NUMBER[noun.id] ?? 'sg'
+      // «зубы/руки» — мн.ч., «лицо» — ед.ч.; притяжательного нет
+      const bodyRu = ruNounForm(noun, 'acc', num)
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruVerbForm(v, pron)} ${bodyRu}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const noun = fill['o'] as Word
+      const num = REFL_BODY_NUMBER[noun.id] ?? 'sg'
+      // артикль по роду глосса и числу части тела: los dientes, las manos, la cara
+      const g = esGenderOf(noun)
+      const art = num === 'pl' ? (g === 'f' ? 'las' : 'los') : g === 'f' ? 'la' : 'el'
+      const nounEs = esNounWord(noun, num)
+      const refl = esReflForm(REFL_BODY_ES_INF[v.id] ?? v.verb?.esInf ?? '', esPersonOf(pron))
+      if (kind === 'neg') return `No ${refl} ${art} ${nounEs}.`
+      const core = `${refl} ${art} ${nounEs}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
 

@@ -9,10 +9,15 @@
 // ============================================================
 
 /** Слов в словаре */
-export const WORD_TOTAL = 607
+export const WORD_TOTAL = 609
 
 /** Шаблонов фраз */
-export const TEMPLATE_TOTAL = 57
+export const TEMPLATE_TOTAL = 61
 
-/** Миллионы комбинаций фраз (формат футера: «3,1») */
-export const PHRASES_MLN = '2,5'
+/** Миллионы комбинаций фраз (формат футера: «3,2»).
+ *  Волна 4 тем (зеркало vamos e06a8de): «со мной/с тобой»
+ *  (t-via-con-pron), «Я чищу зубы» (t-refl-body),
+ *  «такой же …, как» (t-compar-tan-como — самый крупный вклад),
+ *  «уже + время» (t-desde-hace) + 2 новых слова.
+ *  Итог: 3 194 654 */
+export const PHRASES_MLN = '3,2'

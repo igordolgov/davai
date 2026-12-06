@@ -700,6 +700,12 @@ const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   'иди': 'verb', 'ходи': 'verb',
   'сюда': 'adverb',
   'никого': 'pronoun',
+  // Волна 4 тем (зеркало vamos e06a8de): «уже + время» (t-desde-hace)
+  // и «такой же …, как» (t-compar-tan-como) — литералы render,
+  // слов «уже»/«такой» в словаре нет («как» — qw-kak, индекс знает)
+  'уже': 'adverb',
+  'такой': 'adjective', 'такая': 'adjective', 'такое': 'adjective',
+  'же': 'conjunction',
 }
 
 // ============================================================

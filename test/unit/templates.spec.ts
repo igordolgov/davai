@@ -388,3 +388,148 @@ describe('Семантика сочетаемости (жалобы «так н�
     expect(total).toBe(countTemplate(t, ready))
   }, 180_000)
 })
+
+// ============================================================
+// Волна 4 тем (зеркало vamos e06a8de): «со мной/с тобой»,
+// «Я чищу зубы», «такой же …, как», «уже + время»
+// ============================================================
+describe('волна 4 тем (зеркало vamos e06a8de)', () => {
+  const ALL = new Set(ALL_WORDS.map((x) => x.id))
+
+  // --- conmigo/contigo: слитые формы «с + местоимение» ---
+  it('t-via-con-pron: «Я иду с тобой» ⇄ «Voy contigo», «Ты идёшь со мной» ⇄ «Vas conmigo»', () => {
+    expect(ru('t-via-con-pron', { pron: 'p-ya', v: 'v-idti', o: 'p-stoboy' })).toBe('Я иду с тобой')
+    expect(es('t-via-con-pron', { pron: 'p-ya', v: 'v-idti', o: 'p-stoboy' })).toBe('Voy contigo')
+    expect(ru('t-via-con-pron', { pron: 'p-ty', v: 'v-idti', o: 'p-somnoy' })).toBe('Ты идёшь со мной')
+    expect(es('t-via-con-pron', { pron: 'p-ty', v: 'v-idti', o: 'p-somnoy' })).toBe('Vas conmigo')
+    // «вы» — ustedes, форма как у ellos; подлежащее не опускаем
+    expect(ru('t-via-con-pron', { pron: 'p-vy', v: 'v-ekhat', o: 'p-somnoy' })).toBe('Вы едете со мной')
+    expect(es('t-via-con-pron', { pron: 'p-vy', v: 'v-ekhat', o: 'p-somnoy' })).toBe('Ustedes van conmigo')
+    // вопрос: «¿Regresas conmigo?» — естественный испанский без tú
+    expect(ru('t-via-con-pron', { pron: 'p-ty', v: 'v-regresar', o: 'p-somnoy' }, 'yesno')).toBe('Ты возвращаешься со мной?')
+    expect(es('t-via-con-pron', { pron: 'p-ty', v: 'v-regresar', o: 'p-somnoy' }, 'yesno')).toBe('¿Regresas conmigo?')
+  })
+
+  it('t-via-con-pron: комбинации только естественные («мы идём со мной» нет)', () => {
+    const t = T('t-via-con-pron')
+    const oAxis = t.units.find((u) => u.role === 'o')
+    expect(oAxis?.kind).toBe('free')
+    const wordsOf = (pronId: string): string[] => {
+      const fn = (oAxis as Extract<typeof oAxis, { kind: 'free'; words: (c: Fill) => Word[] }>).words as (c: Fill) => Word[]
+      return fn({ pron: getWord(pronId) }).map((x) => x.id)
+    }
+    // «я/мы … с тобой»; остальные — «со мной»
+    expect(wordsOf('p-ya')).toEqual(['p-stoboy'])
+    expect(wordsOf('p-my')).toEqual(['p-stoboy'])
+    expect(wordsOf('p-ty')).toEqual(['p-somnoy'])
+    expect(wordsOf('p-on')).toEqual(['p-somnoy'])
+    expect(wordsOf('p-ona')).toEqual(['p-somnoy'])
+    expect(wordsOf('p-vy')).toEqual(['p-somnoy'])
+    expect(wordsOf('p-oni')).toEqual(['p-somnoy'])
+    // без отрицания: «Я не иду с тобой» — русское отрицание движения требует вида
+    expect(t.variants).not.toContain('neg')
+  })
+
+  // --- Часть тела у «мыть/чистить» — без притяжательного ---
+  it('t-refl-body: «Я чищу зубы» ⇄ «Me cepillo los dientes» — артикль вместо «мои»', () => {
+    expect(ru('t-refl-body', { pron: 'p-ya', v: 'v-cepillar-rus', o: 'n-zub' })).toBe('Я чищу зубы')
+    expect(es('t-refl-body', { pron: 'p-ya', v: 'v-cepillar-rus', o: 'n-zub' })).toBe('Me cepillo los dientes')
+    expect(ru('t-refl-body', { pron: 'p-ona', v: 'v-lavar', o: 'n-ruka' })).toBe('Она моет руки')
+    // подлежащее у возвратных не дублируется: «Se lava», не «Ella se lava»
+    expect(es('t-refl-body', { pron: 'p-ona', v: 'v-lavar', o: 'n-ruka' })).toBe('Se lava las manos')
+    // «лицо» — ед.ч. в обоих языках: la cara
+    expect(ru('t-refl-body', { pron: 'p-ya', v: 'v-lavar', o: 'n-cara-rus' })).toBe('Я мою лицо')
+    expect(es('t-refl-body', { pron: 'p-ya', v: 'v-lavar', o: 'n-cara-rus' })).toBe('Me lavo la cara')
+    expect(ru('t-refl-body', { pron: 'p-ya', v: 'v-cepillar-rus', o: 'n-zub' }, 'neg')).toBe('Я не чищу зубы')
+    expect(es('t-refl-body', { pron: 'p-ya', v: 'v-cepillar-rus', o: 'n-zub' }, 'neg')).toBe('No me cepillo los dientes')
+    expect(ru('t-refl-body', { pron: 'p-ty', v: 'v-cepillar-rus', o: 'n-zub' }, 'yesno')).toBe('Ты чистишь зубы?')
+    expect(es('t-refl-body', { pron: 'p-ty', v: 'v-cepillar-rus', o: 'n-zub' }, 'yesno')).toBe('¿Te cepillas los dientes?')
+  })
+
+  it('t-refl-body: часть тела своя у каждого глагола («мою зубы» нет)', () => {
+    const t = T('t-refl-body')
+    const oAxis = t.units.find((u) => u.role === 'o')
+    const wordsOf = (vId: string): string[] => {
+      const fn = (oAxis as Extract<typeof oAxis, { kind: 'free'; words: (c: Fill) => Word[] }>).words as (c: Fill) => Word[]
+      return fn({ v: getWord(vId) }).map((x) => x.id)
+    }
+    expect(wordsOf('v-cepillar-rus')).toEqual(['n-zub'])
+    expect(wordsOf('v-lavar')).toEqual(['n-ruka', 'n-cara-rus'])
+  })
+
+  // --- Равенство: tan…como ---
+  it('t-compar-tan-como: «Мой кофе такой же дорогой, как чай» ⇄ «Mi café es tan caro como el té»', () => {
+    const fill = { adj: 'a-dorogoy', 'np1#noun': 'n-kofe', 'np1#det': 'det-moy', 'np2#noun': 'n-chay' }
+    expect(ru('t-compar-tan-como', fill)).toBe('Мой кофе такой же дорогой, как чай')
+    expect(es('t-compar-tan-como', fill)).toBe('Mi café es tan caro como el té')
+    // отрицание — «не такой» БЕЗ «же»
+    expect(ru('t-compar-tan-como', fill, 'neg')).toBe('Мой кофе не такой дорогой, как чай')
+    expect(es('t-compar-tan-como', fill, 'neg')).toBe('Mi café no es tan caro como el té')
+    expect(ru('t-compar-tan-como', fill, 'yesno')).toBe('Мой кофе такой же дорогой, как чай?')
+    expect(es('t-compar-tan-como', fill, 'yesno')).toBe('¿Mi café es tan caro como el té?')
+  })
+
+  it('t-compar-tan-como: «такой/такая/такое же» согласуется с подлежащим', () => {
+    // ж.р. подлежащее: «такая же» + «cara»
+    const fFill = { adj: 'a-dorogoy', 'np1#noun': 'n-sumka', 'np1#det': 'det-moy', 'np2#noun': 'n-telefon' }
+    expect(ru('t-compar-tan-como', fFill)).toBe('Моя сумка такая же дорогая, как телефон')
+    expect(es('t-compar-tan-como', fFill)).toBe('Mi bolsa es tan cara como el teléfono')
+    // ср.р.: «такое же» (молоко — drink из пула товаров)
+    const nFill = { adj: 'a-deshevy', 'np1#noun': 'n-moloko', 'np1#det': 'det-moy', 'np2#noun': 'n-chay' }
+    expect(ru('t-compar-tan-como', nFill)).toBe('Моё молоко такое же дешёвое, как чай')
+    expect(es('t-compar-tan-como', nFill)).toBe('Mi leche es tan barata como el té')
+  })
+
+  // --- Продолжительность: «уже + время» ---
+  it('t-desde-hace: «Я живу здесь уже два года» ⇄ «Vivo aquí desde hace dos años»', () => {
+    const fill = { pron: 'p-ya', v: 'v-zhit', num: 'num-dva', o: 'n-god' }
+    expect(ru('t-desde-hace', fill)).toBe('Я живу здесь уже два года')
+    expect(es('t-desde-hace', fill)).toBe('Vivo aquí desde hace dos años')
+    expect(ru('t-desde-hace', { pron: 'p-ty', v: 'v-rabotat', num: 'num-tri', o: 'n-mesyats' }, 'yesno')).toBe('Ты работаешь здесь уже три месяца?')
+    expect(es('t-desde-hace', { pron: 'p-ty', v: 'v-rabotat', num: 'num-tri', o: 'n-mesyats' }, 'yesno')).toBe('¿Trabajas aquí desde hace tres meses?')
+    expect(ru('t-desde-hace', { pron: 'p-vy', v: 'v-zhit', num: 'num-dva', o: 'n-god' })).toBe('Вы живёте здесь уже два года')
+    expect(es('t-desde-hace', { pron: 'p-vy', v: 'v-zhit', num: 'num-dva', o: 'n-god' })).toBe('Ustedes viven aquí desde hace dos años')
+    // без отрицания: «не живу здесь уже два года» — путаный смысл
+    expect(T('t-desde-hace').variants).toEqual(['aff', 'yesno'])
+  })
+
+  it('t-desde-hace: «уже год/неделю» (вин. ед.ч., без «один»), «уже две недели»', () => {
+    expect(ru('t-desde-hace', { pron: 'p-ya', v: 'v-zhit', num: 'num-odin', o: 'n-god' })).toBe('Я живу здесь уже год')
+    expect(es('t-desde-hace', { pron: 'p-ya', v: 'v-zhit', num: 'num-odin', o: 'n-god' })).toBe('Vivo aquí desde hace un año')
+    expect(ru('t-desde-hace', { pron: 'p-on', v: 'v-gulyat', num: 'num-odin', o: 'n-nedelya' })).toBe('Он гуляет здесь уже неделю')
+    expect(es('t-desde-hace', { pron: 'p-on', v: 'v-gulyat', num: 'num-odin', o: 'n-nedelya' })).toBe('Él pasea aquí desde hace una semana')
+    // «час» — глосс «la hora»: una hora (род числа согласован)
+    expect(ru('t-desde-hace', { pron: 'p-ona', v: 'v-otdykhat', num: 'num-odin', o: 'n-chas' })).toBe('Она отдыхает здесь уже час')
+    expect(es('t-desde-hace', { pron: 'p-ona', v: 'v-otdykhat', num: 'num-odin', o: 'n-chas' })).toBe('Ella descansa aquí desde hace una hora')
+    // «две недели» — ж.р. числительного
+    expect(ru('t-desde-hace', { pron: 'p-my', v: 'v-zhit', num: 'num-dva', o: 'n-nedelya' })).toBe('Мы живём здесь уже две недели')
+    expect(es('t-desde-hace', { pron: 'p-my', v: 'v-zhit', num: 'num-dva', o: 'n-nedelya' })).toBe('Nosotros vivimos aquí desde hace dos semanas')
+    // 5+ — род. мн.ч.: «пять лет» (год → лет)
+    expect(ru('t-desde-hace', { pron: 'p-oni', v: 'v-rabotat', num: 'num-pyat', o: 'n-god' })).toBe('Они работают здесь уже пять лет')
+    expect(es('t-desde-hace', { pron: 'p-oni', v: 'v-rabotat', num: 'num-pyat', o: 'n-god' })).toBe('Ellos trabajan aquí desde hace cinco años')
+    // «уже миллион лет» — с millón испанский требует «de»
+    expect(ru('t-desde-hace', { pron: 'p-ya', v: 'v-zhit', num: 'num-millon', o: 'n-god' })).toBe('Я живу здесь уже миллион лет')
+    expect(es('t-desde-hace', { pron: 'p-ya', v: 'v-zhit', num: 'num-millon', o: 'n-god' })).toBe('Vivo aquí desde hace un millón de años')
+    // сотни согласуются по роду: doscientas semanas
+    expect(es('t-desde-hace', { pron: 'p-ya', v: 'v-zhit', num: 'num-dvesti', o: 'n-nedelya' })).toBe('Vivo aquí desde hace doscientas semanas')
+  })
+
+  it('t-desde-hace: «тысяча» исключена («уже тысячу лет» — нужен вин. падеж)', () => {
+    const t = T('t-desde-hace')
+    const numAxis = t.units.find((u) => u.role === 'num')
+    const fn = (numAxis as Extract<typeof numAxis, { kind: 'free'; words: Word[] }>).words as Word[]
+    expect(fn.some((x) => x.id === 'num-tysyacha')).toBe(false)
+    expect(fn.some((x) => x.id === 'num-odin')).toBe(true)
+    expect(fn.some((x) => x.id === 'num-millon')).toBe(true)
+  })
+
+  it('волна 4 тем: скан согласованного испанского у сотен в «уже/У меня» (doscienientas нет)', () => {
+    for (const id of ['t-num-have', 't-desde-hace']) {
+      const t = T(id)
+      walkFills(t, ALL, (fill, kind) => {
+        const esPhrase = t.es(fill, kind)
+        expect(esPhrase, `${id}: ${esPhrase}`).not.toMatch(/ienientas/)
+      }, { maxLeaves: 120_000 })
+    }
+  }, 120_000)
+})

@@ -52,8 +52,10 @@ function esPlural(base: string): string {
 /** Форма испанского существительного */
 export function esNounWord(noun: Word, number: GramNumber): string {
   const base = esBase(noun)
-  // «деньги» → dinero (uncountable) — esInvariable, не «dineros»
-  if (noun.esInvariable) return base
+  // «деньги» → dinero (uncountable) — esInvariable, не «dineros»;
+  // глосс уже во мн.ч. («los pantalones», «los mariscos») — не плюрализуем:
+  // «los pantaloneses», «Como mariscoses» — не говорят (жалоба пользователя)
+  if (noun.esInvariable || /^(los|las)\s/.test(esPrimary(noun))) return base
   return number === 'pl' ? esPlural(base) : base
 }
 
@@ -162,6 +164,19 @@ export function npNumber(fill: Fill, role: string): GramNumber {
   return n === 'pl' ? 'pl' : 'sg'
 }
 
+/** Число ИСПАНСКОЙ именной группы (для согласования ES-глагола/артикля/
+ * прилагательного): не всегда совпадает с русским. «деньги», «волосы» —
+ * по-русски plural-only, но глоссы «el dinero», «el pelo» — sg
+ * (esInvariable): «Me gustan los dinero», «Me duelen los pelo» —
+ * не говорят (жалоба пользователя); «las vacaciones» — ES pl:
+ * esInvariable фиксирует форму — число берём из артикля глосса */
+export function esNumberOf(fill: Fill, role: string): GramNumber {
+  const noun = fill[`${role}#noun`] as Word | null
+  if (!noun) return npNumber(fill, role)
+  if (noun.esInvariable) return /^(los|las)\s/.test(esPrimary(noun)) ? 'pl' : 'sg'
+  return npNumber(fill, role)
+}
+
 /**
  * Русская именная группа: определитель + прилагательное + существительное,
  * согласованы в роде, числе и падеже.
@@ -203,7 +218,7 @@ export function esNp(
   if (!noun) return ''
   const det = fill[`${role}#det`] as Word | null
   const adj = fill[`${role}#adj`] as Word | null
-  const number = npNumber(fill, role)
+  const number = esNumberOf(fill, role)
   const gender = esGenderOf(noun)
   const mass = !!noun.singularOnly || !!noun.pluralOnly
   const bareForm = esClean(esNounWord(noun, number))
@@ -223,8 +238,12 @@ export function esNp(
   } else if (number === 'sg') {
     parts.push(esClean(esPrimary(noun)))
   } else {
-    // мн.ч. с артиклем: el libro -> los libros, la casa -> las casas
-    const art = noun.es.startsWith('la ') ? 'las' : 'los'
+    // мн.ч. с артиклем: el libro -> los libros, la casa -> las casas.
+    // Глосс уже во мн.ч. («los pantalones», «las vacaciones») — артикль
+    // берём из глосса: «los vacaciones», «las botas» — не говорят
+    const primary = esPrimary(noun)
+    const glossArt = /^(los|las)\s/.test(primary) ? primary.slice(0, 3) : null
+    const art = glossArt ?? (primary.startsWith('la ') ? 'las' : 'los')
     parts.push(art, bareForm)
   }
   if (adj?.adj) parts.push(esAdjWord(adj, gender, number))
@@ -860,7 +879,7 @@ export const TEMPLATES: Template[] = [
     },
     (fill, kind) => {
       const noun = fill['np#noun'] as Word
-      const number = npNumber(fill, 'np')
+      const number = esNumberOf(fill, 'np')
       const gender = esGenderOf(noun)
       const dem = number === 'pl' ? (gender === 'f' ? 'Estas' : 'Estos') : gender === 'f' ? 'Esta' : 'Este'
       const verb = number === 'pl' ? 'son' : 'es'
@@ -1011,8 +1030,10 @@ export const TEMPLATES: Template[] = [
   // 12. Мне нравится музыка
   tpl('t-like-np', 13, 'querer y poder', ['v-nravitsya'], ['aff', 'neg', 'yesno'],
     // погоду и страны не «любят с моим/нашим»: «нравится моя погода»,
-    // «наша Америка» — не говорят (аудит фраз)
-    [free('pron', ACTION_PRONOUNS), np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' && n.id !== 'n-pogoda' && !LIKE_COUNTRY_IDS.has(n.id) })],
+    // «наша Америка» — не говорят (аудит фраз). Время не «нравится»:
+    // «Мне нравится время», «нравится мой час», «нравятся его месяцы» —
+    // не говорят (жалоба пользователя, зеркало vamos)
+    [free('pron', ACTION_PRONOUNS), np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' && n.nounClass !== 'time' && n.id !== 'n-pogoda' && !LIKE_COUNTRY_IDS.has(n.id) })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const number = npNumber(fill, 'np')
@@ -1023,7 +1044,7 @@ export const TEMPLATES: Template[] = [
     },
     (fill, kind) => {
       const pron = fill['pron'] as Word
-      const number = npNumber(fill, 'np')
+      const number = esNumberOf(fill, 'np')
       const gust = number === 'pl' ? 'gustan' : 'gusta'
       const neg = kind === 'neg' ? 'no ' : ''
       const core = `${neg}${esDatOf(pron)} ${gust} ${esNp(fill, 'np')}`
@@ -1176,7 +1197,7 @@ export const TEMPLATES: Template[] = [
     [np('np', ALL_NOUNS.filter((n) => n.nounClass !== 'family' && !NATIONALITY_IDS.has(n.id)), { dets: POSS, case: 'nom' })],
     (fill) => `Где ${ruNp(fill, 'np')}?`,
     (fill) => {
-      const estar = npNumber(fill, 'np') === 'pl' ? 'están' : 'está'
+      const estar = esNumberOf(fill, 'np') === 'pl' ? 'están' : 'está'
       return `¿Dónde ${estar} ${esNp(fill, 'np')}?`
     },
   ),
@@ -1186,7 +1207,7 @@ export const TEMPLATES: Template[] = [
     [np('np', NOUNS_BY_CLASS('family'), { dets: 'poss', case: 'nom' })],
     (fill) => `Где ${ruNp(fill, 'np')}?`,
     (fill) => {
-      const estar = npNumber(fill, 'np') === 'pl' ? 'están' : 'está'
+      const estar = esNumberOf(fill, 'np') === 'pl' ? 'están' : 'está'
       return `¿Dónde ${estar} ${esNp(fill, 'np')}?`
     },
   ),
@@ -1199,7 +1220,7 @@ export const TEMPLATES: Template[] = [
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
     (fill, kind) => {
-      const estar = npNumber(fill, 'np') === 'pl' ? 'están' : 'está'
+      const estar = esNumberOf(fill, 'np') === 'pl' ? 'están' : 'está'
       const core = `${esNp(fill, 'np')} ${estar} ${(fill['adv'] as Word).es}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
@@ -1232,7 +1253,7 @@ export const TEMPLATES: Template[] = [
     (fill, kind) => {
       const noun = fill['np#noun'] as Word
       const adj = fill['adj'] as Word
-      const number = npNumber(fill, 'np')
+      const number = esNumberOf(fill, 'np')
       const gender = esGenderOf(noun)
       const ser = number === 'pl' ? 'son' : 'es'
       const adjEs = esAdjWord(adj, gender, number)
@@ -1361,8 +1382,7 @@ export const TEMPLATES: Template[] = [
       return `Сколько ${pl ? 'стоят' : 'стоит'} ${ruNp(fill, 'np')}?`
     },
     (fill) => {
-      const noun = fill['np#noun'] as Word
-      const pl = npNumber(fill, 'np') === 'pl' || noun.pluralOnly === true
+      const pl = esNumberOf(fill, 'np') === 'pl'
       return `¿Cuánto ${pl ? 'cuestan' : 'cuesta'} ${esNp(fill, 'np')}?`
     },
   ),
@@ -1641,7 +1661,7 @@ export const TEMPLATES: Template[] = [
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const dat = esDatOf(pron)
-      const verb = npNumber(fill, 'np') === 'pl' ? 'duelen' : 'duele'
+      const verb = esNumberOf(fill, 'np') === 'pl' ? 'duelen' : 'duele'
       const neg = kind === 'neg' ? 'no ' : ''
       const core = `${neg}${dat} ${verb} ${esNp(fill, 'np')}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
@@ -1694,7 +1714,7 @@ export const TEMPLATES: Template[] = [
       return capitalize(`сколько ${stoit} ${ruNp(fill, 'np')}?`)
     },
     (fill) => {
-      const past = npNumber(fill, 'np') === 'pl' ? esPastForm('costar', '3p') : esPastForm('costar', '3s')
+      const past = esNumberOf(fill, 'np') === 'pl' ? esPastForm('costar', '3p') : esPastForm('costar', '3s')
       return `¿Cuánto ${past} ${esNp(fill, 'np')}?`
     },
   ),

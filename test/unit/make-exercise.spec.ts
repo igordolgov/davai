@@ -156,7 +156,7 @@ describe('makeExercise', () => {
     // уроку только Тест-выбор использует слова и тему из урока». Раньше
     // заливка шаблонов сэмплировалась только из выученных слов (knownSet),
     // и урок 5 собирал фразы без единого слова урока. Теперь слова урока
-    // участвуют в заливке: «урочная» доля сборок (LESSON_BUILD_SHARE ~75%)
+    // участвуют в заливке: «урочная» доля сборок (LESSON_BUILD_SHARE ~90%)
     // — фразы СО СЛОВАМИ урока («Я хочу кофе»), остальные — обзор.
     // Слова будущих уроков по-прежнему не просачиваются
     const p = emptyProgress()
@@ -176,9 +176,9 @@ describe('makeExercise', () => {
       }
       if (ex!.wordIds.some((id) => lesson5.has(id))) withLessonWord++
     }
-    // «урочность» в коридоре LESSON_BUILD_SHARE: не меньше половины сборок —
-    // со словами урока (раньше было 0 из 60)
-    expect(withLessonWord).toBeGreaterThanOrEqual(30)
+    // «урочность» в коридоре LESSON_BUILD_SHARE: большинство сборок —
+    // со словами урока (раньше было 0 из 60; при доле 0.9 ждём ~54 из 60)
+    expect(withLessonWord).toBeGreaterThanOrEqual(45)
   })
 
   it('практика по уроку 5: аудио-фразы тоже используют слова урока', () => {
@@ -296,11 +296,11 @@ describe('Закрепление урока: тема урока в сборка
     expect(total).toBeGreaterThan(40)
     expect(onTopic).toBeGreaterThan(total * 0.3)
     // слова урока или грамматическая тема урока — заметное большинство:
-    // целевая доля LESSON_BUILD_SHARE = 0.75, наблюдается 70–80%
-    expect(onTopicOrGrammar / total).toBeGreaterThan(0.65)
+    // целевая доля LESSON_BUILD_SHARE = 0.9, наблюдается 85–95%
+    expect(onTopicOrGrammar / total).toBeGreaterThan(0.8)
   })
 
-  it('доля «урочных» сборок — в коридоре 70–80% и на грамматике A2', () => {
+  it('доля «урочных» сборок — в коридоре 85–95% и на грамматике A2', () => {
     // Урок 15 (Pasado I): тема урока — прошедшее время. Фраза может не
     // содержать слов урока, но собрана из шаблона урока (t-past-bare
     // и др.) — это тоже «урочная» сборка
@@ -316,7 +316,7 @@ describe('Закрепление урока: тема урока в сборка
       if (isLessonBuild(ex, N)) onTopic++
     }
     expect(total).toBeGreaterThan(60)
-    expect(onTopic / total).toBeGreaterThan(0.65)
+    expect(onTopic / total).toBeGreaterThan(0.8)
   })
 
   it('аудио-режим включает фразы: услышь целую фразу — выбери перевод', () => {
@@ -362,6 +362,6 @@ describe('Закрепление урока: тема урока в сборка
     }
     // фразы-аудио реально собираются в практике по уроку
     expect(phrases).toBeGreaterThan(15)
-    expect(onTopic / phrases).toBeGreaterThan(0.55)
+    expect(onTopic / phrases).toBeGreaterThan(0.75)
   })
 })

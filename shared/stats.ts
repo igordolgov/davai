@@ -96,12 +96,11 @@ export function phraseStats(progress: Progress): PhraseStats {
 
   const templates = allTemplates()
   let knownPhrases = 0
-  let totalPhrases = 0
-  for (const t of templates) {
-    knownPhrases += countTemplate(t, known)
-    totalPhrases += countTemplate(t, new Set(ALL_WORDS.map((w) => w.id)))
-  }
-  const result = { known: knownPhrases, total: totalPhrases }
+  for (const t of templates) knownPhrases += countTemplate(t, known)
+  // Всего возможно — константа корпуса (не зависит от прогресса):
+  // считается один раз за жизнь модуля (totalCache в totalPhrases),
+  // а не заново по каждому новому составу известных слов
+  const result = { known: knownPhrases, total: totalPhrases() }
   // Ограничиваем кеш, чтобы не рос бесконечно
   if (countCache.size > 50) countCache.clear()
   countCache.set(key, result)
@@ -144,21 +143,12 @@ export interface Opportunity {
  */
 export function opportunities(progress: Progress, limit = 30): Opportunity[] {
   const known = knownSet(progress)
-  const templates = allTemplates()
-  const totals = new Map<string, number>()
-
-  for (const t of templates) {
-    if (!templateReady(t, known)) continue
-    const gains = gainsTemplate(t, known)
-    for (const [wordId, gain] of gains) {
-      totals.set(wordId, (totals.get(wordId) ?? 0) + gain)
-    }
-  }
+  const totals = opportunityGains(known)
 
   const list: Opportunity[] = []
   const current = phraseStats(progress).known
   for (const [wordId, gain] of totals) {
-    const word = ALL_WORDS.find((w) => w.id === wordId)
+    const word = WORD_BY_ID.get(wordId)
     if (word && gain > 0 && !known.has(wordId)) {
       list.push({ word, newPhrases: gain, totalAfter: current + gain })
     }
@@ -170,6 +160,40 @@ export function opportunities(progress: Progress, limit = 30): Opportunity[] {
   return list.slice(0, limit)
 }
 
+// ============================================================
+// Кеш приростов «выучишь X → +Y» по составу известных слов
+// ============================================================
+
+/** Слово по id: O(1) вместо линейного поиска по словарю на каждый вызов */
+const WORD_BY_ID: Map<string, Word> = new Map(ALL_WORDS.map((w) => [w.id, w]))
+
+/** Приросты по каждому слову, агрегированные по всем шаблонам.
+ *  Ключ кеша — состав известных слов: страницы вызывают
+ *  opportunityFor для КАЖДОЙ карточки «Слова» (60 × полный проход
+ *  по шаблонам = десятки секунд блокировки UI на телефоне), и после
+ *  «Уже знал»/каждого ответа пересчитывали всё заново. Теперь
+ *  полный проход — один на состав известных слов, дальше — lookup. */
+const gainsCache = new Map<string, Map<string, number>>()
+
+function opportunityGains(known: Set<string>): Map<string, number> {
+  const key = setKey(known)
+  const hit = gainsCache.get(key)
+  if (hit) return hit
+
+  const templates = allTemplates()
+  const totals = new Map<string, number>()
+  for (const t of templates) {
+    if (!templateReady(t, known)) continue
+    for (const [wordId, gain] of gainsTemplate(t, known)) {
+      totals.set(wordId, (totals.get(wordId) ?? 0) + gain)
+    }
+  }
+  // Ограничиваем кеш: каждый состав известных слов — одна запись
+  if (gainsCache.size > 20) gainsCache.clear()
+  gainsCache.set(key, totals)
+  return totals
+}
+
 /**
  * Проекция для конкретного слова: «выучишь «para» → +34 фразы».
  * Используется на страницах слов и уроках.
@@ -177,15 +201,10 @@ export function opportunities(progress: Progress, limit = 30): Opportunity[] {
 export function opportunityFor(progress: Progress, wordId: string): Opportunity | null {
   const known = knownSet(progress)
   if (known.has(wordId)) return null
-  const templates = allTemplates()
-  let gain = 0
-  for (const t of templates) {
-    if (!templateReady(t, known)) continue
-    gain += gainsTemplate(t, known).get(wordId) ?? 0
-  }
-  if (gain === 0) return null
+  const gain = opportunityGains(known).get(wordId) ?? 0
+  if (gain <= 0) return null
   const current = phraseStats(progress).known
-  return { word: ALL_WORDS.find((w) => w.id === wordId)!, newPhrases: gain, totalAfter: current + gain }
+  return { word: WORD_BY_ID.get(wordId)!, newPhrases: gain, totalAfter: current + gain }
 }
 
 /**

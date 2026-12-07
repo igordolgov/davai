@@ -12,7 +12,7 @@ import {
   searchThought,
 } from '#shared/thought-search'
 
-const index = buildThoughtIndex({ maxLeaves: 40 })
+const index = buildThoughtIndex({ maxLeaves: 60, passes: 2 })
 
 describe('traductor de ideas: нормализация', () => {
   it('нижний регистр, диакритика снимается, пунктуация в мусор', () => {
@@ -37,7 +37,7 @@ describe('traductor de ideas: индекс', () => {
   })
 
   it('повторная сборка — тот же индекс (детерминизм walkFillsBounded)', () => {
-    const again = buildThoughtIndex({ maxLeaves: 40 })
+    const again = buildThoughtIndex({ maxLeaves: 60, passes: 2 })
     expect(again.phrases.length).toBe(index.phrases.length)
     const q = searchThought(again, 'quiero café')
     expect(q.map((h) => h.ru).join('|'))
@@ -63,6 +63,12 @@ describe('traductor de ideas: поиск', () => {
     const hits = searchThought(index, 'escribimos')
     expect(hits.length).toBeGreaterThan(0)
     expect(hits.some((h) => h.es.toLowerCase().includes('escrib'))).toBe(true)
+  })
+
+  it('формы артиклей: «mis amigos» и «mi amigos» ищут одинаково', () => {
+    const a = searchThought(index, 'mi perro es grande', 8).map((h) => h.es)
+    const b = searchThought(index, 'mis perro es grande', 8).map((h) => h.es)
+    expect(b).toEqual(a)
   })
 
   it('мусорный запрос — пусто; пустой запрос — пусто; лимит уважается', () => {

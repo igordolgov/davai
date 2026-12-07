@@ -480,28 +480,8 @@ export function walkFills(
   walk(0)
 }
 
-/**
- * Ограниченный обход заполнений с бюджетом (порт walkFills vamos).
- * Если пространство комбинаторики больше бюджета, на каждом уровне
- * варианты перебираются с шагом (stride) — выборка остаётся
- * детерминированной и покрывает всё пространство ПОНЕМНОГУ, а не
- * первые N фраз подряд. Для живых примеров у проекций, где нужен
- * широкий охват при малой цене. Возвращает число вызовов cb.
- */
-export function walkFillsBounded(
-  t: Template,
-  known: Set<string>,
-  cb: (fill: Fill, kind: PhraseKind) => void,
-  opts: { maxLeaves?: number } = {},
-): number {
-  if (!templateReady(t, known)) return 0
-  const maxLeaves = opts.maxLeaves ?? 100_000
-
-  // Произведение способов заполнения юнитов после i-го (пулы статичны).
-  // unitWays может зависеть от уже выбранных слов (фильтры «профессии
-  // по якорю» и т.п.) — с пустым chosen такие фильтры падают: считаем
-  // оценку, только когда она безопасна, иначе 0 (шаг станет 1 —
-  // бюджет всё равно ограничит обход)
+/** Произведение способов заполнения юнитов после i-го (пулы статичны) */
+function buildSuffixBounded(t: Template, known: Set<string>): number[] {
   const suffix: number[] = new Array(t.units.length + 1)
   suffix[t.units.length] = 1
   for (let i = t.units.length - 1; i >= 0; i--) {
@@ -513,6 +493,40 @@ export function walkFillsBounded(
     }
     suffix[i] = ways * suffix[i + 1]!
   }
+  return suffix
+}
+
+/**
+ * Ограниченный обход заполнений с бюджетом (порт walkFills vamos).
+ * Если пространство комбинаторики больше бюджета, на каждом уровне
+ * варианты перебираются с шагом (stride) — выборка остаётся
+ * детерминированной и покрывает всё пространство ПОНЕМНОГУ, а не
+ * первые N фраз подряд. Для живых примеров у проекций, где нужен
+ * широкий охват при малой цене. offset смещает старт перебора на
+ * каждом уровне ((offset*7) % ways): несколько проходов с разными
+ * offset покрывают разные слова на осях, где stride больше числа
+ * опций — иначе один проход всегда берёт только первую опцию.
+ * suffixCache кэширует оценку suffix между проходами (unitWays дорогой).
+ * Возвращает число вызовов cb.
+ */
+export function walkFillsBounded(
+  t: Template,
+  known: Set<string>,
+  cb: (fill: Fill, kind: PhraseKind) => void,
+  opts: { maxLeaves?: number; offset?: number; suffixCache?: Map<string, number[]> } = {},
+): number {
+  if (!templateReady(t, known)) return 0
+  const maxLeaves = opts.maxLeaves ?? 100_000
+  const offset = opts.offset ?? 0
+
+  // Произведение способов заполнения юнитов после i-го (пулы статичны).
+  // unitWays может зависеть от уже выбранных слов (фильтры «профессии
+  // по якорю» и т.п.) — с пустым chosen такие фильтры падают: считаем
+  // оценку, только когда она безопасна, иначе 0 (шаг станет 1 —
+  // бюджет всё равно ограничит обход). Кэш keyed по id шаблона.
+  const cached = opts.suffixCache?.get(t.id)
+  const suffix = cached ?? buildSuffixBounded(t, known)
+  if (!cached) opts.suffixCache?.set(t.id, suffix)
 
   let budget = maxLeaves
   let visited = 0
@@ -534,10 +548,13 @@ export function walkFillsBounded(
     // Листьев под этим узлом: варианты × остаток пути × варианты фразы
     const subtreeLeaves = ways * suffix[unitIdx + 1]! * t.variants.length
     const stride = Math.max(1, Math.ceil(subtreeLeaves / Math.max(1, budget)))
-    for (let i = 0; i < ways; i += stride) {
+    // старт с offset: (offset*7) % ways — множитель раскидывает смещения
+    // по осям с разной длиной (местоимения, глаголы…)
+    const start = (offset * 7) % ways
+    for (let k = 0; k < ways; k += stride) {
       const saved: Fill = {}
       for (const k of unitKeys(unit)) saved[k] = chosen[k]
-      unitAt(unit, known, chosen, i)
+      unitAt(unit, known, chosen, (start + k) % ways)
       walk(unitIdx + 1)
       for (const k of unitKeys(unit)) {
         if (saved[k] === undefined) delete chosen[k]

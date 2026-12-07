@@ -56,54 +56,97 @@ export function normEs(s: string): string {
 }
 
 /**
- * Построить индекс: для каждого шаблона — не более maxLeaves
- * заливок (шаг обхода покрывает всё пространство понемногу),
- * для каждой — все варианты шаблона. Дубликаты убираются.
+ * Формы одного слова сводятся к базовой — иначе «mis amigos» не находит
+ * «Mi amigo» из-за числа артикля. Только служебные (артикли-притяжательные
+ * и указательные в формах числа/рода); значимые слова покрывает стем.
  */
-export function buildThoughtIndex(opts: { maxLeaves?: number } = {}): ThoughtIndex {
-  // Пространство davai компактнее vamos: сборка ~0.2 с на 80 листьях,
-  // поэтому бюджет выше (300) — шире покрытие словаря в выдаче (~1 с)
-  const maxLeaves = opts.maxLeaves ?? 300
+const ES_FORM_BASE: Record<string, string> = {
+  mis: 'mi', tus: 'tu', sus: 'su', nuestras: 'nuestro', nuestros: 'nuestro',
+  vuestras: 'vuestro', vuestros: 'vuestro', esta: 'este', estos: 'este', estas: 'este',
+  esa: 'ese', esos: 'ese', esas: 'ese',
+}
+
+/** Токены с нормализацией форм */
+function tokensOf(s: string): Set<string> {
+  const out = new Set<string>()
+  for (const tk of normEs(s).split(' ')) out.add(ES_FORM_BASE[tk] ?? tk)
+  return out
+}
+
+/**
+ * Построить индекс: для каждого шаблона — несколько проходов
+ * walkFillsBounded с разными offset. Один проход с большим stride
+ * берёт на верхней оси всегда первую опцию (местоимение, глагол) —
+ * проходы с разными offset покрывают разные слова на осях
+ * (зеркало аудита vamos: «переводчик находит очень мало фраз»). Для
+ * каждой заливки — все варианты шаблона. Дубликаты убираются.
+ */
+export function buildThoughtIndex(opts: { maxLeaves?: number; passes?: number } = {}): ThoughtIndex {
+  // Пространство davai компактнее vamos; несколько проходов по maxLeaves
+  // с offset дают широкое покрытие осей без раздувания времени сборки
+  const maxLeaves = opts.maxLeaves ?? 200
+  const passes = opts.passes ?? 6
   const known = new Set(ALL_WORDS.map((w) => w.id))
   const seen = new Set<string>()
   const phrases: ThoughtIndex['phrases'] = []
+  const suffixCache = new Map<string, number[]>()
 
   for (const t of TEMPLATES) {
-    walkFillsBounded(
-      t,
-      known,
-      (fill, kind) => {
-        let ru: string
-        let es: string
-        try {
-          ru = t.render(fill, kind)
-          es = t.es(fill, kind)
-        } catch {
-          return
-        }
-        if (!ru.trim() || !es.trim()) return
-        const key = ru + '\n' + es
-        if (seen.has(key)) return
-        seen.add(key)
-        phrases.push({
-          ru,
-          es,
-          templateId: t.id,
-          lesson: t.lesson,
-          group: t.group,
-          tokens: new Set(normEs(es).split(' ')),
-        })
-      },
-      { maxLeaves },
-    )
+    for (let r = 0; r < passes; r++) {
+      walkFillsBounded(
+        t,
+        known,
+        (fill, kind) => {
+          let ru: string
+          let es: string
+          try {
+            ru = t.render(fill, kind)
+            es = t.es(fill, kind)
+          } catch {
+            return
+          }
+          if (!ru.trim() || !es.trim()) return
+          const key = ru + '\n' + es
+          if (seen.has(key)) return
+          seen.add(key)
+          phrases.push({
+            ru,
+            es,
+            templateId: t.id,
+            lesson: t.lesson,
+            group: t.group,
+            tokens: tokensOf(es),
+          })
+        },
+        { maxLeaves, offset: r * 7, suffixCache },
+      )
+    }
   }
   return { phrases }
 }
 
+/** Длина общего префикса двух слов с начала */
+function commonPrefix(a: string, b: string): number {
+  const n = Math.min(a.length, b.length)
+  let i = 0
+  while (i < n && a[i] === b[i]) i++
+  return i
+}
+
+/**
+ * Стем-совпадение двух слов: общий префикс от 4 букв — «agua» ↔ «aguas»,
+ * «trabajo» ↔ «trabajamos»; либо от 3 букв при коротких остатках
+ * (≤2 с каждой стороны) — «casa» ↔ «casas», но не «para» ↔ «paro».
+ */
+function stemMatch(a: string, b: string): boolean {
+  const c = commonPrefix(a, b)
+  if (c >= 4) return true
+  return c >= 3 && a.length - c <= 2 && b.length - c <= 2
+}
+
 /**
  * Оценка совпадения запроса с фразой: сумма по токенам запроса —
- * точное слово (длинные дороже коротких) или общий префикс от 4 букв
- * (стем: «cuesta» ↔ «cuestan», «trabajo» ↔ «trabajamos»).
+ * точное слово (длинные дороже коротких) или стем-совпадение (см. stemMatch).
  */
 function phraseScore(queryTokens: string[], tokens: Set<string>): number {
   let score = 0
@@ -114,10 +157,9 @@ function phraseScore(queryTokens: string[], tokens: Set<string>): number {
     }
     let best = 0
     for (const pt of tokens) {
-      const m = Math.min(qt.length, pt.length)
-      if (m >= 4 && (pt.startsWith(qt) || qt.startsWith(pt))) {
-        best = Math.max(best, 2)
-        if (best === 2) break
+      if (stemMatch(qt, pt)) {
+        best = 2
+        break
       }
     }
     score += best
@@ -134,7 +176,7 @@ export function searchThought(
   query: string,
   limit = 12,
 ): ThoughtHit[] {
-  const queryTokens = normEs(query).split(' ')
+  const queryTokens = [...tokensOf(query)]
   if (queryTokens.length === 0) return []
 
   const scored: Array<{ hit: ThoughtHit; score: number; len: number }> = []

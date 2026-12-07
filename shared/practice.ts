@@ -125,7 +125,7 @@ function phraseTip(templateId: string): WordTip {
   return PHRASE_TIPS[templateId] ?? autoPhraseTip()
 }
 
-export type ExerciseKind = 'choice' | 'build' | 'audio' | 'active'
+export type ExerciseKind = 'choice' | 'build' | 'audio' | 'active' | 'say'
 
 /** Одно упражнение */
 export interface Exercise {
@@ -833,6 +833,56 @@ export function buildExercise(
   }
 }
 
+/**
+ * «Di la frase» (kind 'say'): произнести фразу голосом. Промпт —
+ * испанская фраза (что сказать), эталон — русская (распознаётся
+ * микрофоном, ru-RU). Отбор материала тот же, что у «Construir»
+ * (см. makeExercise), но вместо плиток — микрофон (Web Speech API)
+ * и нечёткая сверка (shared/speech.ts, язык 'ru'). Браузер без
+ * распознавания (Firefox) — запасной путь «набрать кириллицей»:
+ * typeAnswer/altTypeAnswers как в «Traducción activa».
+ */
+export function sayExercise(
+  fill: Fill,
+  templateId: string,
+  kind: 'aff' | 'neg' | 'yesno' | 'qw',
+  rand: () => number = Math.random,
+  maxLesson: number = LESSONS.length,
+  known?: Set<string>,
+): Exercise {
+  const t = allTemplates().find((x) => x.id === templateId)!
+  const ru = t.render(fill, kind)
+  const answerTiles = stripPunct(ru).map(stripAccent)
+  const wordIds = Object.values(fill)
+    .filter((v): v is Word => !!v && typeof v === 'object' && 'id' in v)
+    .map((w) => w.id)
+  // Допустимые отклонения от эталона: alt-порядки слов шаблона
+  // («Дайте, пожалуйста, рис» = «Дайте рис, пожалуйста») + опущенное
+  // подлежащее-местоимение. Без дубликатов и без повтора эталона
+  const mainKey = answerTiles.map((w) => w.toLowerCase()).join(' ')
+  const altAnswers = [
+    ...pronounDroppedVariants(fill, answerTiles),
+    ...(t.alt ? t.alt(fill, kind) : []).map((s) => stripPunct(s).join(' ').toLowerCase()),
+  ].filter((a, i, arr) => a !== '' && a !== mainKey && arr.indexOf(a) === i)
+  return {
+    kind: 'say',
+    questionEs: t.es(fill, kind),
+    // эталон для распознавания речи (ru-RU) и озвучки после ответа
+    answerRu: ru,
+    altAnswers: altAnswers.length ? altAnswers : undefined,
+    // запасной путь без микрофона: набрать кириллицей (как в active)
+    typeAnswer: answerTiles.join(' ').toLowerCase(),
+    ...(altAnswers.length ? { altTypeAnswers: altAnswers } : {}),
+    hint: t.es(fill, kind),
+    options: [],
+    answerIndex: -1,
+    wordIds,
+    phraseKey: phraseKey(t.id, [0], kind),
+    explanation: stripAccent(ru),
+    tip: phraseTip(templateId),
+  }
+}
+
 /** Упражнение «аудио»: услышь русское слово и выбери перевод */
 export function audioExercise(
   word: Word,
@@ -1142,10 +1192,13 @@ export function makeExercise(
     if (!typeableWord(word2)) return null
     return activeExercise(word2, rand)
   }
-  // build — только фразы, из встречавшегося материала (см. VAMOS-логику)
+  // build / say — только фразы, из встречавшегося материала (см. VAMOS-логику).
+  // «Construir» — плитки, «Di en ruso» — произнести фразу голосом
   const hiddenPhrases = progress.hiddenPhrases ?? {}
   const likedPhrases = progress.likedPhrases ?? {}
   const starredPhrases = progress.starredPhrases ?? {}
+  // «Di la frase»: тот же отбор фраз, но упражнение для голоса
+  const sayMode = kind === 'say'
   if (opts.lesson && opts.lesson > 0) {
     // Слова урока участвуют в сборке, даже если ещё не набрали порог
     // «выучено»: практика по уроку закрепляет именно их (зеркало vamos:
@@ -1167,7 +1220,9 @@ export function makeExercise(
       hiddenPhrases, likedPhrases, starredPhrases, allowed, rand,
     )
     return picked
-      ? buildExercise(picked.fill, picked.templateId, picked.variant, rand, Math.max(knownMaxLesson, opts.lesson), allowed, opts.staged === true)
+      ? sayMode
+        ? sayExercise(picked.fill, picked.templateId, picked.variant, rand, Math.max(knownMaxLesson, opts.lesson), allowed)
+        : buildExercise(picked.fill, picked.templateId, picked.variant, rand, Math.max(knownMaxLesson, opts.lesson), allowed, opts.staged === true)
       : null
   }
   let fallback: FillPick | null = null
@@ -1201,11 +1256,15 @@ export function makeExercise(
       if (!fallback) fallback = { fill, templateId: t.id, variant: kind2 }
       continue
     }
-    return buildExercise(fill, t.id, kind2, rand, frontier, seen, opts.staged === true)
+    return sayMode
+      ? sayExercise(fill, t.id, kind2, rand, frontier, seen)
+      : buildExercise(fill, t.id, kind2, rand, frontier, seen, opts.staged === true)
   }
   const picked = likedFallback ?? fallback
   return picked
-    ? buildExercise(picked.fill, picked.templateId, picked.variant, rand, frontier, seen, opts.staged === true)
+    ? sayMode
+      ? sayExercise(picked.fill, picked.templateId, picked.variant, rand, frontier, seen)
+      : buildExercise(picked.fill, picked.templateId, picked.variant, rand, frontier, seen, opts.staged === true)
     : null
 }
 

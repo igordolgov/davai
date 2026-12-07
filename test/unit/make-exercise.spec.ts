@@ -365,3 +365,32 @@ describe('Закрепление урока: тема урока в сборка
     expect(onTopic / phrases).toBeGreaterThan(0.75)
   })
 })
+
+describe('makeExercise say («Di la frase»)', () => {
+  it('say — промпт на испанском, эталон на русском, есть ввод кириллицей', () => {
+    let ex: Exercise | null = null
+    for (let i = 0; i < 20 && !ex; i++) ex = makeExercise('say', richProgress())
+    expect(ex).not.toBeNull()
+    expect(ex!.kind).toBe('say')
+    // промпт — испанская фраза (что сказать), эталон — русская
+    expect(ex!.questionEs).toBeTruthy()
+    expect(ex!.answerRu).toBeTruthy()
+    // запасной путь (Firefox) — набрать кириллицей: typeAnswer без
+    // ударений в нижнем регистре, совпадает с эталоном после нормализации
+    expect(normalizePhraseKey(ex!.typeAnswer ?? '')).toBe(normalizePhraseKey(ex!.answerRu))
+    expect(ex!.hint).toBeTruthy()
+  })
+
+  it('say — тот же отбор материала, что у build: без встречавшихся слов фразы нет', () => {
+    expect(makeExercise('say', emptyProgress())).toBeNull()
+  })
+
+  it('say — практикуется по уроку, как build', () => {
+    const p = richProgress()
+    const ex = makeExercise('say', p, Math.random, { lesson: 13 })
+    expect(ex).not.toBeNull()
+    expect(ex!.kind).toBe('say')
+    const lessonWords = lessonPool(13).map((w) => w.id)
+    expect(ex!.wordIds.some((id) => lessonWords.includes(id))).toBe(true)
+  })
+})

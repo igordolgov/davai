@@ -404,6 +404,11 @@ const OBJ_NOUNS = ALL_NOUNS.filter(
 const WANT_NOUNS = ALL_NOUNS.filter(
   (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.nounClass === 'thing',
 )
+/** Выживательные потребности вне WANT_NOUNS: лица (врач, стоматолог,
+ *  полицейский) и транспорт (такси, автобус). «Necesito un médico /
+ *  un taxi» — первые фразы выживания, в общих глагольных осях их
+ *  не было (person/transport вне thing/food/drink) */
+const NEED_NOUNS = ['n-vrach', 'n-stomatolog', 'n-policia', 'n-taxi', 'n-avtobus'].map(getWord)
 const CAFE_NOUNS = ALL_NOUNS.filter(
   (n) => n.nounClass === 'food' || n.nounClass === 'drink' || n.id === 'n-menu',
 )
@@ -1086,6 +1091,30 @@ export const TEMPLATES: Template[] = [
     [free('pron', ACTION_PRONOUNS), free('v', INFINITIVE_VERBS)],
     (fill) => capitalize(`${(fill['pron'] as Word).pronoun?.dat} нужно ${(fill['v'] as Word).ru}.`),
     (fill) => capitalize(`${esNecesitar(fill['pron'] as Word)} ${(fill['v'] as Word).verb?.esInf}.`),
+  ),
+
+  // 11-b. Мне нужен врач — necesitar + лица и транспорт (выживание):
+  // «Necesito un médico / un taxi» — первые фразы выживания, в общих
+  // глагольных осях их не было (person/transport вне thing/food/drink).
+  // Только неопределённый артикль: русский ответ без артикля однозначен
+  // («врач» = un médico); определённое лицо потребовало бы личного «a».
+  // «Мне нужно такси» — род согласует NEED_FORM по w.gender
+  tpl('t-need-np', 12, 'querer y poder', ['adv-nuzhno'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), np('np', NEED_NOUNS, { number: 'sg', dets: 'none', case: 'nom' })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const need = noun.gender === 'f' ? 'нужна' : noun.gender === 'n' ? 'нужно' : 'нужен'
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.pronoun?.dat} ${neg}${need} ${ruNp(fill, 'np')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${esNecesitar(pron)} ${esNp(fill, 'np', { wantUn: true })}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
   ),
 
   // 12. Мне нравится музыка

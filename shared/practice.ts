@@ -550,6 +550,9 @@ export function wordForms(w: Word): string[] {
   if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
   // Сравнительная степень A2 («дороже», «новее») — плитка шаблона сравнения
   if (w.ruComp) out.push(w.ruComp)
+  // Предикативные формы («нужен/нужна/нужны» от «нужно») — плитки
+  // шаблона «Мне нужен врач» получают роль слова «нужно»
+  if (w.ruPredForms) out.push(...w.ruPredForms)
   // Родовые формы числительных 1/2 (одна/одно, две — «У неё две сумки»)
   if (w.numValue !== undefined) out.push(ruNumberForm(w, 'm'), ruNumberForm(w, 'f'), ruNumberForm(w, 'n'))
   if (w.nounPlural) out.push(w.nounPlural)

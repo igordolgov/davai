@@ -12,12 +12,15 @@
 export const WORD_TOTAL = 609
 
 /** Шаблонов фраз */
-export const TEMPLATE_TOTAL = 61
+export const TEMPLATE_TOTAL = 62
 
 /** Миллионы комбинаций фраз (формат футера: «3,2»).
  *  Волна 4 тем (зеркало vamos e06a8de): «со мной/с тобой»
  *  (t-via-con-pron), «Я чищу зубы» (t-refl-body),
  *  «такой же …, как» (t-compar-tan-como — самый крупный вклад),
  *  «уже + время» (t-desde-hace) + 2 новых слова.
- *  Итог: 3 194 654 */
+ *  Traductor de ideas v3 (зеркало vamos 14c721a): + t-need-np —
+ *  «Мне нужен врач / такси» (лица и транспорт, necesitar) —
+ *  прибавка ~90 фраз, округление не меняет.
+ *  Итог: 3 194 744 */
 export const PHRASES_MLN = '3,2'

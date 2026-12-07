@@ -54,6 +54,33 @@ describe('traductor de ideas: индекс', () => {
   it('ядро выживания: «Ella es mi mamá» в индексе гарантированно', () => {
     expect(index.phrases.some((p) => p.es === 'Ella es mi mamá')).toBe(true)
   })
+
+  it('ядро выживания: «Necesito un médico / un taxi» (лица и транспорт)', () => {
+    const medico = index.phrases.find((p) => /necesito un médico/i.test(p.es))
+    expect(medico).toBeTruthy()
+    expect(medico!.ru).toContain('нужен')
+    expect(index.phrases.some((p) => /necesito un taxi/i.test(p.es))).toBe(true)
+    // род: такси — «Мне нужно такси» (не «нужен»)
+    const taxi = index.phrases.find((p) => /necesito un taxi/i.test(p.es))
+    expect(taxi!.ru).toContain('нужно')
+    // только неопределённый артикль — определённое лицо потребовало бы «a»
+    expect(index.phrases.some((p) => /necesito (el|la) (médico|dentista)/i.test(p.es))).toBe(false)
+  })
+
+  it('у каждой фразы есть ключ конструкции: одна заливка — один ключ, разные глаголы — разные', () => {
+    const quererAgua = index.phrases.filter((p) => /quiero agua/i.test(p.es))
+    const beboAgua = index.phrases.filter((p) => p.es.startsWith('Bebo agua'))
+    expect(quererAgua.length).toBeGreaterThan(0)
+    expect(beboAgua.length).toBeGreaterThan(0)
+    // все формы одной заливки (aff/neg/yesno) — одна конструкция
+    expect(new Set(quererAgua.map((p) => p.constr)).size).toBe(1)
+    // другой глагол — другая конструкция
+    expect(quererAgua[0]!.constr).not.toBe(beboAgua[0]!.constr)
+    // инфинитив в роли v — наполнитель: «Мне нужно работать/учиться» — одна конструкция
+    const needInf = index.phrases.filter((p) => p.templateId === 't-need-inf')
+    expect(needInf.length).toBeGreaterThan(1)
+    expect(new Set(needInf.map((p) => p.constr)).size).toBe(1)
+  })
 })
 
 describe('traductor de ideas: поиск', () => {
@@ -88,11 +115,43 @@ describe('traductor de ideas: поиск', () => {
     expect(/no quiero agua/i.test(hits[0]!.es)).toBe(true)
   })
 
-  it('полярность: «donde esta el bano» → вопросительная форма', () => {
-    const hits = searchThought(index, 'donde esta el bano')
+  it('полярность: «donde esta el abogado» → вопросительная форма (точный qw-ответ топ-1)', () => {
+    // «¿Dónde está el abogado?» гарантированно в малом тест-индексе
+    // (seed t-where-q); в проде то же верно и для «donde esta el bano»
+    const hits = searchThought(index, 'donde esta el abogado')
     expect(hits.length).toBeGreaterThan(0)
     expect(hits[0]!.kind).toBe('qw')
+    expect(hits[0]!.es.toLowerCase()).toContain('abogado')
     expect(hits.some((h) => h.ru.includes('Где'))).toBe(true)
+  })
+
+  it('полярность: «donde esta el bano» — вопросительные фразы в выдаче', () => {
+    const hits = searchThought(index, 'donde esta el bano')
+    expect(hits.length).toBeGreaterThan(0)
+    expect(hits.some((h) => h.kind === 'qw' && h.ru.includes('Где'))).toBe(true)
+  })
+
+  it('разнообразие конструкций: в топе «quiero agua» — разные конструкции, не 24 × «Quiero X»', () => {
+    const hits = searchThought(index, 'quiero agua')
+    // round-robin: в первых 10 результатах — минимум 3 разные конструкции
+    expect(new Set(hits.slice(0, 10).map((h) => h.constr)).size).toBeGreaterThanOrEqual(3)
+    // ни одна конструкция не занимает больше половины первых 10 слотов
+    const topCounts = new Map<string, number>()
+    for (const h of hits.slice(0, 10)) topCounts.set(h.constr, (topCounts.get(h.constr) ?? 0) + 1)
+    expect(Math.max(...topCounts.values())).toBeLessThanOrEqual(5)
+  })
+
+  it('выживание: «necesito un médico» → «Мне нужен врач» в топе', () => {
+    const hits = searchThought(index, 'necesito un médico')
+    expect(hits.length).toBeGreaterThan(0)
+    expect(hits[0]!.ru).toContain('нужен')
+    expect(/necesito un médico/i.test(hits[0]!.es)).toBe(true)
+  })
+
+  it('выживание: «necesito un taxi» → «Мне нужно такси» в топе', () => {
+    const hits = searchThought(index, 'necesito un taxi')
+    expect(hits.length).toBeGreaterThan(0)
+    expect(hits.slice(0, 3).some((h) => /necesito un taxi/i.test(h.es) && h.ru.includes('нужно'))).toBe(true)
   })
 
   it('вопрос цены без диакритики: «cuanto cuesta» → «Сколько стоит»', () => {

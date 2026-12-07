@@ -50,6 +50,9 @@ export function normalizePhraseKey(s: string): string {
   return s
     .toLowerCase()
     .replace(/ё/g, 'е')
+    // ударение снимаем: «как дела́» и «как дела» — одна фраза
+    // (запасной путь «Сказать» — ввод кириллицей без ударений)
+    .replace(/\u0301/g, '')
     .replace(/[¿?¡!.,]/g, '')
     .replace(/\s+/g, ' ')
     .trim()

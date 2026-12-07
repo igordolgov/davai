@@ -22,6 +22,29 @@
 //    семья представлена ОДНОЙ формой, выбранной по полярности
 //    запроса: «no» → отрицание, вопросительное слово → вопрос,
 //    иначе утверждение. Один слот = одно РАЗНОЕ выражение.
+// 5. РАЗНООБРАЗИЕ КОНСТРУКЦИЙ (v3, зеркало vamos 14c721a, жалоба
+//    «всё равно однотипные»): семья лечила дубли форм одной заливки,
+//    но выдачу по-прежнему заполняла одна КОНСТРУКЦИЯ с разным
+//    наполнителем: «donde esta el banco» — 24 × «¿Dónde está X?»,
+//    «quiero agua» — 24 × «Quiero X». Ключ КОНСТРУКЦИИ = шаблон +
+//    финитный глагол (роль v); выдача ROUND-ROBIN: сначала лучший
+//    представитель каждой конструкции, затем второй у каждой…
+//    Инфинитив в роли v («Necesito trabajar») — наполнитель (как
+//    роль v2 в vamos): «Мне нужно работать/учиться/спать» — ОДНА
+//    конструкция (однотипный ряд даёт фиксированное «нужно»).
+//
+// 6. IDF-ВЕСА (v3): очки совпадений умножаются на вес токена
+//    запроса — log(1 + N / частота). Редкий токен («banco», «médico»)
+//    отличает нужные фразы, частый («donde», «yo», «de») есть почти
+//    везде — без весов запрос «donde esta el banco» заполняли фразы
+//    с «donde» («¿Dónde trabajas?», «¿Dónde vives?»). Вопросительные
+//    слова — потолок 2.5: qw-шаблонов мало, и в ИНДЕКСЕ «donde»
+//    реже «banco», из-за чего вес выворачивал выдачу.
+//
+// 7. СТЕМ-ПРАВИЛО (v3): для глагольных форм (esForms/esInf) остатки
+//    до 2 букв как раньше («escribe» ↔ «escribimos»), для прочих
+//    слов только до 1 — иначе «pero» матчил «perro» (общий «per»,
+//    остатки 1/2).
 // 4. ЯДРО ВЫЖИВАНИЯ: seed-проходы с ОГРАНИЧЕННЫМ known (все слова,
 //    кроме не-ядровых существительных: уроки ≤ 22 + выживательные
 //    ID поздних уроков; числа ≤ 22; прилагательные ≤ 13 — иначе
@@ -42,6 +65,7 @@
 // (асинхронно, поток возвращается браузеру между группами).
 // ============================================================
 import type { Fill, PhraseKind } from './phrases/schema'
+import type { Word } from './types'
 import { TEMPLATES } from './phrases/templates'
 import { walkFillsBounded } from './phrases/engine'
 import { ALL_WORDS } from './data/words'
@@ -59,6 +83,8 @@ export interface ThoughtHit {
   kind: PhraseKind
   /** Ключ «семьи»: одно выражение во всех своих формах (для дедупликации выдачи) */
   family: string
+  /** Ключ «конструкции»: каркас фразы (шаблон + финитный глагол) без наполнителя */
+  constr: string
 }
 
 /** Индекс поиска: фразы с предвычисленными токенами */
@@ -67,6 +93,8 @@ export interface ThoughtIndex {
   /** Ленивый кэш первого поиска: уникальные токены индекса */
   vocab?: Set<string>
   vocabList?: string[]
+  /** Ленивый кэш: частота токена в индексе (для IDF-веса) */
+  freq?: Map<string, number>
 }
 
 /**
@@ -118,6 +146,33 @@ function familyKeyOf(templateId: string, fill: Fill): string {
   }
   parts.sort()
   return `${templateId}|${parts.join(',')}`
+}
+
+/**
+ * Шаблоны, где роль v — ИНФИНИТИВ-наполнитель (INFINITIVE_VERBS):
+ * «Я хочу читать / Я могу читать / Мне нужно читать» — конструкцию
+ * задаёт фиксированные «хочу/могу/нужно», а не переменный инфинитив
+ * (как роль v2 в vamos). У слов-лексем davai w.ru всегда инфинитив,
+ * поэтому отличить конечную форму по «-ть» нельзя — список явный.
+ */
+const INF_V_TEMPLATES = new Set(['t-want-inf', 't-can-inf', 't-need-inf'])
+
+/**
+ * Ключ «конструкции» заливки: каркас фразы без наполнителя —
+ * шаблон + финитный глагол (роль v). «Quiero agua», «Ella quiere
+ * agua», «Quiero arroz» — одна конструкция; «Bebo agua» — другая;
+ * «¿Dónde está X?» — одна конструкция для всех мест. В шаблонах
+ * INF_V_TEMPLATES роль v — инфинитив: наполнитель.
+ */
+function constructionKeyOf(templateId: string, fill: Fill): string {
+  if (!INF_V_TEMPLATES.has(templateId)) {
+    const v = fill['v']
+    if (v && typeof v === 'object' && 'id' in v) {
+      const wv = v as Word
+      if (wv.pos === 'verb') return `${templateId}|${wv.id}`
+    }
+  }
+  return templateId
 }
 
 /**
@@ -225,6 +280,7 @@ function walkTemplate(t: (typeof TEMPLATES)[number], ctx: BuildCtx): void {
       group: t.group,
       kind,
       family: familyKeyOf(t.id, fill),
+      constr: constructionKeyOf(t.id, fill),
       tokens: tokensOf(es),
     })
   }
@@ -291,14 +347,39 @@ function commonPrefix(a: string, b: string): number {
 }
 
 /**
+ * Испанские формы глаголов словаря (esForms/esInf): «escribe»,
+ * «escribimos», «trabajar»… Стем-правило для глагольных форм
+ * допускает длинные суффиксы (1–2 буквы), для остальных слов —
+ * только короткие (≤1), иначе «pero» стем-матчил бы «perro»
+ * (общий «per», остатки 1 и 2).
+ */
+const ES_VERB_FORMS: ReadonlySet<string> = (() => {
+  const s = new Set<string>()
+  for (const w of ALL_WORDS) {
+    const vb = w.verb
+    if (w.pos !== 'verb' || !vb) continue
+    const inf = vb.esInf ?? w.es
+    if (inf) s.add(normEs(inf))
+    for (const f of Object.values(vb.esForms ?? {})) s.add(normEs(f))
+  }
+  return s
+})()
+
+/**
  * Стем-совпадение двух слов: общий префикс от 4 букв — «agua» ↔ «aguas»,
- * «trabajo» ↔ «trabajamos»; либо от 3 букв при коротких остатках
- * (≤2 с каждой стороны) — «casa» ↔ «casas», но не «para» ↔ «paro».
+ * «trabajo» ↔ «trabajamos»; либо от 3 букв — для глагольных форм
+ * остатки до 2 букв («escribe» ↔ «escribimos», «casa» ↔ «casas»),
+ * для прочих слов только до 1 («agua» ↔ «aguas», но не
+ * «pero» ↔ «perro»: остаток «rro» слишком длинный).
  */
 function stemMatch(a: string, b: string): boolean {
   const c = commonPrefix(a, b)
   if (c >= 4) return true
-  return c >= 3 && a.length - c <= 2 && b.length - c <= 2
+  if (c < 3) return false
+  const ra = a.length - c
+  const rb = b.length - c
+  if (ES_VERB_FORMS.has(a) || ES_VERB_FORMS.has(b)) return ra <= 2 && rb <= 2
+  return ra <= 1 && rb <= 1
 }
 
 /**
@@ -362,38 +443,43 @@ function fuzzyMapFor(qt: string, vocabList: string[]): Map<string, number> {
  * Оценка совпадения запроса с фразой: сумма по токенам запроса —
  * точное слово (длинные дороже коротких) > стем-совпадение >
  * нечёткое совпадение (опечатка: 1 замена — 1.5, 2 — 1).
+ * База умножается на IDF-вес токена запроса: редкий в индексе
+ * токен («banco», «médico») весомее частого («donde», «yo», «de») —
+ * иначе запрос «donde esta el banco» заполняют фразы с «donde»,
+ * а не с банком.
  */
 function phraseScore(
   queryTokens: string[],
   tokens: Set<string>,
   fuzzy: ReadonlyMap<string, ReadonlyMap<string, number>>,
+  weights: ReadonlyMap<string, number>,
 ): number {
   let score = 0
   for (const qt of queryTokens) {
+    let base = 0
     if (tokens.has(qt)) {
-      score += qt.length >= 3 ? 3 : 1
-      continue
-    }
-    let best = 0
-    for (const pt of tokens) {
-      if (stemMatch(qt, pt)) {
-        best = 2
-        break
+      base = qt.length >= 3 ? 3 : 1
+    } else {
+      for (const pt of tokens) {
+        if (stemMatch(qt, pt)) {
+          base = 2
+          break
+        }
       }
-    }
-    if (best === 0) {
-      const m = fuzzy.get(qt)
-      if (m) {
-        for (const pt of tokens) {
-          const d = m.get(pt)
-          if (d !== undefined) {
-            best = d === 1 ? 1.5 : 1
-            break
+      if (base === 0) {
+        const m = fuzzy.get(qt)
+        if (m) {
+          for (const pt of tokens) {
+            const d = m.get(pt)
+            if (d !== undefined) {
+              base = d === 1 ? 1.5 : 1
+              break
+            }
           }
         }
       }
     }
-    score += best
+    if (base > 0) score += base * (weights.get(qt) ?? 1)
   }
   return score
 }
@@ -411,7 +497,14 @@ const QW_TOKENS = new Set([
  * Дедупликация по семье (v2): одно выражение — одна форма. Какая
  * именно — решает полярность запроса: есть «no» → отрицание,
  * вопросительное слово → вопрос, иначе утверждение.
- * Лимит по умолчанию 24: после дедупликации это 24 РАЗНЫХ выражения.
+ *
+ * Разнообразие конструкций (v3): отсортированный по очкам список
+ * перегруппировывается по конструкции (шаблон + финитный глагол) и
+ * выдаётся ROUND-ROBIN — сначала лучший представитель каждой
+ * конструкции, затем второй у каждой и т.д. Иначе лимит целиком
+ * съедает одна конструкция с разным наполнителем: «donde esta el
+ * banco» — 24 × «¿Dónde está X?», «quiero agua» — 24 × «Quiero X».
+ * Лимит по умолчанию 24.
  */
 export function searchThought(
   index: ThoughtIndex,
@@ -421,12 +514,19 @@ export function searchThought(
   const queryTokens = [...tokensOf(query)]
   if (queryTokens.length === 0) return []
 
-  // Ленивый словарь токенов индекса — база нечёткого поиска
+  // Ленивый словарь токенов индекса — база нечёткого поиска и IDF-весов
   if (!index.vocabList) {
     const vocab = new Set<string>()
-    for (const p of index.phrases) for (const tk of p.tokens) vocab.add(tk)
+    const freq = new Map<string, number>()
+    for (const p of index.phrases) {
+      for (const tk of p.tokens) {
+        vocab.add(tk)
+        freq.set(tk, (freq.get(tk) ?? 0) + 1)
+      }
+    }
     index.vocab = vocab
     index.vocabList = [...vocab]
+    index.freq = freq
   }
 
   // Нечёткие карты: только для токенов, которых нет в словаре (опечатки)
@@ -435,6 +535,20 @@ export function searchThought(
     if (index.vocab!.has(qt)) continue
     const m = fuzzyMapFor(qt, index.vocabList)
     if (m.size) fuzzy.set(qt, m)
+  }
+
+  // IDF-вес токенов запроса: log(1 + N / (1 + частота)) — редкий
+  // токен отличает нужные фразы, частый есть почти везде.
+  // Вопросительные слова — исключение: qw-шаблонов мало, поэтому
+  // в ИНДЕКСЕ «donde» реже «banco», и без потолка запрос
+  // «donde esta el banco» начинался с «¿Dónde trabajas?» (вес
+  // «donde»), а не с фраз о банке. Потолок 2.5 — вес
+  // содержательного токена для служебного слова.
+  const N = index.phrases.length
+  const weights = new Map<string, number>()
+  for (const qt of queryTokens) {
+    const w = Math.log(1 + N / (1 + (index.freq!.get(qt) ?? 0)))
+    weights.set(qt, QW_TOKENS.has(qt) ? Math.min(w, 2.5) : w)
   }
 
   // Полярность запроса → приоритет формы внутри семьи
@@ -453,7 +567,7 @@ export function searchThought(
 
   const scored: Array<{ hit: ThoughtHit; score: number; len: number }> = []
   for (const p of index.phrases) {
-    const score = phraseScore(queryTokens, p.tokens, fuzzy)
+    const score = phraseScore(queryTokens, p.tokens, fuzzy, weights)
     if (score > 0) {
       const { tokens: _tokens, ...hit } = p
       scored.push({ hit, score, len: p.tokens.size })
@@ -485,5 +599,27 @@ export function searchThought(
       || a.hit.es.localeCompare(b.hit.es)
   })
 
-  return best.slice(0, limit).map((s) => s.hit)
+  // Round-robin по конструкциям: группы в порядке лучшего очка,
+  // внутри группы — по очкам; кандидат = (номер в группе, очки).
+  const groups = new Map<string, Array<{ score: number; len: number; hit: ThoughtHit }>>()
+  for (const s of best) {
+    const g = groups.get(s.hit.constr)
+    if (g) g.push({ score: s.score, len: s.len, hit: s.hit })
+    else groups.set(s.hit.constr, [{ score: s.score, len: s.len, hit: s.hit }])
+  }
+  const cands: Array<{ round: number; score: number; len: number; hit: ThoughtHit }> = []
+  for (const g of groups.values()) {
+    g.forEach((s, i) => cands.push({ round: i, score: s.score, len: s.len, hit: s.hit }))
+  }
+  const target = queryTokens.length
+  cands.sort(
+    (a, b) =>
+      a.round - b.round ||
+      b.score - a.score ||
+      Math.abs(a.len - target) - Math.abs(b.len - target) ||
+      a.hit.lesson - b.hit.lesson ||
+      a.hit.es.localeCompare(b.hit.es),
+  )
+
+  return cands.slice(0, limit).map((c) => c.hit)
 }

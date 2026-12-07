@@ -52,6 +52,9 @@ export const ADVERBS: Word[] = [
   acc(adv('adv-nuzhno', 'нужно', 'necesitar (impersonal)', 11, {
     esHint: '«мне нужно + infinitivo»: Мне нужно читать',
     ruAccent: 'ну́жно',
+    // предикативные формы шаблона «Мне нужен врач / такси» —
+    // плитки «нужен/нужна» получают роль слова «нужно» (цвет в сборке)
+    ruPredForms: ['нужен', 'нужна', 'нужны'],
   }), 'ну́жно'),
   acc(adv('adv-mozhno', 'можно', 'se puede; ¿puedo...?', 11, {
     esHint: 'permiso: «Можно кофе?» — ¿Puedo un café?',

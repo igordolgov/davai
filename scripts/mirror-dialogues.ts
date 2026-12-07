@@ -3,39 +3,43 @@
 // партнёр в davai говорит по-русски (text = es-реплика → русский),
 // ход учащегося: задание по-испански (= испанский верный ответ vamos),
 // варианты — русские фразы с испанским переводом. alt-варианты
-// переносятся той же схемой. Заголовки/сценки — испанские из davai.
+// переносятся той же схемой. Заголовки/сценки — испанские из davai,
+// имя партнёра (partner) и уровень (level) — из vamos.
 //
 // Запуск из корня davai: bun scripts/mirror-dialogues.ts [путь-к-vamos]
 // По умолчанию vamos ищется в ../../vamos (рабочая папка с обоими
 // репозиториями). Контент диалогов редактируется ТОЛЬКО в vamos,
 // davai/shared/dialogues.ts перегенерируется этим скриптом.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const vamosRoot = resolve(scriptDir, process.argv[2] ?? '../../vamos')
 
-// --- загрузка диалогов vamos и davai (без TS-алиасов, чистый импорт) ---
-async function loadDialogues(file: string) {
-  const mod = await import(file)
-  return mod.DIALOGUES as Array<{
-    id: string
-    title: string
-    scene: string
-    turns: Array<
-      | { who: 'partner'; text: string; gloss: string; alt?: Opt[] }
-      | {
-          who: 'me'
-          task: string
-          correct: Opt
-          wrong: Opt[]
-          alt?: Array<{ task: string; correct: Opt; wrong: Opt[] }>
-        }
-    >
-  }>
-}
 interface Opt { text: string; gloss: string }
+interface VTurn {
+  who: 'partner' | 'me'
+  text?: string
+  gloss?: string
+  task?: string
+  correct?: Opt
+  wrong?: Opt[]
+  alt?: Opt[] | Array<{ task: string; correct: Opt; wrong: Opt[] }>
+}
+interface VDialogue {
+  id: string
+  title: string
+  scene: string
+  partner: string
+  level: 1 | 2 | 3
+  turns: VTurn[]
+}
+
+async function loadDialogues(file: string): Promise<VDialogue[]> {
+  const mod = await import(file)
+  return mod.DIALOGUES as VDialogue[]
+}
 
 const V = await loadDialogues(resolve(vamosRoot, 'shared/dialogues.ts'))
 const D_OLD = await loadDialogues(resolve(scriptDir, '../shared/dialogues.ts'))
@@ -45,6 +49,16 @@ const meta = new Map(D_OLD.map((d) => [d.id, { title: d.title, scene: d.scene }]
 const vIds = V.map((d) => d.id).sort().join(',')
 const dIds = D_OLD.map((d) => d.id).sort().join(',')
 if (vIds !== dIds) throw new Error(`Рассинхрон id диалогов:\n vamos: ${vIds}\n davai: ${dIds}`)
+
+// Секционные комментарии идут перед перечисленными диалогами
+const SECTIONS: Array<{ beforeId: string; comment: string }> = [
+  { beforeId: 'd-hola', comment: '// ---------- Выживание: знакомство и коммуникация ----------' },
+  { beforeId: 'd-restaurante', comment: '// ---------- Выживание: более длинные ситуации ----------' },
+  { beforeId: 'd-quedar', comment: '// ---------- Социум: друзья и small talk ----------' },
+]
+if (!SECTIONS.every((s) => V.some((d) => d.id === s.beforeId))) {
+  throw new Error('Секционный якорь не найден в диалогах vamos')
+}
 
 function q(s: string): string {
   if (/['"\n]/.test(s)) throw new Error(`Небезопасная строка для одинарных кавычек: ${s}`)
@@ -73,31 +87,33 @@ function meAlt(alt: Array<{ task: string; correct: Opt; wrong: Opt[] }> | undefi
   return `${ind}alt: [\n${body}\n${ind}]`
 }
 
-function turn(t: (typeof V)[number]['turns'][number]): string {
+function turn(t: VTurn): string {
   if (t.who === 'partner') {
     // davai: партнёр по-русски → text = русский (gloss vamos), перевод = испанский (text vamos)
-    return `      { who: 'partner', text: ${q(t.gloss)}, gloss: ${q(t.text)}${partnerAlt(t.alt, '      ')} },`
+    return `      { who: 'partner', text: ${q(t.gloss!)}, gloss: ${q(t.text!)}${partnerAlt(t.alt as Opt[] | undefined, '      ')} },`
   }
   const lines = [
     `      {`,
     `        who: 'me',`,
-    `        task: ${q(t.correct.text)},`,
-    `        correct: { text: ${q(t.correct.gloss)}, gloss: ${q(t.correct.text)} },`,
-    `        wrong: ${wrongArr(t.wrong.map((w) => ({ text: w.gloss, gloss: w.text })), '        ')},`,
+    `        task: ${q(t.correct!.text)},`,
+    `        correct: { text: ${q(t.correct!.gloss)}, gloss: ${q(t.correct!.text)} },`,
+    `        wrong: ${wrongArr(t.wrong!.map((w) => ({ text: w.gloss, gloss: w.text })), '        ')},`,
   ]
-  const alt = meAlt(t.alt, '        ')
+  const alt = meAlt(t.alt as Array<{ task: string; correct: Opt; wrong: Opt[] }> | undefined, '        ')
   if (alt) lines.push(`${alt},`)
   lines.push(`      },`)
   return lines.join('\n')
 }
 
-function dialogue(d: (typeof V)[number]): string {
+function dialogue(d: VDialogue): string {
   const m = meta.get(d.id)!
   return [
     `  {`,
     `    id: ${q(d.id)},`,
     `    title: ${q(m.title)},`,
     `    scene: ${q(m.scene)},`,
+    `    partner: ${q(d.partner)},`,
+    `    level: ${d.level},`,
     `    turns: [`,
     ...d.turns.map(turn),
     `    ],`,
@@ -117,6 +133,17 @@ const header = `// ============================================================
 // испанское предложение («что нужно сказать»), верный вариант —
 // его русское выражение, отвлекающие — правильный русский,
 // но не в тему/не тот смысл (учат читать варианты вдумчиво).
+//
+// Плеер оформлен как переписка в WhatsApp: партнёр слева
+// (белые пузыри), учащийся справа (зелёные пузыри с галочками),
+// у каждой фразы кнопка озвучки.
+//
+// ПОРЯДОК МАССИВА = порядок в списке: сначала «выживание»
+// (знакомство, еда, дорога, деньги, жильё, здоровье), потом
+// социум (друзья, приглашения, small talk). Внутри блоков —
+// по возрастанию сложности: level 1 — простые фразы A1,
+// level 2 — стандартные ситуации (длиннее словарь), level 3 —
+// сложнее (прошедшее время, длинные реплики партнёра).
 //
 // Словарь — из первых уроков курса (приветствия, кафе, дорога,
 // покупки, погода). Контент — материал учащегося: интерфейс
@@ -171,6 +198,10 @@ export interface Dialogue {
   title: string
   /** Сценка: где происходит разговор и с кем */
   scene: string
+  /** Имя партнёра — заголовок чата (как контакт в WhatsApp) */
+  partner: string
+  /** Сложность: 1 — простые фразы, 2 — стандартные ситуации, 3 — сложнее */
+  level: 1 | 2 | 3
   turns: DialogueTurn[]
 }
 
@@ -190,7 +221,13 @@ export function dialogueTurnCount(d: Dialogue): number {
 }
 `
 
-const out = header + V.map(dialogue).join('\n') + '\n' + footer
+const blocks: string[] = []
+for (const d of V) {
+  const sec = SECTIONS.find((s) => s.beforeId === d.id)
+  if (sec) blocks.push(`  ${sec.comment}`)
+  blocks.push(dialogue(d))
+}
+const out = header + blocks.join('\n') + '\n' + footer
 const path = resolve(scriptDir, '../shared/dialogues.ts')
 writeFileSync(path, out)
 console.log(`Записано ${path}: диалогов ${V.length}, строк ${out.split('\n').length}`)

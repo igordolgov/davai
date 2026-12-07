@@ -6,9 +6,12 @@
 // 3) промах: без «done», +1 ошибка, перевод варианта («Significa»);
 // 4) верный выбор: зелёная реплика учащегося справа (пузырь
 //    с галочками и кнопкой озвучки), диалог движется;
-// 5) в конце — итог и «Otra vez» сбрасывает состояние.
+// 5) в конце — итог и «Otra vez» сбрасывает состояние;
+// 6) варианты формулировок (alt): выбор базового/альтернативного
+//    варианта детерминирован Math.random (заглушка); «Otra vez»
+//    пересобирает проигрывание.
 // ============================================================
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import DialoguePlayer from '../../app/components/DialoguePlayer.vue'
 import type { Dialogue } from '../../shared/dialogues'
@@ -119,4 +122,84 @@ describe('DialoguePlayer', () => {
     expect(optionButtons(w).length).toBe(3)
     expect(w.emitted('done')!.length).toBe(1)
   })
+
+  it('варианты формулировок: random=0 — базовый текст, random→1 — альтернативный', () => {
+    const WITH_ALT: Dialogue = {
+      id: 'd-alt',
+      title: 'Con variantes',
+      scene: 'Escena con alt-variantes',
+      partner: 'Мария',
+      level: 1,
+      turns: [
+        { who: 'partner', text: 'Привет! Как дела?', gloss: '¡Hola! ¿Qué tal?', alt: [{ text: 'Привет! Как ты?', gloss: '¡Buenas! ¿Cómo estás?' }] },
+        {
+          who: 'me',
+          task: 'Bien, gracias',
+          correct: { text: 'Хорошо, спасибо', gloss: 'Bien, gracias' },
+          wrong: [
+            { text: 'Пока', gloss: 'Adiós' },
+            { text: 'Спасибо', gloss: 'Gracias' },
+          ],
+          alt: [{
+            task: 'Muy bien, gracias',
+            correct: { text: 'Всё отлично, спасибо', gloss: 'Muy bien, gracias' },
+            wrong: [
+              { text: 'Пока', gloss: 'Adiós' },
+              { text: 'Спасибо', gloss: 'Gracias' },
+            ],
+          }],
+        },
+      ],
+    }
+    const spy = vi.spyOn(Math, 'random')
+    // random = 0: базовые формулировки
+    spy.mockReturnValue(0)
+    const w1 = mount(DialoguePlayer, { props: { dialogue: WITH_ALT } })
+    expect(w1.text()).toContain('Привет! Как дела?')
+    expect(w1.text()).toContain('Bien, gracias')
+    expect(optionButtons(w1).find((b) => b.text() === 'Хорошо, спасибо')).toBeTruthy()
+    // random → 1: альтернативные формулировки
+    spy.mockReturnValue(0.999999)
+    const w2 = mount(DialoguePlayer, { props: { dialogue: WITH_ALT } })
+    expect(w2.text()).toContain('Привет! Как ты?')
+    expect(w2.text()).toContain('Muy bien, gracias')
+    expect(optionButtons(w2).find((b) => b.text() === 'Всё отлично, спасибо')).toBeTruthy()
+    expect(w2.text()).not.toContain('Привет! Как дела?')
+    spy.mockRestore()
+  })
+
+  it('«Otra vez» пересобирает варианты: random→1 даёт альтернативные реплики', async () => {
+    const WITH_ALT: Dialogue = {
+      id: 'd-alt2',
+      title: 'Con variantes 2',
+      scene: 'Escena con alt-variantes',
+      partner: 'Луис',
+      level: 1,
+      turns: [
+        { who: 'partner', text: 'Привет!', gloss: '¡Hola!', alt: [{ text: 'Здравствуйте!', gloss: '¡Buenas!' }] },
+        {
+          who: 'me',
+          task: 'Hasta luego',
+          correct: { text: 'До встречи', gloss: 'Hasta luego' },
+          wrong: [
+            { text: 'Добрый день', gloss: 'Buenos días' },
+            { text: 'Извините', gloss: 'Perdón' },
+          ],
+        },
+      ],
+    }
+    const spy = vi.spyOn(Math, 'random')
+    spy.mockReturnValue(0)
+    const w = mount(DialoguePlayer, { props: { dialogue: WITH_ALT } })
+    expect(w.text()).toContain('Привет!')
+    await optionButtons(w).find((b) => b.text() === 'До встречи')!.trigger('click')
+    expect(w.emitted('done')).toBeTruthy()
+    spy.mockReturnValue(0.999999)
+    await w.findAll('button').find((b) => b.text() === 'Otra vez')!.trigger('click')
+    // новый круг — теперь альтернативная формулировка партнёра
+    expect(w.text()).toContain('Здравствуйте!')
+    expect(w.text()).not.toContain('Привет!')
+    spy.mockRestore()
+  })
 })
+

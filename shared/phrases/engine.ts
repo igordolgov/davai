@@ -480,5 +480,76 @@ export function walkFills(
   walk(0)
 }
 
+/**
+ * Ограниченный обход заполнений с бюджетом (порт walkFills vamos).
+ * Если пространство комбинаторики больше бюджета, на каждом уровне
+ * варианты перебираются с шагом (stride) — выборка остаётся
+ * детерминированной и покрывает всё пространство ПОНЕМНОГУ, а не
+ * первые N фраз подряд. Для живых примеров у проекций, где нужен
+ * широкий охват при малой цене. Возвращает число вызовов cb.
+ */
+export function walkFillsBounded(
+  t: Template,
+  known: Set<string>,
+  cb: (fill: Fill, kind: PhraseKind) => void,
+  opts: { maxLeaves?: number } = {},
+): number {
+  if (!templateReady(t, known)) return 0
+  const maxLeaves = opts.maxLeaves ?? 100_000
+
+  // Произведение способов заполнения юнитов после i-го (пулы статичны).
+  // unitWays может зависеть от уже выбранных слов (фильтры «профессии
+  // по якорю» и т.п.) — с пустым chosen такие фильтры падают: считаем
+  // оценку, только когда она безопасна, иначе 0 (шаг станет 1 —
+  // бюджет всё равно ограничит обход)
+  const suffix: number[] = new Array(t.units.length + 1)
+  suffix[t.units.length] = 1
+  for (let i = t.units.length - 1; i >= 0; i--) {
+    let ways = 0
+    try {
+      ways = unitWays(t.units[i]!, known, {})
+    } catch {
+      ways = 0
+    }
+    suffix[i] = ways * suffix[i + 1]!
+  }
+
+  let budget = maxLeaves
+  let visited = 0
+  const chosen: Fill = {}
+
+  const walk = (unitIdx: number): void => {
+    if (budget <= 0) return
+    if (unitIdx === t.units.length) {
+      for (const kind of t.variants) {
+        cb({ ...chosen }, kind)
+        visited++
+      }
+      budget -= t.variants.length
+      return
+    }
+    const unit = t.units[unitIdx]!
+    const ways = unitWays(unit, known, chosen)
+    if (ways === 0) return
+    // Листьев под этим узлом: варианты × остаток пути × варианты фразы
+    const subtreeLeaves = ways * suffix[unitIdx + 1]! * t.variants.length
+    const stride = Math.max(1, Math.ceil(subtreeLeaves / Math.max(1, budget)))
+    for (let i = 0; i < ways; i += stride) {
+      const saved: Fill = {}
+      for (const k of unitKeys(unit)) saved[k] = chosen[k]
+      unitAt(unit, known, chosen, i)
+      walk(unitIdx + 1)
+      for (const k of unitKeys(unit)) {
+        if (saved[k] === undefined) delete chosen[k]
+        else chosen[k] = saved[k]
+      }
+      if (budget <= 0) return
+    }
+  }
+
+  walk(0)
+  return visited
+}
+
 export { SUBJECT_PRONOUNS }
 export type { RuCase }

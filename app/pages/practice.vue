@@ -8,7 +8,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { speakRu, unlockSpeech } from '~/composables/useSpeech'
-import { useProgress, applyAnswer, markAlreadyKnown, likeExercise, dislikeExercise } from '~/composables/useProgress'
+import { useProgress, applyAnswer, markAlreadyKnown, likeExercise, dislikeExercise, speakExercise } from '~/composables/useProgress'
 import { levelMaxLesson, type LevelId } from '#shared/data/lessons'
 import { stripAccent } from '#shared/phrases/ru-morph'
 import type { Exercise, ExerciseKind } from '#shared/practice'
@@ -291,6 +291,13 @@ async function onAnswered(correct: boolean) {
   if (newly.length) newWords.value = [...newWords.value, ...newly.map((w) => ({ ru: stripAccent(w.ruAccent || w.ru), es: w.es }))]
 }
 
+/** Фраза произнесена вслух (микрофон «Construir frases» распознал верно):
+ * счётчик «сказано вслух» +1 — до applyAnswer, чтобы достижения
+ * увидели свежий счётчик (говорил ли пользователь, а не собирал) */
+function onSpoken() {
+  if (current.value) speakExercise(current.value)
+}
+
 function goNext() {
   index.value++
   if (index.value >= SESSION_LENGTH) {
@@ -516,6 +523,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       :hint="current.hint ?? ''"
       :tip="current.tip"
       :color-tiles="colorTiles"
+      @spoken="onSpoken"
       @answered="onAnswered"
       @next="goNext"
     )

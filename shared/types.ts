@@ -338,6 +338,10 @@ export interface Progress {
   likedPhrases?: Record<string, number>
   /** Скрытые фразы («не нравится»): вообще не показываются в практике */
   hiddenPhrases?: Record<string, number>
+  /** Сказано вслух в микрофон: ключ фразы → сколько раз произнесено.
+   *  Заполняется микрофоном «Construir frases» и кнопкой «Di la frase»
+   *  на странице «Mis frases» — основа речевых достижений */
+  spokenPhrases?: Record<string, number>
   /** Карточки интервального повторения: id слова → карточка.
    *  Появляются только у выученных слов (knownSet) */
   srs?: Record<string, SrsCard>

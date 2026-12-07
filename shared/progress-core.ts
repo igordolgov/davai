@@ -129,6 +129,30 @@ export function hidePhrase(progress: Progress, ex: Exercise, now: number = Date.
 }
 
 // ============================================================
+// «Сказано вслух» — речевой счётчик: фраза произнесена в микрофон
+// и распознана верно (микрофон «Construir frases», кнопка
+// «Di la frase» на «Mis frases»). Основа речевых достижений
+// и счётчика «произнесено вслух N раз» в личной коллекции.
+// ============================================================
+
+/** Засчитать произнесение фразы вслух: ключ → +1 */
+
+export function bumpSpokenPhrase(progress: Progress, key: string): void {
+  progress.spokenPhrases = {
+    ...(progress.spokenPhrases ?? {}),
+    [key]: (progress.spokenPhrases?.[key] ?? 0) + 1,
+  }
+}
+
+/** Сколько фраз произнесено вслух суммарно (Σ по всем фразам) */
+
+export function spokenTotal(progress: Progress): number {
+  let total = 0
+  for (const count of Object.values(progress.spokenPhrases ?? {})) total += count
+  return total
+}
+
+// ============================================================
 // Нормализация испанского ввода («Активный перевод»)
 // ============================================================
 

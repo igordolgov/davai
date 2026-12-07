@@ -114,6 +114,32 @@ describe('QuizBuild DAVAI: микрофон «Di la frase»', () => {
     expect(built).toEqual(['я', 'работаю'])
   })
 
+  it('верная фраза голосом: событие «spoken» ДО «answered» (счётчик «сказано вслух»)', async () => {
+    defineMock()
+    const w = mount(QuizBuild, { props: { ...BASE } })
+    await w.findAll('button').find((b) => b.text().includes('Di la frase'))!.trigger('click')
+    MockRecognition.instances[0]!.say('Я работаю')
+    await w.vm.$nextTick()
+    // оба события есть, spoken — строго раньше answered:
+    // счётчик произнесений должен попасть в прогресс до того,
+    // как applyAnswer оценит достижения
+    const emitted = w.emitted()
+    expect(emitted.spoken).toBeTruthy()
+    expect(emitted.answered).toBeTruthy()
+    expect(Object.keys(emitted).indexOf('spoken'))
+      .toBeLessThan(Object.keys(emitted).indexOf('answered'))
+  })
+
+  it('неверная фраза голосом: «spoken» НЕ эмитится (не сказано)', async () => {
+    defineMock()
+    const w = mount(QuizBuild, { props: { ...BASE } })
+    await w.findAll('button').find((b) => b.text().includes('Di la frase'))!.trigger('click')
+    MockRecognition.instances[0]!.say('Я отдыхаю')
+    await w.vm.$nextTick()
+    expect(w.emitted('spoken')).toBeUndefined()
+    expect(w.emitted('answered')).toBeUndefined()
+  })
+
   it('опущенное местоимение тоже принимается', async () => {
     defineMock()
     const w = mount(QuizBuild, { props: { ...BASE } })

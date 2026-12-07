@@ -8,7 +8,8 @@
 import type { Progress } from './types'
 import { ALL_WORDS } from './data/words'
 import { LESSONS } from './data/lessons'
-import { knownSet, phraseStats, progressByLessons } from './stats'
+import { knownSet, spokenTotal } from './progress-core'
+import { phraseStats, progressByLessons } from './stats'
 import { currentStreak } from './streak'
 
 /** Описание достижения */
@@ -33,6 +34,8 @@ export interface AchievementContext {
   phrasesPracticed: number
   /** Есть фраза, собранная без ошибок с первого раза */
   phraseFirstTry: boolean
+  /** Сколько фраз произнесено вслух в микрофон (Σ по spokenPhrases) */
+  spokenTotal: number
 }
 
 /** Все достижения приложения */
@@ -108,11 +111,32 @@ export const ACHIEVEMENTS: Achievement[] = [
     check: (c) => c.phrasesKnown >= 100000,
   },
   {
-    id: 'phrases-said-100',
+    id: 'phrases-practiced-100',
     icon: 'mic',
-    titleEs: 'Cien frases dichas',
+    titleEs: 'Cien frases practicadas',
     descEs: 'Construye 100 frases en la práctica',
     check: (c) => c.phrasesPracticed >= 100,
+  },
+  {
+    id: 'spoken-1',
+    icon: 'mic',
+    titleEs: 'Primera en voz alta',
+    descEs: 'Di una frase al micrófono',
+    check: (c) => c.spokenTotal >= 1,
+  },
+  {
+    id: 'spoken-25',
+    icon: 'mic',
+    titleEs: 'Veinticinco dichas',
+    descEs: 'Di 25 frases en voz alta',
+    check: (c) => c.spokenTotal >= 25,
+  },
+  {
+    id: 'spoken-100',
+    icon: 'volume-2',
+    titleEs: 'Cien en voz alta',
+    descEs: 'Di 100 frases en voz alta — ya hablas',
+    check: (c) => c.spokenTotal >= 100,
   },
   {
     id: 'phrase-first-try',
@@ -215,6 +239,7 @@ export function achievementContext(progress: Progress): AchievementContext {
     lessonsDone: lessons.filter((l) => l.ratio >= 1).length,
     phrasesPracticed,
     phraseFirstTry,
+    spokenTotal: spokenTotal(progress),
   }
 }
 

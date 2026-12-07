@@ -37,20 +37,21 @@ describe('imperativo ruso', () => {
   it('t-imper-place: «Смотри сюда.» / «Mira aquí.», запрет «Не ходи сюда.» / «No vengas aquí.»', () => {
     const ps = pairs('t-imper-place')
     const byRu = (s: string) => ps.find((p) => p.ru === s)
-    const mira = byRu('Смотри́ сюда.')
+    const mira = byRu('Смотри́ сюда')
     expect(mira).toBeDefined()
-    expect(mira!.es).toBe('Mira aquí.')
-    const ven = byRu('Иди́ сюда.')
+    expect(mira!.es).toBe('Mira aquí')
+    const ven = byRu('Иди́ сюда')
     expect(ven).toBeDefined()
-    expect(ven!.es).toBe('Ven aquí.')
-    const noVen = byRu('Не ходи́ сюда.')
+    expect(ven!.es).toBe('Ven aquí')
+    const noVen = byRu('Не ходи́ сюда')
     expect(noVen).toBeDefined()
-    expect(noVen!.es).toBe('No vengas aquí.')
-    const noMira = byRu('Не смотри́ сюда.')
+    expect(noVen!.es).toBe('No vengas aquí')
+    const noMira = byRu('Не смотри́ сюда')
     expect(noMira).toBeDefined()
-    expect(noMira!.es).toBe('No mires aquí.')
-    // el imperativo y el lugar siempre terminan en punto
-    for (const p of ps) expect(p.ru.endsWith('.'), p.ru).toBe(true)
+    expect(noMira!.es).toBe('No mires aquí')
+    // el imperativo no lleva punto final (зеркало vamos: повествовательные
+    // фразы без точки, «!»/«?» не задеты)
+    for (const p of ps) expect(p.ru.endsWith('.'), p.ru).toBe(false)
   })
 })
 
@@ -58,32 +59,32 @@ describe('complemento directo: его/её/их', () => {
   it('t-pron-obj: «Я люблю его.» / «Lo quiero.» — y la negación «Я его не люблю.»', () => {
     const ps = pairs('t-pron-obj')
     expect(ps.length).toBeGreaterThan(20)
-    const aff = ps.find((p) => p.ru === 'Я люблю его.' && p.kind === 'aff')
+    const aff = ps.find((p) => p.ru === 'Я люблю его' && p.kind === 'aff')
     expect(aff).toBeDefined()
-    expect(aff!.es).toBe('Lo quiero.')
-    const neg = ps.find((p) => p.ru === 'Я его не люблю.' && p.kind === 'neg')
+    expect(aff!.es).toBe('Lo quiero')
+    const neg = ps.find((p) => p.ru === 'Я его не люблю' && p.kind === 'neg')
     expect(neg).toBeDefined()
-    expect(neg!.es).toBe('No lo quiero.')
-    const ella = ps.find((p) => p.ru === 'Я слушаю её.' && p.kind === 'aff')
+    expect(neg!.es).toBe('No lo quiero')
+    const ella = ps.find((p) => p.ru === 'Я слушаю её' && p.kind === 'aff')
     expect(ella).toBeDefined()
-    expect(ella!.es).toBe('La escucho.')
+    expect(ella!.es).toBe('La escucho')
     const q = ps.find((p) => p.kind === 'yesno' && p.ru === 'Ты любишь его?')
     expect(q).toBeDefined()
     expect(q!.es).toBe('¿Lo quieres?')
     // el acusativo va tras el verbo en afirmación, antes de «не» en negación
     for (const p of ps.filter((x) => x.kind === 'neg')) {
-      expect(p.ru).toMatch(/(его|её|их) не \S+\./)
+      expect(p.ru).toMatch(/(его|её|их) не \S+$/)
     }
     for (const p of ps.filter((x) => x.kind === 'aff')) {
-      expect(p.ru).toMatch(/ \S+ (его|её|их)\./)
+      expect(p.ru).toMatch(/ \S+ (его|её|их)$/)
     }
   })
 
   it('t-pron-nadie: «Я никого не знаю.» / «No conozco a nadie.»', () => {
     const ps = pairs('t-pron-nadie')
-    const ya = ps.find((p) => p.ru === 'Я никого не знаю.')
+    const ya = ps.find((p) => p.ru === 'Я никого не знаю')
     expect(ya).toBeDefined()
-    expect(ya!.es).toBe('No conozco a nadie.')
+    expect(ya!.es).toBe('No conozco a nadie')
     // solo negaciones
     for (const p of ps) {
       expect(p.ru).toContain('никого не ')

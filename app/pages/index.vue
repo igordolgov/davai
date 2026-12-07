@@ -3,26 +3,16 @@
 // pages/index.vue — дашборд: статистика, серия дней, кольца
 // прогресса, топ-возможности и кнопка продолжения учёбы.
 // ============================================================
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useT, useLocale } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
 import { useInstall } from '~/composables/useInstall'
-import {
-  knownWordsCount,
-  wordsCountOfLevel,
-  phraseStats,
-  progressByPos,
-  progressByLessons,
-  opportunities,
-  inProgressWords,
-} from '#shared/stats'
+import { inProgressWords } from '#shared/progress-core'
 import { currentStreak } from '#shared/streak'
 import { dailyAnswers, dailyGoal } from '#shared/daily'
-import { srsDueCount } from '#shared/srs'
-import { WORD_COUNT } from '#shared/data/words'
+import { srsDueCount } from '#shared/progress-core'
 import { LESSONS, lessonsOfLevel, type LevelId } from '#shared/data/lessons'
 import { phrasesWord, pluralEs } from '#shared/i18n/plural'
-import { ACHIEVEMENTS } from '#shared/achievements'
 import StatRing from '~/components/StatRing.vue'
 import GoalRing from '~/components/GoalRing.vue'
 import StreakWidget from '~/components/StreakWidget.vue'
@@ -30,23 +20,42 @@ import OpportunityCard from '~/components/OpportunityCard.vue'
 import BadgeCard from '~/components/BadgeCard.vue'
 
 const t = useT()
-const {progress, ensureLoaded} = useProgress()
+const {progress, progressReady, ensureLoaded} = useProgress()
 const {canInstall, isIOS, isStandalone, install} = useInstall()
 onMounted(() => {
   void ensureLoaded()
+  // Тяжёлая статистика (словарь + шаблоны фраз + достижения) —
+  // отдельным чанком после первого рендера: дашборд появляется
+  // мгновенно даже на медленной сети, цифры дорисовываются, как
+  // только чанк готов (к повторному визиту он уже в прекеше)
+  void Promise.all([
+    import('#shared/stats'),
+    import('#shared/achievements'),
+  ]).then(([stats, achievements]) => {
+    heavy.value = { stats, achievements }
+  })
 })
+
+// Ленивые API тяжёлых модулей; до готовности дашборд показывает нули —
+// они совпадают с SSR (прогресс всегда читается на клиенте)
+const heavy = ref<{
+  stats: typeof import('#shared/stats')
+  achievements: typeof import('#shared/achievements')
+} | null>(null)
 
 // Числа дашборда (пересчитываются от реактивного прогресса).
 // Уровень A1 по умолчанию: слова A2 не считаются, пока уровень
 // A2 не включён на странице уроков (settings.level)
 const userLevel = computed<LevelId>(() => progress.value.settings.level ?? 'a1')
-const levelWordCount = computed(() => wordsCountOfLevel(userLevel.value))
-const wordsKnown = computed(() => knownWordsCount(progress.value, userLevel.value))
-const phrases = computed(() => phraseStats(progress.value))
+const levelWordCount = computed(() => (heavy.value ? heavy.value.stats.wordsCountOfLevel(userLevel.value) : 0))
+const wordsKnown = computed(() => (heavy.value ? heavy.value.stats.knownWordsCount(progress.value, userLevel.value) : 0))
+const phrases = computed(() =>
+  heavy.value ? heavy.value.stats.phraseStats(progress.value) : { known: 0, total: 0 },
+)
 const streak = computed(() => currentStreak(progress.value))
 const answers = computed(() => progress.value.answers.correct)
-const posProgress = computed(() => progressByPos(progress.value))
-const opps = computed(() => opportunities(progress.value, 3))
+const posProgress = computed(() => (heavy.value ? heavy.value.stats.progressByPos(progress.value) : []))
+const opps = computed(() => (heavy.value ? heavy.value.stats.opportunities(progress.value, 3) : []))
 
 // «Ты уже можешь сказать N фраз» — динамически от выученных слов
 const phrasesYou = computed(() => phrases.value.known.toLocaleString('es-ES'))
@@ -71,12 +80,23 @@ const goalDone = computed(() => todayAnswers.value >= goal.value)
 // где есть невыученные слова — а не всегда урок 1; если выучено всё,
 // ведём на последний (повторение)
 const nextLesson = computed(() => {
-  const lessons = progressByLessons(progress.value, userLevel.value)
-  return lessons.find((l) => l.known < l.total) ?? lessons[lessons.length - 1] ?? lessonsOfLevel(userLevel.value)[0] ?? LESSONS[0]
+  const fallback = lessonsOfLevel(userLevel.value)[0] ?? LESSONS[0]
+  if (!heavy.value) return fallback
+  const lessons = heavy.value.stats.progressByLessons(progress.value, userLevel.value)
+  return lessons.find((l) => l.known < l.total) ?? lessons[lessons.length - 1] ?? fallback
 })
+
+// Новичок, который запустил программу в первый раз: ни одного ответа
+// и ни одного тронутого слова — вместо «Seguir aprendiendo» показываем
+// «Empezar a aprender»
+const isNovice = computed(
+  () => progress.value.answers.correct === 0 && Object.keys(progress.value.words).length === 0,
+)
 
 // Последние полученные достижения
 const recentBadges = computed(() => {
+  if (!heavy.value) return []
+  const ACHIEVEMENTS = heavy.value.achievements.ACHIEVEMENTS
   return ACHIEVEMENTS.filter((a) => progress.value.achievements[a.id])
     .sort((a, b) => (progress.value.achievements[b.id] ?? 0) - (progress.value.achievements[a.id] ?? 0))
     .slice(0, 4)
@@ -84,59 +104,117 @@ const recentBadges = computed(() => {
 </script>
 
 <template lang="pug">
-div(class="lg:gap-2 lg:grid lg:grid-cols-3")
+// ============================================================
+// Единая сетка дашборда: скелетоны и контент живут в ОДНОЙ
+// разметке — меняются только внутренности слотов, сами контейнеры
+// (герой, колонки, сетки) никогда не пересоздаются. Высоты слотов
+// совпадают (строки h-6, кнопка h-8/lg:h-12, кольцо цели с подписью,
+// пилюля серии h-11), поэтому при чтении localStorage (flip
+// прогресса) и подгрузке тяжёлой статистики (heavy-чанк) разметка
+// не «прыгает».
+// ============================================================
+div(:aria-busy="!progressReady" class="lg:gap-2 lg:grid lg:grid-cols-3")
   // Приветствие и кнопка продолжения
   section.hero.bg-base-100.rounded-2xl.shadow-sm.border.border-base-300.mb-2(class="lg:col-span-2")
     .hero-content.p-3.w-full.text-left.justify-between.flex-col(class="lg:flex-row lg:items-center lg:gap-6 sm:p-4")
-      .flex-1
-        h1.font-bold.text-primary(class="text-2xl sm:text-3xl") {{ t('dash.greeting') }}
-        p.mt-1(class="text-base-content/60")
-          | {{ t('dash.stats.wordsTotal', { n: levelWordCount }) }} ·
-          | {{ t('dash.stats.phrasesTotal', { n: phrases.total.toLocaleString('es-ES') }) }}
-        // Личный счётчик: сколько фраз ТЫ уже можешь сказать от выученных слов.
-        // Скрывается до первой выученной фразы — «0 фраз» не мотивирует
-        p(class="mt-0.5 font-semibold text-secondary" v-if="phrases.known > 0")
-          | {{ t('dash.stats.phrasesYou', { n: phrasesYou, w: phrasesYouWord }) }}
-        NuxtLink.btn.btn-primary.mt-1.btn-sm(class="lg:btn-md" :to="`/lessons/${nextLesson.number}`") {{ t('dash.continue') }}
+      // Левая колонка: приветствие, статистика, кнопка — по левому
+      // краю (w-full гасит центрирование hero-content на мобиле)
+      .flex-1.w-full
+        template(v-if="progressReady")
+          h1.font-bold.text-primary(class="text-2xl sm:text-3xl") {{ t('dash.greeting') }}
+          p.mt-1(class="text-base-content/60 lg:whitespace-nowrap")
+            | {{ t('dash.stats.wordsTotal', { n: levelWordCount }) }} ·
+            | {{ t('dash.stats.phrasesTotal', { n: phrases.total.toLocaleString('es-ES') }) }}
+          // Личный счётчик: сколько фраз ТЫ уже можешь сказать от
+          // выученных слов. Строка ВСЕГДА занимает своё место — до
+          // первой выученной фразы (и до готовности heavy-чанка) она
+          // невидима, поэтому кнопка не прыгает, когда счётчик
+          // дорисовывается. «0 фраз» не показываем — не мотивирует
+          p(class="mt-0.5 font-semibold text-secondary lg:whitespace-nowrap"
+            :class="phrases.known > 0 ? '' : 'invisible'"
+            :aria-hidden="phrases.known > 0 ? undefined : 'true'"
+          )
+            | {{ t('dash.stats.phrasesYou', { n: phrasesYou, w: phrasesYouWord }) }}
+          NuxtLink.btn.btn-primary.mt-1.btn-sm(class="lg:btn-md" :to="`/lessons/${nextLesson.number}`") {{ isNovice ? t('dash.start') : t('dash.continue') }}
+        template(v-else)
+          // Скелетон левой колонки: те же строки и высоты, что выше
+          // (заголовок 32/36px, две строки 24px с теми же отступами,
+          // кнопка 32px / lg 48px)
+          .skeleton.h-8.w-44(class="sm:h-9 sm:w-56")
+          .skeleton.h-6.w-72.mt-1
+          .skeleton.h-6.w-56(class="mt-0.5")
+          .skeleton.h-8.w-36.mt-1.rounded-full(class="lg:h-12")
 
-      .flex.gap-3.mt-2(class="items-center lg:mt-0")
-        // Дневная цель: кольцо «ответов сегодня / цель» — всегда видно
-        // (и на 0/20 — кольцо само мотивирует заняться сегодня)
-        GoalRing(
-          :count="todayAnswers"
-          :goal="goal"
-          :label="goalDone ? t('dash.goalDone') : t('dash.goal')"
-        )
+      // Правая зона героя: кольцо дневной цели — ПО ЦЕНТРУ своей зоны,
+      // серия дней — у правого края
+      .flex.items-center.w-full.gap-3.mt-2(class="lg:flex-1 lg:mt-0")
+        .flex-1.flex.justify-center
+          // Дневная цель: кольцо «ответов сегодня / цель» — всегда видно
+          // (и на 0/20 — кольцо само мотивирует заняться сегодня)
+          GoalRing(
+            v-if="progressReady"
+            :count="todayAnswers"
+            :goal="goal"
+            :label="goalDone ? t('dash.goalDone') : t('dash.goal')"
+          )
+          .flex.flex-col.items-center(v-else class="gap-0.5")
+            .skeleton.rounded-full.size-18
+            .skeleton.h-4.w-16
         // Серия дней: бейдж появляется СО ВТОРОГО дня подряд —
-        // «1 день подряд» на первый день выглядит странно
-        StreakWidget(v-if="streak >= 2" :streak="streak")
+        // «1 día seguido» на первый день выглядит странно. До того
+        // место занято (invisible внутри виджета): кольцо цели не
+        // сдвигается, когда бейдж появляется
+        StreakWidget(v-if="progressReady" :streak="streak")
+        .skeleton.h-11.w-36.rounded-xl.shrink-0(v-else)
 
   div(class="lg:items-center lg:content-start lg:grid lg:grid-cols-1")
-    // Повторение: слова «в процессе» — карточка только когда есть что повторять
-    NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.block(to="/practice" v-if="reviewCount > 0")
-      .card-body(class="flex-row justify-between items-center gap-2 p-3 sm:p-4")
-        h2.card-title.text-sm {{ t('dash.review', { n: reviewCount, w: reviewWord }) }}
-        span.btn.btn-primary.btn-sm {{ t('dash.reviewStart') }}
+    template(v-if="progressReady")
+      // Повторение: слова «в процессе» — карточка только когда есть что повторять
+      NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.block(to="/practice" v-if="reviewCount > 0")
+        .card-body(class="flex-row justify-between items-center gap-2 p-3 sm:p-4")
+          h2.card-title.text-sm {{ t('dash.review', { n: reviewCount, w: reviewWord }) }}
+          span.btn.btn-primary.btn-sm {{ t('dash.reviewStart') }}
 
-    // Карточки «Повторения» (SRS): к показу сегодня — просроченные и новые
-    NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.block(to="/review" v-if="srsDue > 0")
-      .card-body(class="flex-row justify-between items-center gap-2 p-3 sm:p-4")
-        h2.card-title.text-sm {{ t('dash.srsDue', { n: srsDue }) }}
-        span.btn.btn-primary.btn-sm {{ t('dash.reviewStart') }}
+      // Карточки «Повторения» (SRS): к показу сегодня — просроченные и новые
+      NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.block(to="/review" v-if="srsDue > 0")
+        .card-body(class="flex-row justify-between items-center gap-2 p-3 sm:p-4")
+          h2.card-title.text-sm {{ t('dash.srsDue', { n: srsDue }) }}
+          span.btn.btn-primary.btn-sm {{ t('dash.reviewStart') }}
+    template(v-else)
+      .card.bg-base-100.shadow-sm.border.border-base-300.mb-2
+        .card-body(class="flex-row justify-between items-center gap-2 p-3 sm:p-4")
+          .skeleton.h-5.w-40
+          .skeleton.h-8.w-28.rounded-full.shrink-0
+      .card.bg-base-100.shadow-sm.border.border-base-300.mb-2
+        .card-body(class="flex-row justify-between items-center gap-2 p-3 sm:p-4")
+          .skeleton.h-5.w-36
+          .skeleton.h-8.w-28.rounded-full.shrink-0
 
-// Статистика: кольца (на десктопе — все 11 в один ряд)
+// Статистика: кольца (на десктопе — все 11 в один ряд). Заголовок
+// статичный; ячейки — слот: настоящие кольца после heavy-чанка,
+// плейсхолдеры той же высоты до него
 section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2
   .card-body(class="p-3 sm:p-4")
     h2.card-title.text-lg {{ t('dash.progressByPos') }}
     .grid.grid-cols-3(class="gap-x-2 gap-y-3 lg:gap-y-2 sm:grid-cols-6 lg:grid-cols-11 mt-1")
-      StatRing(
-        v-for="p in posProgress.slice(0, 12)"
-        :key="p.pos"
-        :value="p.known"
-        :total="p.total"
-        :label="p.label.es"
-        size="size-20 lg:size-16"
-      )
+      template(v-if="heavy")
+        StatRing(
+          v-for="p in posProgress.slice(0, 12)"
+          :key="p.pos"
+          :value="p.known"
+          :total="p.total"
+          :label="p.label.es"
+          size="size-20 lg:size-16"
+        )
+      template(v-else)
+        .flex.flex-col.items-center.gap-1.w-full.rounded-xl.border.border-base-300.bg-base-100.shadow-sm(
+          v-for="i in 11"
+          :key="`pos-ph-${i}`"
+          class="px-1 py-2 lg:py-2.5"
+        )
+          .skeleton.rounded-full.size-20(class="lg:size-16")
+          .skeleton.h-4.w-14
+          .skeleton.h-4.w-12
 
 // Возможности «выучишь — будешь знать»
 section.mb-2
@@ -144,13 +222,43 @@ section.mb-2
     h2.text-lg.font-semibold {{ t('dash.opportunities') }}
     NuxtLink.btn.btn-ghost.btn-sm(to="/opportunities") {{ t('dash.opportunitiesMore') }}
   .grid.grid-cols-1(class="gap-2 md:grid-cols-3")
-    OpportunityCard(
-      v-for="opp in opps"
-      :key="opp.word.id"
-      :word="opp.word"
-      :new-phrases="opp.newPhrases"
-      :total-after="opp.totalAfter"
+    template(v-if="heavy")
+      OpportunityCard(
+        v-for="opp in opps"
+        :key="opp.word.id"
+        :word="opp.word"
+        :new-phrases="opp.newPhrases"
+        :total-after="opp.totalAfter"
+      )
+    template(v-else)
+      .card.bg-base-100.shadow-sm.border.border-base-300(v-for="i in 3" :key="`opp-ph-${i}`")
+        .card-body.p-3.gap-1
+          .skeleton.h-7(class="w-3/4")
+          .skeleton.h-5.w-full
+          .skeleton.h-4(class="w-1/2")
+
+// Práctica de voz (onda 3): diálogos y traductor de ideas
+section.mb-2
+  h2.text-lg.font-semibold.mb-1 {{ t('dash.speakTitle') }}
+  .grid.grid-cols-1(class="gap-2 md:grid-cols-2")
+    NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.block(
+      to="/dialogues"
+      class="hover:border-primary hover:shadow-md transition-colors"
     )
+      .card-body(class="flex-row items-center gap-3 p-3")
+        AppIcon(name="messages-square" class="text-2xl text-primary shrink-0")
+        div
+          h3.font-semibold.text-sm {{ t('dash.dialogues') }}
+          p.text-xs(class="text-base-content/60") {{ t('dash.dialoguesHint') }}
+    NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.block(
+      to="/thoughts"
+      class="hover:border-primary hover:shadow-md transition-colors"
+    )
+      .card-body(class="flex-row items-center gap-3 p-3")
+        AppIcon(name="languages" class="text-2xl text-primary shrink-0")
+        div
+          h3.font-semibold.text-sm {{ t('dash.thoughts') }}
+          p.text-xs(class="text-base-content/60") {{ t('dash.thoughtsHint') }}
 
 // Достижения + установка PWA
 section
@@ -158,13 +266,20 @@ section
     h2.text-lg.font-semibold {{ t('dash.badges') }}
     NuxtLink.btn.btn-ghost.btn-sm(to="/achievements") {{ t('dash.badgesAll') }}
   .grid.grid-cols-2(class="gap-2 sm:grid-cols-4")
-    BadgeCard(
-      v-for="a in recentBadges"
-      :key="a.id"
-      :achievement="a"
-      :unlocked="true"
-      compact=""
-    )
+    template(v-if="heavy")
+      BadgeCard(
+        v-for="a in recentBadges"
+        :key="a.id"
+        :achievement="a"
+        :unlocked="true"
+        compact=""
+      )
+    template(v-else)
+      .card.bg-base-100.shadow-sm.border.border-base-300(v-for="i in 4" :key="`badge-ph-${i}`")
+        .card-body.gap-1.items-center.text-center(class="p-2.5")
+          .skeleton.rounded-full.size-9
+          .skeleton.h-5(class="w-3/4")
+          .skeleton.h-5.w-16.rounded-full
   // Установка PWA: кнопка системного диалога (Chromium/Android);
   // на iOS системного диалога нет — короткая подсказка
   .alert.mt-3(class="bg-info/10 py-2 border border-info/40" v-if="isIOS && !isStandalone")

@@ -17,7 +17,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { PartOfSpeech, Word } from '#shared/types'
 import { RU_CASE_LABELS } from '#shared/types'
-import { POS_LABELS } from '#shared/data/words'
+import { POS_LABELS } from '#shared/pos'
 import { useT } from '~/composables/useI18n'
 import { phrasesWord } from '#shared/i18n/plural'
 import RuTranscription from './RuTranscription.vue'

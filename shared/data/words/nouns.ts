@@ -281,7 +281,7 @@ export const NOUNS_WEATHER: Word[] = [
 // («Я покупаю голову», «Мне нравится голова» не генерируем)
 export const NOUNS_BODY: Word[] = [
   acc(n('n-golova', 'голова', 'la cabeza', 'f', 19, 'body', { singularOnly: true, ruAccent: 'голова́' }), 'голова́'),
-  acc(n('n-gorlo', 'горло', 'la garganta', 'f', 19, 'body', { singularOnly: true, ruAccent: 'го́рло' }), 'го́рло'),
+  acc(n('n-gorlo', 'горло', 'la garganta', 'n', 19, 'body', { singularOnly: true, ruAccent: 'го́рло' }), 'го́рло'),
   acc(n('n-zhivot', 'живот', 'el estómago', 'm', 19, 'body', { singularOnly: true, ruAccent: 'живо́т' }), 'живо́т'),
   acc(n('n-spina', 'спина', 'la espalda', 'f', 19, 'body', { singularOnly: true, ruAccent: 'спина́' }), 'спина́'),
   acc(n('n-glaz', 'глаз', 'el ojo', 'm', 19, 'body', {
@@ -306,7 +306,7 @@ export const NOUNS_BODY: Word[] = [
     ruAccent: 'ступня́',
   }), 'ступня́'),
   acc(n('n-bol', 'боль', 'el dolor', 'f', 19, 'abstract', { singularOnly: true, ruAccent: 'боль' }), 'боль'),
-  acc(n('n-zhar', 'жар', 'la fiebre', 'f', 19, 'abstract', { singularOnly: true, ruAccent: 'жар' }), 'жар'),
+  acc(n('n-zhar', 'жар', 'la fiebre', 'm', 19, 'abstract', { singularOnly: true, ruAccent: 'жар' }), 'жар'),
   acc(n('n-lekarstvo', 'лекарство', 'la medicina', 'n', 19, 'thing', {
     sgCases: { gen: 'лекарства', dat: 'лекарству', acc: 'лекарство', instr: 'лекарством', prep: 'лекарстве' },
     plCases: { nom: 'лекарства', gen: 'лекарств', dat: 'лекарствам', acc: 'лекарства', instr: 'лекарствами', prep: 'лекарствах' },

@@ -66,28 +66,28 @@ describe('A2 DAVAI: t-past-bare («Вчера я работал»)', () => {
   const fill = (m: string, p: string, v: string): Fill => ({ m: w(m), pron: w(p), v: w(v) })
   it('aff: «Вчера я работал.» → «Trabajé ayer.»', () => {
     const r = R(T('t-past-bare'), fill('adv-vchera', 'p-ya', 'v-rabotat'))
-    expect(r.ru).toBe('Вчера я работал.')
-    expect(r.es).toBe('Trabajé ayer.')
+    expect(r.ru).toBe('Вчера я работал')
+    expect(r.es).toBe('Trabajé ayer')
   })
   it('ж.р.: «Вчера она работала.» → «Trabajó ayer.»', () => {
     const r = R(T('t-past-bare'), fill('adv-vchera', 'p-ona', 'v-rabotat'))
-    expect(r.ru).toBe('Вчера она работала.')
-    expect(r.es).toBe('Trabajó ayer.')
+    expect(r.ru).toBe('Вчера она работала')
+    expect(r.es).toBe('Trabajó ayer')
   })
   it('мн.ч.: «Вчера они работали.» → «Trabajaron ayer.»', () => {
     const r = R(T('t-past-bare'), fill('adv-vchera', 'p-oni', 'v-rabotat'))
-    expect(r.ru).toBe('Вчера они работали.')
-    expect(r.es).toBe('Trabajaron ayer.')
+    expect(r.ru).toBe('Вчера они работали')
+    expect(r.es).toBe('Trabajaron ayer')
   })
   it('многословный маркер: «На прошлой неделе я отдыхал.» → «Descansé la semana pasada.»', () => {
     const r = R(T('t-past-bare'), fill('adv-na-proshloy-nedele', 'p-ya', 'v-otdykhat'))
-    expect(r.ru).toBe('На прошлой неделе я отдыхал.')
-    expect(r.es).toBe('Descansé la semana pasada.')
+    expect(r.ru).toBe('На прошлой неделе я отдыхал')
+    expect(r.es).toBe('Descansé la semana pasada')
   })
   it('нег: «Вчера я не работал.» → «No trabajé ayer.»', () => {
     const r = R(T('t-past-bare'), fill('adv-vchera', 'p-ya', 'v-rabotat'), 'neg')
-    expect(r.ru).toBe('Вчера я не работал.')
-    expect(r.es).toBe('No trabajé ayer.')
+    expect(r.ru).toBe('Вчера я не работал')
+    expect(r.es).toBe('No trabajé ayer')
   })
   it('yesno: «Вчера ты работал?» → «¿Trabajaste ayer?»', () => {
     const r = R(T('t-past-bare'), fill('adv-vchera', 'p-ty', 'v-rabotat'), 'yesno')
@@ -96,8 +96,8 @@ describe('A2 DAVAI: t-past-bare («Вчера я работал»)', () => {
   })
   it('идти → шёл: «Вчера он шёл.» → «Fue ayer.»', () => {
     const r = R(T('t-past-bare'), fill('adv-vchera', 'p-on', 'v-idti'))
-    expect(r.ru).toBe('Вчера он шёл.')
-    expect(r.es).toBe('Fue ayer.')
+    expect(r.ru).toBe('Вчера он шёл')
+    expect(r.es).toBe('Fue ayer')
   })
 })
 
@@ -106,15 +106,15 @@ describe('A2 DAVAI: t-past-obj («Вчера я прочитал книгу»)',
     const fill = { m: w('adv-vchera'), pron: w('p-ya'), v: w('v-chitat') } as Fill
     npFill(fill, 'np', 'n-kniga')
     const r = R(T('t-past-obj'), fill)
-    expect(r.ru).toBe('Вчера я читал книгу.')
-    expect(r.es).toBe('Leí un libro ayer.')
+    expect(r.ru).toBe('Вчера я читал книгу')
+    expect(r.es).toBe('Leí un libro ayer')
   })
   it('ж.р. + neg: «Вчера она не читала книгу.» → «No leyó un libro ayer.»', () => {
     const fill = { m: w('adv-vchera'), pron: w('p-ona'), v: w('v-chitat') } as Fill
     npFill(fill, 'np', 'n-kniga')
     const r = R(T('t-past-obj'), fill, 'neg')
-    expect(r.ru).toBe('Вчера она не читала книгу.')
-    expect(r.es).toBe('No leyó el libro ayer.')  // в отрицании определённый артикль
+    expect(r.ru).toBe('Вчера она не читала книгу')
+    expect(r.es).toBe('No leyó el libro ayer')  // в отрицании определённый артикль
   })
 })
 
@@ -123,23 +123,23 @@ describe('A2 DAVAI: t-past-have («У меня была книга»)', () => {
     const fill = { m: w('adv-vchera'), pron: w('p-ya') } as Fill
     npFill(fill, 'np', 'n-kniga')
     const r = R(T('t-past-have'), fill)
-    expect(r.ru).toBe('Вчера у меня была книга.')
-    expect(r.es).toBe('Ayer tuve un libro.')
+    expect(r.ru).toBe('Вчера у меня была книга')
+    expect(r.es).toBe('Ayer tuve un libro')
   })
   it('нег: «Вчера у меня не было времени.» → «Ayer no tuve tiempo.»', () => {
     const fill = { m: w('adv-vchera'), pron: w('p-ya') } as Fill
     npFill(fill, 'np', 'n-vremya')
     const r = R(T('t-past-have'), fill, 'neg')
-    expect(r.ru).toBe('Вчера у меня не было времени.')
-    expect(r.es).toBe('Ayer no tuve tiempo.')
+    expect(r.ru).toBe('Вчера у меня не было времени')
+    expect(r.es).toBe('Ayer no tuve tiempo')
   })
 })
 
 describe('A2 DAVAI: погода и вопросы о прошлом', () => {
   it('«Вчера шёл дождь.» → «Llovió ayer.»', () => {
     const r = R(T('t-past-weather'), { m: w('adv-vchera'), n: w('n-dozhd') } as Fill)
-    expect(r.ru).toBe('Вчера шёл дождь.')
-    expect(r.es).toBe('Llovió ayer.')
+    expect(r.ru).toBe('Вчера шёл дождь')
+    expect(r.es).toBe('Llovió ayer')
   })
   it('«Где ты был?» → «¿Dónde estuviste?»', () => {
     const r = R(T('t-qw-donde-past'), { pron: w('p-ty') } as Fill, 'qw')
@@ -165,8 +165,8 @@ describe('A2 DAVAI: сравнения (урок 18)', () => {
     fill['adj'] = w('a-dorogoy')
     npFill(fill, 'np2', 'n-voda')
     const r = R(T('t-compar-adj'), fill)
-    expect(r.ru).toBe('Кофе дороже воды.')
-    expect(r.es).toBe('El café es más caro que el agua.')
+    expect(r.ru).toBe('Кофе дороже воды')
+    expect(r.es).toBe('El café es más caro que el agua')
   })
   it('«Книга новее телефона.» → «El libro es más nuevo que el teléfono.»', () => {
     const fill = {} as Fill
@@ -174,8 +174,8 @@ describe('A2 DAVAI: сравнения (урок 18)', () => {
     fill['adj'] = w('a-novyy')
     npFill(fill, 'np2', 'n-telefon')
     const r = R(T('t-compar-adj'), fill)
-    expect(r.ru).toBe('Книга новее телефона.')
-    expect(r.es).toBe('El libro es más nuevo que el teléfono.')
+    expect(r.ru).toBe('Книга новее телефона')
+    expect(r.es).toBe('El libro es más nuevo que el teléfono')
   })
   it('«Книга лучше телефона.» → «El libro es mejor que el teléfono.» (без «más»)', () => {
     const fill = {} as Fill
@@ -183,15 +183,15 @@ describe('A2 DAVAI: сравнения (урок 18)', () => {
     fill['x'] = w('adv-luchshe')
     npFill(fill, 'np2', 'n-telefon')
     const r = R(T('t-compar-mejor'), fill)
-    expect(r.ru).toBe('Книга лучше телефона.')
-    expect(r.es).toBe('El libro es mejor que el teléfono.')
+    expect(r.ru).toBe('Книга лучше телефона')
+    expect(r.es).toBe('El libro es mejor que el teléfono')
   })
   it('«хуже» → «peor»', () => {
     const fill = {} as Fill
     npFill(fill, 'np1', 'n-kniga')
     fill['x'] = w('adv-huzhe')
     npFill(fill, 'np2', 'n-telefon')
-    expect(R(T('t-compar-mejor'), fill).es).toBe('El libro es peor que el teléfono.')
+    expect(R(T('t-compar-mejor'), fill).es).toBe('El libro es peor que el teléfono')
   })
 })
 
@@ -200,27 +200,27 @@ describe('A2 DAVAI: тело и здоровье (урок 19)', () => {
     const fill = { pron: w('p-ya') } as Fill
     npFill(fill, 'np', 'n-golova')
     const r = R(T('t-duele'), fill)
-    expect(r.ru).toBe('У меня болит голова.')
-    expect(r.es).toBe('Me duele la cabeza.')
+    expect(r.ru).toBe('У меня болит голова')
+    expect(r.es).toBe('Me duele la cabeza')
   })
   it('мн.ч.: «У меня болят глаза.» → «Me duelen los ojos.»', () => {
     const fill = { pron: w('p-ya') } as Fill
     npFill(fill, 'np', 'n-glaz', undefined, 'pl')
     const r = R(T('t-duele'), fill)
-    expect(r.ru).toBe('У меня болят глаза.')
-    expect(r.es).toBe('Me duelen los ojos.')
+    expect(r.ru).toBe('У меня болят глаза')
+    expect(r.es).toBe('Me duelen los ojos')
   })
   it('le: «У него болят зубы.» → «Le duelen los dientes.»', () => {
     const fill = { pron: w('p-on') } as Fill
     npFill(fill, 'np', 'n-zub', undefined, 'pl')
     const r = R(T('t-duele'), fill)
-    expect(r.ru).toBe('У него болят зубы.')
-    expect(r.es).toBe('Le duelen los dientes.')
+    expect(r.ru).toBe('У него болят зубы')
+    expect(r.es).toBe('Le duelen los dientes')
   })
   it('нег: «У меня не болит голова.» → «No me duele la cabeza.»', () => {
     const fill = { pron: w('p-ya') } as Fill
     npFill(fill, 'np', 'n-golova')
-    expect(R(T('t-duele'), fill, 'neg').es).toBe('No me duele la cabeza.')
+    expect(R(T('t-duele'), fill, 'neg').es).toBe('No me duele la cabeza')
   })
 })
 
@@ -229,15 +229,15 @@ describe('A2 DAVAI: транспорт (урок 20)', () => {
     const fill = { pron: w('p-ya') } as Fill
     npFill(fill, 'np', 'n-avtobus')
     const r = R(T('t-transport'), fill)
-    expect(r.ru).toBe('Я еду на автобусе.')
-    expect(r.es).toBe('Voy en autobús.')
+    expect(r.ru).toBe('Я еду на автобусе')
+    expect(r.es).toBe('Voy en autobús')
   })
   it('«Она едет на поезде.» → «Ella va en tren.»', () => {
     const fill = { pron: w('p-ona') } as Fill
     npFill(fill, 'np', 'n-poezd')
     const r = R(T('t-transport'), fill)
-    expect(r.ru).toBe('Она едет на поезде.')
-    expect(r.es).toBe('Ella va en tren.')
+    expect(r.ru).toBe('Она едет на поезде')
+    expect(r.es).toBe('Ella va en tren')
   })
   it('yesno: «Ты едешь на самолёте?» → «¿Vas en avión?»', () => {
     const fill = { pron: w('p-ty') } as Fill
@@ -267,15 +267,15 @@ describe('A2 DAVAI: большие числа и цены (урок 22)', () => 
     fill['num'] = w('num-pyatsot')
     fill['money'] = w('n-peso')
     const r = R(T('t-cost-past-num'), fill)
-    expect(r.ru).toBe('Билет стоил пятьсот песо.')
-    expect(r.es).toBe('El boleto costó quinientos pesos.')
+    expect(r.ru).toBe('Билет стоил пятьсот песо')
+    expect(r.es).toBe('El boleto costó quinientos pesos')
   })
   it('«Тысяча рублей» в цене', () => {
     const fill = {} as Fill
     npFill(fill, 'np', 'n-bilet')
     fill['num'] = w('num-tysyacha')
     fill['money'] = w('n-rubli')
-    expect(R(T('t-cost-past-num'), fill).ru).toBe('Билет стоил тысяча рублей.')
+    expect(R(T('t-cost-past-num'), fill).ru).toBe('Билет стоил тысяча рублей')
   })
 })
 
@@ -324,9 +324,9 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     expect(lessonLevel(25)).toBe('a2')
     expect(A1_LAST_LESSON).toBe(14)
     expect(lessonsOfLevel('a1').length).toBe(14)
-    expect(lessonsOfLevel('a2').length).toBe(40)
+    expect(lessonsOfLevel('a2').length).toBe(46)
     expect(levelMaxLesson('a1')).toBe(14)
-    expect(levelMaxLesson('a2')).toBe(54)
+    expect(levelMaxLesson('a2')).toBe(60)
   })
   it('шаблоны прошедшего не активны на словаре A1 (гейт маркера)', () => {
     const a1 = new Set(LESSON_WORDS.slice(0, 14).flat())
@@ -349,7 +349,7 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     const lessons = progressByLessons(p, 'a1')
     expect(lessons.length).toBe(14)
     expect(lessons.find((l) => l.number === 15)).toBeUndefined()
-    expect(progressByLessons(p, 'a2').length).toBe(40)
+    expect(progressByLessons(p, 'a2').length).toBe(46)
     void ALL_WORDS
   })
 })
@@ -380,32 +380,32 @@ describe('A2 DAVAI волна 2: возвратные глаголы (урок 2
     const t = T('t-refl-hora')
     const f = { pron: w('p-ya'), num: w('num-sem'), v: w('v-vstavat') } as unknown as Fill
     const r = R(t, f)
-    expect(r.ru).toBe('Я встаю в семь часов.')
-    expect(r.es).toBe('Me levanto a las siete.')
+    expect(r.ru).toBe('Я встаю в семь часов')
+    expect(r.es).toBe('Me levanto a las siete')
   })
 
   it('в час ↔ a la una: Он ложится в час ↔ Se acuesta a la una', () => {
     const t = T('t-refl-hora')
     const f = { pron: w('p-on'), num: w('num-odin'), v: w('v-lozhitsya') } as unknown as Fill
     const r = R(t, f)
-    expect(r.ru).toBe('Он ложится в час.')
-    expect(r.es).toBe('Se acuesta a la una.')
+    expect(r.ru).toBe('Он ложится в час')
+    expect(r.es).toBe('Se acuesta a la una')
   })
 
   it('отрицание: Я не встаю в восемь часов ↔ No me levanto a las ocho', () => {
     const t = T('t-refl-hora')
     const f = { pron: w('p-ya'), num: w('num-vosem'), v: w('v-vstavat') } as unknown as Fill
     const r = R(t, f, 'neg')
-    expect(r.ru).toBe('Я не встаю в восемь часов.')
-    expect(r.es).toBe('No me levanto a las ocho.')
+    expect(r.ru).toBe('Я не встаю в восемь часов')
+    expect(r.es).toBe('No me levanto a las ocho')
   })
 
   it('части дня: Утром я моюсь ↔ Me ducho por la mañana', () => {
     const t = T('t-refl-daytime')
     const f = { m: w('adv-utrom'), pron: w('p-ya'), v: w('v-myt') } as unknown as Fill
     const r = R(t, f)
-    expect(r.ru).toBe('Утром я моюсь.')
-    expect(r.es).toBe('Me ducho por la mañana.')
+    expect(r.ru).toBe('Утром я моюсь')
+    expect(r.es).toBe('Me ducho por la mañana')
   })
 
   it('семантика дня: «Утром ложусь», «Вечером встаю» не генерируются', () => {
@@ -456,8 +456,8 @@ describe('A2 DAVAI волна 2: imperfecto (урок 24)', () => {
     const t = T('t-imp-bare')
     const f = { m: w('adv-ranshe'), pron: w('p-ya'), v: w('v-rabotat') } as unknown as Fill
     const r = R(t, f)
-    expect(r.ru).toBe('Раньше я работал.')
-    expect(r.es).toBe('Trabajaba antes.')
+    expect(r.ru).toBe('Раньше я работал')
+    expect(r.es).toBe('Trabajaba antes')
   })
 
   it('Обычно я читал книгу ↔ Leía un libro normalmente', () => {
@@ -465,16 +465,16 @@ describe('A2 DAVAI волна 2: imperfecto (урок 24)', () => {
     const f = { m: w('adv-obychno'), pron: w('p-ya'), v: w('v-chitat') } as unknown as Fill
     npFill(f, 'np', 'n-kniga', 'det-moy')
     const r = R(t, f)
-    expect(r.ru).toBe('Обычно я читал мою книгу.')
-    expect(r.es).toBe('Leía mi libro normalmente.')
+    expect(r.ru).toBe('Обычно я читал мою книгу')
+    expect(r.es).toBe('Leía mi libro normalmente')
   })
 
   it('женский род: Раньше она жила ↔ Vivía antes', () => {
     const t = T('t-imp-bare')
     const f = { m: w('adv-ranshe'), pron: w('p-ona'), v: w('v-zhit') } as unknown as Fill
     const r = R(t, f)
-    expect(r.ru).toBe('Раньше она жила.')
-    expect(r.es).toBe('Vivía antes.')
+    expect(r.ru).toBe('Раньше она жила')
+    expect(r.es).toBe('Vivía antes')
   })
 })
 
@@ -492,8 +492,8 @@ describe('A2 DAVAI волна 2: futuro simple (урок 25)', () => {
     const t = T('t-fut-bare')
     const f = { m: w('adv-zavtra'), pron: w('p-ya'), v: w('v-rabotat') } as unknown as Fill
     const r = R(t, f)
-    expect(r.ru).toBe('Завтра я буду работать.')
-    expect(r.es).toBe('Trabajaré mañana.')
+    expect(r.ru).toBe('Завтра я буду работать')
+    expect(r.es).toBe('Trabajaré mañana')
   })
 
   it('Сегодня вечером я куплю хлеб ↔ Compraré pan esta noche (сов. вид)', () => {
@@ -501,71 +501,71 @@ describe('A2 DAVAI волна 2: futuro simple (урок 25)', () => {
     const f = { m: w('adv-segodnya-vecherom'), pron: w('p-ya'), v: w('v-pokupat') } as unknown as Fill
     npFill(f, 'np', 'n-khleb')
     const r = R(t, f)
-    expect(r.ru).toBe('Сегодня вечером я куплю хлеб.')
-    expect(r.es).toBe('Compraré pan esta noche.')
+    expect(r.ru).toBe('Сегодня вечером я куплю хлеб')
+    expect(r.es).toBe('Compraré pan esta noche')
   })
 
   it('без пары вида — буду + инф: Завтра я буду гулять ↔ Pasearé mañana', () => {
     const t = T('t-fut-bare')
     const f = { m: w('adv-zavtra'), pron: w('p-ya'), v: w('v-gulyat') } as unknown as Fill
     const r = R(t, f)
-    expect(r.ru).toBe('Завтра я буду гулять.')
-    expect(r.es).toBe('Pasearé mañana.')
+    expect(r.ru).toBe('Завтра я буду гулять')
+    expect(r.es).toBe('Pasearé mañana')
   })
 
   it('У меня будет время ↔ Mañana tendré tiempo; не будет ↔ no tendré', () => {
     const t = T('t-fut-have')
     const f = { m: w('adv-zavtra'), pron: w('p-ya') } as unknown as Fill
     npFill(f, 'np', 'n-vremya')
-    expect(R(t, f).ru).toBe('Завтра у меня будет время.')
+    expect(R(t, f).ru).toBe('Завтра у меня будет время')
     const neg = R(t, f, 'neg')
-    expect(neg.ru).toBe('Завтра у меня не будет времени.')
-    expect(neg.es).toBe('Mañana no tendré tiempo.')
+    expect(neg.ru).toBe('Завтра у меня не будет времени')
+    expect(neg.es).toBe('Mañana no tendré tiempo')
   })
 
   it('Завтра я буду дома ↔ Mañana estaré en casa (en casa без артикля)', () => {
     const t = T('t-fut-place')
     const f = { m: w('adv-zavtra'), pron: w('p-ya') } as unknown as Fill
     npFill(f, 'np', 'n-dom')
-    expect(R(t, f).ru).toBe('Завтра я буду дома.')
-    expect(R(t, f).es).toBe('Mañana estaré en casa.')
+    expect(R(t, f).ru).toBe('Завтра я буду дома')
+    expect(R(t, f).es).toBe('Mañana estaré en casa')
   })
 
   it('Завтра я буду в школе ↔ Mañana estaré en la escuela; не буду ↔ no estaré', () => {
     const t = T('t-fut-place')
     const f = { m: w('adv-zavtra'), pron: w('p-ya') } as unknown as Fill
     npFill(f, 'np', 'n-shkola')
-    expect(R(t, f).ru).toBe('Завтра я буду в школе.')
-    expect(R(t, f).es).toBe('Mañana estaré en la escuela.')
+    expect(R(t, f).ru).toBe('Завтра я буду в школе')
+    expect(R(t, f).es).toBe('Mañana estaré en la escuela')
     const neg = R(t, f, 'neg')
-    expect(neg.ru).toBe('Завтра я не буду в школе.')
-    expect(neg.es).toBe('Mañana no estaré en la escuela.')
+    expect(neg.ru).toBe('Завтра я не буду в школе')
+    expect(neg.es).toBe('Mañana no estaré en la escuela')
   })
 
   it('идиомы места: на работе / на улице (не «в работе»)', () => {
     const t = T('t-fut-place')
     const f = { m: w('adv-zavtra'), pron: w('p-on') } as unknown as Fill
     npFill(f, 'np', 'n-rabota')
-    expect(R(t, f).ru).toBe('Завтра он будет на работе.')
+    expect(R(t, f).ru).toBe('Завтра он будет на работе')
     npFill(f, 'np', 'n-ulitsa')
-    expect(R(t, f).ru).toBe('Завтра он будет на улице.')
+    expect(R(t, f).ru).toBe('Завтра он будет на улице')
   })
 
   it('Завтра я смогу работать ↔ Podré trabajar mañana (будущее «мочь»)', () => {
     const t = T('t-fut-poder')
     const f = { m: w('adv-zavtra'), pron: w('p-ya'), v: w('v-rabotat') } as unknown as Fill
-    expect(R(t, f).ru).toBe('Завтра я смогу работать.')
-    expect(R(t, f).es).toBe('Podré trabajar mañana.')
+    expect(R(t, f).ru).toBe('Завтра я смогу работать')
+    expect(R(t, f).es).toBe('Podré trabajar mañana')
     const neg = R(t, f, 'neg')
-    expect(neg.ru).toBe('Завтра я не смогу работать.')
-    expect(neg.es).toBe('No podré trabajar mañana.')
+    expect(neg.ru).toBe('Завтра я не смогу работать')
+    expect(neg.es).toBe('No podré trabajar mañana')
   })
 
   it('лица «смогу»: сможешь/сможет/смогут ↔ podrás/podrá/podrán', () => {
     const t = T('t-fut-poder')
     const f = { m: w('adv-skoro'), pron: w('p-oni'), v: w('v-otdykhat') } as unknown as Fill
-    expect(R(t, f).ru).toBe('Скоро они смогут отдыхать.')
-    expect(R(t, f).es).toBe('Podrán descansar pronto.')
+    expect(R(t, f).ru).toBe('Скоро они смогут отдыхать')
+    expect(R(t, f).es).toBe('Podrán descansar pronto')
     const ty = R(t, { m: w('adv-zavtra'), pron: w('p-ty'), v: w('v-gulyat') } as unknown as Fill, 'yesno')
     expect(ty.ru).toBe('Завтра ты сможешь гулять?')
     expect(ty.es).toBe('¿Podrás pasear mañana?')

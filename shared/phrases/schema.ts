@@ -87,6 +87,9 @@ export interface Template {
   render: (fill: Fill, kind: PhraseKind) => string
   /** Сборка испанского перевода */
   es: (fill: Fill, kind: PhraseKind) => string
+  /** Дополнительные допустимые русские ответы (другой порядок слов):
+   *  «Дайте, пожалуйста, X» = «Дайте X, пожалуйста» — принимаем оба */
+  alt?: (fill: Fill, kind: PhraseKind) => string[]
 }
 
 /** Группы фраз (для фильтров интерфейса, испанский) */

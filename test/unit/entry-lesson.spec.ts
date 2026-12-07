@@ -55,11 +55,18 @@ describe('entryLesson — входной урок для новичка', () => 
     }
   })
 
-  it('сборка фраз у новичка в уроке не падает: переводится в тест-выбор', () => {
-    // build в режиме урока требует known-слов: с нулевым прогрессом
-    // вернёт null — страница практики подстраховывается fallback'ом
-    // на choice (см. nextExercise), сессия не сворачивается
+  it('сборка фраз у новичка в уроке не падает: собирает слова входного урока', () => {
+    // Слова урока участвуют в сборке даже без выученных слов: новичок
+    // на входном уроке 1 собирает приветствия своего урока (зеркало
+    // vamos: жалоба — «Сборка фразы» показывала только старый материал).
+    // Сборка из слов урока всегда доступна — fallback на choice больше
+    // не нужен
     const entry = entryLesson(emptyProgress())
-    expect(makeExercise('build', emptyProgress(), Math.random, { lesson: entry })).toBeNull()
+    const lesson1 = new Set(
+      ALL_WORDS.filter((w) => w.lesson === entry).map((w) => w.id),
+    )
+    const ex = makeExercise('build', emptyProgress(), Math.random, { lesson: entry })
+    expect(ex).not.toBeNull()
+    for (const id of ex!.wordIds) expect(lesson1.has(id), id).toBe(true)
   })
 })

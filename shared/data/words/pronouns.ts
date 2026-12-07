@@ -81,6 +81,25 @@ export const PRONOUNS: Word[] = [
     hasForm: 'у них',
     ruAccent: 'они́',
   }), 'они́'),
+
+  // --- Урок 7: «с + творительный» у местоимений — ОДНО слово, как
+  // испанское con + mí/ti (conmigo/contigo). Эвфония «со мной»
+  // (с мной → со мной) уже в глоссе слова. Падежные поля (gen/dat/acc)
+  // — формы исходного местоимения: со мной = форма «я» ---
+  acc(p('p-somnoy', 'со мной', 'conmigo', 7, {
+    person: '1s',
+    gen: 'меня',
+    dat: 'мне',
+    acc: 'меня',
+    ruAccent: 'со мно́й',
+  }), 'со мно́й'),
+  acc(p('p-stoboy', 'с тобой', 'contigo', 7, {
+    person: '2s',
+    gen: 'тебя',
+    dat: 'тебе',
+    acc: 'тебя',
+    ruAccent: 'с тобо́й',
+  }), 'с тобо́й'),
 ]
 
 export const DETERMINERS: Word[] = [

@@ -12,18 +12,31 @@
 
 import { computed, ref } from 'vue'
 import { emptyProgress, type Progress, type SrsCard, type Word } from '#shared/types'
-import { evaluateAchievements, type Achievement } from '#shared/achievements'
-import { recordAnswer, starExercise, starWord, unstarWord, likePhrase, hidePhrase } from '#shared/practice'
+import type { Achievement } from '#shared/achievements'
+import {
+  starExercise,
+  starWord,
+  unstarWord,
+  likePhrase,
+  hidePhrase,
+  phraseStarKey,
+  bumpSpokenPhrase,
+} from '#shared/progress-core'
 import type { Exercise } from '#shared/practice'
 import { touchStreak } from '#shared/streak'
 import { bumpDaily, dailyGoal } from '#shared/daily'
-import { srsReviewWord } from '#shared/srs'
+import { srsReviewWord } from '#shared/progress-core'
 import { authHeaders } from './useAuth'
 
 const LS_KEY = 'davai.progress'
 
 let loaded = false
 const progressState = ref<Progress>(emptyProgress())
+/** Прогресс прочитан (localStorage, синхронно в onMounted). Страницы
+ *  показывают скелетоны, пока false — иначе SSR рисует пустой прогресс,
+ *  и разметка «прыгает», когда настоящие данные подгружаются после
+ *  гидратации */
+const progressReady = ref(false)
 /** Показать уведомления о новых достижениях */
 const pendingToasts = ref<Achievement[]>([])
 /** Ошибка последней синхронизации */
@@ -110,6 +123,17 @@ export function mergeProgress(local: Progress, remote: Progress): Progress {
     const l = merged.hiddenPhrases[key]
     if (l === undefined || at < l) merged.hiddenPhrases[key] = at
   }
+  // Сказано вслух: счётчики произнесений — максимум (как ответы:
+  // консервативно, без двойного счёта между устройствами).
+  // Локальные ключи — база (иначе потерялись бы произнесения,
+  // которых сервер ещё не видел)
+  if (local.spokenPhrases || remote.spokenPhrases) {
+    const spoken: Record<string, number> = { ...(local.spokenPhrases ?? {}) }
+    for (const [key, count] of Object.entries(remote.spokenPhrases ?? {})) {
+      spoken[key] = Math.max(spoken[key] ?? 0, count)
+    }
+    merged.spokenPhrases = spoken
+  }
   // Карточки «Повторения»: уровень — максимум (карточка не может
   // «откатиться» при синке); при равных уровнях — более ранний срок
   // повторения (покажем раньше — консервативнее для памяти)
@@ -151,6 +175,9 @@ export async function ensureLoaded(): Promise<void> {
   const local = lsGet()
   if (local) progressState.value = local
   loaded = true
+  // Синхронная часть готова — страницы могут заменить скелетоны контентом
+  // (дальнейшее слияние с серверным прогрессом чисел почти не меняет)
+  progressReady.value = true
 
   // Пытаемся подтянуть серверный прогресс (если вошли)
   try {
@@ -201,7 +228,15 @@ export async function flushSync(): Promise<void> {
 }
 
 /** Записать ответ на упражнение + streak + дневная цель; возвращает слова, ставшие выученными */
-export function applyAnswer(ex: Exercise, correct: boolean): Word[] {
+export async function applyAnswer(ex: Exercise, correct: boolean): Promise<Word[]> {
+  // Тяжёлые модули (генератор упражнений со словарём и достижения)
+  // грузятся динамическим импортом — отдельным чанком после первого
+  // ответа; модульный кеш делает повторные обращения мгновенными
+  const [{ recordAnswer }, { evaluateAchievements }] = await Promise.all([
+    import('#shared/practice'),
+    import('#shared/achievements'),
+  ])
+
   const now = Date.now()
   // recordAnswer мутирует прогресс — работаем на копии для реактивности
   const next: Progress = JSON.parse(JSON.stringify(progressState.value))
@@ -296,6 +331,42 @@ export function dislikeExercise(ex: Exercise): string | null {
   lsSet(next)
   scheduleSync()
   return key
+}
+
+/**
+ * «Сказано вслух» в «Construir frases»: микрофон распознал ответ верно.
+ * Счётчик произнесений +1; достижения оценит следующий applyAnswer
+ * (onSpoken вызывается синхронно до onAnswered). Возвращает ключ
+ * фразы (или null — не фразовое упражнение).
+ */
+export function speakExercise(ex: Exercise): string | null {
+  const key = phraseStarKey(ex)
+  if (!key) return null
+  const next: Progress = JSON.parse(JSON.stringify(progressState.value))
+  bumpSpokenPhrase(next, key)
+  next.updatedAt = Date.now()
+  progressState.value = next
+  lsSet(next)
+  scheduleSync()
+  return key
+}
+
+/**
+ * «Di la frase» на странице «Mis frases»: фраза произнесена вслух вне
+ * сессии практики. Счётчик +1 и достижения оцениваются сразу
+ * (ленивый импорт — как в applyAnswer).
+ */
+export async function bumpSpokenKey(key: string): Promise<void> {
+  const { evaluateAchievements } = await import('#shared/achievements')
+  const now = Date.now()
+  const next: Progress = JSON.parse(JSON.stringify(progressState.value))
+  bumpSpokenPhrase(next, key)
+  next.updatedAt = now
+  const achieved = evaluateAchievements(next, now)
+  progressState.value = next
+  lsSet(next)
+  if (achieved.length) pendingToasts.value = [...pendingToasts.value, ...achieved]
+  scheduleSync()
 }
 
 /** Сохранить настройки в прогресс (и синхронизировать) */
@@ -413,6 +484,7 @@ export function consumeToasts(): Achievement[] {
 export function useProgress() {
   return {
     progress: computed(() => progressState.value),
+    progressReady,
     syncError,
     syncing,
     ensureLoaded,
@@ -424,6 +496,8 @@ export function useProgress() {
     setWordStar,
     likeExercise,
     dislikeExercise,
+    speakExercise,
+    bumpSpokenKey,
     exportProgressJson,
     exportFileName,
     importProgressJson,

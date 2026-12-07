@@ -139,6 +139,13 @@ export interface VerbData {
   impNegT?: string
   /** Испанский императив «tú» для перевода: mira, lee */
   esImp?: string
+  /**
+   * Ударение инфинитива (люби́ть): Conjugación, подсказки и
+   * транскрипция фраз. По факту дублирует Word.ruAccent — но данные
+   * слов пишут его внутри verb-объекта (v('v-liubit', …, { ruAccent: 'люби́ть' })),
+   * поэтому поле допустимо и в VerbData.
+   */
+  ruAccent?: string
 }
 
 /** Данные местоимения (личного) */
@@ -148,6 +155,8 @@ export interface PronounData {
   /** Подразумеваемые род и число (для прилагательных: она → ж.р.) */
   impliedGender?: Gender
   impliedNumber?: GramNumber
+  /** Ударение для озвучки транскрипции (ты́ — для местоимений с accent) */
+  ruAccent?: string
   /** Родительный падеж: меня (для «у меня есть») */
   gen: string
   /** Дательный падеж: мне (для «мне нравится», «мне нужно») */
@@ -186,6 +195,8 @@ export interface DeterminerData {
   cases?: DetCases
   /** Косвенные падежи с ударением (моего́/моей́/мои́х) — окно «Formas» */
   casesAccent?: DetCases
+  /** Ударение им. м.р. (э́тот): как у VerbData — данные пишут его внутри det-объекта */
+  ruAccent?: string
 }
 
 /** Слово словаря — центральная сущность приложения */
@@ -327,6 +338,10 @@ export interface Progress {
   likedPhrases?: Record<string, number>
   /** Скрытые фразы («не нравится»): вообще не показываются в практике */
   hiddenPhrases?: Record<string, number>
+  /** Сказано вслух в микрофон: ключ фразы → сколько раз произнесено.
+   *  Заполняется микрофоном «Construir frases» и кнопкой «Di la frase»
+   *  на странице «Mis frases» — основа речевых достижений */
+  spokenPhrases?: Record<string, number>
   /** Карточки интервального повторения: id слова → карточка.
    *  Появляются только у выученных слов (knownSet) */
   srs?: Record<string, SrsCard>

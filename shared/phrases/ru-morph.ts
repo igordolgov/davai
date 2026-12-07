@@ -7,6 +7,7 @@
 // Правила регулярные для нашего словаря, исключения — в таблицах.
 // ============================================================
 
+import { RU_CASES } from '../types'
 import type { AdjectiveForms, GramNumber, Gender, RuCase, Word } from '../types'
 
 // ============================================================
@@ -38,6 +39,7 @@ const PLURAL_EXCEPTIONS: Record<string, string> = {
   город: 'города',
   телефон: 'телефоны',
   студент: 'студенты',
+  лес: 'леса',
 }
 
 /** Нерегулярные формы род. мн.ч. */
@@ -67,7 +69,19 @@ const GEN_PLURAL_EXCEPTIONS: Record<string, string> = {
   деньги: 'денег',
   часы: 'часов',
   кофе: 'кофе',
-  соль: 'соли',
+  // ж.р. на «-ь»: род. мн. — «-ей», не форма род.ед. («соли» — было неверно)
+  соль: 'солей',
+  ночь: 'ночей',
+  жизнь: 'жизней',
+  вещь: 'вещей',
+  боль: 'болей',
+  мышь: 'мышей',
+  морковь: 'морковей',
+  запись: 'записей',
+  площадь: 'площадей',
+  любовь: 'любовей',
+  помощь: 'помощей',
+  церковь: 'церквей',
   яблоко: 'яблок',
   место: 'мест',
   море: 'морей',
@@ -75,6 +89,52 @@ const GEN_PLURAL_EXCEPTIONS: Record<string, string> = {
   работа: 'работ',
   вода: 'вод',
   песня: 'песен',
+  // слова, где механика даёт неверную форму (аудит ударений и форм):
+  дедушка: 'дедушек',
+  бабушка: 'бабушек',
+  дядя: 'дядей',
+  свинья: 'свиней',
+  змея: 'змей',
+  шея: 'шей',
+  семья: 'семей',
+  внучка: 'внучек',
+  лошадь: 'лошадей',
+  дверь: 'дверей',
+  сердце: 'сердец',
+  полотенце: 'полотенец',
+  дерево: 'деревьев',
+  небо: 'небес',
+  поле: 'полей',
+  яйцо: 'яиц',
+  озеро: 'озёр',
+  кухня: 'кухонь',
+  вечеринка: 'вечеринок',
+  прогулка: 'прогулок',
+  газировка: 'газировок',
+  карточка: 'карточек',
+  таблетка: 'таблеток',
+  футболка: 'футболок',
+  куртка: 'курток',
+  перчатка: 'перчаток',
+  сапог: 'сапог',
+  картошка: 'картошек',
+  сумка: 'сумок',
+  чашка: 'чашек',
+  // беглая гласная в род.мн. ж.р. на «-ка/-га/-ха» (аудит форм):
+  вилка: 'вилок',
+  тарелка: 'тарелок',
+  ложка: 'ложек',
+  кошка: 'кошек',
+  утка: 'уток',
+  юбка: 'юбок',
+  блузка: 'блузок',
+  студентка: 'студенток',
+  кубинка: 'кубинок',
+  медсестра: 'медсестёр',
+  игрушка: 'игрушек',
+  // согласный + беглая у м.р. и особые:
+  ветер: 'ветров',
+  чеснок: 'чесноков',
 }
 
 // ============================================================
@@ -100,11 +160,23 @@ function isAnimate(word: Word): boolean {
 /**
  * Беглая основа твёрдых м.р.: кубинец → кубинц, подарок → подарк.
  * (день/учитель обрабатываются как мягкая основа без беглых)
+ * Особые случаи:
+ * — «-ёнок» до «-ок» (ребёнок → ребёнк-, не «ребён»);
+ * — «человек» без беглой (человека, человеком, не «челова»);
+ * — «-ок» беглая только в многосложных (подарок → подарк), но не в
+ *   односложных: сок → сока (о сохраняется);
+ * — «палец» сохраняет «ь» во всех косвенных (пальца, пальцы).
  */
 function flayStem(base: string): string {
+  if (base === 'палец') return 'пальц'
+  if (base === 'человек') return 'человек'
   if (base.endsWith('ец')) return base.slice(0, -2) + 'ц'
-  if (base.endsWith('ек') || base.endsWith('ок')) return base.slice(0, -2)
-  if (base.endsWith('ёнок')) return base.slice(0, -3)
+  // ребёнок → ребёнк- (беглая «о» перед «к», не весь суффикс)
+  if (base.endsWith('ёнок')) return base.replace(/ёнок$/, 'ёнк')
+  if (base.endsWith('ек') || base.endsWith('ок')) {
+    const hasMoreThanOneVowel = [...base].filter((c) => 'аеёиоуыэюя'.includes(c)).length > 1
+    if (hasMoreThanOneVowel) return base.slice(0, -2)
+  }
   return base
 }
 
@@ -146,10 +218,12 @@ function sgForm(word: Word, cas: RuCase): string {
     }
     if (base.endsWith('е')) {
       const stem = base.slice(0, -1)
+      // после «ц» окончания твёрдые: сердце → сердца, сердцу
+      const ts = stem.endsWith('ц')
       switch (cas) {
         case 'nom': return base
-        case 'gen': return stem + 'я'
-        case 'dat': return stem + 'ю'
+        case 'gen': return stem + (ts ? 'а' : 'я')
+        case 'dat': return stem + 'у'
         case 'acc': return base
         case 'instr': return stem + 'ем'
         case 'prep': return stem + 'е'
@@ -176,7 +250,9 @@ function sgForm(word: Word, cas: RuCase): string {
         case 'gen': return stem + 'и'
         case 'dat': return stem + 'е'
         case 'acc': return stem + 'ю'
-        case 'instr': return stem + 'ёй'
+        // основа на «ь» — тв. на «-ьёй» (семья → семьёй), иначе «-ей»
+        // (шея → шеей, кастрюля → кастрюлей); ступня — особый случай
+        case 'instr': return stem + (base === 'ступня' ? 'ёй' : stem.endsWith('ь') ? 'ёй' : 'ей')
         case 'prep': return stem + 'е'
       }
     }
@@ -197,7 +273,7 @@ function sgForm(word: Word, cas: RuCase): string {
     const stem = base.slice(0, -1)
     switch (cas) {
       case 'nom': return base
-      case 'gen': return stem + (base.endsWith('я') ? 'и' : 'ы')
+      case 'gen': return stem + (base.endsWith('я') || isHushOrK(stem.slice(-1)) ? 'и' : 'ы')
       case 'dat': return stem + 'е'
       case 'acc': return anim ? stem + (base.endsWith('я') ? 'ю' : 'у') : base
       case 'instr': return stem + (base.endsWith('я') ? 'ей' : 'ой')
@@ -237,7 +313,8 @@ function sgForm(word: Word, cas: RuCase): string {
       case 'gen': return stem + 'а'
       case 'dat': return stem + 'у'
       case 'acc': return anim ? stem + 'а' : base
-      case 'instr': return stem + 'ем'
+      // «отцом» — ударное окончание после «ц»; «кубинцем» — безударное «ем»
+      case 'instr': return stem + (base === 'отец' ? 'ом' : 'ем')
       case 'prep': return stem + 'е'
     }
   }
@@ -253,20 +330,30 @@ function sgForm(word: Word, cas: RuCase): string {
   }
 }
 
-/** Форма мн.ч. */
+/** Несклоняемое заимствование (кофе, метро, кино, такси, меню, песо):
+ *  падежи ед.ч. заданы в sgCases и все совпадают с базой — во
+ *  мн.ч. формы тоже не меняются («Твои метро здесь», не «метра» —
+ *  регулярное окончание среднего рода давало «-а») */
+function indeclinable(word: Word): boolean {
+  const sc = word.sgCases
+  return !!sc && RU_CASES.every((c) => !sc[c] || sc[c] === word.ru)
+}
+
 function plForm(word: Word, cas: RuCase): string {
-  const plNom = plNomForm(word)
   // Нерегулярные формы мн.ч. — приоритет
   const manual = word.plCases?.[cas]
   if (manual) return manual
+  // Несклоняемое: во всех падежах база
+  if (indeclinable(word)) return word.ru
+  const plNom = plNomForm(word)
   const anim = isAnimate(word)
   switch (cas) {
     case 'nom': return plNom
     case 'gen': return plGen(plNom, word)
-    case 'dat': return plCase(plNom, plNom.endsWith('я') ? 'ям' : 'ам')
+    case 'dat': return plCase(plNom, 'ам', 'ям', word)
     case 'acc': return anim ? plGen(plNom, word) : plNom
-    case 'instr': return plCase(plNom, plNom.endsWith('я') ? 'ями' : 'ами')
-    case 'prep': return plCase(plNom, plNom.endsWith('я') ? 'ях' : 'ах')
+    case 'instr': return plCase(plNom, 'ами', 'ями', word)
+    case 'prep': return plCase(plNom, 'ах', 'ях', word)
   }
 }
 
@@ -274,21 +361,37 @@ function plForm(word: Word, cas: RuCase): string {
 export function plNomForm(word: Word): string {
   if (word.plCases?.nom) return word.plCases.nom
   if (word.nounPlural) return word.nounPlural
+  if (indeclinable(word)) return word.ru
   const base = word.ru
   if (PLURAL_EXCEPTIONS[base]) return PLURAL_EXCEPTIONS[base]
   return regularPluralNom(base, word.gender ?? 'm')
 }
 
-/** «школам» / «друзьям»: stem = им.п. мн.ч. без гласной окончания */
-function plCase(plNom: string, ending: string): string {
-  return plNom.slice(0, -1) + ending
+/** Косвенные формы мн.ч. из им.п. мн.ч. (школам, друзьям, музеям):
+ *  стем и окончание зависят от исходного слова:
+ *  — plNom на «-я» (друзья, моря) → стем без «я» + «-ям»;
+ *  — plNom на «-и» от слов на «-ь/-й/-я» (водители, музеи, шеи) →
+ *    стем из исходного слова + «-ям»;
+ *  — остальные (школы, глаза, деньги) → стем без финальной гласной + «-ам». */
+function plCase(plNom: string, endingHard: string, endingSoft: string, word: Word): string {
+  const base = word.ru
+  if (plNom.endsWith('я')) return plNom.slice(0, -1) + endingSoft
+  if (plNom.endsWith('и') && base !== plNom
+    && (base.endsWith('ь') || base.endsWith('й') || base.endsWith('я'))) {
+    return base.slice(0, -1) + endingSoft
+  }
+  return plNom.slice(0, -1) + endingHard
 }
 
 /** Регулярное им.п. мн.ч. (стол → столы, учитель → учителя) */
 function regularPluralNom(base: string, g: Gender): string {
   if (g === 'n') {
     if (base.endsWith('о')) return base.slice(0, -1) + 'а'
-    if (base.endsWith('е')) return base.slice(0, -1) + 'я'
+    if (base.endsWith('е')) {
+      // после «ц» окончания твёрдые: сердце → сердца (не «сердця»)
+      const stem = base.slice(0, -1)
+      return stem + (stem.endsWith('ц') ? 'а' : 'я')
+    }
     return base
   }
   if (g === 'f') {
@@ -310,7 +413,9 @@ function regularPluralNom(base: string, g: Gender): string {
   if (base.endsWith('ь')) return base.slice(0, -1) + 'и'
   if (base.endsWith('ц')) return flayStem(base) + 'ы' // кубинец → кубинцы
   const stem = flayStem(base)
-  return stem + (isHushOrK(base.slice(-1)) ? 'и' : 'ы') // врач → врачи, парк → парки, стол → столы
+  // по последней согласной БЕГУЛОЙ основы: врач → врачи (ч → и),
+  // но цветок → цветы (стем «цвет» на «т» → ы), подарок → подарки (к → и)
+  return stem + (isHushOrK(stem.slice(-1)) ? 'и' : 'ы')
 }
 
 /** Род.п. мн.ч. из им.п. мн.ч.: школы → школ, врачи → врачей */
@@ -326,7 +431,9 @@ function plGen(plNom: string, word: Word): string {
     // слова → слов, окна → окон
     return plNom.slice(0, -1)
   }
-  // мужской род
+  // мужской род на -а/-я (папа, дядя): Р. мн. — нулевое окончание,
+  // как у ж.р. (папы → пап); «дядя → дядей» — через исключения
+  if (base.endsWith('а') || base.endsWith('я')) return plNom.slice(0, -1)
   if (base.endsWith('ь')) return base.slice(0, -1) + 'ей' // учитель → учителей
   if (base.endsWith('й')) return base.slice(0, -1) + 'ев' // музей → музеев
   if (base.endsWith('ец')) return flayStem(base) + 'ев' // кубинец → кубинцев
@@ -486,14 +593,28 @@ export function ruNumberNoun(word: Word, noun: Word, count: number): string {
 // Глаголы
 // ============================================================
 
-/** Прошедшее время глагола: работал/работала/работали */
+/** Прошедшее время глагола: работал/работала/работали.
+ *  Возвратные на -ться: смеяться → смеялся/смеялась/смеялись —
+ *  раньше «-ться» не узнавалось как «-ть» и форма бралась как есть
+ *  («вы смеятьсяи», t-past-bare) */
 export function ruVerbPast(word: Word, gender: Gender, number: GramNumber): string {
   const v = word.verb
   if (!v) return word.ru
-  const pastM = v.pastM ?? (word.ru.endsWith('ть') ? word.ru.slice(0, -2) + 'л' : word.ru)
+  const refl = word.ru.endsWith('ться')
+  const pastM = v.pastM ?? (refl
+    ? word.ru.slice(0, -4) + 'лся'
+    : word.ru.endsWith('ть') ? word.ru.slice(0, -2) + 'л' : word.ru)
   // Нерегулярные формы ж.р./мн.ч. (шёл → шла/шли) — в данных
-  if (number === 'pl') return v.pastPl ?? pastM.replace(/ё/g, 'е') + 'и'
-  if (gender === 'f') return v.pastF ?? pastM.replace(/ё/g, 'е') + 'а'
+  if (number === 'pl') {
+    if (v.pastPl) return v.pastPl
+    if (refl) return pastM.replace(/лся$/, '') + 'лись'
+    return pastM.replace(/ё/g, 'е') + 'и'
+  }
+  if (gender === 'f') {
+    if (v.pastF) return v.pastF
+    if (refl) return pastM.replace(/лся$/, '') + 'лась'
+    return pastM.replace(/ё/g, 'е') + 'а'
+  }
   return pastM
 }
 

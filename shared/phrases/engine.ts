@@ -20,14 +20,54 @@ import { ruNp, esNp } from './templates'
 // Вспомогательные выборки
 // ============================================================
 
-/** Определители юнита np по набору */
+/** Определители юнита np по набору (кеш на уровне модуля: набор
+ *  вычислялся заново на каждую ветку рекурсии и каждого кандидата) */
+const detWordsCache = new Map<string, Word[]>()
 function detWordsOf(set: 'poss' | 'dem' | 'poss-dem' | 'none'): Word[] {
   if (set === 'none') return []
-  const poss = DETERMINERS_ALL.filter((d) => d.det?.kind === 'possessive')
-  const dem = DETERMINERS_ALL.filter((d) => d.det?.kind === 'demonstrative')
-  if (set === 'poss') return poss
-  if (set === 'dem') return dem
-  return [...poss, ...dem]
+  let cached = detWordsCache.get(set)
+  if (!cached) {
+    const poss = DETERMINERS_ALL.filter((d) => d.det?.kind === 'possessive')
+    const dem = DETERMINERS_ALL.filter((d) => d.det?.kind === 'demonstrative')
+    cached = set === 'poss' ? poss : set === 'dem' ? dem : [...poss, ...dem]
+    detWordsCache.set(set, cached)
+  }
+  return cached
+}
+
+// ============================================================
+// Мемоизация выборок на один проход прироста (gainsTemplate).
+// Фильтры осей (nounFilter/detFilter — функции над выбранными
+// словами) и совместимость прилагательных НЕ зависят от состава
+// известных слов, но при подсчёте прироста countTemplate вызывается
+// заново на каждого кандидата (известные слова меняются на одно
+// слово) — фильтры пересчитывали одни и те же коллокации сотни раз:
+// страница «Слова» (60 × opportunityFor) на этом блокировала UI
+// на десятки секунд. Кешируем выборку ДО проверки known (чистая
+// функция от юнита и выбранных слов) — проверка known дешёвая.
+// ============================================================
+interface CountMemo {
+  /** nounFilter-фильтрованные существительные (known-независимые) */
+  rawNouns: Map<string, Word[]>
+  /** detFilter-фильтрованные определители (known-независимые) */
+  rawDets: Map<string, Word[]>
+  /** прилагательные, совместимые с существительным (known-независимые) */
+  rawAdjs: Map<string, Word[]>
+  /** итоговые выборки внутри одного вызова countTemplate (known постоянен) */
+  dets: Map<string, (Word | null)[]>
+}
+function newMemo(): CountMemo {
+  return { rawNouns: new Map(), rawDets: new Map(), rawAdjs: new Map(), dets: new Map() }
+}
+/** Сигнатура выбранных слов: только словные записи заполнения */
+function chosenKey(chosen: Fill): string {
+  const parts: string[] = []
+  for (const k of Object.keys(chosen)) {
+    const v = chosen[k]
+    if (v && typeof v === 'object' && 'id' in v) parts.push(k + ':' + (v as Word).id)
+  }
+  parts.sort()
+  return parts.join('|')
 }
 
 /** Числа существительного на оси: 'any' → ед.+мн., но pluralOnly/singularOnly фиксируют */
@@ -51,33 +91,75 @@ function freeWords(unit: Extract<Unit, { kind: 'free' }>, chosen: Fill): Word[] 
   return typeof unit.words === 'function' ? unit.words(chosen) : unit.words
 }
 
-/** Существительные оси np: известные + фильтр + запрет совпадения */
-function npNouns(unit: Extract<Unit, { kind: 'np' }>, known: Set<string>, chosen: Fill): Word[] {
-  return unit.nouns.filter((n) => {
-    if (!known.has(n.id)) return false
-    if (unit.nounFilter && !unit.nounFilter(n, chosen)) return false
-    if (unit.notSameNounAs) {
-      const other = chosen[`${unit.notSameNounAs}#noun`]
-      if (other && typeof other === 'object' && 'id' in other && (other as Word).id === n.id) return false
-    }
-    return true
-  })
+/** Существительные оси, прошедшие nounFilter (без проверки known —
+ *  фильтр не зависит от состава известных слов, кеш на весь проход) */
+function filteredNouns(unit: Extract<Unit, { kind: 'np' }>, chosen: Fill, memo: CountMemo): Word[] {
+  const key = unit.role + '|' + chosenKey(chosen)
+  const hit = memo.rawNouns.get(key)
+  if (hit) return hit
+  const out = unit.nounFilter
+    ? unit.nouns.filter((n) => unit.nounFilter!(n, chosen))
+    : unit.nouns
+  memo.rawNouns.set(key, out)
+  return out
 }
 
-/** Определители оси np: известные + фильтр (bare — null) */
-function npDets(unit: Extract<Unit, { kind: 'np' }>, known: Set<string>, chosen: Fill): (Word | null)[] {
+/** Существительные оси np: известные + фильтр + запрет совпадения */
+function npNouns(unit: Extract<Unit, { kind: 'np' }>, known: Set<string>, chosen: Fill, memo: CountMemo): Word[] {
+  const other = unit.notSameNounAs ? chosen[`${unit.notSameNounAs}#noun`] : undefined
+  const otherId =
+    other && typeof other === 'object' && 'id' in other ? (other as Word).id : null
+  const out: Word[] = []
+  for (const n of filteredNouns(unit, chosen, memo)) {
+    if (!known.has(n.id)) continue
+    if (otherId !== null && n.id === otherId) continue
+    out.push(n)
+  }
+  return out
+}
+
+/** Определители оси, прошедшие detFilter (без проверки known) */
+function filteredDets(unit: Extract<Unit, { kind: 'np' }>, chosen: Fill, memo: CountMemo): Word[] {
+  if (unit.dets === 'none') return []
+  const key = unit.role + '|' + chosenKey(chosen)
+  const hit = memo.rawDets.get(key)
+  if (hit) return hit
+  const out = unit.detFilter
+    ? detWordsOf(unit.dets).filter((d) => unit.detFilter!(d, chosen))
+    : detWordsOf(unit.dets)
+  memo.rawDets.set(key, out)
+  return out
+}
+
+/** Определители оси np: известные + фильтр (bare — null).
+ *  known постоянен внутри одного вызова countTemplate — кеш на вызов */
+function npDets(unit: Extract<Unit, { kind: 'np' }>, known: Set<string>, chosen: Fill, memo: CountMemo): (Word | null)[] {
+  const key = unit.role + '|' + chosenKey(chosen)
+  const hit = memo.dets.get(key)
+  if (hit) return hit
   const bare: (Word | null)[] = [null]
-  if (unit.dets === 'none') return bare
-  const words = detWordsOf(unit.dets).filter((d) => known.has(d.id) && (!unit.detFilter || unit.detFilter(d, chosen)))
-  return bare.concat(words)
+  const out = bare.concat(filteredDets(unit, chosen, memo).filter((d) => known.has(d.id)))
+  memo.dets.set(key, out)
+  return out
+}
+
+/** Прилагательные, совместимые с существительным (без проверки known) */
+function compatibleAdjs(unit: Extract<Unit, { kind: 'np' }>, noun: Word, memo: CountMemo): Word[] {
+  const key = unit.role + '|' + noun.id
+  const hit = memo.rawAdjs.get(key)
+  if (hit) return hit
+  const out = ALL_ADJECTIVES.filter((a) => adjCompatible(a, noun))
+  memo.rawAdjs.set(key, out)
+  return out
 }
 
 /** Прилагательные оси np: известные + совместимые (+ null) */
-function npAdjs(unit: Extract<Unit, { kind: 'np' }>, noun: Word, known: Set<string>): (Word | null)[] {
+function npAdjs(unit: Extract<Unit, { kind: 'np' }>, noun: Word, known: Set<string>, memo: CountMemo): (Word | null)[] {
   if (!unit.withAdj) return [null]
-  const words = ALL_ADJECTIVES.filter((a) => known.has(a.id) && adjCompatible(a, noun))
+  const words = compatibleAdjs(unit, noun, memo).filter((a) => known.has(a.id))
   if (!words.length) return unit.adjRequired ? [] : [null]
-  return unit.adjRequired ? words : [null].concat(words)
+  if (unit.adjRequired) return words
+  return [null, ...words]
 }
 
 // ============================================================
@@ -89,17 +171,18 @@ function npAdjs(unit: Extract<Unit, { kind: 'np' }>, noun: Word, known: Set<stri
  * chosen — уже выбранные слова (для функций-фильтров).
  */
 export function unitWays(unit: Unit, known: Set<string>, chosen: Fill): number {
+  const memo = newMemo()
   if (unit.kind === 'free') {
     return freeWords(unit, chosen).filter((w) => known.has(w.id)).length
   }
-  const nouns = npNouns(unit, known, chosen)
+  const nouns = npNouns(unit, known, chosen, memo)
   let ways = 0
   const numSpec = npUnitNumber(unit, chosen)
+  const detWays = npDets(unit, known, chosen, memo).length
   for (const noun of nouns) {
     const nums = unitNumbers(noun, numSpec)
     if (!nums.length) continue
-    const detWays = npDets(unit, known, chosen).length
-    const adjWays = npAdjs(unit, noun, known).length
+    const adjWays = npAdjs(unit, noun, known, memo).length
     ways += nums.length * detWays * adjWays
   }
   return ways
@@ -110,23 +193,24 @@ export function unitWays(unit: Unit, known: Set<string>, chosen: Fill): number {
  * Индексы идут по осям: noun × number × det × adj (np) или слова (free).
  */
 function unitAt(unit: Unit, known: Set<string>, chosen: Fill, idx: number): void {
+  const memo = newMemo()
   if (unit.kind === 'free') {
     const words = freeWords(unit, chosen).filter((w) => known.has(w.id))
     chosen[unit.role] = words[idx % words.length]
     return
   }
-  const nouns = npNouns(unit, known, chosen)
+  const nouns = npNouns(unit, known, chosen, memo)
   let rest = idx
   const numSpec = npUnitNumber(unit, chosen)
   for (const noun of nouns) {
     const nums = unitNumbers(noun, numSpec)
     if (!nums.length) continue
-    const dets = npDets(unit, known, chosen)
-    const adjs = npAdjs(unit, noun, known)
+    const dets = npDets(unit, known, chosen, memo)
+    const adjs = npAdjs(unit, noun, known, memo)
     const ways = nums.length * dets.length * adjs.length
     if (rest < ways) {
       chosen[`${unit.role}#noun`] = noun
-      chosen[`${unit.role}#unit`] = unit
+      chosen[`${unit.role}#unit`] = unit as unknown as GramNumber | Word | null
       const num = nums[rest % nums.length]
       rest = Math.floor(rest / nums.length)
       chosen[`${unit.role}#number`] = num
@@ -141,7 +225,7 @@ function unitAt(unit: Unit, known: Set<string>, chosen: Fill, idx: number): void
   }
   // не должно случаться при корректном idx
   chosen[`${unit.role}#noun`] = nouns[0]
-  chosen[`${unit.role}#unit`] = unit
+  chosen[`${unit.role}#unit`] = unit as unknown as GramNumber | Word | null
 }
 
 /** Слова заполнения (для озвучки): всё, кроме ссылки на юнит */
@@ -164,10 +248,14 @@ export function templateReady(t: Template, known: Set<string>): boolean {
   return t.requires.every((id) => known.has(id))
 }
 
-/** Число фраз шаблона из известных слов (аналитически) */
-export function countTemplate(t: Template, known: Set<string>): number {
+/** Число фраз шаблона из известных слов (аналитически).
+ *  shared — общий known-независимый кеш фильтров на весь проход
+ *  прироста (gainsTemplate передаёт один и тот же объект для всех
+ *  кандидатов); без него — собственный кеш на вызов */
+export function countTemplate(t: Template, known: Set<string>, shared?: CountMemo): number {
   if (!templateReady(t, known)) return 0
   const chosen: Fill = {}
+  const memo: CountMemo = shared ? { ...shared, dets: new Map() } : newMemo()
   // Рекурсивный подсчёт: свободные оси ветвятся (фильтры следующих осей
   // могут зависеть от выбранного слова), именные — умножаются
   const rec = (i: number): number => {
@@ -183,23 +271,49 @@ export function countTemplate(t: Template, known: Set<string>): number {
       delete chosen[unit.role]
       return sum
     }
-    const w = unitWays(unit, known, chosen)
-    if (w === 0) return 0
-    // пробное заполнение noun для фильтров последующих осей
-    const nouns = npNouns(unit, known, chosen)
-    if (nouns.length) {
-      chosen[`${unit.role}#noun`] = nouns[0]
-      chosen[`${unit.role}#unit`] = unit
-      chosen[`${unit.role}#number`] = unitNumbers(nouns[0], npUnitNumber(unit, chosen))[0]
+    const nouns = npNouns(unit, known, chosen, memo)
+    if (!nouns.length) return 0
+    // Число и определители оси зависят только от выбранных слов ДРУГИХ
+    // осей (detFilter читает chosen['pron'] и т.п. — ни один detFilter
+    // в шаблонах не читает своё ещё не выбранное существительное),
+    // поэтому вычисляются ОДИН РАЗ на узел, а не на каждое существительное
+    const numSpec = npUnitNumber(unit, chosen)
+    const detWays = npDets(unit, known, chosen, memo).length
+    // Последняя именная ось: rec(i+1) === 1 — рекурсия и мутации chosen
+    // не нужны, считаем сумму по существительным напрямую (узлов
+    // рекурсии здесь больше всего — прирост перебирает сотни кандидатов)
+    if (i === t.units.length - 1) {
+      if (!detWays) return 0
+      let sum = 0
+      for (const noun of nouns) {
+        const nums = unitNumbers(noun, numSpec)
+        if (!nums.length) continue
+        sum += nums.length * detWays * npAdjs(unit, noun, known, memo).length
+      }
+      return sum
+    }
+    // Точный подсчёт: ось np раскрывается ПО КАЖДОМУ существительному —
+    // фильтры последующих осей могут зависеть от выбранного существительного
+    // (notSameNounAs, «сравниваем однородное»), проба одного nouns[0]
+    // занижала/завышала счёт (count ≠ enumerate)
+    let sum = 0
+    for (const noun of nouns) {
+      const nums = unitNumbers(noun, numSpec)
+      if (!nums.length) continue
+      chosen[`${unit.role}#noun`] = noun
+      chosen[`${unit.role}#unit`] = unit as unknown as GramNumber | Word | null
+      chosen[`${unit.role}#number`] = nums[0]
       chosen[`${unit.role}#det`] = null
       chosen[`${unit.role}#adj`] = null
-    }
-    const rest = rec(i + 1)
-    if (nouns.length) {
+      const adjWays = npAdjs(unit, noun, known, memo).length
+      if (detWays && adjWays) sum += nums.length * detWays * adjWays * rec(i + 1)
       delete chosen[`${unit.role}#noun`]
       delete chosen[`${unit.role}#unit`]
+      delete chosen[`${unit.role}#number`]
+      delete chosen[`${unit.role}#det`]
+      delete chosen[`${unit.role}#adj`]
     }
-    return w * rest
+    return sum
   }
   return rec(0) * t.variants.length
 }
@@ -213,6 +327,10 @@ export function gainsTemplate(t: Template, known: Set<string>): Map<string, numb
   if (!templateReady(t, known)) return gains
   const chosen: Fill = {}
   const base = countTemplate(t, known)
+  // Общий кеш фильтров на всех кандидатов: фильтры (nounFilter/detFilter,
+  // совместимость прилагательных) не зависят от состава известных слов,
+  // меняется только проверка known внутри countTemplate
+  const memo = newMemo()
   // кандидаты — все слова, входящие в оси шаблона
   const candidates = new Set<string>()
   for (const unit of t.units) {
@@ -228,7 +346,7 @@ export function gainsTemplate(t: Template, known: Set<string>): Map<string, numb
   for (const id of candidates) {
     if (known.has(id)) continue
     const withWord = new Set(known).add(id)
-    const delta = countTemplate(t, withWord) - base
+    const delta = countTemplate(t, withWord, memo) - base
     if (delta > 0) gains.set(id, delta)
   }
   return gains
@@ -317,16 +435,16 @@ export function sampleFill(t: Template, known: Set<string>, rand: () => number =
       chosen[unit.role] = pick(words)
       continue
     }
-    const nouns = npNouns(unit, known, chosen)
+    const nouns = npNouns(unit, known, chosen, newMemo())
     if (!nouns.length) return null
     const noun = pick(nouns)
     const nums = unitNumbers(noun, npUnitNumber(unit, chosen))
     if (!nums.length) return null
-    const dets = npDets(unit, known, chosen)
-    const adjs = npAdjs(unit, noun, known)
+    const dets = npDets(unit, known, chosen, newMemo())
+    const adjs = npAdjs(unit, noun, known, newMemo())
     if (!dets.length || !adjs.length) return null
     chosen[`${unit.role}#noun`] = noun
-    chosen[`${unit.role}#unit`] = unit
+    chosen[`${unit.role}#unit`] = unit as unknown as GramNumber | Word | null
     chosen[`${unit.role}#number`] = pick(nums)
     chosen[`${unit.role}#det`] = dets.length ? pick(dets) : null
     chosen[`${unit.role}#adj`] = adjs.length ? pick(adjs) : null
@@ -360,6 +478,94 @@ export function walkFills(
     }
   }
   walk(0)
+}
+
+/** Произведение способов заполнения юнитов после i-го (пулы статичны) */
+function buildSuffixBounded(t: Template, known: Set<string>): number[] {
+  const suffix: number[] = new Array(t.units.length + 1)
+  suffix[t.units.length] = 1
+  for (let i = t.units.length - 1; i >= 0; i--) {
+    let ways = 0
+    try {
+      ways = unitWays(t.units[i]!, known, {})
+    } catch {
+      ways = 0
+    }
+    suffix[i] = ways * suffix[i + 1]!
+  }
+  return suffix
+}
+
+/**
+ * Ограниченный обход заполнений с бюджетом (порт walkFills vamos).
+ * Если пространство комбинаторики больше бюджета, на каждом уровне
+ * варианты перебираются с шагом (stride) — выборка остаётся
+ * детерминированной и покрывает всё пространство ПОНЕМНОГУ, а не
+ * первые N фраз подряд. Для живых примеров у проекций, где нужен
+ * широкий охват при малой цене. offset смещает старт перебора на
+ * каждом уровне ((offset*7) % ways): несколько проходов с разными
+ * offset покрывают разные слова на осях, где stride больше числа
+ * опций — иначе один проход всегда берёт только первую опцию.
+ * suffixCache кэширует оценку suffix между проходами (unitWays дорогой).
+ * Возвращает число вызовов cb.
+ */
+export function walkFillsBounded(
+  t: Template,
+  known: Set<string>,
+  cb: (fill: Fill, kind: PhraseKind) => void,
+  opts: { maxLeaves?: number; offset?: number; suffixCache?: Map<string, number[]> } = {},
+): number {
+  if (!templateReady(t, known)) return 0
+  const maxLeaves = opts.maxLeaves ?? 100_000
+  const offset = opts.offset ?? 0
+
+  // Произведение способов заполнения юнитов после i-го (пулы статичны).
+  // unitWays может зависеть от уже выбранных слов (фильтры «профессии
+  // по якорю» и т.п.) — с пустым chosen такие фильтры падают: считаем
+  // оценку, только когда она безопасна, иначе 0 (шаг станет 1 —
+  // бюджет всё равно ограничит обход). Кэш keyed по id шаблона.
+  const cached = opts.suffixCache?.get(t.id)
+  const suffix = cached ?? buildSuffixBounded(t, known)
+  if (!cached) opts.suffixCache?.set(t.id, suffix)
+
+  let budget = maxLeaves
+  let visited = 0
+  const chosen: Fill = {}
+
+  const walk = (unitIdx: number): void => {
+    if (budget <= 0) return
+    if (unitIdx === t.units.length) {
+      for (const kind of t.variants) {
+        cb({ ...chosen }, kind)
+        visited++
+      }
+      budget -= t.variants.length
+      return
+    }
+    const unit = t.units[unitIdx]!
+    const ways = unitWays(unit, known, chosen)
+    if (ways === 0) return
+    // Листьев под этим узлом: варианты × остаток пути × варианты фразы
+    const subtreeLeaves = ways * suffix[unitIdx + 1]! * t.variants.length
+    const stride = Math.max(1, Math.ceil(subtreeLeaves / Math.max(1, budget)))
+    // старт с offset: (offset*7) % ways — множитель раскидывает смещения
+    // по осям с разной длиной (местоимения, глаголы…)
+    const start = (offset * 7) % ways
+    for (let k = 0; k < ways; k += stride) {
+      const saved: Fill = {}
+      for (const k of unitKeys(unit)) saved[k] = chosen[k]
+      unitAt(unit, known, chosen, (start + k) % ways)
+      walk(unitIdx + 1)
+      for (const k of unitKeys(unit)) {
+        if (saved[k] === undefined) delete chosen[k]
+        else chosen[k] = saved[k]
+      }
+      if (budget <= 0) return
+    }
+  }
+
+  walk(0)
+  return visited
 }
 
 export { SUBJECT_PRONOUNS }

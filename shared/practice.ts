@@ -22,7 +22,7 @@ import { LESSONS } from './data/lessons'
 import { allTemplates, FUT_RU_PERF } from './phrases/templates'
 import { ruVerbPast } from './phrases/ru-morph'
 import { sampleFill, countTemplate } from './phrases/engine'
-import { knownSet } from './stats'
+import { knownSet, normalizePhraseKey } from './progress-core'
 import { phraseKey } from './phrases/schema'
 import type { Fill, Template, Unit } from './phrases/schema'
 import { WORD_TIPS, PHRASE_TIPS } from './data/word-tips'
@@ -30,6 +30,11 @@ import type { WordTip } from './data/word-tips'
 import type { GramNumber, PartOfSpeech, RuCase } from './types'
 import { ruNounForm, ruNumberForm, stripAccent } from './phrases/ru-morph'
 import { tileKey } from './phrases/tile-colors'
+
+// Лёгкая часть переехала в ./progress-core — re-export для совместимости
+// (тесты и ленивые страницы импортируют как раньше)
+export { normalizePhraseKey, phraseStarKey, starExercise, starWord, unstarWord, likePhrase, hidePhrase, normalizeTyped } from './progress-core'
+
 
 // ============================================================
 // Доли материалов в практике по уроку и в аудио-режиме
@@ -41,8 +46,10 @@ import { tileKey } from './phrases/tile-colors'
  *  (грамматическая тема — например, прошедшее время в уроке
  *  «Прошедшее время»). Остальные упражнения — повторение старого
  *  материала. Жребий на каждое упражнение: при наличии обеих групп
- *  доля держится около 75% (коридор 70–80%) */
-export const LESSON_BUILD_SHARE = 0.75
+ *  доля держится около 90% (коридор 85–95%, зеркало vamos: жалоба
+ *  «сделай так чтобы больший процент фраз собирался из слов и темы
+ *  урока» — было ~75%) */
+export const LESSON_BUILD_SHARE = 0.9
 
 /** Доля фраз среди аудио-упражнений: услышать ЦЕЛУЮ фразу и выбрать
  *  перевод. Остальные аудио-упражнения — отдельные слова (как раньше).
@@ -75,11 +82,12 @@ const GENDER_ES: Record<string, string> = { m: 'masculino', f: 'femenino', n: 'n
  * у глаголов — спряжение, у прилагательных — согласование.
  */
 export function autoWordTip(word: Word): WordTip {
+  const plain = stripAccent(word.ruAccent ?? word.ru)
   if (word.pos === 'noun') {
     const g = GENDER_ES[word.gender ?? 'm'] ?? 'masculino'
     const indecl = word.sgCases ? ' (no se declina)' : ''
     return {
-      why: `«${word.ruAccent ?? word.ru}» es un sustantivo ${g}${indecl}; en español: ${word.es}.`,
+      why: `«${plain}» es un sustantivo ${g}${indecl}; en español: ${word.es}.`,
       hack: `Aprende el sustantivo con su género: el/la «${word.es}». En ruso el género se ve en la terminación (-а/-я — femenino, consonante — masculino, -о/-е — neutro).`,
     }
   }
@@ -87,19 +95,19 @@ export function autoWordTip(word: Word): WordTip {
     // Формы с ударением (Conjugación) — если заданы
     const f = word.verb.formsAccent ?? word.verb.forms
     return {
-      why: `«${word.ruAccent ?? word.ru}» (${word.es}). Presente: я ${f['1s']}, ты ${f['2s']}, он/она ${f['3s']}, мы ${f['1p']}, вы ${f['2p']}, они ${f['3p']}.`,
+      why: `«${plain}» (${word.es}). Presente: я ${f['1s']}, ты ${f['2s']}, он/она ${f['3s']}, мы ${f['1p']}, вы ${f['2p']}, они ${f['3p']}.`,
       hack: `La terminación -ишь/-ит/-им/-ите/-ат marca la 2ª conjugación; -ешь/-ет/-ем/-ете/-ут/-аю... la 1ª. Lee las seis formas en voz alta: el patrón se fija solo.`,
     }
   }
   if (word.pos === 'adjective' && word.adj) {
     const a = word.adj
     return {
-      why: `«${word.ruAccent ?? word.ru}» (${word.es}) concuerda en género: ${a.m} → ${a.f} (fem.), ${a.n} (neutro), plural ${a.pl}.`,
+      why: `«${plain}» (${word.es}) concuerda en género: ${a.m} → ${a.f} (fem.), ${a.n} (neutro), plural ${a.pl}.`,
       hack: `El adjetivo «copia» al sustantivo: la casa pequeña, el carro pequeño.`,
     }
   }
   return {
-    why: `«${word.ruAccent ?? word.ru}» significa «${word.es}» (${POS_ES[word.pos]}).`,
+    why: `«${plain}» significa «${word.es}» (${POS_ES[word.pos]}).`,
     hack: `Aprende la palabra dentro de una frase corta: empezará a salir sola.`,
   }
 }
@@ -117,7 +125,7 @@ function phraseTip(templateId: string): WordTip {
   return PHRASE_TIPS[templateId] ?? autoPhraseTip()
 }
 
-export type ExerciseKind = 'choice' | 'build' | 'audio' | 'active'
+export type ExerciseKind = 'choice' | 'build' | 'audio' | 'active' | 'say'
 
 /** Одно упражнение */
 export interface Exercise {
@@ -188,92 +196,17 @@ function stripPunct(s: string): string[] {
 // «Уже выучил»: слово или фраза попадаются реже (не исчезают)
 // ============================================================
 
-/** Нормализованное предложение: ключ для пометки фраз (по-русски — целевой язык) */
-export function normalizePhraseKey(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/ё/g, 'е')
-    .replace(/[¿?¡!.,]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
-/** Ключ пометки для упражнения: фраза (если это фраза) или null */
-export function phraseStarKey(ex: Exercise): string | null {
-  if (ex.kind === 'build') {
-    return ex.answerTiles ? normalizePhraseKey(ex.answerTiles.join(' ')) : null
-  }
-  if (ex.phraseKey && ex.questionRu) return normalizePhraseKey(ex.questionRu)
-  return null
-}
 
-/** Пометить упражнение «уже выучил» */
-export function starExercise(progress: Progress, ex: Exercise, now: number = Date.now()): void {
-  const pkey = phraseStarKey(ex)
-  if (pkey) {
-    progress.starredPhrases = { ...progress.starredPhrases, [pkey]: now }
-    return
-  }
-  for (const id of ex.wordIds) {
-    const wp = progress.words[id] ?? { correct: 0, wrong: 0 }
-    progress.words[id] = { ...wp, star: now }
-  }
-}
 
-/** «Уже знал» из словаря: подтвердил знание слова на странице «Слова» */
-export function starWord(progress: Progress, wordId: string, now: number = Date.now()): void {
-  const wp = progress.words[wordId] ?? { correct: 0, wrong: 0 }
-  progress.words[wordId] = { ...wp, star: now }
-}
 
-/** Снять пометку «уже знал»: счётчики и «выученность» сохраняются */
-export function unstarWord(progress: Progress, wordId: string): void {
-  const wp = progress.words[wordId]
-  if (!wp?.star) return
-  progress.words[wordId] = { correct: wp.correct, wrong: wp.wrong, knownAt: wp.knownAt }
-}
 
 // ============================================================
 // «Нравится» / «не нравится» — личная реакция на фразу
 // ============================================================
 
-/** Добавить фразу в личную коллекцию («нравится»): показывать чаще */
-export function likePhrase(progress: Progress, ex: Exercise, now: number = Date.now()): string | null {
-  const pkey = phraseStarKey(ex)
-  if (!pkey) return null
-  progress.likedPhrases = { ...(progress.likedPhrases ?? {}), [pkey]: now }
-  if (progress.hiddenPhrases?.[pkey]) {
-    const hidden = { ...progress.hiddenPhrases }
-    delete hidden[pkey]
-    progress.hiddenPhrases = hidden
-  }
-  return pkey
-}
 
-/** Скрыть фразу («не нравится»): вообще не показывать в практике */
-export function hidePhrase(progress: Progress, ex: Exercise, now: number = Date.now()): string | null {
-  const pkey = phraseStarKey(ex)
-  if (!pkey) return null
-  progress.hiddenPhrases = { ...(progress.hiddenPhrases ?? {}), [pkey]: now }
-  if (progress.likedPhrases?.[pkey]) {
-    const liked = { ...progress.likedPhrases }
-    delete liked[pkey]
-    progress.likedPhrases = liked
-  }
-  return pkey
-}
 
-/** Нормализация русского ввода: нижний регистр, ё→е, без пунктуации */
-export function normalizeTyped(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/ё/g, 'е')
-    .replace(/[¿?¡!.,]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
 /**
  * Слово пригодно для «Активного перевода» (ES → RU вводом):
@@ -325,6 +258,11 @@ export function entryLesson(progress: Progress): number {
 /** Направление теста-выбора: видишь испанский → русский («es-ru») или наоборот */
 type WordChoiceDir = 'es-ru' | 'ru-es'
 
+/** Русское слово БЕЗ ударений — для показа в режиме практики: метки
+ *  ударения (смея́ться) — обучающий разбор в карточке слова, в
+ *  упражнениях они только шумят (просьба пользователя) */
+const ruPlain = (w: Word): string => stripAccent(w.ruAccent ?? w.ru)
+
 /** Отвлекающие той же части речи, не дальше фронтира пользователя */
 function distractorCandidates(
   word: Word,
@@ -355,17 +293,18 @@ export function wordChoiceExercise(
   const esRu = dir === 'es-ru'
   // es-ru: видишь испанский глосс → выбери русское слово (кириллица)
   // ru-es: видишь русское слово → выбери испанский перевод (родной)
-  // Отвлекающие — той же части речи, без дубликатов.
-  const answer = esRu ? word.ruAccent ?? word.ru : word.es
+  // Отвлекающие — той же части речи, без дубликатов. Русские варианты
+  // — без ударений (ruPlain)
+  const answer = esRu ? ruPlain(word) : word.es
   const seen = new Set([answer])
   const distractors: string[] = []
   const notes: Record<string, string> = {}
   for (const w of shuffle(distractorCandidates(word, all, maxLesson, known), rand)) {
-    const opt = esRu ? w.ruAccent ?? w.ru : w.es
+    const opt = esRu ? ruPlain(w) : w.es
     if (seen.has(opt)) continue
     seen.add(opt)
     distractors.push(opt)
-    notes[opt] = esRu ? `es «${w.es}»` : `es «${w.ruAccent ?? w.ru}»`
+    notes[opt] = esRu ? `es «${w.es}»` : `es «${ruPlain(w)}»`
     if (distractors.length === 3) break
   }
   const options = shuffle([answer, ...distractors], rand)
@@ -373,14 +312,14 @@ export function wordChoiceExercise(
   return {
     kind: 'choice',
     questionEs: esRu ? word.es : undefined,
-    questionRu: esRu ? undefined : word.ruAccent ?? word.ru,
+    questionRu: esRu ? undefined : ruPlain(word),
     // es-ru: правильный русский ответ — для озвучки после проверки
-    answerRu: esRu ? stripAccent(word.ruAccent ?? word.ru) : undefined,
+    answerRu: esRu ? ruPlain(word) : undefined,
     answerEs: esRu ? undefined : word.es,
     options,
     answerIndex,
     wordIds: [word.id],
-    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
+    explanation: `${ruPlain(word)} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
     optionNotes: notes,
   }
@@ -410,12 +349,12 @@ export function phraseChoiceExercise(
     .map((w) => w.id)
   return {
     kind: 'choice',
-    questionRu: ru,
+    questionRu: stripAccent(ru),
     options,
     answerIndex,
     wordIds,
     phraseKey: phraseKey(t.id, [0], kind),
-    explanation: `${ru} — ${es}`,
+    explanation: `${stripAccent(ru)} — ${es}`,
     tip: phraseTip(templateId),
   }
 }
@@ -459,7 +398,7 @@ export function phraseAudioExercise(
       const es2 = t.es(f2, kind)
       if (es2 === es || distractors.includes(es2)) continue
       distractors.push(es2)
-      notes[es2] = `es «${t.render(f2, kind)}»`
+      notes[es2] = `es «${stripAccent(t.render(f2, kind))}»`
     }
     if (distractors.length === 3) break
   }
@@ -471,14 +410,14 @@ export function phraseAudioExercise(
     .map((w) => w.id)
   return {
     kind: 'audio',
-    questionRu: ru,
+    questionRu: stripAccent(ru),
     questionEs: es,
     speak: stripAccent(ru),
     options,
     answerIndex,
     wordIds,
     phraseKey: phraseKey(t.id, [0], kind),
-    explanation: `${ru} — ${es}`,
+    explanation: `${stripAccent(ru)} — ${es}`,
     tip: phraseTip(templateId),
     optionNotes: notes,
   }
@@ -761,6 +700,12 @@ const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   'иди': 'verb', 'ходи': 'verb',
   'сюда': 'adverb',
   'никого': 'pronoun',
+  // Волна 4 тем (зеркало vamos e06a8de): «уже + время» (t-desde-hace)
+  // и «такой же …, как» (t-compar-tan-como) — литералы render,
+  // слов «уже»/«такой» в словаре нет («как» — qw-kak, индекс знает)
+  'уже': 'adverb',
+  'такой': 'adjective', 'такая': 'adjective', 'такое': 'adjective',
+  'же': 'conjunction',
 }
 
 // ============================================================
@@ -848,7 +793,9 @@ export function buildExercise(
 ): Exercise {
   const t = allTemplates().find((t) => t.id === templateId)!
   const ru = t.render(fill, kind)
-  const answerTiles = stripPunct(ru)
+  // Плитки без ударений — в режиме практики русские слова показываются
+  // без меток (транскрипция ниже всё равно ставит ударение по словарю)
+  const answerTiles = stripPunct(ru).map(stripAccent)
   const distractors = buildDistractors(answerTiles, maxLesson, rand, known)
   // Плитки в нижнем регистре: заглавная буква выдавала бы начало фразы
   const tiles = shuffle(
@@ -858,7 +805,14 @@ export function buildExercise(
   const wordIds = Object.values(fill)
     .filter((v): v is Word => !!v && typeof v === 'object' && 'id' in v)
     .map((w) => w.id)
-  const altAnswers = pronounDroppedVariants(fill, answerTiles)
+  // Допустимые отклонения от эталона: alt-порядки слов шаблона
+  // («Дайте, пожалуйста, рис» = «Дайте рис, пожалуйста») + сборка
+  // с опущенным подлежащим-местоимением. Без дубликатов и без повтора эталона
+  const mainKey = answerTiles.map((w) => w.toLowerCase()).join(' ')
+  const altAnswers = [
+    ...pronounDroppedVariants(fill, answerTiles),
+    ...(t.alt ? t.alt(fill, kind) : []).map((s) => stripPunct(s).join(' ').toLowerCase()),
+  ].filter((a, i, arr) => a !== '' && a !== mainKey && arr.indexOf(a) === i)
   const stages = staged ? buildStages(answerTiles, fill, maxLesson, rand, known) : undefined
   const tileWords = tilePosMap(answerTiles, distractors, fill)
   return {
@@ -874,7 +828,57 @@ export function buildExercise(
     answerIndex: -1,
     wordIds,
     phraseKey: phraseKey(t.id, [0], kind),
-    explanation: ru,
+    explanation: stripAccent(ru),
+    tip: phraseTip(templateId),
+  }
+}
+
+/**
+ * «Di la frase» (kind 'say'): произнести фразу голосом. Промпт —
+ * испанская фраза (что сказать), эталон — русская (распознаётся
+ * микрофоном, ru-RU). Отбор материала тот же, что у «Construir»
+ * (см. makeExercise), но вместо плиток — микрофон (Web Speech API)
+ * и нечёткая сверка (shared/speech.ts, язык 'ru'). Браузер без
+ * распознавания (Firefox) — запасной путь «набрать кириллицей»:
+ * typeAnswer/altTypeAnswers как в «Traducción activa».
+ */
+export function sayExercise(
+  fill: Fill,
+  templateId: string,
+  kind: 'aff' | 'neg' | 'yesno' | 'qw',
+  rand: () => number = Math.random,
+  maxLesson: number = LESSONS.length,
+  known?: Set<string>,
+): Exercise {
+  const t = allTemplates().find((x) => x.id === templateId)!
+  const ru = t.render(fill, kind)
+  const answerTiles = stripPunct(ru).map(stripAccent)
+  const wordIds = Object.values(fill)
+    .filter((v): v is Word => !!v && typeof v === 'object' && 'id' in v)
+    .map((w) => w.id)
+  // Допустимые отклонения от эталона: alt-порядки слов шаблона
+  // («Дайте, пожалуйста, рис» = «Дайте рис, пожалуйста») + опущенное
+  // подлежащее-местоимение. Без дубликатов и без повтора эталона
+  const mainKey = answerTiles.map((w) => w.toLowerCase()).join(' ')
+  const altAnswers = [
+    ...pronounDroppedVariants(fill, answerTiles),
+    ...(t.alt ? t.alt(fill, kind) : []).map((s) => stripPunct(s).join(' ').toLowerCase()),
+  ].filter((a, i, arr) => a !== '' && a !== mainKey && arr.indexOf(a) === i)
+  return {
+    kind: 'say',
+    questionEs: t.es(fill, kind),
+    // эталон для распознавания речи (ru-RU) и озвучки после ответа
+    answerRu: ru,
+    altAnswers: altAnswers.length ? altAnswers : undefined,
+    // запасной путь без микрофона: набрать кириллицей (как в active)
+    typeAnswer: answerTiles.join(' ').toLowerCase(),
+    ...(altAnswers.length ? { altTypeAnswers: altAnswers } : {}),
+    hint: t.es(fill, kind),
+    options: [],
+    answerIndex: -1,
+    wordIds,
+    phraseKey: phraseKey(t.id, [0], kind),
+    explanation: stripAccent(ru),
     tip: phraseTip(templateId),
   }
 }
@@ -896,19 +900,19 @@ export function audioExercise(
     if (seen.has(opt)) continue
     seen.add(opt)
     distractors.push(opt)
-    notes[opt] = `es «${w.ruAccent ?? w.ru}»`
+    notes[opt] = `es «${ruPlain(w)}»`
     if (distractors.length === 3) break
   }
   const options = shuffle([answer, ...distractors], rand)
   const answerIndex = options.findIndex((o) => o === answer)
   return {
     kind: 'audio',
-    questionRu: word.ruAccent ?? word.ru,
+    questionRu: ruPlain(word),
     speak: stripAccent(word.ruAccent ?? word.ru),
     options,
     answerIndex,
     wordIds: [word.id],
-    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
+    explanation: `${ruPlain(word)} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
     optionNotes: notes,
   }
@@ -931,7 +935,7 @@ export function activeExercise(word: Word, rand: () => number = Math.random): Ex
     typeAnswer: word.ru.toLowerCase(),
     ...(alts.length ? { altTypeAnswers: alts } : {}),
     wordIds: [word.id],
-    explanation: `${word.ruAccent ?? word.ru} — ${word.es}`,
+    explanation: `${ruPlain(word)} — ${word.es}`,
     tip: WORD_TIPS[word.id] ?? autoWordTip(word),
   }
 }
@@ -970,16 +974,29 @@ export interface MakeExerciseOpts {
 
 /**
  * Выбор заливки в ПРАКТИКЕ ПО УРОКУ (зеркало vamos): ~LESSON_BUILD_SHARE
- * упражнений — «урочные» (фраза содержит слово урока или шаблон
- * принадлежит уроку — грамматическая тема), остальные — обзор.
+ * упражнений — «урочные», остальные — обзор пройденного материала.
  *
  * Раньше шаблон выбирался равномерно, и тема урока выпадала в ~13%
  * сборок; кроме того, приоритет 👍 «нравится» перебивал «урочность».
- * Теперь кандидаты собираются в две группы (урок / обзор), внутри
- * группы приоритет: 👍 «нравится» → нейтральная → ⭐ «уже выучил»,
- * 👎 «не нравится» не показывается вовсе. Какая группа пойдёт в
- * упражнение — решает жребий LESSON_BUILD_SHARE: при наличии обеих
- * групп доля «урочных» держится в коридоре 70–80%.
+ *
+ * Теперь кандидаты собираются в три группы (внутри группы приоритет:
+ * 👍 «нравится» → нейтральная → ⭐ «уже выучил», 👎 «не нравится» не
+ * показывается вовсе):
+ * — «фраза со словом урока» — СЛОВО УРОКА в заливке (тема урока
+ *   словами). Верхний приоритет: практика по уроку закрепляет именно
+ *   его слова;
+ * — «шаблон урока» — грамматическая тема урока (t.lesson), но в
+ *   заливке слов урока нет. Запас, когда слова урока в заливки не
+ *   ложатся;
+ * — «обзор» — остальной пройденный материал.
+ *
+ * Какая группа пойдёт в упражнение — решает жребий LESSON_BUILD_SHARE:
+ * при наличии обеих групп доля «урочных» держится в коридоре 85–95%,
+ * а внутри «урочных» почти всегда побеждает фраза СО СЛОВОМ урока.
+ *
+ * Заливка сэмплируется из allowed (изученные слова + слова урока,
+ * даже ещё не выученные — их и закрепляем; раньше были только
+ * выученные, и «Сборка фразы» показывала один старый материал).
  */
 function pickLessonFill(
   templates: Template[],
@@ -989,38 +1006,44 @@ function pickLessonFill(
   hiddenPhrases: Record<string, number>,
   likedPhrases: Record<string, number>,
   starredPhrases: Record<string, number>,
-  known: Set<string>,
+  allowed: Set<string>,
   rand: () => number,
 ): FillPick | null {
-  const onTopic = (t: Template, fill: Fill): boolean =>
-    t.lesson === lesson ||
+  const usesLessonWord = (fill: Fill): boolean =>
     Object.values(fill).some(
       (v) => !!v && typeof v === 'object' && lessonIds.has((v as Word).id),
     )
   // Ранг кандидата в группе: 👍 — 0, нейтральная — 1, ⭐ «уже выучил» — 2
   const rank = (key: string): number => (likedPhrases[key] ? 0 : starredPhrases[key] ? 2 : 1)
-  // ФАЗА 1 — «урочные» шаблоны: ищем «урочную» заливку (перестаём,
-  // когда в группе урок уже есть кандидат лучше нейтральной, а в обзоре
-  // есть любой). ФАЗА 2 — добор недостающих групп на любых шаблонах.
-  // Посвящённые попытки надёжнее собирают «урочный» кандидат: тема
-  // урока не выпадает только из-за неудачного сэмплирования
+  // ФАЗА 1 — «урочные» шаблоны: ищем заливку СО СЛОВОМ УРОКА (перестаём,
+  // когда найден кандидат лучше нейтральной). ФАЗА 2 — добор недостающих
+  // групп на любых шаблонах. Посвящённые попытки надёжнее собирают
+  // «урочный» кандидат: тема урока не выпадает только из-за неудачного
+  // сэмплирования
   const TOPIC_ATTEMPTS = 14
   const EXTRA_ATTEMPTS = 8
-  let topic: FillPick | null = null
-  let topicRank = 3
+  let fillWord: FillPick | null = null
+  let fillWordRank = 3
+  let lessonTpl: FillPick | null = null
+  let lessonTplRank = 3
   let review: FillPick | null = null
   let reviewRank = 3
   const tryFill = (t: Template): void => {
-    const fill = sampleFill(t, known, rand)
+    const fill = sampleFill(t, allowed, rand)
     if (!fill) return
     const variant = t.variants[Math.floor(rand() * t.variants.length)]
     const key = normalizePhraseKey(t.render(fill, variant))
     if (hiddenPhrases[key]) return // 👎 — даже в запас не берём
     const r = rank(key)
-    if (onTopic(t, fill)) {
-      if (r < topicRank) {
-        topicRank = r
-        topic = { fill, templateId: t.id, variant }
+    if (usesLessonWord(fill)) {
+      if (r < fillWordRank) {
+        fillWordRank = r
+        fillWord = { fill, templateId: t.id, variant }
+      }
+    } else if (t.lesson === lesson) {
+      if (r < lessonTplRank) {
+        lessonTplRank = r
+        lessonTpl = { fill, templateId: t.id, variant }
       }
     } else if (r < reviewRank) {
       reviewRank = r
@@ -1028,22 +1051,24 @@ function pickLessonFill(
     }
   }
   const src1 = lessonTemplates.length ? lessonTemplates : templates
-  for (let i = 0; i < TOPIC_ATTEMPTS && topicRank > 1; i++) {
+  for (let i = 0; i < TOPIC_ATTEMPTS && fillWordRank > 1; i++) {
     const t = src1[Math.floor(rand() * src1.length)]!
     // Если шаблон вообще может собрать «урочную» фразу — ищем внутри
     // него до трёх заливок: у шаблонов с редкими словами урока
     // «урочная» заливка выпадает лишь в ~15% сэмплов, и без добора
     // внутри шаблона тема урока терялась из-за неудачного сэмплинга
-    for (let k = 0; k < 3 && topicRank > 1; k++) {
+    for (let k = 0; k < 3 && fillWordRank > 1; k++) {
       tryFill(t)
     }
   }
   const src2 = templates
-  for (let i = 0; i < EXTRA_ATTEMPTS && (!topic || !review); i++) {
+  for (let i = 0; i < EXTRA_ATTEMPTS && (!fillWord || !review); i++) {
     tryFill(src2[Math.floor(rand() * src2.length)]!)
   }
-  // Жребий: ~LESSON_BUILD_SHARE упражнений — урок, остальные — обзор;
-  // когда одна из групп не собралась — берём что есть
+  // Жребий: ~LESSON_BUILD_SHARE упражнений — урок (приоритет фразе со
+  // словом урока; шаблон урока без слов урока — запас), остальные —
+  // обзор; когда одна из групп не собралась — берём что есть
+  const topic = fillWord ?? lessonTpl
   return rand() < LESSON_BUILD_SHARE ? (topic ?? review) : (review ?? topic)
 }
 
@@ -1084,16 +1109,20 @@ function makePhraseAudio(
   const likedPhrases = progress.likedPhrases ?? {}
   const starredPhrases = progress.starredPhrases ?? {}
   if (opts.lesson && opts.lesson > 0) {
-    if (known.size === 0) return null
-    const templates = allTemplates().filter((t) => countTemplate(t, known) > 0)
-    if (templates.length === 0) return null
+    // Слова урока участвуют в заливке, даже если ещё не набрали порог
+    // «выучено»: практика по уроку закрепляет именно их (зеркало vamos:
+    // жалоба — аудио-фразы собирали только старый материал, без слов
+    // урока). Слова ДРУГИХ непройденных уроков не просачиваются
     const lessonIds = new Set(lessonPool(opts.lesson).map((w) => w.id))
+    const allowed = new Set([...known, ...lessonIds])
+    const templates = allTemplates().filter((t) => countTemplate(t, allowed) > 0)
+    if (templates.length === 0) return null
     const lessonTemplates = lessonFocusedTemplates(templates, opts.lesson, lessonIds)
     const pick = pickLessonFill(
       templates, lessonTemplates, lessonIds, opts.lesson,
-      hiddenPhrases, likedPhrases, starredPhrases, known, rand,
+      hiddenPhrases, likedPhrases, starredPhrases, allowed, rand,
     )
-    return pick ? phraseAudioExercise(pick.fill, pick.templateId, pick.variant, known, rand) : null
+    return pick ? phraseAudioExercise(pick.fill, pick.templateId, pick.variant, allowed, rand) : null
   }
   // Общая практика: встречавшийся материал — слова с попытками (уроки,
   // предыдущие сессии) + изученное (knownSet, «Уже знал»)
@@ -1163,28 +1192,37 @@ export function makeExercise(
     if (!typeableWord(word2)) return null
     return activeExercise(word2, rand)
   }
-  // build — только фразы, из встречавшегося материала (см. VAMOS-логику)
+  // build / say — только фразы, из встречавшегося материала (см. VAMOS-логику).
+  // «Construir» — плитки, «Di en ruso» — произнести фразу голосом
   const hiddenPhrases = progress.hiddenPhrases ?? {}
   const likedPhrases = progress.likedPhrases ?? {}
   const starredPhrases = progress.starredPhrases ?? {}
+  // «Di la frase»: тот же отбор фраз, но упражнение для голоса
+  const sayMode = kind === 'say'
   if (opts.lesson && opts.lesson > 0) {
-    if (known.size === 0) return null
-    const templates = allTemplates().filter((t) => countTemplate(t, known) > 0)
+    // Слова урока участвуют в сборке, даже если ещё не набрали порог
+    // «выучено»: практика по уроку закрепляет именно их (зеркало vamos:
+    // жалоба — «в Практике по уроку только Тест-выбор использует слова
+    // и тему из урока», заливка сэмплировалась только из выученных
+    // слов). Остальные слова — только изученные: слова будущих уроков
+    // по-прежнему не просачиваются. Долю «урочных» сборок ведёт
+    // pickLessonFill (LESSON_BUILD_SHARE)
+    const lessonIds = new Set(lessonPool(opts.lesson).map((w) => w.id))
+    const allowed = new Set([...known, ...lessonIds])
+    const templates = allTemplates().filter((t) => countTemplate(t, allowed) > 0)
     if (templates.length === 0) return null
     const knownMaxLesson = ALL_WORDS.filter((w) => known.has(w.id)).reduce(
       (m, w) => Math.max(m, w.lesson), 0,
     )
-    // ПРАКТИКА ПО УРОКУ — во фразах только изученные слова (knownSet).
-    // Долю «урочных» сборок ведёт pickLessonFill (LESSON_BUILD_SHARE):
-    // слова урока или грамматическая тема урока — 70–80% сборок
-    const lessonIds = new Set(lessonPool(opts.lesson).map((w) => w.id))
     const lessonTemplates = lessonFocusedTemplates(templates, opts.lesson, lessonIds)
     const picked = pickLessonFill(
       templates, lessonTemplates, lessonIds, opts.lesson,
-      hiddenPhrases, likedPhrases, starredPhrases, known, rand,
+      hiddenPhrases, likedPhrases, starredPhrases, allowed, rand,
     )
     return picked
-      ? buildExercise(picked.fill, picked.templateId, picked.variant, rand, Math.max(knownMaxLesson, opts.lesson), known, opts.staged === true)
+      ? sayMode
+        ? sayExercise(picked.fill, picked.templateId, picked.variant, rand, Math.max(knownMaxLesson, opts.lesson), allowed)
+        : buildExercise(picked.fill, picked.templateId, picked.variant, rand, Math.max(knownMaxLesson, opts.lesson), allowed, opts.staged === true)
       : null
   }
   let fallback: FillPick | null = null
@@ -1209,15 +1247,24 @@ export function makeExercise(
       if (!likedFallback) likedFallback = { fill, templateId: t.id, variant: kind2 }
       continue
     }
-    if (!fallback && starredPhrases[key]) {
-      fallback = { fill, templateId: t.id, variant: kind2 }
+    if (starredPhrases[key]) {
+      // ⭐ «уже выучил»: держим первую как запасную (если другого материала
+      // нет — вернём её), повторные звёздные сэмплы тоже пропускаем.
+      // Раньше проверка `!fallback && starredPhrases[key]` при уже
+      // установленной запасной проваливалась дальше, и повторно
+      // выпавшая помеченная фраза возвращалась как «нейтральная»
+      if (!fallback) fallback = { fill, templateId: t.id, variant: kind2 }
       continue
     }
-    return buildExercise(fill, t.id, kind2, rand, frontier, seen, opts.staged === true)
+    return sayMode
+      ? sayExercise(fill, t.id, kind2, rand, frontier, seen)
+      : buildExercise(fill, t.id, kind2, rand, frontier, seen, opts.staged === true)
   }
   const picked = likedFallback ?? fallback
   return picked
-    ? buildExercise(picked.fill, picked.templateId, picked.variant, rand, frontier, seen, opts.staged === true)
+    ? sayMode
+      ? sayExercise(picked.fill, picked.templateId, picked.variant, rand, frontier, seen)
+      : buildExercise(picked.fill, picked.templateId, picked.variant, rand, frontier, seen, opts.staged === true)
     : null
 }
 

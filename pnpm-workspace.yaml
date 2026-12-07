@@ -6,6 +6,7 @@ minimumReleaseAgeExclude:
   - '@vitest/spy@5.1.2'
   - '@vitejs/plugin-vue'
   - vitest@5.1.2
+<<<<<<< HEAD
   - vue-router@5.6.1
   - '@volar/language-core@2.4.33'
   - '@volar/language-service@2.4.33'
@@ -13,3 +14,15 @@ minimumReleaseAgeExclude:
   - '@volar/typescript@2.4.33'
   - '@vue/language-core@3.4.1'
   - vue-tsc@3.4.1
+=======
+  - '@vue/compiler-core@3.5.47'
+  - '@vue/compiler-dom@3.5.47'
+  - '@vue/compiler-sfc@3.5.47'
+  - '@vue/compiler-ssr@3.5.47'
+  - '@vue/reactivity@3.5.47'
+  - '@vue/runtime-core@3.5.47'
+  - '@vue/runtime-dom@3.5.47'
+  - '@vue/server-renderer@3.5.47'
+  - '@vue/shared@3.5.47'
+  - vue@3.5.47
+>>>>>>> dc071b6c840ce3693d8683a588e3ba88a1f25195

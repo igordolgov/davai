@@ -125,20 +125,41 @@ describe('traductor de ideas: поиск', () => {
     expect(hits.some((h) => h.ru.includes('Где'))).toBe(true)
   })
 
-  it('полярность: «donde esta el bano» — вопросительные фразы в выдаче', () => {
-    const hits = searchThought(index, 'donde esta el bano')
+  it('AND (v4): «donde esta el abogado» — только фразы, где все слова вместе', () => {
+    const hits = searchThought(index, 'donde esta el abogado')
     expect(hits.length).toBeGreaterThan(0)
-    expect(hits.some((h) => h.kind === 'qw' && h.ru.includes('Где'))).toBe(true)
+    expect(hits[0]!.es.toLowerCase()).toContain('abogado')
+    // каждая фраза выдачи содержит все значимые слова (donde + esta + abogado)
+    const byText = new Map(index.phrases.map((p) => [p.es + '|' + p.ru, p]))
+    for (const h of hits) {
+      const p = byText.get(h.es + '|' + h.ru)!
+      expect(p).toBeTruthy()
+      expect(p.tokens.has('donde')).toBe(true)
+      expect(p.tokens.has('este')).toBe(true) // esta → este (канон формы)
+      expect([...p.tokens].some((t) => t.startsWith('abogad'))).toBe(true)
+    }
   })
 
-  it('разнообразие конструкций: в топе «quiero agua» — разные конструкции, не 24 × «Quiero X»', () => {
+  it('AND: «quiero agua» — только фразы с querer-стемом и agua; чип-исключение «quiero» расширяет', () => {
     const hits = searchThought(index, 'quiero agua')
-    // round-robin: в первых 10 результатах — минимум 3 разные конструкции
-    expect(new Set(hits.slice(0, 10).map((h) => h.constr)).size).toBeGreaterThanOrEqual(3)
-    // ни одна конструкция не занимает больше половины первых 10 слотов
-    const topCounts = new Map<string, number>()
-    for (const h of hits.slice(0, 10)) topCounts.set(h.constr, (topCounts.get(h.constr) ?? 0) + 1)
-    expect(Math.max(...topCounts.values())).toBeLessThanOrEqual(5)
+    expect(hits.length).toBeGreaterThan(0)
+    // каждая фраза — с querer (quiero/quiere/quieran…) и agua
+    const byText = new Map(index.phrases.map((p) => [p.es + '|' + p.ru, p]))
+    for (const h of hits) {
+      const p = byText.get(h.es + '|' + h.ru)!
+      expect(p).toBeTruthy()
+      expect([...p.tokens].some((t) => t.startsWith('quier'))).toBe(true)
+      expect([...p.tokens].some((t) => t.startsWith('agua'))).toBe(true)
+    }
+    // чипы-исключения: убрали «quiero» — остались ВСЕ фразы о воде,
+    // разных конструкций (Bebo agua, ¿Hay agua?…)
+    const wide = searchThought(index, 'quiero agua', 24, new Set(['quiero']))
+    expect(wide.length).toBeGreaterThan(0)
+    expect(new Set(wide.map((h) => h.constr)).size).toBeGreaterThanOrEqual(5)
+    for (const h of wide) {
+      const p = byText.get(h.es + '|' + h.ru)!
+      expect([...p.tokens].some((t) => t.startsWith('agua'))).toBe(true)
+    }
   })
 
   it('выживание: «necesito un médico» → «Мне нужен врач» в топе', () => {

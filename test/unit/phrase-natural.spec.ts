@@ -65,6 +65,20 @@ describe('аудит естественности: коллокации', () => 
     expect(verbObjCompatible(w('v-abrazar'), w('n-drug'))).toBe(true)
   })
 
+  it('приносить — только переносимое: «девочка приносит матч» нет (жалоба пользователя)', () => {
+    expect(verbObjCompatible(w('v-prinosit'), w('n-partido'))).toBe(false)
+    expect(verbObjCompatible(w('v-prinosit'), w('n-futbol'))).toBe(false)
+    expect(verbObjCompatible(w('v-prinosit'), w('n-dom'))).toBe(false)
+    // еда, напитки, лекарства, вещи, деньги, счёт — да
+    expect(verbObjCompatible(w('v-prinosit'), w('n-voda'))).toBe(true)
+    expect(verbObjCompatible(w('v-prinosit'), w('n-khleb'))).toBe(true)
+    expect(verbObjCompatible(w('v-prinosit'), w('n-lekarstvo'))).toBe(true)
+    expect(verbObjCompatible(w('v-prinosit'), w('n-kniga'))).toBe(true)
+    expect(verbObjCompatible(w('v-prinosit'), w('n-dengi'))).toBe(true)
+    expect(verbObjCompatible(w('v-prinosit'), w('n-schet'))).toBe(true)
+    expect(verbObjCompatible(w('v-prinosit'), w('n-podarok'))).toBe(true)
+  })
+
   it('учить — студенты, дети и слова; готовить — без соли/сахара/мёда/масла', () => {
     expect(verbObjCompatible(w('v-ensenar-rus'), w('n-pareja'))).toBe(false)
     expect(verbObjCompatible(w('v-ensenar-rus'), w('n-muzh'))).toBe(false)

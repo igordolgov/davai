@@ -88,6 +88,20 @@ describe('spokenMatchesAnswer — принятые фразы', () => {
     expect(spokenMatchesAnswer('у меня 1 сестра', ['у меня одна сестра'], 'ru')).toBe('у меня одна сестра')
   })
 
+  it('валюта: ASR вернул символ перед числом — в davai эталон русский (lang=ru)', () => {
+    expect(spokenMatchesAnswer('$100', ['Сто песо'], 'ru')).toBe('Сто песо')
+    expect(spokenMatchesAnswer('100 $', ['Сто долларов'], 'ru')).toBe('Сто долларов')
+    expect(spokenMatchesAnswer('₽500', ['Пятьсот рублей'], 'ru')).toBe('Пятьсот рублей')
+    expect(spokenMatchesAnswer('100 руб', ['Сто рублей'], 'ru')).toBe('Сто рублей')
+    expect(spokenMatchesAnswer('$50', ['Пятьдесят песо'], 'ru')).toBe('Пятьдесят песо')
+  })
+
+  it('валюта: символы в испанской речи (lang=es)', () => {
+    expect(spokenMatchesAnswer('$100', ['Cien pesos'])).toBe('Cien pesos')
+    expect(spokenMatchesAnswer('€10', ['Diez euros'])).toBe('Diez euros')
+    expect(spokenMatchesAnswer('€10', ['Diez dólares'])).toBeNull()
+  })
+
   it('ahí ↔ allí — распознавание путает, свера прощает', () => {
     expect(spokenMatchesAnswer('el banco está allí', ['El banco está ahí'])).toBe('El banco está ahí')
     expect(spokenMatchesAnswer('La farmacia está ahí', ['La farmacia está allí'])).toBe('La farmacia está allí')

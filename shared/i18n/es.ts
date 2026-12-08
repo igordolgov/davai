@@ -290,10 +290,11 @@ export const ES = {
   'th.placeholder': 'Por ejemplo: quiero café',
   'th.find': 'Buscar',
   'th.searching': 'Preparando la búsqueda…',
-  'th.empty': 'No se encontró nada. Pruebe otras palabras.',
-  'th.hint': 'Entendemos formas de palabras y erratas: mostramos diferentes maneras de decir la idea',
+  'th.empty': 'No se encontró nada. Pruebe otras palabras o devuelva las palabras tachadas.',
+  'th.hint': 'Entendemos formas de palabras y erratas. Mostramos solo frases donde todas las palabras están juntas: toque una palabra para excluirla de la búsqueda',
   'th.results': 'Cómo se puede decir en ruso:',
   'th.queryLang': 'Idea en español',
+  'th.chipsHint': 'Buscamos frases donde estas palabras aparecen juntas. Toque una palabra para excluirla de la búsqueda:',
 
   // Práctica de voz en el panel (onda 3)
   'dash.speakTitle': 'Práctica de voz',

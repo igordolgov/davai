@@ -367,7 +367,6 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   // ---------- давать/предлагать/приносить: «даю стол» — нет ----------
   'v-dar': { classes: [], nouns: [...FOOD_DRINK, 'n-kniga', 'n-dengi', 'n-telefon', 'n-kompyuter', 'n-sumka', 'n-lekarstvo', 'n-pastilla', 'n-bilet'] },
   'v-ofrecer': { classes: ['food', 'drink'], nouns: ['n-rabota', 'n-dengi', 'n-pomoshch'] },
-  'v-prinosit': { classes: ['food', 'drink'], nouns: ['n-kniga', 'n-lekarstvo', 'n-pastilla', 'n-sumka'] },
 
   // ---------- покупать/платить/тратить/продавать/менять ----------
   'v-pokupat': { classes: ['thing', 'food', 'drink'], nouns: ['n-mashina', 'n-bilet'] },
@@ -414,6 +413,29 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   'v-terminar': { classes: [], nouns: ['n-kniga', 'n-rabota', 'n-historia', 'n-leccion'] },
   'v-estudiar': { classes: ['language'], nouns: ['n-palabra', 'n-historia'] },
   'v-aprender': { classes: ['language'], nouns: ['n-palabra', 'n-historia'] },
+
+  // ---------- приносить: ТОЛЬКО переносимое (зеркало vamos 835fa60) ----------
+  // еда/напитки/лекарства/вещи/документы/деньги; «девочка приносит матч» —
+  // не генерируем (жалоба пользователя). Официант приносит счёт/меню,
+  // гость — подарок/еду
+  'v-prinosit': {
+    classes: ['food', 'drink'],
+    nouns: [
+      'n-khleb', 'n-frukt', 'n-yabloko', 'n-syr', 'n-myaso', 'n-ryba', 'n-ris',
+      'n-jamon', 'n-chocolate', 'n-helado', 'n-pastel', 'n-ensalada', 'n-sup',
+      'n-desayuno', 'n-almuerzo', 'n-fresa', 'n-naranja', 'n-limon', 'n-zanahoria',
+      'n-papaya', 'n-mango', 'n-guava', 'n-mamey', 'n-ananas', 'n-arbuz', 'n-avokado',
+      'n-batat', 'n-yuka', 'n-maiz', 'n-cebolla', 'n-chesnok', 'n-kapusta',
+      'n-ogurets', 'n-pimiento',
+      'n-voda', 'n-kofe', 'n-chay', 'n-moloko', 'n-gazirovka', 'n-kokteyl', 'n-butylka',
+      'n-lekarstvo', 'n-pastilla',
+      'n-kniga', 'n-cuaderno', 'n-pismo', 'n-ruchka', 'n-karandash', 'n-bumaga',
+      'n-telefon', 'n-kompyuter', 'n-camara', 'n-foto', 'n-kluch', 'n-dengi',
+      'n-tarjeta', 'n-pasaporte', 'n-maleta', 'n-sumka', 'n-mochila', 'n-podarok',
+      'n-menu', 'n-schet', 'n-chashka', 'n-stakan', 'n-plato', 'n-tenedor',
+      'n-cuchara', 'n-cuchillo', 'n-toalla', 'n-jabon', 'n-salfetka',
+    ],
+  },
 }
 
 /** Существительные, допустимые в роли дополнения глагола */

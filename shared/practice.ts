@@ -479,14 +479,35 @@ export function buildDistractors(
 }
 
 /**
- * В русском, как и в испанском, подлежащее-местоимение обычно
- * опускается: форма глагола уже говорит, кто действует
- * («Хочу кофе» = «Я хочу кофе»).
+ * Подлежащие, опустимые В ПИСЬМЕ: в русском, как и в испанском,
+ * подлежащее-местоимение обычно опускается: форма глагола уже говорит,
+ * кто действует («Хочу кофе» = «Я хочу кофе»). Он/она/они в письме
+ * не даются: «пишет» без подлежащего неоднозначно (кто? он или она?)
+ * — в РЕЧИ опущение прощается (см. pronounDroppedVariants).
  */
 const DROPPABLE_SUBJECTS = new Set(['p-ya', 'p-ty', 'p-my', 'p-vy'])
 
-/** Варианты фразы с опущенным подлежащим-местоимением */
-function pronounDroppedVariants(fill: Fill, answerTiles: string[]): string[] {
+/** Подлежащие, опустимые В РЕЧИ: плюс неоднозначные он/она/они —
+ *  по-русски местоимение при глаголе часто вовсе не произносится,
+ *  смысл ясен из глагола и испанского промпта */
+const SPEECH_DROPPABLE_SUBJECTS = new Set([...DROPPABLE_SUBJECTS, 'p-on', 'p-ona', 'p-oni'])
+
+/** Первое вхождение каждой строки (порядок сохранён): вариант без
+ *  местоимения и alt-вариант шаблона могут совпасть — дубликат в
+ *  списке кандидатов безвреден, но лишний */
+function dedupeStable(arr: string[]): string[] {
+  return [...new Set(arr)]
+}
+
+/**
+ * Варианты фразы с опущенным подлежащим-местоимением.
+ *
+ * Обычный режим (набор с клавиатуры, сборка из плиток) — только
+ * однозначные формы (я/ты/мы/вы); «пишет» без «он» в письме не
+ * поощряем. Режим speech (микрофон «Di la frase») — ЛЮБОЕ
+ * подлежащее: пропущенное местоимение не отменяет верный ответ.
+ */
+function pronounDroppedVariants(fill: Fill, answerTiles: string[], speech = false): string[] {
   const out: string[] = []
   for (const val of Object.values(fill)) {
     const w = val as Word
@@ -495,7 +516,7 @@ function pronounDroppedVariants(fill: Fill, answerTiles: string[]): string[] {
       typeof w !== 'object' ||
       !('id' in w) ||
       w.pos !== 'pronoun' ||
-      !DROPPABLE_SUBJECTS.has(w.id)
+      !(speech ? SPEECH_DROPPABLE_SUBJECTS : DROPPABLE_SUBJECTS).has(w.id)
     ) {
       continue
     }
@@ -861,9 +882,19 @@ export function sayExercise(
     .map((w) => w.id)
   // Допустимые отклонения от эталона: alt-порядки слов шаблона
   // («Дайте, пожалуйста, рис» = «Дайте рис, пожалуйста») + опущенное
-  // подлежащее-местоимение. Без дубликатов и без повтора эталона
+  // подлежащее-местоимение. Для МИКРОФОНА опущенным может быть ЛЮБОЕ
+  // подлежащее — по-русски местоимение при глаголе часто вовсе не
+  // произносится («Где работает?» = «Где он работает?»); пропущенное
+  // местоимение не отменяет верный ответ. Без дубликатов и без повтора
+  // эталона
   const mainKey = answerTiles.map((w) => w.toLowerCase()).join(' ')
   const altAnswers = [
+    ...pronounDroppedVariants(fill, answerTiles, true),
+    ...(t.alt ? t.alt(fill, kind) : []).map((s) => stripPunct(s).join(' ').toLowerCase()),
+  ].filter((a, i, arr) => a !== '' && a !== mainKey && arr.indexOf(a) === i)
+  // Набор с клавиатуры (Firefox): только однозначные формы
+  // («пишет» без «он» в письме не поощряем, в речи прощаем)
+  const altTypeAnswers = [
     ...pronounDroppedVariants(fill, answerTiles),
     ...(t.alt ? t.alt(fill, kind) : []).map((s) => stripPunct(s).join(' ').toLowerCase()),
   ].filter((a, i, arr) => a !== '' && a !== mainKey && arr.indexOf(a) === i)
@@ -875,7 +906,7 @@ export function sayExercise(
     altAnswers: altAnswers.length ? altAnswers : undefined,
     // запасной путь без микрофона: набрать кириллицей (как в active)
     typeAnswer: answerTiles.join(' ').toLowerCase(),
-    ...(altAnswers.length ? { altTypeAnswers: altAnswers } : {}),
+    ...(altTypeAnswers.length ? { altTypeAnswers } : {}),
     hint: t.es(fill, kind),
     options: [],
     answerIndex: -1,

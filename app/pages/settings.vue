@@ -147,7 +147,7 @@ h1.text-2xl.font-bold.text-primary.mb-1 {{ t('set.title') }}
 // Строки настроек — ГОРИЗОНТАЛЬНЫЕ (подпись слева, селект справа):
 // вертикальные подписи над селектами съедали лишние ~90px по высоте,
 // и на телефоне карточка не вмещалась в один экран
-.card.bg-base-100.shadow-sm.border.border-base-300.mb-2
+.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise
   .card-body(class="p-3 sm:p-4 gap-2 sm:gap-3")
     .grid.grid-cols-1(class="sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-1.5 sm:gap-y-2")
       label.form-control.flex.flex-row.items-center.justify-between.gap-3
@@ -168,7 +168,7 @@ h1.text-2xl.font-bold.text-primary.mb-1 {{ t('set.title') }}
     p(class="text-xs text-base-content/50 mt-0.5") {{ t('set.dailyGoalHint') }}
 
 // Импорт/экспорт прогресса: перенос между устройствами файлом JSON
-.card.bg-base-100.shadow-sm.border.border-base-300.mb-2
+.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise
   .card-body(class="p-3 sm:p-4 gap-2")
     h2.card-title.text-lg
       AppIcon(name="save" class="mr-1 inline-block align-[-0.15em]")
@@ -192,7 +192,7 @@ h1.text-2xl.font-bold.text-primary.mb-1 {{ t('set.title') }}
 // iOS Safari — системного диалога НЕТ, показываем инструкцию
 // «Поделиться» → «На экран “Домой”». Уже установленное приложение
 // (standalone) карточку не показывает
-.card.bg-base-100.shadow-sm.border.border-base-300.mb-2(v-if="canInstall || (isIOS && !isStandalone)")
+.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise(v-if="canInstall || (isIOS && !isStandalone)")
   .card-body(class="p-3 sm:p-4 gap-2")
     h2.card-title.text-lg {{ t('set.install') }}
     p(class="text-sm text-base-content/60" v-if="canInstall") {{ t('set.installHint') }}

@@ -327,6 +327,19 @@ export interface SrsCard {
   due: number
 }
 
+/**
+ * Шкала говорения («Di la frase»): накопительный индикатор уверенной
+ * устной речи 0..100. Правила начисления — shared/speech-meter.ts:
+ * +3 сам без эталона, +1 повтор за эталоном, −(неверные слова) за
+ * завершённую неудачу. Синхронизируется между устройствами по максимуму.
+ */
+export interface SpeechMeter {
+  /** Шкала 0..100, целое */
+  meter: number
+  /** Серия верных ответов «без эталона» (для бонуса серии) */
+  streak: number
+}
+
 /** Весь прогресс пользователя */
 export interface Progress {
   /** Версия схемы — для будущих миграций */
@@ -347,6 +360,8 @@ export interface Progress {
    *  Заполняется микрофоном «Construir frases» и кнопкой «Di la frase»
    *  на странице «Mis frases» — основа речевых достижений */
   spokenPhrases?: Record<string, number>
+  /** Шкала говорения («Di la frase»): накопительный индикатор 0..100 */
+  speech?: SpeechMeter
   /** Карточки интервального повторения: id слова → карточка.
    *  Появляются только у выученных слов (knownSet) */
   srs?: Record<string, SrsCard>
@@ -394,6 +409,7 @@ export function emptyProgress(): Progress {
     streakDates: [],
     achievements: {},
     settings: {},
+    speech: { meter: 0, streak: 0 },
     updatedAt: 0,
   }
 }

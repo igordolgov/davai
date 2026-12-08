@@ -134,6 +134,13 @@ export const ES = {
   'practice.sayTypedHint': 'Escribe la frase en ruso',
   'practice.saySwitchTyped': 'Escribir la respuesta',
   'practice.saySwitchMic': 'Decir con voz',
+  // Шкала говорения («Di la frase»): уровни 0–24–50–75–100
+  'practice.speakMeter': 'Habla',
+  'practice.speakLevel1': 'Calentamiento',
+  'practice.speakLevel2': 'Despegue',
+  'practice.speakLevel3': 'Con confianza',
+  'practice.speakLevel4': 'En racha',
+  'practice.speakLevel5': 'Maestro de la palabra',
   'practice.source': 'Fuente de palabras',
   'practice.staged': 'Palabras por pasos',
   'practice.stagedHint': 'Modo difícil de «Construir frases»: las palabras se abren paso a paso, junto a otras parecidas',

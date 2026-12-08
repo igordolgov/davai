@@ -405,7 +405,15 @@ export async function bumpSpokenKey(key: string): Promise<void> {
 
 /** Сохранить настройки в прогресс (и синхронизировать) */
 export function setProgressSetting(
-  key: 'theme' | 'fontSize' | 'stagedBuild' | 'colorTiles' | 'dailyGoal' | 'transcriptionScript' | 'level',
+  key:
+    | 'theme'
+    | 'fontSize'
+    | 'stagedBuild'
+    | 'colorTiles'
+    | 'soundOn'
+    | 'dailyGoal'
+    | 'transcriptionScript'
+    | 'level',
   value: string | boolean | number,
 ): void {
   // dailyGoal приходит из select строкой/числом — храним числом

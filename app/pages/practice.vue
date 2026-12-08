@@ -9,6 +9,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { speakRu, unlockSpeech } from '~/composables/useSpeech'
 import { useProgress, applyAnswer, markAlreadyKnown, likeExercise, dislikeExercise, speakExercise } from '~/composables/useProgress'
+import { unlockSound, useSound } from '~/composables/useSound'
 import { useSwipeActions } from '~/composables/useSwipe'
 import { levelMaxLesson, type LevelId } from '#shared/data/lessons'
 import { stripAccent } from '#shared/phrases/ru-morph'
@@ -23,6 +24,9 @@ import SessionResult from '~/components/SessionResult.vue'
 const route = useRoute()
 const router = useRouter()
 const t = useT()
+// Звуки отклика на ответ (верно/неверно): синтез Web Audio,
+// переключатель «Ajustes → Sonidos de las respuestas»
+const { playAnswer } = useSound()
 const {progress, progressReady, ensureLoaded, setProgressSetting} = useProgress()
 onMounted(() => {
   void ensureLoaded()
@@ -173,6 +177,9 @@ function startWith(k: ExerciseKind | 'mixed') {
   // iOS/Safari: разблокировка речи обязана случиться в жесте клика —
   // поэтому вызываем синхронно здесь, до возможного await навигации
   unlockSpeech()
+  // Тем же жестом открываем AudioContext для звуков отклика —
+  // тогда звук сработает и на асинхронных результатах микрофона
+  unlockSound()
   // Пул общей практики ещё пуст (новичок): первый сеанс — по словам
   // входного урока (pickPool урока принимает и не встречавшиеся слова).
   // ?lesson добавляем в URL и ждём завершения навигации, чтобы
@@ -285,6 +292,8 @@ function nextExercise() {
 
 async function onAnswered(correct: boolean) {
   if (!current.value || lastCorrect.value !== null) return
+  // Звук отклика — мгновенно, до записи прогресса: отклик важнее
+  playAnswer(correct)
   lastCorrect.value = correct
   // applyAnswer лениво подтягивает движок и достижения: отклик
   // интерфейса не ждёт сеть — «Дальше» доступно сразу

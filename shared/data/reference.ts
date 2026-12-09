@@ -14,12 +14,27 @@ export interface RefExample {
   es: string
 }
 
+/** Letra del alfabeto: tarjeta tocable con audio */
+export interface RefLetter {
+  /** Símbolo de la letra («х», «ь») */
+  letter: string
+  /** Nombre de la letra — se pronuncia («бэ», «твёрдый знак») */
+  name: string
+  /** Pista corta sobre el sonido («como j española») */
+  hint: string
+  /** Palabra de ejemplo — se pronuncia */
+  example: string
+  /** Traducción de la palabra de ejemplo */
+  exampleTr: string
+}
+
 /** Bloque de un tema de la guía */
 export type RefBlock =
   | { kind: 'text'; text: string }
   | { kind: 'points'; items: string[] }
   | { kind: 'table'; head: string[]; rows: string[][] }
   | { kind: 'examples'; items: RefExample[] }
+  | { kind: 'letters'; items: RefLetter[] }
 
 /** Tema de la guía */
 export interface RefTopic {
@@ -33,6 +48,163 @@ export interface RefTopic {
   /** Resumen de una línea para la tarjeta */
   summary: string
   blocks: RefBlock[]
+}
+
+// ============================================================
+// ALFABETO Y LECTURA
+// ============================================================
+
+/** Alfabeto ruso: 33 letras en orden canónico */
+const ALPHABET_RU: RefLetter[] = [
+  { letter: 'а', name: 'а', hint: 'a como «casa»', example: 'арбуз', exampleTr: 'sandía' },
+  { letter: 'б', name: 'бэ', hint: 'b', example: 'банан', exampleTr: 'plátano' },
+  { letter: 'в', name: 'вэ', hint: 'v', example: 'вода', exampleTr: 'agua' },
+  { letter: 'г', name: 'гэ', hint: 'g como «gato»', example: 'город', exampleTr: 'ciudad' },
+  { letter: 'д', name: 'дэ', hint: 'd', example: 'день', exampleTr: 'día' },
+  { letter: 'е', name: 'е', hint: 'ye como «yes»', example: 'нет', exampleTr: 'no' },
+  { letter: 'ё', name: 'ё', hint: 'yo, siempre acentuada', example: 'ёлка', exampleTr: 'árbol de Navidad' },
+  { letter: 'ж', name: 'жэ', hint: 'como j francesa', example: 'журнал', exampleTr: 'revista' },
+  { letter: 'з', name: 'зэ', hint: 'z sonora', example: 'зима', exampleTr: 'invierno' },
+  { letter: 'и', name: 'и', hint: 'i', example: 'мир', exampleTr: 'paz, mundo' },
+  { letter: 'й', name: 'и краткое', hint: 'y breve como «rey»', example: 'йога', exampleTr: 'yoga' },
+  { letter: 'к', name: 'ка', hint: 'k', example: 'кот', exampleTr: 'gato' },
+  { letter: 'л', name: 'эль', hint: 'l', example: 'ложка', exampleTr: 'cuchara' },
+  { letter: 'м', name: 'эм', hint: 'm', example: 'мама', exampleTr: 'mamá' },
+  { letter: 'н', name: 'эн', hint: 'n', example: 'нос', exampleTr: 'nariz' },
+  { letter: 'о', name: 'о', hint: 'o; sin acento suena «a»', example: 'окно', exampleTr: 'ventana' },
+  { letter: 'п', name: 'пэ', hint: 'p', example: 'папа', exampleTr: 'papá' },
+  { letter: 'р', name: 'эр', hint: 'r vibrante', example: 'рука', exampleTr: 'mano' },
+  { letter: 'с', name: 'эс', hint: 's', example: 'спасибо', exampleTr: 'gracias' },
+  { letter: 'т', name: 'тэ', hint: 't', example: 'такси', exampleTr: 'taxi' },
+  { letter: 'у', name: 'у', hint: 'u', example: 'утро', exampleTr: 'mañana' },
+  { letter: 'ф', name: 'эф', hint: 'f', example: 'фото', exampleTr: 'foto' },
+  { letter: 'х', name: 'ха', hint: '¡la jota española!', example: 'хорошо', exampleTr: 'bien' },
+  { letter: 'ц', name: 'цэ', hint: 'ts', example: 'цветок', exampleTr: 'flor' },
+  { letter: 'ч', name: 'че', hint: 'ch como «chico»', example: 'чай', exampleTr: 'té' },
+  { letter: 'ш', name: 'ша', hint: 'sh como «show»', example: 'школа', exampleTr: 'escuela' },
+  { letter: 'щ', name: 'ща', hint: 'sh más larga', example: 'борщ', exampleTr: 'sopa rusa' },
+  { letter: 'ъ', name: 'твёрдый знак', hint: 'no suena, separa', example: 'подъезд', exampleTr: 'entrada' },
+  { letter: 'ы', name: 'ы', hint: '«i» dura: sonríe', example: 'сыр', exampleTr: 'queso' },
+  { letter: 'ь', name: 'мягкий знак', hint: 'no suena, suaviza', example: 'соль', exampleTr: 'sal' },
+  { letter: 'э', name: 'э', hint: 'e como «mesa»', example: 'это', exampleTr: 'esto' },
+  { letter: 'ю', name: 'ю', hint: 'yu', example: 'юг', exampleTr: 'sur' },
+  { letter: 'я', name: 'я', hint: 'ya', example: 'яблоко', exampleTr: 'manzana' },
+]
+
+const refAlphabet: RefTopic = {
+  id: 'ref-alphabet',
+  title: 'El alfabeto ruso',
+  titleRu: 'Русский алфавит',
+  level: 'a1',
+  summary: '33 letras con audio: toca una letra y oirás su nombre y una palabra de ejemplo',
+  blocks: [
+    { kind: 'text', text: 'El ruso se lee casi como se escribe: aprende 33 letras y unos pocos trucos y podrás leer cualquier palabra en voz alta. Toca cada letra: oirás su nombre y una palabra de ejemplo. Y una buena noticia para ti: х suena exactamente como tu jota.' },
+    { kind: 'letters', items: ALPHABET_RU },
+    { kind: 'points', items: [
+      'Truco «jota gratis»: х = la j española: хорошо suena «jarashó», хор = «jor». Ya tienes un sonido ruso resuelto.',
+      'Truco «sonidos tuyos»: ч = ch (como «chico»), ш = sh (como «show»). Con х, ч y ш ya lees una tercera parte del ruso.',
+      'Truco «latinos disfrazados»: las letras que copian el alfabeto latino mienten: Р = r, Н = n, В = v, С = s, У = u.',
+      'ь y ъ no suenan: ь hace blanda la consonante anterior (соль), ъ separa (подъезд).',
+      'Si ves ё, ahí está el acento: ё siempre es tónica: ёлка = «YÓLka».',
+    ] },
+  ],
+}
+
+const refLetras: RefTopic = {
+  id: 'ref-letras',
+  title: 'Letras que parecen latinas',
+  titleRu: 'Буквы-двойники',
+  level: 'a1',
+  summary: 'P suena r, H suena n, B suena v, C suena s: los falsos amigos del alfabeto',
+  blocks: [
+    { kind: 'text', text: 'Ocho letras rusas copian la forma de letras latinas pero suenan distinto. Es el mayor susto de los principiantes — y se resuelve en dos minutos con esta tabla.' },
+    {
+      kind: 'table',
+      head: ['Se parece a…', '¡Pero suena…!', 'Ejemplos'],
+      rows: [
+        ['P (р)', 'r', 'рука «ruká» — mano'],
+        ['H (н)', 'n', 'нос «nos» — nariz'],
+        ['B (в)', 'v', 'вода «vadá» — agua'],
+        ['C (с)', 's', 'спасибо «spasíba» — gracias'],
+        ['У (у)', 'u', 'утро «útra» — mañana'],
+        ['X (х)', 'j española', 'хорошо «jarashó» — bien'],
+        ['E (е)', 'ye', 'нет «ñet» — no'],
+        ['Ё (ё)', 'yo acentuada', 'ёлка «yólka» — árbol de Navidad'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Truco de lectura relámpago: sustituye mentalmente Р→r, Н→n, В→v, С→s, У→u y ya lees el 80% de las palabras rusas.',
+      'Е al inicio o tras vocal = «ye»: еда = «yedá». Tras consonante suaviza: нет = «ñet» con ñ suave.',
+      'Truco para ы: sonríe como si dijeras «i» y estira los labios hacia los lados: сыр «syr» — queso.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Спасибо', es: 'Gracias — «spasíba»' },
+      { ru: 'Хорошо', es: 'Bien — «jarashó»' },
+      { ru: 'Привет', es: 'Hola — «priviét»' },
+    ] },
+  ],
+}
+
+const refAcentos: RefTopic = {
+  id: 'ref-acentos',
+  title: 'El acento que lo cambia todo',
+  titleRu: 'Ударение в русском',
+  level: 'a1',
+  summary: 'el acento es libre y cambia el sentido: за́мок = castillo, замо́к = cerradura',
+  blocks: [
+    { kind: 'text', text: 'En ruso el acento es libre: puede caer en cualquier sílaba y se aprende con cada palabra (en la app siempre lo marcamos con tilde). Tres patrones te cubren el 90% de los casos.' },
+    {
+      kind: 'table',
+      head: ['Patrón', 'Regla', 'Ejemplos'],
+      rows: [
+        ['ё', 'siempre acentuada', 'ёлка «YÓLka», ещё «yeshchó»'],
+        ['o sin acento', 'suena «a»', 'хорошо «jarashó», молоко «malakó»'],
+        ['sonora al final', 'se ensordece', 'дуб «dup», город «górat»'],
+      ],
+    },
+    { kind: 'points', items: [
+      'El truco más famoso: la o sin acento se convierte en a: молоко suena «malakó», хорошо suena «jarashó».',
+      'El acento cambia el sentido: за́мок = castillo, замо́к = cerradura; му́ка = tormento, мука́ = harina.',
+      'Al final de la palabra la consonante sonora se ensordece: д suena t (дуб = «dup»), б = p, з = s, г = k (город = «górat»).',
+      'La app siempre marca el acento en las palabras: fíate de la tilde y repite en voz alta.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Как тебя зовут?', es: '¿Cómo te llamas?' },
+      { ru: 'Молоко и хлеб, пожалуйста', es: 'Leche y pan, por favor' },
+      { ru: 'Хорошо, спасибо', es: 'Bien, gracias' },
+    ] },
+  ],
+}
+
+const refSignos: RefTopic = {
+  id: 'ref-signos',
+  title: 'ь, ъ y las letras dobles',
+  titleRu: 'Ь, ъ и буквы е, ё, ю, я',
+  level: 'a2',
+  summary: 'е/ё/ю/я esconden dos sonidos; ь suaviza, ъ separa — con trucos para no equivocarte',
+  blocks: [
+    { kind: 'text', text: 'Cuatro letras rusas esconden dos sonidos: е, ё, ю, я = ye / yo / yu / ya. Al inicio o tras vocal suenan completas; tras consonante, la consonante se suaviza y la vocal suena breve.' },
+    {
+      kind: 'table',
+      head: ['Letra', 'Al inicio o tras vocal', 'Tras consonante'],
+      rows: [
+        ['е', 'ye: еда «yedá»', 'ñ suave: нет «ñet»'],
+        ['ё', 'yo: ёлка «yólka»', 'ñ suave: мёд «myot»'],
+        ['ю', 'yu: юг «yuk»', 'u suave: люди «lyúdi»'],
+        ['я', 'ya: яма «yáma»', 'ña suave: мясо «myáso»'],
+      ],
+    },
+    { kind: 'points', items: [
+      'ь no suena: solo suaviza la consonante anterior (соль, очень). Piensa en una «y» brevísima pegada a la consonante.',
+      'ъ solo aparece entre prefijo y raíz: подъезд, объём — separa y no suena.',
+      'Truco «ñ rusa»: нет suena como «ñet» con la ñ de «mañana»: la n se hace blanda y se le pega una i breve.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Соль и чай, пожалуйста', es: 'Sal y té, por favor' },
+      { ru: 'Очень вкусно', es: 'Muy rico' },
+      { ru: 'Мёд, хлеб и молоко', es: 'Miel, pan y leche' },
+    ] },
+  ],
 }
 
 // ============================================================
@@ -718,6 +890,10 @@ const refInstrumental: RefTopic = {
 
 /** Todos los temas (orden = niveles y lecciones) */
 export const REFERENCE_TOPICS: RefTopic[] = [
+  // Alfabeto y lectura — la base, al principio de la lista
+  refAlphabet,
+  refLetras,
+  refAcentos,
   refSinSer,
   refPreguntas,
   refPosesivos,
@@ -730,6 +906,7 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refPreposicion,
   refGustar,
   // A2
+  refSignos,
   refPasado,
   refAspecto,
   refFuturo,

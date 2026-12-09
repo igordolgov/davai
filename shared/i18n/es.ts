@@ -64,6 +64,7 @@ export const ES = {
   'reference.search': 'Buscar regla…',
   'reference.lesson': 'lección',
   'reference.empty': 'No se encontró nada — prueba otra palabra',
+  'reference.tapToHear': 'Toca una letra y oirás su nombre y una palabra de ejemplo',
 
   'words.title': 'Diccionario',
   'words.subtitle': '{n} palabras rusas más útiles',

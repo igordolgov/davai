@@ -61,6 +61,34 @@ describe('guía: estructura', () => {
   })
 })
 
+describe('guía: alfabeto y lectura', () => {
+  const letters =
+    getRefTopic('ref-alphabet')?.blocks.flatMap((b) => (b.kind === 'letters' ? b.items : [])) ?? []
+
+  it('alfabeto ruso: 33 letras en orden canónico', () => {
+    const expected = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split('')
+    expect(letters.map((l) => l.letter)).toEqual(expected)
+    expect(letters.length).toBe(33)
+  })
+
+  it('cada letra tiene nombre, pista y ejemplo con audio', () => {
+    for (const l of letters) {
+      expect(l.name.length, l.letter).toBeGreaterThan(0)
+      expect(l.hint.length, l.letter).toBeGreaterThan(0)
+      expect(l.example.length, l.letter).toBeGreaterThan(1)
+      // «нет = no», «юг = sur» — traducciones cortas válidas
+      expect(l.exampleTr.length, l.letter).toBeGreaterThan(0)
+    }
+  })
+
+  it('los temas de lectura van primero y en su nivel', () => {
+    expect(REFERENCE_TOPICS[0].id).toBe('ref-alphabet')
+    expect(getRefTopic('ref-letras')?.level).toBe('a1')
+    expect(getRefTopic('ref-acentos')?.level).toBe('a1')
+    expect(getRefTopic('ref-signos')?.level).toBe('a2')
+  })
+})
+
 describe('teoría de lecciones', () => {
   it('cubre todas las lecciones', () => {
     for (const l of LESSONS) {

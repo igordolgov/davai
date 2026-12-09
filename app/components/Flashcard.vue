@@ -14,7 +14,7 @@
 // сначала честно вспомнить, потом оценить. Кнопки остаются
 // как запасной способ (и для тестов/доступности: стрелки ← →).
 // ============================================================
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import type { Word } from '#shared/types'
 import { stripAccent } from '#shared/phrases/ru-morph'
 import { useT } from '~/composables/useI18n'
@@ -62,6 +62,9 @@ let startY = 0
 let horizontal = false
 /** Защита от двойной оценки (уликает + кнопка) */
 let rated = false
+/** Таймер улёта: снимается при размонтировании — иначе emit уходит
+ *  в никуда после смены карточки/ухода со страницы */
+let rateTimer: ReturnType<typeof setTimeout> | null = null
 
 /** Стиль карточки: следование за пальцем / улёт / покой */
 const cardStyle = computed(() => {
@@ -133,8 +136,16 @@ function rate(ok: boolean) {
   rated = true
   flyOut.value = ok ? 'know' : 'learn'
   // Даём увидеть улёт (0.18s transition) — и только потом смена карточки
-  setTimeout(() => emit('rate', ok), 170)
+  if (rateTimer) clearTimeout(rateTimer)
+  rateTimer = setTimeout(() => {
+    rateTimer = null
+    emit('rate', ok)
+  }, 170)
 }
+
+onBeforeUnmount(() => {
+  if (rateTimer) clearTimeout(rateTimer)
+})
 
 /** Клавиатура: ← «Знаю», → «Учить ещё» (доступность + десктоп) */
 function onKey(e: KeyboardEvent) {

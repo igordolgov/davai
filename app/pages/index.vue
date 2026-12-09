@@ -75,8 +75,9 @@ const goal = computed(() => dailyGoal(progress.value.settings))
 const goalDone = computed(() => todayAnswers.value >= goal.value)
 
 // Первый непройденный урок (кнопка «Продолжить учёбу»): первый урок,
-// где есть невыученные слова — а не всегда урок 1; если выучено всё,
-// ведём на последний (повторение)
+// где есть невыученные слова — а не всегда урок 1. Когда уровень выучен
+// целиком — ведём сразу в Практику (повторять выученное, а не
+// перескакивать на последний урок)
 const nextLesson = computed(() => {
   const fallback = lessonsOfLevel(userLevel.value)[0] ?? LESSONS[0]
   if (!heavy.value) return fallback
@@ -84,12 +85,40 @@ const nextLesson = computed(() => {
   return lessons.find((l) => l.known < l.total) ?? lessons[lessons.length - 1] ?? fallback
 })
 
+// Текущий уровень пройден целиком: все уроки уровня выучены —
+// «Продолжить учёбу» открывает Практику, кольца частей речи уходят
+// под спойлер с сообщением (жалоба: «кнопка открывает последний урок,
+// хотя всё уже выучено»)
+const levelDone = computed(() => {
+  if (!heavy.value) return false
+  const lessons = heavy.value.stats.progressByLessons(progress.value, userLevel.value)
+  return lessons.length > 0 && lessons.every((l) => l.total === 0 || l.known >= l.total)
+})
+
+// Кнопка «Продолжить учёбу»: непройденный урок, а при выученном
+// уровне — сразу Практика
+const continueTo = computed(() =>
+  levelDone.value ? '/practice' : `/lessons/${nextLesson.value.number}`,
+)
+
 // Новичок, который запустил программу в первый раз: ни одного ответа
 // и ни одного тронутого слова — вместо «Seguir aprendiendo» показываем
 // «Empezar a aprender»
 const isNovice = computed(
   () => progress.value.answers.correct === 0 && Object.keys(progress.value.words).length === 0,
 )
+
+// Уровень A2 выучен целиком — чтобы отличить «Ya sabes todas las
+// palabras» от «Siguiente nivel» (пройден только A1, впереди уроки A2)
+const a2Done = computed(() => {
+  if (!heavy.value) return false
+  const lessons = heavy.value.stats.progressByLessons(progress.value, 'a2')
+  return lessons.length > 0 && lessons.every((l) => l.total === 0 || l.known >= l.total)
+})
+
+// Заголовок секции частей речи, когда текущий уровень выучен:
+// «Siguiente nivel» (за ним есть уроки) или «Ya sabes todas las palabras»
+const posDoneTitle = computed(() => (a2Done.value ? t('dash.posAllDone') : t('dash.posNextLevel')))
 
 // Последние полученные достижения
 const recentBadges = computed(() => {
@@ -133,7 +162,7 @@ div(:aria-busy="!progressReady" class="lg:gap-2 lg:grid lg:grid-cols-3")
             :aria-hidden="phrases.known > 0 ? undefined : 'true'"
           )
             | {{ t('dash.stats.phrasesYou', { n: phrasesYou, w: phrasesYouWord }) }}
-          NuxtLink.btn.btn-primary.mt-1.btn-sm(class="lg:btn-md" :to="`/lessons/${nextLesson.number}`") {{ isNovice ? t('dash.start') : t('dash.continue') }}
+          NuxtLink.btn.btn-primary.mt-1.btn-sm(class="lg:btn-md" :to="continueTo") {{ isNovice ? t('dash.start') : t('dash.continue') }}
         template(v-else)
           // Скелетон левой колонки: те же строки и высоты, что выше
           // (заголовок 32/36px, две строки 24px с теми же отступами,
@@ -189,33 +218,55 @@ div(:aria-busy="!progressReady" class="lg:gap-2 lg:grid lg:grid-cols-3")
           .skeleton.h-5.w-36
           .skeleton.h-8.w-28.rounded-full.shrink-0
 
-// Статистика: кольца (на десктопе — все 11 в один ряд). Заголовок
-// статичный; ячейки — слот: настоящие кольца после heavy-чанка,
-// плейсхолдеры той же высоты до него
+// Прогресс по частям речи: кольца. Когда текущий уровень выучен
+// целиком — вместо «колец на 100%» заголовок-сообщение («Ya sabes
+// todas las palabras» / «Siguiente nivel»), а кольца уходят под спойлер
 section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise
   .card-body(class="p-3 sm:p-4")
-    h2.card-title.text-lg {{ t('dash.progressByPos') }}
-    .grid.grid-cols-3(class="gap-x-2 gap-y-3 lg:gap-y-2 sm:grid-cols-6 lg:grid-cols-11 mt-1")
-      template(v-if="heavy")
-        StatRing(
-          v-for="(p, i) in posProgress.slice(0, 12)"
-          :key="p.pos"
-          class="anim-pop"
-          :style="{ '--anim-i': Math.min(i, 8) + 1 }"
-          :value="p.known"
-          :total="p.total"
-          :label="p.label.es"
-          size="size-20 lg:size-16"
-        )
-      template(v-else)
-        .flex.flex-col.items-center.gap-1.w-full.rounded-xl.border.border-base-300.bg-base-100.shadow-sm(
-          v-for="i in 11"
-          :key="`pos-ph-${i}`"
-          class="px-1 py-2 lg:py-2.5"
-        )
-          .skeleton.rounded-full.size-20(class="lg:size-16")
-          .skeleton.h-4.w-14
-          .skeleton.h-4.w-12
+    template(v-if="!levelDone")
+      h2.card-title.text-lg {{ t('dash.progressByPos') }}
+      .grid.grid-cols-3(class="gap-x-2 gap-y-3 lg:gap-y-2 sm:grid-cols-6 lg:grid-cols-11 mt-1")
+        template(v-if="heavy")
+          StatRing(
+            v-for="(p, i) in posProgress.slice(0, 12)"
+            :key="p.pos"
+            class="anim-pop"
+            :style="{ '--anim-i': Math.min(i, 8) + 1 }"
+            :value="p.known"
+            :total="p.total"
+            :label="p.label.es"
+            size="size-20 lg:size-16"
+          )
+        template(v-else)
+          .flex.flex-col.items-center.gap-1.w-full.rounded-xl.border.border-base-300.bg-base-100.shadow-sm(
+            v-for="i in 11"
+            :key="`pos-ph-${i}`"
+            class="px-1 py-2 lg:py-2.5"
+          )
+            .skeleton.rounded-full.size-20(class="lg:size-16")
+            .skeleton.h-4.w-14
+            .skeleton.h-4.w-12
+    template(v-else)
+      .flex.items-center.justify-between(class="gap-2 flex-wrap")
+        h2.card-title.text-lg {{ posDoneTitle }}
+        // Siguiente nivel: las lecciones A2 se activan en la página «Lecciones»
+        NuxtLink.btn.btn-ghost.btn-sm(v-if="!a2Done" to="/lessons") {{ t('dash.posNextLevelCta') }}
+      // Кольца под спойлером: уровень выучен — каждое кольцо на 100%
+      .collapse.collapse-arrow.border.border-base-300.rounded-xl(class="bg-base-200/40 mt-1")
+        input(type="checkbox")
+        .collapse-title.text-sm.font-medium(class="min-h-0 py-2.5") {{ t('dash.progressByPos') }}
+        .collapse-content(class="px-1 py-2")
+          .grid.grid-cols-3(class="gap-x-2 gap-y-3 lg:gap-y-2 sm:grid-cols-6 lg:grid-cols-11")
+            StatRing(
+              v-for="(p, i) in posProgress.slice(0, 12)"
+              :key="p.pos"
+              class="anim-pop"
+              :style="{ '--anim-i': Math.min(i, 8) + 1 }"
+              :value="p.known"
+              :total="p.total"
+              :label="p.label.es"
+              size="size-20 lg:size-16"
+            )
 
 // Возможности «выучишь — будешь знать»
 section.mb-2.anim-rise

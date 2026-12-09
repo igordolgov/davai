@@ -18,8 +18,8 @@ import { useT } from '~/composables/useI18n'
 import { useProgress, applySrsReview } from '~/composables/useProgress'
 import { unlockSpeech } from '~/composables/useSpeech'
 import { useSwipeActions } from '~/composables/useSwipe'
-import { srsQueue } from '#shared/srs-queue'
-import { srsDueCount, SRS_SESSION_LIMIT } from '#shared/srs'
+import { srsQueue, srsFreshWaiting } from '#shared/srs-queue'
+import { srsDueCount, SRS_SESSION_LIMIT, SRS_NEW_PER_DAY } from '#shared/srs'
 import { weakWords, knownWordsCount } from '#shared/stats'
 import { pluralEs } from '#shared/i18n/plural'
 import { stripAccent } from '#shared/phrases/ru-morph'
@@ -51,6 +51,10 @@ const unknownCount = ref(0)
 
 const due = computed(() => srsDueCount(progress.value, Date.now()))
 const dueWord = computed(() => pluralEs(due.value, 'tarjeta', 'tarjetas'))
+// Las tarjetas nuevas esperan fuera de la cuota diaria — la cola entra
+// por porciones (SRS_NEW_PER_DAY al día), por eso el contador «para
+// repasar» llega honestamente a cero tras la sesión
+const freshWaiting = computed(() => srsFreshWaiting(progress.value, Date.now()))
 const hasKnown = computed(() => knownWordsCount(progress.value) > 0)
 
 const current = computed(() => list.value[hand.value] ?? null)
@@ -131,6 +135,7 @@ section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise(v-if="m
         | {{ t('review.cardsTitle') }}
       span.badge.badge-primary.font-medium(v-if="due > 0") {{ t('review.dueToday', { n: due, w: dueWord }) }}
     p(class="text-xs text-base-content/55") {{ t('review.intervals') }}
+    p(class="text-xs text-base-content/45" v-if="freshWaiting > 0") {{ t('review.newPace', { n: SRS_NEW_PER_DAY }) }}
     button.btn.btn-primary.btn-wide(v-if="due > 0" @click="start()")
       | {{ t('review.start') }} · {{ due }}
     p(class="text-sm text-base-content/60" v-else-if="hasKnown") {{ t('review.allDone') }}

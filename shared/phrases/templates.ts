@@ -1037,7 +1037,7 @@ export const TEMPLATES: Template[] = [
 
   // 8. Я хочу кофе
   tpl('t-want-np', 5, 'querer y poder', ['v-khotet'], ['aff', 'neg', 'yesno'],
-    [free('pron', ACTION_PRONOUNS), np('np', WANT_NOUNS, { dets: 'poss', case: 'acc', esBare: true, detFilter: (d, chosen) => possDetOk(chosen['pron'] as Word | undefined, d) })],
+    [free('pron', ACTION_PRONOUNS), np('np', WANT_NOUNS, { dets: 'poss', case: 'acc', esBare: true, detFilter: (d, chosen) => possDetOk(chosen['pron'] as Word | undefined, d), nounFilter: (n) => verbObjCompatible(getWord('v-khotet'), n) })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const khotet = getWord('v-khotet')

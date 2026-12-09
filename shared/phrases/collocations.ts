@@ -92,16 +92,22 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
   'a-tonto': ['person', 'family'],
   'a-gordo-rus': ['person', 'family', 'animal'],
   'a-delgado-rus': ['person', 'family', 'animal'],
-  'a-aburrido-rus': ['person', 'family', 'thing'], // скучающий человек, скучная книга
+  // скучающий человек / скучная книга — только произведения и занятия
+  // («скучная дверь/чашка» — нет; аудит сочетаемости)
+  'a-aburrido-rus': ['person', 'family'],
 
   // Заполненность и состояния предметов (урок 37)
-  'a-lleno-rus': ['thing', 'place', 'drink'],
-  'a-vacio-rus': ['thing', 'place'],
-  'a-abierto-rus': ['thing', 'place'],
-  'a-cerrado-rus': ['thing', 'place'],
-  'a-peligroso': ['thing', 'place', 'animal'],
-  // Состояния и свойства предметов (урок 51, волна 4)
-  'a-comodo': ['thing', 'place'],
+  // полный/пустой — вместилища и помещения: «полный стакан/автобус»,
+  // «пустая комната»; не «полное молоко», «пустой телефон» (аудит сочетаемости)
+  'a-lleno-rus': [],
+  'a-vacio-rus': [],
+  // открытый/закрытый — двери, окна, книги и заведения: «открытый
+  // телефон» — нет (аудит сочетаемости)
+  'a-abierto-rus': [],
+  'a-cerrado-rus': [],
+  // опасный — улица/море/лестница и опасные звери: «опасная чашка» — нет
+  'a-peligroso': [],
+  'a-comodo': [],
   'a-seco': ['thing'],
   'a-mojado': ['thing'],
   'a-pesado': ['thing'],
@@ -143,12 +149,14 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
   'a-verde': ['thing', 'food', 'drink', 'place'],
   'a-azul': ['thing', 'food', 'drink', 'place'],
   'a-amarillo': ['thing', 'food', 'drink', 'place'],
-  // Цвета II (урок 42, волна 4): как базовые цвета
-  'a-gris': ['thing', 'food', 'drink', 'place'],
-  'a-marron': ['thing', 'food', 'drink', 'place'],
-  'a-rosa': ['thing', 'food', 'drink', 'place'],
-  'a-naranja': ['thing', 'food', 'drink', 'place'],
-  'a-morado': ['thing', 'food', 'drink', 'place'],
+  // Цвета II (урок 42, волна 4): предметы, еда, напитки, животные («серая
+  // кошка»); не места — «оранжевый парк», «розовая школа» — нет
+  // (аудит сочетаемости)
+  'a-gris': ['thing', 'food', 'drink', 'animal'],
+  'a-marron': ['thing', 'food', 'drink', 'animal'],
+  'a-rosa': ['thing', 'food', 'drink', 'animal'],
+  'a-naranja': ['thing', 'food', 'drink', 'animal'],
+  'a-morado': ['thing', 'food', 'drink', 'animal'],
 
   // Вкус и богатство: еда/напитки — «вкусный», люди/семья — «богатый»
   'a-rico': ['food', 'drink', 'person', 'family'],
@@ -189,6 +197,19 @@ export const ADJ_NOUN_EXCEPTIONS: Record<string, readonly string[]> = {
   // цена — о местах с ценой и о жизни: «дешёвый ресторан», «дешёвая жизнь»
   'a-dorogoy': ['n-restoran', 'n-kafe', 'n-magazin', 'n-zhizn'],
   'a-deshevy': ['n-restoran', 'n-kafe', 'n-magazin', 'n-zhizn'],
+  // скучный — произведения и занятия: «скучный фильм/урок/игра»
+  'a-aburrido-rus': ['n-film', 'n-kniga', 'n-pesnya', 'n-video', 'n-historia', 'n-rabota', 'n-den', 'n-igra', 'n-leccion'],
+  // полный/пустой — вместилища и помещения: «полный стакан/автобус»,
+  // «пустая комната/дом»; не «полное молоко», «пустой телефон»
+  'a-lleno-rus': ['n-stakan', 'n-chashka', 'n-butylka', 'n-kuvshin', 'n-plato', 'n-komnata', 'n-dom', 'n-avtobus', 'n-restoran', 'n-kafe', 'n-magazin', 'n-teatro', 'n-kino'],
+  'a-vacio-rus': ['n-stakan', 'n-chashka', 'n-butylka', 'n-kuvshin', 'n-plato', 'n-komnata', 'n-dom', 'n-avtobus', 'n-restoran', 'n-kafe', 'n-magazin', 'n-teatro', 'n-kino'],
+  // открытый/закрытый — двери, окна, книги, сумки и заведения
+  'a-abierto-rus': ['n-dver', 'n-okno', 'n-kniga', 'n-sumka', 'n-magazin', 'n-restoran', 'n-kafe', 'n-kino', 'n-teatro', 'n-muzeo'],
+  'a-cerrado-rus': ['n-dver', 'n-okno', 'n-kniga', 'n-sumka', 'n-magazin', 'n-restoran', 'n-kafe', 'n-kino', 'n-teatro', 'n-muzeo'],
+  // опасный — улица/море/лестница и опасные звери: «опасный крокодил»
+  'a-peligroso': ['n-ulitsa', 'n-lugar', 'n-mar', 'n-escalera', 'n-perro', 'n-serpiente', 'n-oso', 'n-muravey'],
+  // удобный — мебель, обувь, машина и жильё: «удобный стул/диван/кровать»
+  'a-comodo': ['n-stul', 'n-sofa', 'n-krovat', 'n-mashina', 'n-botinok', 'n-bota', 'n-dom', 'n-komnata'],
 }
 
 /** Запрещённые пары «прилагательное × существительное» — сильнее классов:
@@ -235,6 +256,14 @@ export const ADJ_NOUN_DENY: Record<string, readonly string[]> = {
   // вкус — не про соль: «вкусная соль» — нет (в исключениях запись
   // РАЗРЕШАЛА «вкусную соль» — перенесено в запрет)
   'a-vkusnyy': ['n-sol'],
+  // крепкий/слабый — не про воду, молоко, газировку, коктейль и сок:
+  // «крепкая вода» — нет (зеркало vamos)
+  'a-silnyy': ['n-voda', 'n-moloko', 'n-gazirovka', 'n-kokteyl', 'n-jugo-rus'],
+  'a-slabyy': ['n-voda', 'n-moloko', 'n-gazirovka', 'n-kokteyl', 'n-jugo-rus'],
+  // длина — не про двери и окна: «короткая дверь», «длинное окно» — нет
+  // (про них говорят «высокая»; аудит сочетаемости)
+  'a-dlinnyy': ['n-dver', 'n-okno'],
+  'a-korotkiy': ['n-dver', 'n-okno'],
 }
 
 /** Прилагательное семантически сочетается с существительным? */
@@ -354,11 +383,19 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
 
   // ---------- иметь/хотеть/искать/терять ----------
   'v-tener': { classes: [], nouns: TENER_NOUN_IDS },
-  // «хочу танец/сообщение» нет — deny внутри thing (аудит фраз; зеркало vamos)
-  'v-khotet': { classes: ['thing', 'food', 'drink'], deny: ['n-baile', 'n-mensaje'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo', 'n-popugay', 'n-langust', 'n-krevetka'] },
+  // «хочу танец/сообщение/дверь/окно/стену» нет — deny внутри thing
+  // (аудит фраз; зеркало vamos; дверь и окно не «хотят» — аудит сочетаемости)
+  'v-khotet': { classes: ['thing', 'food', 'drink'], deny: ['n-baile', 'n-mensaje', 'n-dver', 'n-okno', 'n-pared'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo', 'n-popugay', 'n-langust', 'n-krevetka'] },
+  // любить: люди, животные, музыка и понятия («люблю маму/музыку/футбол»);
+  // предметы и еду не «любят» (Amo una alfombra/Amo el pan — не говорят:
+  // для них есть gustar и querer — аудит сочетаемости)
+  'v-liubit': { classes: ['family', 'person', 'music', 'abstract', 'animal'], nouns: [] },
   'v-buscar': { classes: [], nouns: ['n-telefon', 'n-kompyuter', 'n-sumka', 'n-kniga', 'n-mashina', 'n-dengi', 'n-rabota', 'n-dom', 'n-perro', 'n-gato', 'n-mapa', 'n-maleta', 'n-pasaporte', 'n-bilet'] },
   // забывать: имя/историю/ключ/телефон — «забывал грипп», «забывал
   // половины» не говорят (аудит фраз; болезни и абстракции — не объект)
+  // посещать: люди (классы) + места, которые посещают: музей, парк,
+  // город, школа, церковь; «посещает кухню/зал» — нет (аудит сочетаемости)
+  'v-visitar': { classes: ['person', 'family'], nouns: ['n-muzeo', 'n-park', 'n-gorod', 'n-shkola', 'n-iglesia'] },
   'v-olvidar': { classes: [], nouns: ['n-nombre', 'n-historia', 'n-telefon', 'n-kluch', 'n-palabra', 'n-pasaporte', 'n-sumka', 'n-mensaje', 'n-cita'] },
   // выигрывать: матч/футбол — «выигрывал наш спорт» нет (спорт не «выигрывают»)
   'v-vyigryvat': { classes: [], nouns: ['n-partido', 'n-futbol'] },
@@ -370,12 +407,17 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
 
   // ---------- покупать/платить/тратить/продавать/менять ----------
   'v-pokupat': { classes: ['thing', 'food', 'drink'], nouns: ['n-mashina', 'n-bilet'] },
+  // давать: «даёт дверь/окно/стену» — нет (deny; аудит сочетаемости)
+  'v-davat': { classes: ['thing', 'food', 'drink', 'money'], deny: ['n-dver', 'n-okno', 'n-pared'], nouns: [] },
   'v-vender-rus': { classes: ['food', 'drink'], nouns: ['n-mashina', 'n-kniga', 'n-telefon'] },
   'v-cambiar': { classes: ['money'], nouns: ['n-telefon'] },
 
   // ---------- пользоваться/носить/оставлять/убирать: «использую кровать» — нет ----------
-  'v-lavar': { classes: [], nouns: ['n-plato', 'n-tenedor', 'n-cuchara', 'n-cuchillo', 'n-suelo', 'n-mashina', 'n-espejo', 'n-toalla'] },
+  'v-lavar': { classes: [], nouns: ['n-plato', 'n-tenedor', 'n-cuchara', 'n-cuchillo', 'n-suelo', 'n-mashina', 'n-espejo'] },
+  // полотенце не «моют» (стирают/вешают) — убрано (аудит сочетаемости)
   'v-cepillar-rus': { classes: [], nouns: ['n-bota', 'n-mashina', 'n-zub'] },
+  // слышать: источники звука — «слышит шарф/книгу» нет (аудит сочетаемости)
+  'v-slyshat': { classes: [], nouns: ['n-muzyka', 'n-piano', 'n-radio', 'n-pesnya', 'n-telefon'] },
   'v-ubirat': { classes: [], nouns: ['n-suelo', 'n-dom', 'n-sofa', 'n-alfombra', 'n-estufa'] },
   // готовить: продукты — «готовил соль/сахар/мёд/масло» нет (аудит фраз;
   // зеркало правила v-cocinar в vamos)
@@ -394,8 +436,8 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   'v-odiar': { classes: ['food', 'drink'], nouns: ['n-rabota', 'n-telefon'] },
   'v-alquilar': { classes: [], nouns: ['n-dom', 'n-mashina', 'n-avtobus', 'n-velosiped'] },
   'v-responder': { classes: [], nouns: [] }, // «отвечаю маму» — нужен дательный; без дополнения
-  // querer: + животные — «Хочу собаку»
-  'v-querer': { classes: ['thing', 'food', 'drink'], nouns: ['n-vremya', 'n-dengi', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso', 'n-tortuga', 'n-conejo'] },
+  // querer: + животные — «Хочу собаку»; «хочет дверь/окно/стену» — нет
+  'v-querer': { classes: ['thing', 'food', 'drink'], deny: ['n-dver', 'n-okno', 'n-pared'], nouns: ['n-vremya', 'n-dengi', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-oso', 'n-tortuga', 'n-conejo'] },
 
 // ---------- давать/делать/платить/класть: «даю стол», «плачу деньги» — нет ----------
   'v-hacer': { classes: [], nouns: ['n-sup', 'n-desayuno', 'n-almuerzo', 'n-cena-rus', 'n-kofe', 'n-chay', 'n-zadanie', 'n-foto', 'n-ensalada'] },
@@ -408,7 +450,9 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   'v-cerrar': { classes: [], nouns: ['n-dver', 'n-okno', 'n-kniga', 'n-sumka', 'n-mensaje'] },
 
   // ---------- начинать/заканчивать/изучать/есть: «ем воду», «начинаю жизнь» — нет ----------
-  'v-comer': { classes: ['food'], nouns: [] }, // напитки — только beber
+  'v-comer': { classes: ['food'], deny: ['n-sol'], nouns: [] }, // напитки — только пить; соль не «едят» (аудит сочетаемости)
+  // есть: соль не «едят» (зеркало v-comer; аудит сочетаемости)
+  'v-est': { classes: ['food'], deny: ['n-sol'], nouns: [] },
   'v-empezar': { classes: [], nouns: ['n-kniga', 'n-rabota', 'n-historia', 'n-leccion'] },
   'v-terminar': { classes: [], nouns: ['n-kniga', 'n-rabota', 'n-historia', 'n-leccion'] },
   'v-estudiar': { classes: ['language'], nouns: ['n-palabra', 'n-historia'] },

@@ -651,6 +651,14 @@ export const BODY_PARTS: Word[] = ALL_WORDS.filter((w) => w.nounClass === 'body'
 /** Транспорт: ТОЛЬКО в шаблоне «Я еду на …» (класс transport) */
 export const TRANSPORT_NOUNS: Word[] = ALL_WORDS.filter((w) => w.nounClass === 'transport')
 
+/** Русские формы «плыть» для корабля: «плыву на корабле» — «еду на
+ *  корабле» звучит менее естественно (предпочтение пользователя).
+ *  В испанском остаётся ir: «Voy en barco» — норма */
+const RU_SWIM_FORMS: Record<string, string> = {
+  'p-ya': 'плыву', 'p-ty': 'плывёшь', 'p-on': 'плывёт',
+  'p-ona': 'плывёт', 'p-my': 'плывём', 'p-vy': 'плывёте',
+}
+
 /** Существительные «у меня было…»: время, деньги, книга, телефон,
  *  работа, задание — «была проблема» звучит, «была аптека» — нет */
 const HAVE_PAST_NOUN_IDS = new Set([
@@ -1898,7 +1906,13 @@ export const TEMPLATES: Template[] = [
       const pron = fill['pron'] as Word
       const ekhat = getWord('v-ekhat')
       const neg = kind === 'neg' ? 'не ' : ''
-      const core = `${pron.ru} ${neg}${ruVerbForm(ekhat, pron)} на ${ruNp(fill, 'np', 'prep')}`
+      const noun = fill['np#noun'] as Word
+      // корабль/лодка — «плыву», остальной транспорт — «еду»
+      const go =
+        noun.id === 'n-barco' && RU_SWIM_FORMS[pron.id]
+          ? RU_SWIM_FORMS[pron.id]
+          : ruVerbForm(ekhat, pron)
+      const core = `${pron.ru} ${neg}${go} на ${ruNp(fill, 'np', 'prep')}`
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
     (fill, kind) => {

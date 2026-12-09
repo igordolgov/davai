@@ -387,10 +387,19 @@ describe('makeExercise say («Di la frase»)', () => {
 
   it('say — практикуется по уроку, как build', () => {
     const p = richProgress()
-    const ex = makeExercise('say', p, Math.random, { lesson: 13 })
-    expect(ex).not.toBeNull()
-    expect(ex!.kind).toBe('say')
+    // «Урочность» фраз ведётся долей LESSON_BUILD_SHARE (0.9): меньшая
+    // часть упражнений — общий пул встречавшихся фраз, у них слов урока
+    // может не быть. Проверяем ДОЛЮ на серии упражнений (как в build-
+    // тесте выше) — единственный выбор флаковал в ~12% прогонов
     const lessonWords = lessonPool(13).map((w) => w.id)
-    expect(ex!.wordIds.some((id) => lessonWords.includes(id))).toBe(true)
+    let onTopic = 0
+    const phrases = 30
+    for (let i = 0; i < phrases; i++) {
+      const ex = makeExercise('say', p, Math.random, { lesson: 13 })
+      expect(ex).not.toBeNull()
+      expect(ex!.kind).toBe('say')
+      if (ex!.wordIds.some((id) => lessonWords.includes(id))) onTopic++
+    }
+    expect(onTopic / phrases).toBeGreaterThan(0.75)
   })
 })

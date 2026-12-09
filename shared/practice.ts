@@ -567,6 +567,14 @@ export function wordForms(w: Word): string[] {
       out.push(ruVerbPast(w, g, 'sg'))
     }
     out.push(ruVerbPast(w, 'm', 'pl'))
+    // Императив (уроки 14/24/33): impT/impNegT/impVy/impNegVy живут
+    // отдельными полями с ударением («смотри́») — tileKey дальше снимает
+    // ударения. Без них плитки «смотри», «смотрите» не находили слово-
+    // глагол и не красились как глаголы (аудит фраз)
+    if (w.verb.impT) out.push(w.verb.impT)
+    if (w.verb.impNegT) out.push(w.verb.impNegT)
+    if (w.verb.impVy) out.push(w.verb.impVy)
+    if (w.verb.impNegVy) out.push(w.verb.impNegVy)
   }
   if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
   // Сравнительная степень A2 («дороже», «новее») — плитка шаблона сравнения
@@ -598,7 +606,8 @@ export function wordForms(w: Word): string[] {
   // одна ось-плитка, но в сборке делятся на отдельные слова: индексируем
   // и по частям, иначе «прошлой» оставалась бы бесцветной
   if (w.ru.includes(' ')) out.push(...w.ru.split(/[^\p{L}\p{M}-]+/u))
-  return out.map(tileKey).filter(Boolean)
+  // императивные поля у большинства глаголов пусты — отфильтровать ДО map
+  return out.filter((s): s is string => !!s).map(tileKey).filter(Boolean)
 }
 
 /** Индекс «форма слова → слова» (строится лениво один раз) */
@@ -733,6 +742,13 @@ const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   'уже': 'adverb',
   'такой': 'adjective', 'такая': 'adjective', 'такое': 'adjective',
   'же': 'conjunction',
+  // «плыть» для корабля в t-transport (RU_SWIM_FORMS): словарного
+  // глагола «плыть» нет, формы вписаны в шаблон
+  'плыву': 'verb', 'плывешь': 'verb', 'плывет': 'verb',
+  'плывем': 'verb', 'плывете': 'verb', 'плывут': 'verb',
+  // «Выключите свет» (ph-vykliuchite): слова «свет» в словаре нет,
+  // но это очевидное существительное (аудит фраз)
+  'свет': 'noun',
 }
 
 // ============================================================
@@ -766,6 +782,23 @@ export function resolveTilePos(tile: string): PartOfSpeech | undefined {
 }
 
 /** Роль слова для каждой плитки (цветовое кодирование «Construir») */
+
+/** Императивные плитки бытовых формул (ph-dayte/ph-polozhite/…): формула
+ *  даёт всей фразе роль «phrase» (нейтральный серый), но «дайте»,
+ *  «положите», «включите», «выключите», «говори(те)» — глаголы в
+ *  императиве, красим как глагол (аудит фраз). «Медленнее» — наречие
+ *  при них. Остальные слова формулы («пожалуйста», «сюда») остаются
+ *  без изменений */
+const IMPERATIVE_TILE_POS: Record<string, PartOfSpeech> = {
+  'дайте': 'verb',
+  'положите': 'verb',
+  'включите': 'verb',
+  'выключите': 'verb',
+  'говори': 'verb',
+  'говорите': 'verb',
+  'медленнее': 'adverb',
+}
+
 function tilePosMap(
   answerTiles: string[],
   distractors: string[],
@@ -792,7 +825,9 @@ function tilePosMap(
     const key = tileKey(tile)
     if (map[key]) continue
     const w = resolve(tile)
-    if (w) map[key] = w.pos
+    // императивная плитка бытовой формулы — глагол, не «формула»
+    const pos = IMPERATIVE_TILE_POS[key] ?? w?.pos
+    if (pos) map[key] = pos
   }
   // Второй проход — страховка цветного режима: плитки, не найденные
   // по заполнению или индексу форм (литеральные слова шаблона,

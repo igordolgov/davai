@@ -2344,6 +2344,8 @@ export const TEMPLATES: Template[] = [
     (fill) => {
       const m = fill['m'] as Word
       const pron = fill['pron'] as Word
+      // «скоро» — не в конце: «Что ты скоро будешь делать?» (аудит фраз)
+      if (m.id === 'adv-skoro') return capitalize(`что ${pron.ru} скоро ${budu(pron)} делать?`)
       return capitalize(`что ${pron.ru} ${budu(pron)} делать ${m.ru}?`)
     },
     (fill) => {

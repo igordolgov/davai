@@ -819,7 +819,7 @@ function budu(pron: Word): string {
 }
 
 /** Фразы-формулы (для шаблонов «формула = фраза») */
-const GREETINGS = wordsByPos('phrase').filter((p) => !['ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-ya-ne-ponimayu', 'ph-govorite-medlennee'].includes(p.id))
+const GREETINGS = wordsByPos('phrase').filter((p) => !['ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-polozhite', 'ph-vkliuchite', 'ph-vykliuchite'].includes(p.id))
 const SERVICE_PHRASES = ['ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est'].map(getWord)
 
 // Императив (урок 14+, зеркало t-imp-* в VAMOS): формы impT/impNegT/esImp —
@@ -832,6 +832,18 @@ const ES_IMP_NEG: Record<string, string> = {
   'v-smotret': 'mires',
   'v-idti': 'vengas',
 }
+
+// Вежливый императив «вы» (зеркало usted-шаблонов VAMOS, урок 33):
+// формы impVy/impNegVy/esImpVy — в данных глаголов (verbs.ts)
+export const IMP_VY_BARE_VERBS: Word[] = ['v-smotret', 'v-slushat', 'v-chitat', 'v-govorit'].map(getWord)
+export const IMP_VY_PLACE_VERBS: Word[] = ['v-smotret', 'v-idti'].map(getWord)
+/** Испанский запрет «usted» (сослагательное): mira → no mire */
+const ES_IMP_NEG_VY: Record<string, string> = {
+  'v-smotret': 'mire',
+  'v-idti': 'venga',
+}
+/** Вежливые бытовые просьбы формулами: положите/включите/выключите */
+const HOUSEHOLD_VY: Word[] = ['ph-polozhite', 'ph-vkliuchite', 'ph-vykliuchite'].map(getWord)
 
 // Прямое дополнение — местоимение (зеркало t-pron-do): его/её/их —
 // формы .acc местоимений; испанский перевод — cliticos lo/la/los
@@ -2364,6 +2376,39 @@ export const TEMPLATES: Template[] = [
       const neg = ES_IMP_NEG[v.id] ?? pos
       return kind === 'neg' ? `No ${neg} aquí.` : `${capitalize(pos)} aquí.`
     },
+  ),
+
+  // 49a. Смотрите! / Слушайте! — вежливый императив без обстоятельства
+  // (зеркало usted-шаблонов VAMOS: к незнакомому, старшему, чиновнику)
+  tpl('t-imper-vy-bare', 14, 'imperativo', ['ph-dayte'], ['aff'],
+    [free('v', IMP_VY_BARE_VERBS)],
+    (fill) => capitalize((fill['v'] as Word).verb!.impVy!),
+    (fill) => esClean(capitalize((fill['v'] as Word).verb!.esImpVy!)),
+  ),
+
+  // 49b. Смотрите сюда / Не ходите сюда — вежливый императив + направление
+  tpl('t-imper-vy-place', 14, 'imperativo', ['ph-dayte'], ['aff', 'neg'],
+    [free('v', IMP_VY_PLACE_VERBS)],
+    (fill, kind) => {
+      const v = fill['v'] as Word
+      const imp = kind === 'neg' ? (v.verb!.impNegVy ?? v.verb!.impVy!) : v.verb!.impVy!
+      return kind === 'neg' ? `Не ${imp} сюда.` : `${capitalize(imp)} сюда.`
+    },
+    (fill, kind) => {
+      const v = fill['v'] as Word
+      const pos = v.verb!.esImpVy!
+      const neg = ES_IMP_NEG_VY[v.id] ?? pos
+      return kind === 'neg' ? `No ${neg} aquí.` : `${capitalize(pos)} aquí.`
+    },
+  ),
+
+  // 49c. Положите сюда, пожалуйста / Включите свет, пожалуйста —
+  // вежливые бытовые просьбы формулами (зеркало t-pon-place и
+  // t-prende-obj VAMOS: pon/prende/apaga → положите/включите/выключите)
+  tpl('t-imper-household', 14, 'imperativo', ['ph-polozhite'], ['aff'],
+    [free('x', HOUSEHOLD_VY)],
+    (fill) => capitalize((fill['x'] as Word).ruAccent || (fill['x'] as Word).ru),
+    (fill) => esClean(capitalize((fill['x'] as Word).es)),
   ),
 
   // 50. Я его люблю — прямое дополнение-местоимение

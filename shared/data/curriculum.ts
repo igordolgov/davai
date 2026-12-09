@@ -90,11 +90,14 @@ export const LESSON_WORDS: string[][] = [
     'n-telefon', 'n-kompyuter', 'n-dengi', 'n-peso', 'n-rubli',
     'v-liubit', 'v-nravitsya',
   ],
-  // 14. В кафе и магазине: дайте пожалуйста кофе, счёт, сколько стоит
+  // 14. В кафе и магазине: дайте пожалуйста кофе, счёт, сколько стоит;
+  // вежливый императив «вы» (смотрите, слушайте) и бытовые просьбы
+  // (положите, включите, выключите)
   [
     'n-menu', 'n-schet', 'n-chashka', 'n-stakan', 'n-sumka',
     'v-platit', 'v-pokupat', 'prep-za',
     'ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est',
+    'ph-polozhite', 'ph-vkliuchite', 'ph-vykliuchite',
   ],
 
   // ============================================================

@@ -53,6 +53,56 @@ describe('imperativo ruso', () => {
     // фразы без точки, «!»/«?» не задеты)
     for (const p of ps) expect(p.ru.endsWith('.'), p.ru).toBe(false)
   })
+
+  it('t-imper-vy-bare: «Смотри́те.» / «Mire.», «Чита́йте.» / «Lea.» — solo formas «вы»', () => {
+    const ps = pairs('t-imper-vy-bare')
+    expect(ps.length).toBeGreaterThanOrEqual(4)
+    const ru = new Set(ps.map((p) => p.ru))
+    for (const must of ['Смотри́те', 'Слу́шайте', 'Чита́йте', 'Говори́те']) expect(ru, must).toContain(must)
+    const es = new Set(ps.map((p) => p.es))
+    for (const must of ['Mire', 'Escuche', 'Lea', 'Hable']) expect(es, must).toContain(must)
+    // «ты»-формы не просачиваются
+    for (const p of ps) {
+      expect(['Смотри́', 'Слу́шай', 'Чита́й', 'Говори́'], p.ru).not.toContain(p.ru)
+    }
+  })
+
+  it('t-imper-vy-place: «Смотри́те сюда.» / «Mire aquí.», запрет «Не ходи́те сюда.» / «No venga aquí.»', () => {
+    const ps = pairs('t-imper-vy-place')
+    const byRu = (s: string) => ps.find((p) => p.ru === s)
+    const mire = byRu('Смотри́те сюда')
+    expect(mire).toBeDefined()
+    expect(mire!.es).toBe('Mire aquí')
+    const venga = byRu('Иди́те сюда')
+    expect(venga).toBeDefined()
+    expect(venga!.es).toBe('Venga aquí')
+    const noVenga = byRu('Не ходи́те сюда')
+    expect(noVenga).toBeDefined()
+    expect(noVenga!.es).toBe('No venga aquí')
+    const noMire = byRu('Не смотри́те сюда')
+    expect(noMire).toBeDefined()
+    expect(noMire!.es).toBe('No mire aquí')
+    // только «вы»-формы
+    for (const p of ps) {
+      expect(p.ru).not.toContain('смотри́ ')
+      expect(p.ru).not.toContain('ходи́ сюда')
+    }
+  })
+
+  it('t-imper-household: «Положи́те сюда, пожа́луйста.» / «Ponga aquí, por favor.», «Включи́те свет» / «Prenda la luz»', () => {
+    const ps = pairs('t-imper-household')
+    expect(ps.length).toBe(3)
+    const byRu = (s: string) => ps.find((p) => p.ru === s)
+    const polozhite = byRu('Поло́жите сюда́, пожа́луйста')
+    expect(polozhite).toBeDefined()
+    expect(polozhite!.es).toBe('Ponga aquí, por favor')
+    const vkliuchite = byRu('Включи́те свет, пожа́луйста')
+    expect(vkliuchite).toBeDefined()
+    expect(vkliuchite!.es).toBe('Prenda la luz, por favor')
+    const vykliuchite = byRu('Выключи́те свет, пожа́луйста')
+    expect(vykliuchite).toBeDefined()
+    expect(vykliuchite!.es).toBe('Apague la luz, por favor')
+  })
 })
 
 describe('complemento directo: его/её/их', () => {
@@ -94,7 +144,7 @@ describe('complemento directo: его/её/их', () => {
   })
 
   it('las plantillas nuevas están activas y entran en la enumeración', () => {
-    for (const id of ['t-imper-bare', 't-imper-place', 't-pron-obj', 't-pron-nadie']) {
+    for (const id of ['t-imper-bare', 't-imper-place', 't-imper-vy-bare', 't-imper-vy-place', 't-imper-household', 't-pron-obj', 't-pron-nadie']) {
       const t = tpl(id)
       expect(templateReady(t, KNOWN), id).toBe(true)
     }

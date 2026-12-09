@@ -722,6 +722,9 @@ const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   // отрицательное местоимение (t-pron-nadie)
   'смотри': 'verb', 'слушай': 'verb', 'читай': 'verb', 'говори': 'verb',
   'иди': 'verb', 'ходи': 'verb',
+  // вежливый императив «вы» (t-imper-vy-*)
+  'смотрите': 'verb', 'слушайте': 'verb', 'читайте': 'verb',
+  'говорите': 'verb', 'идите': 'verb', 'ходите': 'verb',
   'сюда': 'adverb',
   'никого': 'pronoun',
   // Волна 4 тем (зеркало vamos e06a8de): «уже + время» (t-desde-hace)

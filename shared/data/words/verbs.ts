@@ -48,6 +48,8 @@ export const VERBS_CORE: Word[] = [
     ruAccent: 'чита́ть',
     impT: 'чита́й',
     esImp: 'lee',
+    impVy: 'чита́йте',
+    esImpVy: 'lea',
   }), 'чита́ть'),
   acc(v('v-pisat', 'писать', 'escribir', 8, {
     forms: { '1s': 'пишу', '2s': 'пишешь', '3s': 'пишет', '1p': 'пишем', '2p': 'пишете', '3p': 'пишут' },
@@ -73,6 +75,8 @@ export const VERBS_CORE: Word[] = [
     ruAccent: 'говори́ть',
     impT: 'говори́',
     esImp: 'habla',
+    impVy: 'говори́те',
+    esImpVy: 'hable',
   }), 'говори́ть'),
   acc(v('v-znat', 'знать', 'saber', 8, {
     forms: { '1s': 'знаю', '2s': 'знаешь', '3s': 'знает', '1p': 'знаем', '2p': 'знаете', '3p': 'знают' },
@@ -98,6 +102,8 @@ export const VERBS_CORE: Word[] = [
     ruAccent: 'де́лать',
     impT: 'де́лай',
     esImp: 'haz',
+    impVy: 'де́лайте',
+    esImpVy: 'haga',
   }), 'де́лать'),
   acc(v('v-dumat', 'думать', 'pensar', 8, {
     forms: { '1s': 'думаю', '2s': 'думаешь', '3s': 'думает', '1p': 'думаем', '2p': 'думаете', '3p': 'думают' },
@@ -121,6 +127,8 @@ export const VERBS_CORE: Word[] = [
     ruAccent: 'слу́шать',
     impT: 'слу́шай',
     esImp: 'escucha',
+    impVy: 'слу́шайте',
+    esImpVy: 'escuche',
   }), 'слу́шать'),
   acc(v('v-smotret', 'смотреть', 'mirar', 8, {
     forms: { '1s': 'смотрю', '2s': 'смотришь', '3s': 'смотрит', '1p': 'смотрим', '2p': 'смотрите', '3p': 'смотрят' },
@@ -133,6 +141,8 @@ export const VERBS_CORE: Word[] = [
     ruAccent: 'смотре́ть',
     impT: 'смотри́',
     esImp: 'mira',
+    impVy: 'смотри́те',
+    esImpVy: 'mire',
   }), 'смотре́ть'),
   acc(v('v-idti', 'идти', 'ir (a pie)', 8, {
     forms: { '1s': 'иду', '2s': 'идёшь', '3s': 'идёт', '1p': 'идём', '2p': 'идёте', '3p': 'идут' },
@@ -148,6 +158,9 @@ export const VERBS_CORE: Word[] = [
     impT: 'иди́',
     impNegT: 'ходи́',
     esImp: 'ven',
+    impVy: 'иди́те',
+    impNegVy: 'ходи́те',
+    esImpVy: 'venga',
   }), 'идти́'),
   acc(v('v-ekhat', 'ехать', 'ir (en vehículo)', 8, {
     forms: { '1s': 'еду', '2s': 'едешь', '3s': 'едет', '1p': 'едем', '2p': 'едете', '3p': 'едут' },

@@ -9,10 +9,10 @@
 // ============================================================
 
 /** Слов в словаре */
-export const WORD_TOTAL = 609
+export const WORD_TOTAL = 612
 
 /** Шаблонов фраз */
-export const TEMPLATE_TOTAL = 62
+export const TEMPLATE_TOTAL = 65
 
 /** Миллионы комбинаций фраз (формат футера: «3,2»).
  *  Волна 4 тем (зеркало vamos e06a8de): «со мной/с тобой»
@@ -22,5 +22,9 @@ export const TEMPLATE_TOTAL = 62
  *  Traductor de ideas v3 (зеркало vamos 14c721a): + t-need-np —
  *  «Мне нужен врач / такси» (лица и транспорт, necesitar) —
  *  прибавка ~90 фраз, округление не меняет.
- *  Итог: 3 194 744 */
+ *  Вежливый императив «вы» и бытовые просьбы (зеркало vamos e3dd78e,
+ *  урок 33): t-imper-vy-bare / t-imper-vy-place / t-imper-household +
+ *  3 формулы (положите/включите/выключите) — прибавка ~41 фраза,
+ *  округление не меняет.
+ *  Итог: 3 235 939 */
 export const PHRASES_MLN = '3,2'

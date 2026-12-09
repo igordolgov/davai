@@ -59,6 +59,14 @@ const opps = computed(() => (heavy.value ? heavy.value.stats.opportunities(progr
 const phrasesYou = computed(() => phrases.value.known.toLocaleString('es-ES'))
 const phrasesYouWord = computed(() => phrasesWord(phrases.value.known))
 
+// Строка «Ya puedes decir N frases» дублирует «N frases posibles»,
+// когда выучены все слова (числа совпадают: known == total) — тогда
+// прячем её. Механика та же, что у новичка: строка невидима, но место
+// занимает — кнопка не прыгает, когда счётчик дорисовывается
+const phrasesYouVisible = computed(
+  () => phrases.value.known > 0 && phrases.value.known < phrases.value.total,
+)
+
 // «Повторить сегодня»: слова, начатые, но ещё не выученные —
 // их повторение закрывает хвосты уроков
 const reviewCount = computed(() => inProgressWords(progress.value).length)
@@ -106,6 +114,18 @@ const continueTo = computed(() =>
 // «Empezar a aprender»
 const isNovice = computed(
   () => progress.value.answers.correct === 0 && Object.keys(progress.value.words).length === 0,
+)
+
+// Подпись кнопки-героя: новичку — «Empezar a aprender»; когда уровень
+// выучен и кнопка ведёт в Практику — «Practicar frases»
+// («Seguir aprendiendo» после «Ya sabes todas las palabras» читается
+// странно, а раньше рядом ещё была карточка «Abrir la Práctica» — дубль)
+const continueLabel = computed(() =>
+  isNovice.value
+    ? t('dash.start')
+    : levelDone.value
+      ? t('dash.continuePhrases')
+      : t('dash.continue'),
 )
 
 // Уровень A2 выучен целиком — чтобы отличить «Ya sabes todas las
@@ -168,11 +188,11 @@ div(:aria-busy="!progressReady" class="lg:gap-2 lg:grid lg:grid-cols-3")
           // невидима, поэтому кнопка не прыгает, когда счётчик
           // дорисовывается. «0 фраз» не показываем — не мотивирует
           p(class="mt-0.5 font-semibold text-secondary lg:whitespace-nowrap"
-            :class="phrases.known > 0 ? '' : 'invisible'"
-            :aria-hidden="phrases.known > 0 ? undefined : 'true'"
+            :class="phrasesYouVisible ? '' : 'invisible'"
+            :aria-hidden="phrasesYouVisible ? undefined : 'true'"
           )
             | {{ t('dash.stats.phrasesYou', { n: phrasesYou, w: phrasesYouWord }) }}
-          NuxtLink.btn.btn-primary.mt-1.btn-sm(class="lg:btn-md" :to="continueTo") {{ isNovice ? t('dash.start') : t('dash.continue') }}
+          NuxtLink.btn.btn-primary.mt-1.btn-sm(class="lg:btn-md" :to="continueTo") {{ continueLabel }}
         template(v-else)
           // Скелетон левой колонки: те же строки и высоты, что выше
           // (заголовок 32/36px, две строки 24px с теми же отступами,
@@ -303,16 +323,6 @@ section.mb-2.anim-rise(v-if="oppsVisible")
           .skeleton.h-7(class="w-3/4")
           .skeleton.h-5.w-full
           .skeleton.h-4(class="w-1/2")
-
-// Все слова выучены (A1+A2): вместо «Aprendes una palabra — se abren
-// frases» — карточка-призыв к практике фраз: при выучивании всех слов
-// фразы открыты, учить больше нечего
-NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.block.anim-rise(to="/practice" v-if="a2Done")
-  .card-body(class="flex-row items-center justify-between gap-2 p-3 sm:p-4")
-    .min-w-0
-      h2.card-title.text-sm {{ t('dash.phrasesOpen') }}
-      p.text-xs(class="text-base-content/60") {{ t('dash.phrasesOpenHint') }}
-    span.btn.btn-primary.btn-sm.shrink-0 {{ t('dash.phrasesOpenCta') }}
 
 // Práctica de voz (onda 3): diálogos y traductor de ideas
 section.mb-2.anim-rise

@@ -20,8 +20,9 @@ export interface RefLetter {
   letter: string
   /** Nombre de la letra («бэ», «твёрдый знак») — en title/aria de la tarjeta */
   name: string
-  /** Audio del nombre en vez de name: el TTS lee la «о» aislada como
-   *  preposición átona («а») — «say» da contexto de nombre de letra */
+  /** Audio del nombre en vez de name: tras «О» el motor de TTS despliega
+   *  el punto como abreviatura «о.» = «отец» (diccionario de abreviaturas)
+   *  — «say» evita el punto: «буква О!» suena la interjección «О» tónica [о] */
   say?: string
   /** Pista corta sobre el sonido («como j española») */
   hint: string
@@ -74,7 +75,7 @@ const ALPHABET_RU: RefLetter[] = [
   { letter: 'л', name: 'эль', hint: 'l', example: 'ложка', exampleTr: 'cuchara' },
   { letter: 'м', name: 'эм', hint: 'm', example: 'мама', exampleTr: 'mamá' },
   { letter: 'н', name: 'эн', hint: 'n', example: 'нос', exampleTr: 'nariz' },
-  { letter: 'о', name: 'о', say: 'буква О', hint: 'o; sin acento suena «a»', example: 'окно', exampleTr: 'ventana' },
+  { letter: 'о', name: 'о', say: 'буква О!', hint: 'o; sin acento suena «a»', example: 'окно', exampleTr: 'ventana' },
   { letter: 'п', name: 'пэ', hint: 'p', example: 'папа', exampleTr: 'papá' },
   { letter: 'р', name: 'эр', hint: 'r vibrante', example: 'рука', exampleTr: 'mano' },
   { letter: 'с', name: 'эс', hint: 's', example: 'спасибо', exampleTr: 'gracias' },

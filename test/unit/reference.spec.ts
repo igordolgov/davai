@@ -81,9 +81,9 @@ describe('guía: alfabeto y lectura', () => {
     }
   })
 
-  it('la «о» aislada suena «а» (preposición átona): audio con contexto', () => {
+  it('la «о» aislada se despliega como abreviatura «отец»: audio con «!»', () => {
     const byLetter = new Map(letters.map((l) => [l.letter, l]))
-    expect(byLetter.get('о')?.say).toBe('буква О')
+    expect(byLetter.get('о')?.say).toBe('буква О!')
   })
 
   it('los temas de lectura van primero y en su nivel', () => {

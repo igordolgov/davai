@@ -30,9 +30,10 @@ onMounted(() => {
   canSpeak.value = speechAvailable()
 })
 
-/** Tocar una letra: nombre de la letra + palabra de ejemplo en una frase */
+/** Tocar una letra: nombre de la letra + palabra de ejemplo en una frase.
+ *  say — ortografía fiable para el TTS, si existe (ver RefLetter.say) */
 function playLetter(l: RefLetter): void {
-  props.speak?.(`${l.name}. ${l.example}`)
+  props.speak?.(`${l.say ?? l.name}. ${l.example}`)
 }
 </script>
 

@@ -22,7 +22,7 @@ export interface RefLetter {
   name: string
   /** Audio del nombre en vez de name: tras «О» el motor de TTS despliega
    *  el punto como abreviatura «о.» = «отец» (diccionario de abreviaturas)
-   *  — «say» evita el punto: «буква О!» suena la interjección «О» tónica [о] */
+   *  — «say» evita el punto: la interjección «О!» siempre suena tónica [о] */
   say?: string
   /** Pista corta sobre el sonido («como j española») */
   hint: string
@@ -75,7 +75,7 @@ const ALPHABET_RU: RefLetter[] = [
   { letter: 'л', name: 'эль', hint: 'l', example: 'ложка', exampleTr: 'cuchara' },
   { letter: 'м', name: 'эм', hint: 'm', example: 'мама', exampleTr: 'mamá' },
   { letter: 'н', name: 'эн', hint: 'n', example: 'нос', exampleTr: 'nariz' },
-  { letter: 'о', name: 'о', say: 'буква О!', hint: 'o; sin acento suena «a»', example: 'окно', exampleTr: 'ventana' },
+  { letter: 'о', name: 'о', say: 'О!', hint: 'o; sin acento suena «a»', example: 'остров', exampleTr: 'isla' },
   { letter: 'п', name: 'пэ', hint: 'p', example: 'папа', exampleTr: 'papá' },
   { letter: 'р', name: 'эр', hint: 'r vibrante', example: 'рука', exampleTr: 'mano' },
   { letter: 'с', name: 'эс', hint: 's', example: 'спасибо', exampleTr: 'gracias' },

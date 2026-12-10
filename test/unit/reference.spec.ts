@@ -81,9 +81,13 @@ describe('guía: alfabeto y lectura', () => {
     }
   })
 
-  it('la «о» aislada se despliega como abreviatura «отец»: audio con «!»', () => {
+  it('la «о» aislada se despliega como abreviatura «отец»: audio «О!» + ejemplo tónico', () => {
     const byLetter = new Map(letters.map((l) => [l.letter, l]))
-    expect(byLetter.get('о')?.say).toBe('буква О!')
+    const o = byLetter.get('о')
+    expect(o?.say).toBe('О!')
+    // «окно» начиналось безударным «о» → «акно»: пример обязан начинаться [ó]
+    expect(o?.example).toBe('остров')
+    expect(o?.exampleTr).toBe('isla')
   })
 
   it('los temas de lectura van primero y en su nivel', () => {

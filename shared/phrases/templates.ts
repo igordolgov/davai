@@ -220,6 +220,11 @@ export function esNp(
   const adj = fill[`${role}#adj`] as Word | null
   const number = esNumberOf(fill, role)
   const gender = esGenderOf(noun)
+  // «agua» — ж.р. с ударным начальным «a»: в ед.ч. детерминатив мужской
+  // формы («el agua», «nuestro agua», «este agua»), мн.ч. и прилагательное
+  // остаются женскими («nuestras aguas», «el agua fría»). Признак — глосс
+  // с мужским артиклем при женском роде («el agua» + esGen f)
+  const sgDetGender = gender === 'f' && noun.es.startsWith('el ') ? 'm' : gender
   const mass = !!noun.singularOnly || !!noun.pluralOnly
   const bareForm = esClean(esNounWord(noun, number))
   const parts: string[] = []
@@ -229,12 +234,12 @@ export function esNp(
       ? det.det?.esPl
         ? gender === 'f' ? det.det.esPl.f : det.det.esPl.m
         : det.es + 's'
-      : gender === 'f' && det.det?.esPl ? det.det.esPl.f.slice(0, -1) : det.es
+      : sgDetGender === 'f' && det.det?.esPl ? det.det.esPl.f.slice(0, -1) : det.es
     parts.push(detWord, bareForm)
   } else if (opts.bare || (opts.massBare && mass) || (opts.barePl && number === 'pl')) {
     parts.push(bareForm)
   } else if (opts.wantUn && number === 'sg' && !mass) {
-    parts.push(esUn(gender), bareForm)
+    parts.push(esUn(sgDetGender), bareForm)
   } else if (number === 'sg') {
     parts.push(esClean(esPrimary(noun)))
   } else {

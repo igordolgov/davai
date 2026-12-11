@@ -69,6 +69,16 @@ describe('Шаблон «У меня есть/нет» (t-have-pos)', () => {
     expect(es('t-have-pos', { pron: 'p-vy', 'np#noun': 'n-dengi' })).toBe('Tienen dinero')
   })
 
+  it('исп. det при «agua»: nuestro/este agua (ж.р. с ударным начальным «a»)', () => {
+    // «nuestra agua» не говорят: как «el agua», ед.ч. — мужская форма
+    // детерминатива; мн.ч. возвращает женскую («nuestras aguas»)
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-voda', 'np#det': 'det-nash' })).toBe('Tengo nuestro agua')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-voda', 'np#det': 'det-etot' })).toBe('Tengo este agua')
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-voda', 'np#det': 'det-moy' })).toBe('Tengo mi agua')
+    // прилагательное и мн.ч. остаются женскими
+    expect(es('t-have-pos', { pron: 'p-ya', 'np#noun': 'n-voda', 'np#det': 'det-nash', 'npNum': 'pl' })).toBe('Tengo nuestras aguas')
+  })
+
   it('исп. neg: un/una отпадает — «No tengo hermano» (как учит tip урока)', () => {
     // жалоба: «не всегда должен использоваться неопределённый артикль» —
     // в отрицании «No tengo una casa» звучит неестественно

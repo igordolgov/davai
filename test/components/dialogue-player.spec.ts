@@ -123,20 +123,21 @@ describe('DialoguePlayer', () => {
     expect(w.emitted('done')!.length).toBe(1)
   })
 
-  it('свайп справа налево по пройденному диалогу = «Otra vez»; посреди диалога жест не работает', async () => {
+  it('свайп справа налево по пройденному диалогу = «Otra vez» (без подсказки о жесте — есть кнопка); посреди диалога жест не работает', async () => {
     const w = mount(DialoguePlayer, { props: { dialogue: DIALOGUE } })
     // посреди диалога ход выбирается вариантом, не листанием
     await w.trigger('pointerdown', { clientX: 250, clientY: 100 })
     await w.trigger('pointerup', { clientX: 150, clientY: 104 })
     expect(optionButtons(w).length).toBe(3)
     expect(w.emitted('done')).toBeUndefined()
-    // доходим до конца: появляется итог; видимой подсказки свайпа больше
-    // нет (удалена — есть кнопка «Otra vez»), жест остался скрытым дублем
+    // доходим до конца: итоговый блок, кнопка «Otra vez»;
+    // подсказка о свайпе УДАЛЕНА (дубль кнопки — просьба пользователя)
     await optionButtons(w).find((b) => b.text() === 'Хорошо, спасибо')!.trigger('click')
     await optionButtons(w).find((b) => b.text() === 'До встречи')!.trigger('click')
     expect(w.emitted('done')).toBeTruthy()
     expect(w.text()).not.toContain('Desliza a la izquierda')
-    // свайп = «Otra vez»: снова первый ход
+    expect(w.findAll('button').some((b) => b.text() === 'Otra vez')).toBe(true)
+    // свайп = «Otra vez»: снова первый ход (жест остался скрытым дублем)
     await w.trigger('pointerdown', { clientX: 250, clientY: 100 })
     await w.trigger('pointerup', { clientX: 150, clientY: 104 })
     expect(w.text()).not.toContain('Hasta luego')

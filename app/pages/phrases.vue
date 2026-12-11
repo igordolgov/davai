@@ -143,7 +143,7 @@ const kindLabel = (k: PhraseKind | 'all') =>
 
 <template lang="pug">
 h1.text-2xl.font-bold.text-primary {{ t('phrases.title') }}
-p(class="text-base-content/60 mb-2")
+p(class="mb-2 text-base-content/60")
   | {{ t('phrases.subtitle', { known: fmt(stats.known), total: fmt(stats.total) }) }}
 
 // Вкладки: «Todas» (генератор) / «Mías» (личная коллекция 👍)
@@ -159,16 +159,16 @@ template(v-if="tab === 'mine'")
   // Скелетон: коллекция зависит от прогресса (и индекс переводов
   // строится при первом открытии) — до готовности показываем строки
   .flex.flex-col(v-if="!progressReady" class="gap-1.5" aria-busy="true")
-    .card.bg-base-100.shadow-sm.border.border-base-300(class="p-2.5")(v-for="i in 5" :key="i")
+    .card.bg-base-100.shadow-sm.border.border-base-300(class="p-2.5" v-for="i in 5" :key="i")
       .flex.items-start.justify-between.gap-2
         .min-w-0.flex-1
           .skeleton.h-5(class="w-2/3")
-          .skeleton.h-4(class="w-1/2 mt-1")
+          .skeleton.h-4(class="mt-1 w-1/2")
         .skeleton.h-8.w-8.rounded-full.shrink-0
 
   template(v-else-if="mine.length")
     // Счётчики коллекции: сколько фраз и сколько уже сказано вслух
-    p(class="text-sm text-base-content/60 mb-2")
+    p(class="mb-2 text-sm text-base-content/60")
       | {{ t('phrases.mineTotal', { n: mine.length, m: fmt(spokenCount) }) }}
 
     .flex.flex-col(class="gap-1.5")
@@ -194,7 +194,7 @@ template(v-if="tab === 'mine'")
               // Счётчик «произнесено вслух» — зелёный, когда > 0
               span.badge.badge-sm(
                 v-if="p.spoken > 0"
-                class="badge-success badge-outline"
+                class="badge-outline badge-success"
               ) {{ t('phrases.spokenBadge', { n: p.spoken }) }}
           // «Di la frase»: микрофон — произнесите фразу сами
           button.btn.btn-sm(
@@ -232,16 +232,16 @@ template(v-else)
   // выученных слов — до загрузки прогресса список «прыгает» из пустого
   // состояния в заполненный
   .flex.flex-col(v-if="!progressReady" class="gap-1.5" aria-busy="true")
-    .card.bg-base-100.shadow-sm.border.border-base-300(class="p-2.5")(v-for="i in 8" :key="i")
+    .card.bg-base-100.shadow-sm.border.border-base-300(class="p-2.5" v-for="i in 8" :key="i")
       .flex.items-start.justify-between.gap-2
         .min-w-0.flex-1
           .skeleton.h-5(class="w-2/3")
-          .skeleton.h-4(class="w-1/2 mt-1")
+          .skeleton.h-4(class="mt-1 w-1/2")
         .skeleton.h-5.w-14.rounded-full
     .skeleton.h-9.w-44.mt-3.rounded-md
 
   template(v-else-if="activeTemplate && pageData.total > 0")
-    p(class="text-xs text-base-content/50 mb-2")
+    p(class="mb-2 text-xs text-base-content/50")
       | {{ activeTemplate.id }} · {{ t('phrases.total', { n: fmt(pageData.total) }) }}
 
     // Страница фраз
@@ -264,10 +264,10 @@ template(v-else)
   template(v-else)
     // Подсказка: какие слова откроют фразы (когда список пуст)
     .card.bg-base-100.shadow-sm.border.border-base-300(class="mb-2" v-if="keys.length")
-      .card-body(class="p-3 sm:p-4 gap-2")
+      .card-body(class="gap-2 p-3 sm:p-4")
         h2.card-title.text-base {{ t('phrases.keysTitle') }}
         p(class="text-sm text-base-content/60") {{ t('phrases.keysIntro') }}
-        .grid.grid-cols-1(class="md:grid-cols-2 gap-2 lg:gap-3")
+        .grid.grid-cols-1(class="gap-2 lg:gap-3 md:grid-cols-2")
           UnlockKeyCard(
             v-for="k in keys"
             :key="k.words.map((w) => w.id).join('+')"

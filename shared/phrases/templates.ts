@@ -897,6 +897,7 @@ function np(
     esBare: opts.esBare,
     nounFilter: opts.nounFilter,
     detFilter: opts.detFilter,
+    detFilterReadsNoun: opts.detFilterReadsNoun,
     notSameNounAs: opts.notSameNounAs,
   }
 }
@@ -1148,7 +1149,7 @@ export const TEMPLATES: Template[] = [
     // «наша Америка» — не говорят (аудит фраз). Время не «нравится»:
     // «Мне нравится время», «нравится мой час», «нравятся его месяцы» —
     // не говорят (жалоба пользователя, зеркало vamos)
-    [free('pron', ACTION_PRONOUNS), np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' && n.nounClass !== 'time' && n.id !== 'n-pogoda' && !LIKE_COUNTRY_IDS.has(n.id) })],
+    [free('pron', ACTION_PRONOUNS), np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' && n.nounClass !== 'time' && n.id !== 'n-pogoda' && !LIKE_COUNTRY_IDS.has(n.id), detFilterReadsNoun: true, detFilter: (d, chosen) => d.id !== 'det-etot' || ((chosen['np#noun'] as Word | undefined)?.nounClass !== 'family') })],
     (fill, kind) => {
       const pron = fill['pron'] as Word
       const number = npNumber(fill, 'np')
@@ -1367,7 +1368,7 @@ export const TEMPLATES: Template[] = [
 
   // 17. Книга здесь
   tpl('t-here-there', 7, 'preguntas', ['adv-zdes'], ['aff', 'yesno'],
-    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom' }), free('adv', ['adv-zdes', 'adv-tam'].map(getWord))],
+    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom', detFilterReadsNoun: true, detFilter: (d, chosen) => d.id !== 'det-etot' || ((chosen['np#noun'] as Word | undefined)?.nounClass !== 'family') }), free('adv', ['adv-zdes', 'adv-tam'].map(getWord))],
     (fill, kind) => {
       const core = `${ruNp(fill, 'np')} ${(fill['adv'] as Word).ru}`
       return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
@@ -1384,7 +1385,7 @@ export const TEMPLATES: Template[] = [
   //  «вкусный телефон», «новый дождь» — нет); части тела — только
   //  в «У меня болит» (жалобы пользователя)
   tpl('t-np-adj', 9, 'adjetivos', [], ['aff', 'neg', 'yesno'],
-    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' }), free('adj', (chosen) => {
+    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body', detFilterReadsNoun: true, detFilter: (d, chosen) => d.id !== 'det-etot' || ((chosen['np#noun'] as Word | undefined)?.nounClass !== 'family') }), free('adj', (chosen) => {
       const noun = chosen['np#noun'] as Word | null
       if (!noun) return ALL_ADJECTIVES
       // порядковые как предикат вещей — «Машина не первая», «Маланга первая» —

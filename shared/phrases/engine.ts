@@ -143,6 +143,22 @@ function npDets(unit: Extract<Unit, { kind: 'np' }>, known: Set<string>, chosen:
   return out
 }
 
+/** Определители оси np ДЛЯ КОНКРЕТНОГО СУЩЕСТВИТЕЛЬНОГО: detFilter видит
+ *  уже выбранное существительное оси (chosen[role#noun]) — «эта мама»,
+ *  «эта жена» исключаются: родные без указательных (жалоба пользователя:
+ *  «этого сына» не говорят — либо просто «сына», либо «своего/моего») */
+function npDetsFor(unit: Extract<Unit, { kind: 'np' }>, noun: Word, known: Set<string>, chosen: Fill, memo: CountMemo): (Word | null)[] {
+  const key = `${unit.role}#noun`
+  const saved = chosen[key]
+  chosen[key] = noun
+  try {
+    return npDets(unit, known, chosen, memo)
+  } finally {
+    if (saved === undefined) delete chosen[key]
+    else chosen[key] = saved
+  }
+}
+
 /** Прилагательные, совместимые с существительным (без проверки known) */
 function compatibleAdjs(unit: Extract<Unit, { kind: 'np' }>, noun: Word, memo: CountMemo): Word[] {
   const key = unit.role + '|' + noun.id
@@ -178,10 +194,13 @@ export function unitWays(unit: Unit, known: Set<string>, chosen: Fill): number {
   const nouns = npNouns(unit, known, chosen, memo)
   let ways = 0
   const numSpec = npUnitNumber(unit, chosen)
-  const detWays = npDets(unit, known, chosen, memo).length
+  const nounAware = unit.detFilterReadsNoun === true
+  const detWaysShared = nounAware ? 0 : npDets(unit, known, chosen, memo).length
   for (const noun of nouns) {
     const nums = unitNumbers(noun, numSpec)
     if (!nums.length) continue
+    // с флагом detFilter видит существительное оси (родные без указательных)
+    const detWays = nounAware ? npDetsFor(unit, noun, known, chosen, memo).length : detWaysShared
     const adjWays = npAdjs(unit, noun, known, memo).length
     ways += nums.length * detWays * adjWays
   }
@@ -202,10 +221,14 @@ function unitAt(unit: Unit, known: Set<string>, chosen: Fill, idx: number): void
   const nouns = npNouns(unit, known, chosen, memo)
   let rest = idx
   const numSpec = npUnitNumber(unit, chosen)
+  const nounAware = unit.detFilterReadsNoun === true
+  const detsShared = nounAware ? null : npDets(unit, known, chosen, memo)
   for (const noun of nouns) {
     const nums = unitNumbers(noun, numSpec)
     if (!nums.length) continue
-    const dets = npDets(unit, known, chosen, memo)
+    // с флагом detFilter видит существительное оси (родные без указательных)
+    // — определители ПО существительному, ways ветки — по своей длине списка
+    const dets = nounAware ? npDetsFor(unit, noun, known, chosen, memo) : detsShared!
     const adjs = npAdjs(unit, noun, known, memo)
     const ways = nums.length * dets.length * adjs.length
     if (rest < ways) {
@@ -274,20 +297,23 @@ export function countTemplate(t: Template, known: Set<string>, shared?: CountMem
     const nouns = npNouns(unit, known, chosen, memo)
     if (!nouns.length) return 0
     // Число и определители оси зависят только от выбранных слов ДРУГИХ
-    // осей (detFilter читает chosen['pron'] и т.п. — ни один detFilter
-    // в шаблонах не читает своё ещё не выбранное существительное),
-    // поэтому вычисляются ОДИН РАЗ на узел, а не на каждое существительное
+    // осей (detFilter читает chosen['pron'] и т.п.), поэтому по умолчанию
+    // вычисляются ОДИН РАЗ на узел. Флаг detFilterReadsNoun — исключение:
+    // detFilter видит своё существительное оси («эта мама» — родные без
+    // указательных, жалоба пользователя), определители ПО существительному
     const numSpec = npUnitNumber(unit, chosen)
-    const detWays = npDets(unit, known, chosen, memo).length
+    const nounAware = unit.detFilterReadsNoun === true
+    const detWaysShared = nounAware ? 0 : npDets(unit, known, chosen, memo).length
     // Последняя именная ось: rec(i+1) === 1 — рекурсия и мутации chosen
     // не нужны, считаем сумму по существительным напрямую (узлов
     // рекурсии здесь больше всего — прирост перебирает сотни кандидатов)
     if (i === t.units.length - 1) {
-      if (!detWays) return 0
       let sum = 0
       for (const noun of nouns) {
         const nums = unitNumbers(noun, numSpec)
         if (!nums.length) continue
+        const detWays = nounAware ? npDetsFor(unit, noun, known, chosen, memo).length : detWaysShared
+        if (!detWays) continue
         sum += nums.length * detWays * npAdjs(unit, noun, known, memo).length
       }
       return sum
@@ -306,6 +332,7 @@ export function countTemplate(t: Template, known: Set<string>, shared?: CountMem
       chosen[`${unit.role}#det`] = null
       chosen[`${unit.role}#adj`] = null
       const adjWays = npAdjs(unit, noun, known, memo).length
+      const detWays = nounAware ? npDetsFor(unit, noun, known, chosen, memo).length : detWaysShared
       if (detWays && adjWays) sum += nums.length * detWays * adjWays * rec(i + 1)
       delete chosen[`${unit.role}#noun`]
       delete chosen[`${unit.role}#unit`]

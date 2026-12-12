@@ -56,11 +56,12 @@ const totalKnown = computed(() => lessons.value.reduce((acc, l) => acc + l.known
 
 p(class="text-base-content/60 mb-2") {{ shownLevel === 'a1' ? t('lessons.subtitle') : t('lessons.subtitleA2') }}
 
-// Колонки: телефон 2, планшет 3, десктоп 4–5 — на 1280px пять колонок
-// дают 8 рядов вместо 13, и вся сетка уроков влезает в один экран
+// Колонки: телефон 2, планшет 3, десктоп 5–6 — на 1024px пять
+// колонок дают 3 ряда вместо 4, и вся сетка уроков A1 влезает
+// в один экран; на широких мониторах (1440) — шесть
 // Сетка уроков: карточки с прогрессом — только после чтения прогресса,
 // иначе SSR рисует нулевые проценты, а после загрузки они «прыгают»
-.grid.grid-cols-2(v-if="progressReady" class="md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 lg:gap-3")
+.grid.grid-cols-2(v-if="progressReady" class="md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-2 lg:gap-3")
   LessonCard.anim-rise(
     v-for="(lesson, i) in lessonsMeta"
     :key="lesson.number"
@@ -71,7 +72,7 @@ p(class="text-base-content/60 mb-2") {{ shownLevel === 'a1' ? t('lessons.subtitl
   )
 
 // Скелетон сетки уроков — той же раскладки
-.grid.grid-cols-2(v-else='' aria-busy="true" class="md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 lg:gap-3")
+.grid.grid-cols-2(v-else='' aria-busy="true" class="md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-2 lg:gap-3")
   .card.bg-base-100.shadow-sm.border.border-base-300.h-full(v-for="i in 15" :key="i")
     .card-body.p-3(class="gap-1.5")
       .flex.items-center.justify-between

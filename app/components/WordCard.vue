@@ -283,7 +283,7 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
 .card.bg-base-100.border.border-base-300.shadow-sm(
   class="hover:shadow-md hover:border-primary/40 transition-all duration-200"
 )
-  .card-body.p-3(class="gap-1.5")
+  .card-body.p-3(class="gap-1.5 lg:gap-1 lg:p-2.5")
     // Заголовок: русское слово (с ударением) и пилюли статуса.
     // Озвучки у слова нет — значок есть у транскрипции ниже (встроен
     // в RuTranscription: транскрипция и звучание всегда вместе)
@@ -416,9 +416,11 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         | {{ t('words.conjugation') }}
         span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.conjugationMore') }}
       .grid.grid-cols-2(class="gap-x-3 gap-y-0.5 sm:grid-cols-3")
-        p(v-for="row in conjugationRows" :key="row.person" class="text-[0.8125rem]")
+        // min-w-0 + break-words: длинная форма не должна расширять ячейку
+        // и выталкивать грид за край узкой карточки (4–5 колонок на десктопе)
+        p(v-for="row in conjugationRows" :key="row.person" class="min-w-0 text-[0.8125rem]")
           span(class="text-base-content/45") {{ row.person }}
-          span.font-medium.ml-1 {{ row.form }}
+          span.font-medium.ml-1(class="break-words") {{ row.form }}
 
     // Проекция «выучишь — узнаешь»
     p(v-if="unlock && unlock > 0" class="mt-0.5 text-[0.8125rem] text-secondary")

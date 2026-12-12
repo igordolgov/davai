@@ -30,7 +30,9 @@ NuxtLink(:to="'/lessons/' + number")
           span(class="text-[10px]") {{ percent }}%
         span.text-xs.font-semibold(v-else class="text-base-content/40") 0%
       h3.font-semibold.text-base-content {{ title }}
-      p.text-xs(class="text-base-content/60") {{ hint }}
+      //- clamp-1 на десктопе: подсказка в узкой карточке сетки не должна
+      //- раздувать ряд; полный текст — на странице урока
+      p.text-xs(class="text-base-content/60 lg:line-clamp-1") {{ hint }}
       progress.progress.progress-primary.h-1(:value="known" :max="total" :aria-label="label")
       p.text-xs(class="text-base-content/50") {{ label }}
 </template>

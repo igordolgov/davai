@@ -12,8 +12,15 @@
 set -e
 REPO_DIR=${REPO_DIR:-/home/z/my-project/davai}
 PORT=${PORT:-3100}
-LS_KEY=${LS_KEY:-davai.progress}
 APP=${APP:-davai}
+# Ключ прогресса — свой у каждого приложения (зеркальная копия vamos);
+# чужой ключ MIRROR_KEY чистим перед сидом — остатки прошлых QA-запусков
+# зеркала не должны подсовывать stale-состояние
+if [[ $APP == davai ]]; then
+  LS_KEY=${LS_KEY:-davai.progress}; MIRROR_KEY=vamos.progress
+else
+  LS_KEY=${LS_KEY:-vamos.progress}; MIRROR_KEY=davai.progress
+fi
 
 cd "$REPO_DIR"
 
@@ -56,6 +63,8 @@ console.log(JSON.stringify(p));
 $AB set viewport 1366 900 > /dev/null
 $AB open http://localhost:$PORT/ > /dev/null
 sleep 2
+# чистый старт: и свой, и зеркальный ключ под ноль, потом сид
+$AB eval "localStorage.removeItem('$LS_KEY'); localStorage.removeItem('$MIRROR_KEY')" > /dev/null
 $AB storage local set "$LS_KEY" "$SEED" > /dev/null
 $AB reload > /dev/null
 sleep 4

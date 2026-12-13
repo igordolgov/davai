@@ -36,6 +36,9 @@ export const ES = {
   'dash.stats.answers': 'respuestas correctas',
   'dash.stats.streak': 'días seguidos',
   'dash.progressByPos': 'Progreso por partes del habla',
+  // Клик по кольцу частей речи: список слов кольца по урокам
+  'dash.posWordsOpen': 'Palabras: {label}',
+  'dash.posWordsHint': 'Agrupadas por lecciones',
   'dash.posAllDone': 'Ya sabes todas las palabras',
   'dash.posNextLevel': 'Siguiente nivel',
   'dash.posNextLevelCta': 'Abrir las lecciones A2',

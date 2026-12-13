@@ -3,7 +3,8 @@
 // pages/index.vue — дашборд: статистика, серия дней, кольца
 // прогресса, топ-возможности и кнопка продолжения учёбы.
 // ============================================================
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import type { PartOfSpeech } from '#shared/types'
 import { useT, useLocale } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
 import { inProgressWords } from '#shared/progress-core'
@@ -108,6 +109,14 @@ const levelDone = computed(() => {
 const continueTo = computed(() =>
   levelDone.value ? '/practice' : `/lessons/${nextLesson.value.number}`,
 )
+
+// Слова кольца прогресса: клик по кольцу «Progreso por partes del
+// habla» открывает список слов ЭТОЙ части речи (набор, который
+// считается в кольце), сгруппированный по урокам. Компонент — ленивый
+// чанк: словарь не тянется в стартовый бандл дашборда, грузится на
+// первый клик; v-if + :key — каждое кольцо монтирует свежую модалку
+const PosWordsModal = defineAsyncComponent(() => import('~/components/PosWordsModal.vue'))
+const openedPos = ref<PartOfSpeech | null>(null)
 
 // Новичок, который запустил программу в первый раз: ни одного ответа
 // и ни одного тронутого слова — вместо «Seguir aprendiendo» показываем
@@ -260,15 +269,24 @@ section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise
       h2.card-title.text-lg(class="lg:text-sm") {{ t('dash.progressByPos') }}
       .grid.grid-cols-3(class="gap-x-2 gap-y-3 lg:gap-y-2 sm:grid-cols-6 lg:grid-cols-11 lg:mt-0.5 mt-1")
         template(v-if="heavy")
+          // Кольцо — кнопка: клик открывает список слов этой части речи
+          // (словарь кольца по урокам). Курсор и подсветка границы —
+          // аффорданс нажатия; клавиатура — Enter/Пробел
           StatRing(
             v-for="(p, i) in posProgress.slice(0, 12)"
             :key="p.pos"
-            class="anim-pop"
+            class="anim-pop cursor-pointer hover:border-primary/60 transition-colors"
             :style="{ '--anim-i': Math.min(i, 8) + 1 }"
             :value="p.known"
             :total="p.total"
             :label="p.label.es"
             size="size-20 lg:size-14"
+            role="button"
+            tabindex="0"
+            :aria-label="t('dash.posWordsOpen', { label: p.label.es })"
+            @click="openedPos = p.pos"
+            @keydown.enter.prevent="openedPos = p.pos"
+            @keydown.space.prevent="openedPos = p.pos"
           )
         template(v-else)
           .flex.flex-col.items-center.gap-1.w-full.rounded-xl.border.border-base-300.bg-base-100.shadow-sm(
@@ -293,13 +311,30 @@ section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise
             StatRing(
               v-for="(p, i) in posProgress.slice(0, 12)"
               :key="p.pos"
-              class="anim-pop"
+              class="anim-pop cursor-pointer hover:border-primary/60 transition-colors"
               :style="{ '--anim-i': Math.min(i, 8) + 1 }"
               :value="p.known"
               :total="p.total"
               :label="p.label.es"
               size="size-20 lg:size-14"
+              role="button"
+              tabindex="0"
+              :aria-label="t('dash.posWordsOpen', { label: p.label.es })"
+              @click="openedPos = p.pos"
+              @keydown.enter.prevent="openedPos = p.pos"
+              @keydown.space.prevent="openedPos = p.pos"
             )
+
+    // Список слов кольца: слова выбранной части речи по урокам
+    // (группами), со статусом каждого и озвучкой. Закрытие снимает
+    // openedPos — v-if размонтирует модалку
+    PosWordsModal(
+      v-if="openedPos"
+      :key="openedPos"
+      :pos="openedPos"
+      :progress="progress"
+      @close="openedPos = null"
+    )
 
 // ============================================================
 // Нижняя зона дашборда: на десктопе (lg+) три колонки в один ряд —

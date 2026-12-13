@@ -23,7 +23,7 @@ export interface Lesson {
 /** Все уроки приложения (порядок изучения — см. curriculum.ts) */
 export const LESSONS: Lesson[] = [
   { number: 1, titleEs: 'Saludos y cortesía', hintEs: 'приве́т, спаси́бо, да, нет — saluda y da las gracias' },
-  { number: 2, titleEs: 'Yo y tú: pronombres y preguntas', hintEs: 'я, ты, кто, где — pregúnta «¿Quién es?» desde ya', unlocksFrom: 'Lección 4: «Кто это?» — tu primera pregunta con personas' },
+  { number: 2, titleEs: 'Yo y tú: pronombres y preguntas', hintEs: 'я, ты, кто, где — pregúnta «¿Quién es?» desde ya', unlocksFrom: 'Lección 2: «Кто это?» — tu primera pregunta desde el día uno' },
   { number: 3, titleEs: 'La familia y «mi»', hintEs: 'мама, брат, мой, моя + «у меня есть» = tengo', unlocksFrom: 'Lección 3: «У меня есть брат» — tu primera frase con genitivo' },
   { number: 4, titleEs: 'Gente y profesiones', hintEs: 'я студент, она врач — sin verbo «ser»: «Я студент»', unlocksFrom: 'Lección 4: «Я студент» — sin «ser», ¡como en ruso real!' },
   { number: 5, titleEs: 'Comida y bebidas', hintEs: 'хлеб, вода, кофе + «Я хочу кофе»', unlocksFrom: 'Lección 5: «Я хочу кофе» — tu primer pedido' },

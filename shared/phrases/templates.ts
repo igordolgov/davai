@@ -953,7 +953,7 @@ export const TEMPLATES: Template[] = [
   ),
 
   // 3. Кто это? / Что это?
-  tpl('t-who-q', 4, 'preguntas', [], ['qw'],
+  tpl('t-who-q', 2, 'preguntas', [], ['qw'],
     [free('x', ['qw-kto', 'qw-chto'].map(getWord))],
     (fill) => capitalize(`${(fill['x'] as Word).ru} это?`),
     (fill) => ((fill['x'] as Word).id === 'qw-kto' ? '¿Quién es?' : '¿Qué es?'),
@@ -1125,7 +1125,7 @@ export const TEMPLATES: Template[] = [
   // Только неопределённый артикль: русский ответ без артикля однозначен
   // («врач» = un médico); определённое лицо потребовало бы личного «a».
   // «Мне нужно такси» — род согласует NEED_FORM по w.gender
-  tpl('t-need-np', 12, 'querer y poder', ['adv-nuzhno'], ['aff', 'neg', 'yesno'],
+  tpl('t-need-np', 11, 'querer y poder', ['adv-nuzhno'], ['aff', 'neg', 'yesno'],
     [free('pron', ACTION_PRONOUNS), np('np', NEED_NOUNS, { number: 'sg', dets: 'none', case: 'nom' })],
     (fill, kind) => {
       const pron = fill['pron'] as Word

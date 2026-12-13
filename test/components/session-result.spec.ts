@@ -53,3 +53,44 @@ describe('SessionResult', () => {
     expect(w.emitted('again')).toBeUndefined()
   })
 })
+
+describe('SessionResult: сундук (переменное подкрепление)', () => {
+  it('сундук не показывается, когда сессия его не заслужила', () => {
+    const w = mount(SessionResult, {
+      props: { correct: 3, wrong: 1, newWords: [] },
+    })
+    expect(w.text()).not.toContain('Abre el cofre')
+  })
+
+  it('клик по сундуку открывает случайную награду (XP/бустер/заморозка)', async () => {
+    const w = mount(SessionResult, {
+      props: { correct: 7, wrong: 3, newWords: [], chest: true },
+    })
+    const chest = w.findAll('button').find((b) => b.text().includes('Abre el cofre'))
+    expect(chest).toBeDefined()
+    await chest!.trigger('click')
+    // Закрытый сундук сменился карточкой награды: одна из трёх наград
+    const text = w.text()
+    const rewarded =
+      text.includes('XP de bonus') || text.includes('×2 XP durante') || text.includes('Racha protegida')
+    expect(rewarded).toBe(true)
+    // Кнопки сессии на месте
+    expect(text).toContain('Otra sesión')
+  })
+
+  it('повторный клик по открытому сундуку не перевыбирает награду', async () => {
+    const w = mount(SessionResult, {
+      props: { correct: 7, wrong: 3, newWords: [], chest: true },
+    })
+    await w.findAll('button').find((b) => b.text().includes('Abre el cofre'))!.trigger('click')
+    const after = w.text()
+    // Открытого сундука больше нет — кнопка сменилась наградой
+    expect(w.findAll('button').find((b) => b.text().includes('Abre el cofre'))).toBeUndefined()
+    // Карточка награды остаётся на месте
+    expect(
+      after.includes('XP de bonus') ||
+        after.includes('×2 XP durante') ||
+        after.includes('Racha protegida'),
+    ).toBe(true)
+  })
+})

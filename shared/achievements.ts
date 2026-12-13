@@ -11,6 +11,7 @@ import { LESSONS } from './data/lessons'
 import { knownSet, spokenTotal } from './progress-core'
 import { phraseStats, progressByLessons } from './stats'
 import { currentStreak } from './streak'
+import { levelFromXp } from './gamify'
 
 /** Описание достижения */
 export interface Achievement {
@@ -36,6 +37,8 @@ export interface AchievementContext {
   phraseFirstTry: boolean
   /** Сколько фраз произнесено вслух в микрофон (Σ по spokenPhrases) */
   spokenTotal: number
+  /** Текущий уровень XP (см. gamify.levelFromXp) */
+  level: number
 }
 
 /** Все достижения приложения */
@@ -215,6 +218,29 @@ export const ACHIEVEMENTS: Achievement[] = [
     descEs: 'Aprende 25 verbos',
     check: (c) => ALL_WORDS.filter((w) => w.pos === 'verb' && c.known.has(w.id)).length >= 25,
   },
+  // Уровни XP: вехи длинной прогрессии (см. gamify.ts) — бейдж на
+  // пятом, десятом и двадцатом уровне
+  {
+    id: 'level-5',
+    icon: 'zap',
+    titleEs: 'Nivel 5',
+    descEs: 'Alcanza el nivel 5',
+    check: (c) => c.level >= 5,
+  },
+  {
+    id: 'level-10',
+    icon: 'rocket',
+    titleEs: 'Nivel 10',
+    descEs: 'Alcanza el nivel 10',
+    check: (c) => c.level >= 10,
+  },
+  {
+    id: 'level-20',
+    icon: 'trophy',
+    titleEs: 'Nivel 20',
+    descEs: 'Alcanza el nivel 20',
+    check: (c) => c.level >= 20,
+  },
 ]
 
 /**
@@ -240,6 +266,7 @@ export function achievementContext(progress: Progress): AchievementContext {
     phrasesPracticed,
     phraseFirstTry,
     spokenTotal: spokenTotal(progress),
+    level: levelFromXp(progress.xp ?? 0),
   }
 }
 

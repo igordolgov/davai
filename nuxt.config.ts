@@ -206,8 +206,15 @@ export default defineNuxtConfig({
         { charset: 'utf-8' },
         // viewport-fit=cover: в установленном PWA на iPhone контент
         // заходит под «уши» и хоум-бар — шапка добирает отступ сверху
-        // (safe-area-inset-top), нижняя навигация — снизу (уже есть)
-        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        // (safe-area-inset-top), нижняя навигация — снизу (уже есть).
+        // interactive-widget=resizes-content: при открытии клавиатуры
+        // Chrome на Android сжимает и LAYOUT-вьюпорт, а не только
+        // визуальный (дефолт resizes-visual): страница целиком
+        // перестраивается НАД клавиатурой, зоны «за страницей» нет —
+        // при вводе слова мелькала белая полоса под клавиатурой на
+        // тёмной теме (динамический theme-color и фон html/body её
+        // не убрали — это была канва резерва под клавиатуру)
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content' },
         { name: 'description', content: 'Ruso para hispanohablantes: palabras, frases, estadística y proyecciones «aprendes — sabrás».' },
         { name: 'theme-color', content: '#c25a3a' },
       ],
@@ -224,7 +231,11 @@ export default defineNuxtConfig({
         {
           // Раннее применение сохранённой темы (до гидратации), дефолт — светлая.
           // Легаси-значение 'dark' из старых версий тоже признаём.
-          innerHTML: `(function(){try{var t=localStorage.getItem('davai.theme');t=(t==='davai-dark'||t==='dark')?'davai-dark':'davai-light';document.documentElement.dataset.theme=t;}catch(e){}})();`,
+          // Там же — meta theme-color под тему: динамическая правка
+          // (useTheme.applyThemeColor) срабатывала только после монтирования,
+          // до него Chrome красил зону за клавиатурой светлой терракотой
+          // статичной меты — в тёмной теме контрастная полоса при вводе
+          innerHTML: `(function(){try{var t=localStorage.getItem('davai.theme');t=(t==='davai-dark'||t==='dark')?'davai-dark':'davai-light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='davai-dark'?'#101419':'#c25a3a');}catch(e){}})();`,
         },
       ],
     },

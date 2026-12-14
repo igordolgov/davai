@@ -621,17 +621,26 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
   @pointerup.passive="onSwipeEnd"
   @pointercancel.passive="onSwipeCancel"
 )
-  // Три РАВНЫЕ зоны: «осталось N» слева, реакция на фразу в центре,
-  // счёт справа — grid-cols-3 делит строку поровну (flex
-  // justify-between прижимал кнопки к краям, и с тремя кнопками
-  // реакции строка выглядела перекошенной; на узком экране не
-  // помещался весь ряд кнопок).
-  // В «Сборке фразы» центр — 👍/👎 и ✎ «Corregir la frase»; в
+  // Верхняя строка сессии. На sm+ — три РАВНЫЕ колонки одного ряда:
+  // «осталось N» слева, реакция на фразу в центре, счёт справа
+  // (flex justify-between прижимал кнопки к краям — grid-cols-3
+  // делит строку поровну). На мобильном (до sm) одна строка не
+  // помещалась ни в одном режиме (скриншоты пользователя): длинное
+  // «осталось N ejercicios», три кнопки реакции или кнопка с
+  // подписью «Ya lo sé» и счёт не влезали в колонки по ~125px на
+  // 390px — grid с minmax(auto, 1fr) раздувал колонку под nowrap-
+  // текст, строка перекашивалась. Разводка на мобильном — два ряда:
+  // сверху тексты («осталось N» и счёт), ниже кнопки реакции во всю
+  // ширину по центру — места хватает в любом режиме. DOM один:
+  // на мобиле — flex-wrap с order (тексты в первый ряд, кнопки
+  // w-full — во второй), на sm+ — сетка на три колонки (order
+  // 1-2-3 = DOM-порядок: авто-раскладка даёт те же ровные колонки).
+  // В «Сборке фразы» кнопки — 👍/👎 и ✎ «Corregir la frase»; в
   // остальных режимах — ✎ и «Ya lo sé». В повторении ошибок слева —
   // сколько ошибок осталось исправить
-  .grid.grid-cols-3.items-center.mb-1(class="gap-1")
-    p(class="text-sm text-base-content/60 justify-self-start whitespace-nowrap") {{ leftText }}
-    .flex.items-center.justify-center(class="gap-1 min-w-0")
+  .flex.flex-wrap.items-center.mb-1(class="gap-1 sm:grid sm:grid-cols-3")
+    p(class="order-1 flex-1 min-w-0 text-sm text-base-content/60 sm:justify-self-start sm:whitespace-nowrap") {{ leftText }}
+    .flex.items-center.justify-center(class="order-3 w-full gap-1 min-w-0 sm:order-2 sm:w-auto")
       template(v-if="current?.kind === 'build' && current.answerTiles")
         button.btn.btn-md.border-success(
           class="h-7 min-h-0"
@@ -670,7 +679,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
         )
           AppIcon(name="sparkle" class="text-sm")
           | {{ t('practice.alreadyKnown') }}
-    p(class="text-sm shrink-0 justify-self-end whitespace-nowrap")
+    p(class="order-2 shrink-0 text-sm justify-self-end whitespace-nowrap sm:order-3")
       span(class="font-bold text-success") {{ correctCount }} ✓
       span(class="ml-2 font-bold text-error") {{ wrongCount }} ✗
 

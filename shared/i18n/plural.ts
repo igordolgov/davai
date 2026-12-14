@@ -22,3 +22,16 @@ export function pluralEs(n: number, one: string, many: string): string {
 export function phrasesWord(n: number): string {
   return pluralEs(n, 'frase', 'frases')
 }
+
+/**
+ * Число фраз для дашборда: от миллиона — компактно («642,4 M»),
+ * меньше — полностью («29 574 144»). Девятизначные точные счётчики
+ * читались как сбой (зеркало vamos: «642 447 491 posibles»), компактный
+ * формат выглядит оценкой и читается на мобильном
+ */
+export function formatPhrases(n: number): string {
+  if (n >= 1_000_000) {
+    return `${(n / 1_000_000).toFixed(1).replace('.', ',')} M`
+  }
+  return n.toLocaleString('es-ES')
+}

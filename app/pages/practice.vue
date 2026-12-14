@@ -8,7 +8,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { speakRu, unlockSpeech } from '~/composables/useSpeech'
-import { useProgress, applyAnswer, markAlreadyKnown, likeExercise, dislikeExercise, speakExercise } from '~/composables/useProgress'
+import { useProgress, applyAnswer, markAlreadyKnown, likeExercise, dislikeExercise, speakExercise, fixExercisePhrase } from '~/composables/useProgress'
 import { unlockSound, useSound } from '~/composables/useSound'
 import { useSwipeActions } from '~/composables/useSwipe'
 import { levelMaxLesson, type LevelId } from '#shared/data/lessons'
@@ -124,6 +124,47 @@ function dislikeCurrent() {
     lastSignature = null
     nextExercise()
   }
+}
+
+// ============================================================
+// «Corregir la frase» (✎): пользователь нашёл неудачную фразу
+// генератора и вводит верный вариант. Правка сохраняется в
+// прогрессе (phraseFixes) — с этого момента фраза показывается
+// исправленной во всех режимах практики (applyPhraseFixes в
+// makeExercise). Список правок и откат — в Настройках.
+// ============================================================
+const fixOpen = ref(false)
+// Русская фраза — то, что собирается из плиток; испанская — промпт/перевод
+const fixPhraseInput = ref('')
+const fixTranslationInput = ref('')
+
+// Исходные тексты упражнения: русская сторона (плитки сборки, промпт
+// аудио, эталон «Di la frase») и испанская (промпт, верный вариант)
+const fixOrigPhrase = computed(() =>
+  current.value?.answerTiles?.join(' ') ?? current.value?.questionRu ?? current.value?.answerRu
+    ?? current.value?.speak ?? '',
+)
+const fixOrigTranslation = computed(() =>
+  current.value?.questionEs ?? current.value?.hint
+    ?? (current.value && current.value.answerIndex >= 0 ? current.value.options[current.value.answerIndex] : undefined)
+    ?? '',
+)
+
+function openFix() {
+  if (!current.value) return
+  fixPhraseInput.value = fixOrigPhrase.value
+  fixTranslationInput.value = fixOrigTranslation.value
+  fixOpen.value = true
+}
+
+function saveFix() {
+  const fixedRu = fixPhraseInput.value.trim() !== fixOrigPhrase.value.trim() ? fixPhraseInput.value.trim() : undefined
+  const fixedEs = fixTranslationInput.value.trim() !== fixOrigTranslation.value.trim() ? fixTranslationInput.value.trim() : undefined
+  fixOpen.value = false
+  if (!fixedEs && !fixedRu) return // ничего не изменено — без шума
+  fixExercisePhrase(fixOrigTranslation.value, fixOrigPhrase.value, fixedEs, fixedRu)
+  const w = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
+  w.__davaiToast?.(t('practice.fixToast'), 'pencil')
 }
 
 // Поэтапная сборка («Слова по шагам»): усложнённый режим — плитки
@@ -524,7 +565,21 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
         @click="dislikeCurrent()"
       )
         AppIcon(name="thumbs-down")
+      button.btn.btn-md.border-primary(
+        class="h-7 min-h-0"
+        :title="t('practice.fix')"
+        :aria-label="t('practice.fix')"
+        @click="openFix()"
+      )
+        AppIcon(name="pencil")
     template(v-else)
+      button.btn.btn-md.border-primary(
+        class="h-7 min-h-0"
+        :title="t('practice.fix')"
+        :aria-label="t('practice.fix')"
+        @click="openFix()"
+      )
+        AppIcon(name="pencil")
       button.btn.btn-md(
         class="h-7 min-h-0 text-base-content/70"
         @click="markKnown()"
@@ -676,4 +731,24 @@ SessionResult(
   @again="startSession"
   @finish="finishToMenu"
 )
+
+// Диалог «Corregir la frase»: два поля — русская фраза (что собирается)
+// и испанский перевод. Правится любая сторона; правка сохраняется
+// в прогрессе и действует во всех последующих упражнениях с этой фразой
+.modal(v-if="fixOpen" class="modal-open")
+  .modal-box.bg-base-100(class="max-w-lg")
+    h3.font-bold.text-lg {{ t('practice.fixTitle') }}
+    p.mt-1.text-sm(class="text-base-content/60") {{ t('practice.fixHint') }}
+    label.form-control.mt-3
+      .label.pb-0
+        span.label-text.font-medium {{ t('practice.fixPhrase') }}
+      input.input.input-bordered.input-sm.w-full(v-model="fixPhraseInput" type="text")
+    label.form-control.mt-2
+      .label.pb-0
+        span.label-text.font-medium {{ t('practice.fixTranslation') }}
+      input.input.input-bordered.input-sm.w-full(v-model="fixTranslationInput" type="text")
+    .modal-action.mt-4
+      button.btn.btn-ghost.btn-sm(@click="fixOpen = false") {{ t('common.cancel') }}
+      button.btn.btn-primary.btn-sm(@click="saveFix()") {{ t('practice.fixSave') }}
+  .modal-backdrop(@click="fixOpen = false")
 </template>

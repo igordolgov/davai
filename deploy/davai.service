@@ -1,0 +1,47 @@
+# ============================================================
+# systemd-юнит продакшен-сервера «¡Davai!» (Nuxt SSR, порт 3000).
+#
+# Зачем: сервер под systemd переживает перезагрузку VPS
+# (WantedBy=multi-user.target) и автоматически поднимается после
+# падения (Restart=always) — это же путь перезапуска для
+# самообновления scripts/auto-update.sh.
+#
+# Установка (ОДИН РАЗ; заменить /opt/davai на фактический путь
+# к репозиторию и /usr/bin/node — на путь из `which node`):
+#
+#   sudo cp deploy/davai.service /etc/systemd/system/
+#   sudoedit /etc/systemd/system/davai.service   # поправить пути
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now davai
+#
+# Статус и логи:
+#   systemctl status davai
+#   journalctl -u davai -f
+#
+# Если root не используется: юнит можно поставить на уровне
+# пользователя (cp в ~/.config/systemd/user/, systemctl --user
+# enable --now davai, и один раз: loginctl enable-linger $USER)
+# — auto-update.sh сам найдёт юнит на любом из двух уровней.
+# ============================================================
+[Unit]
+Description=¡Davai! — русский для испаноговорящих (Nuxt SSR)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# ВАЖНО: путь к репозиторию на сервере
+WorkingDirectory=/opt/davai
+# ВАЖНО: путь к node (`which node`)
+ExecStart=/usr/bin/node .output/server/index.mjs
+Environment=PORT=3000
+Environment=NODE_ENV=production
+# База по умолчанию лежит в db/custom.db внутри WorkingDirectory;
+# при переносе базы раскомментируйте и поправьте:
+# Environment=NUXT_DB_PATH=/opt/davai/db/custom.db
+# Раскомментируйте, если репозиторий принадлежит не root:
+# User=deploy
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

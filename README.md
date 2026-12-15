@@ -89,6 +89,65 @@ bun run icons        # перегенерировать PWA-иконки (гли
 
 Сервер: `PORT=3000 node .output/server/index.mjs` (SQLite — `NUXT_DB_PATH`).
 
+## Автообновление
+
+Приложение обновляется само: сервер раз в день проверяет GitHub и при
+новой версии подтягивает код, собирает и перезапускается; открытые
+вкладки и установленные PWA получают баннер «Hay una versión nueva» —
+кнопка «Actualizar» применяет новую версию в одно касание.
+
+### Сервер (настроить один раз)
+
+Канонический путь — systemd (сервер ещё и переживает перезагрузку VPS
+и автоматически поднимается после падения):
+
+```bash
+# 1. Сервер под systemd
+sudo cp deploy/davai.service /etc/systemd/system/
+sudoedit /etc/systemd/system/davai.service    # поправить WorkingDirectory и путь к node
+sudo systemctl daemon-reload
+sudo systemctl enable --now davai
+
+# 2. Ежедневное самообновление (~05:00, со случайной задержкой до 30 мин)
+sudo cp deploy/davai-update.service deploy/davai-update.timer /etc/systemd/system/
+sudoedit /etc/systemd/system/davai-update.service   # поправить путь и User= (владелец репо)
+sudo systemctl daemon-reload
+sudo systemctl enable --now davai-update.timer
+
+systemctl list-timers | grep davai-update        # проверить расписание
+```
+
+Без systemd — одна строка в crontab (`crontab -e`):
+
+```
+0 5 * * * bash /путь/к/davai/scripts/auto-update.sh
+```
+
+Ручной запуск в любое время: `bun run update`. Логи: `logs/auto-update.log`.
+Если на сервере есть локальные коммиты (горячие правки поверх origin),
+обновление откладывается — fast-forward не затирает чужую работу,
+разбор вручную. Частота меняется в `OnCalendar`
+(deploy/davai-update.timer): например `hourly`.
+
+Если на том же сервере живёт «¡Vamos!» — у приложений разные
+`UPDATE_PORT` и имена systemd-юнитов (переменные `UPDATE_*` в
+scripts/auto-update.sh).
+
+### Клиент
+
+Проверки новой версии: раз в сутки при открытии приложения
+(app/composables/useUpdateCheck.ts — гарантированный минимум «раз в
+день»), ежечасно в открытой вкладке (`periodicSyncForUpdates` в
+nuxt.config), плюс браузер сам сравнивает sw.js при навигациях.
+При найденной версии появляется плавающий баннер «Hay una versión
+nueva de la aplicación»: «Actualizar» применяет её сразу; «Después» —
+новая версия подхватится при следующем холодном старте (режим
+`prompt` держит старые чанки валидными до перезапуска).
+
+Какая версия крутится на сервере — Ajustes → «Sobre la aplicación»,
+строка «Versión de la aplicación»: коммит и дата сборки, вшитые при
+`bun run build` (nuxt.config → `runtimeConfig.public`).
+
 ## Планы (backlog)
 
 - Уроки 15+: дни недели, месяцы, «в понедельник», прошлое время

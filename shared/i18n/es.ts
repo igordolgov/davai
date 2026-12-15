@@ -319,6 +319,7 @@ export const ES = {
   'set.fixesNone': 'Aún no hay correcciones',
   'set.about': 'Sobre la aplicación',
   'set.aboutText': '¡Davai! — ruso para hispanohablantes: palabras frecuentes del ruso de cada día, motor combinatorio con declinaciones y conjugaciones (decenas de miles de frases), colección personal de frases, traducción activa en cirílico y proyecciones «aprendes — sabrás».',
+  'set.version': 'Versión de la aplicación',
   'set.dailyGoal': 'Meta diaria',
   'set.dailyGoalHint': 'Las respuestas de la práctica y las tarjetas cuentan para la meta — el anillo de progreso está en la pantalla principal',
   'set.install': 'Instalar como aplicación',

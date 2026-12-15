@@ -658,7 +658,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
           AppIcon(name="thumbs-down")
         // «Corregir la frase»: пользователь нашёл неудачную фразу
         // генератора — диалог ниже под строкой
-        button.btn.btn-md.border-primary(
+        button.btn.btn-md.border-gray-500(
           class="h-7 min-h-0"
           :title="t('practice.fix')"
           :aria-label="t('practice.fix')"
@@ -666,7 +666,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
         )
           AppIcon(name="pencil")
       template(v-else)
-        button.btn.btn-md.border-primary(
+        button.btn.btn-md.border-gray-500(
           class="h-7 min-h-0"
           :title="t('practice.fix')"
           :aria-label="t('practice.fix')"

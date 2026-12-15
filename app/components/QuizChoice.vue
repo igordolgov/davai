@@ -79,9 +79,12 @@ const pickedNote = computed(() => {
   return note ? `«${opt}» — ${note}` : null
 })
 
-/** Класс кнопки-варианта: обычный / верный / ошибочный */
+/** Класс кнопки-варианта: обычный / верный / ошибочный.
+ *  Обводка до ответа — полупрозрачный серый (.btn-soft-outline),
+ *  как у плиток «Сборки фразы» (просьба пользователя: сплошная
+ *  обводка btn-outline слишком яркая) */
 function btnClass(index: number): string {
-  if (!revealed.value) return 'btn-outline'
+  if (!revealed.value) return 'btn-outline btn-soft-outline'
   if (index === props.answerIndex) return 'btn-success'
   if (index === selected.value) return 'btn-error'
   return 'btn-ghost'
@@ -117,7 +120,10 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
           :key="i"
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
-      .min-h-8.flex.items-center.justify-center(v-if="questionRu")
+      // min-h-9 = 36px: реальная высота транскрипции (текст-base + кнопка
+      // озвучки). Резерв в 32px (min-h-8) был на 4px меньше содержимого —
+      // при проверке слот дорастал и вся карточка прыгала вниз
+      .min-h-9.flex.items-center.justify-center(v-if="questionRu")
         RuTranscription(v-if="revealed" :text="questionRu")
       .flex.items-center.justify-center.gap-2(v-if="questionEs")
         h2.text-2xl.font-bold.text-primary(class="sm:text-3xl") {{ questionEs }}
@@ -135,12 +141,12 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
     // на телефоне высота кнопки ~44px (минимальный тап-таргет),
     // на sm+ — крупнее и просторнее
     .grid.grid-cols-2(class="gap-1.5 sm:gap-2")
-      // Каскад появления вариантов (только transform/opacity)
-      button.btn.justify-start.text-left.normal-case.anim-pop(
+      // Появление вариантов мгновенное: каскад anim-pop при каждом
+      // новом упражнении выглядел как мелькание (запрос пользователя)
+      button.btn.justify-start.text-left.normal-case(
         class="py-2.5 px-2 sm:p-3 h-auto"
         v-for="(option, i) in options"
         :key="i"
-        :style="{ '--anim-i': Math.min(i, 3) }"
         :class="btnClass(i)"
         :disabled="revealed && i !== answerIndex && i !== selected"
         @click="choose(i)"

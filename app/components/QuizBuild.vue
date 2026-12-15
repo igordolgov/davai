@@ -1410,8 +1410,10 @@ onBeforeUnmount(() => {
     // в начале теста она подсказка (выдавала фонетический облик
     // верного слова ещё до сборки — и в обычном, и в поэтапном
     // режиме; просьба пользователя).
-    // Слот транскрипции существует СРАЗУ (пустой, высоты одной строки,
-    // min-h-8 = 32px под строку с кнопкой озвучки): после проверки
+    // Слот транскрипции существует СРАЗУ (пустой, min-h-9 = 36px —
+    // реальная высота транскрипции: текст-base + кнопка озвучки;
+    // резерв в 32px был на 4px меньше содержимого — слот дорастал при
+    // проверке и карточка прыгала вниз): после проверки
     // [транскрипция] возникает на СВОЁМ месте — «Проверить/Дальше»
     // не сдвигается ни на пиксель (как на vamos)
     .text-center
@@ -1421,7 +1423,7 @@ onBeforeUnmount(() => {
           :key="i"
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
-      .min-h-8.flex.items-center.justify-center
+      .min-h-9.flex.items-center.justify-center
         RuTranscription(v-if="revealed" :text="answerTiles.join(' ')")
 
     // Собранная фраза: зона заранее держит ДВЕ строки плиток.
@@ -1482,12 +1484,12 @@ onBeforeUnmount(() => {
       ref="poolZone"
     )
       template(v-if="!staged")
-        // Плитки «выпрыгивают» каскадом при новом упражнении;
-        // собранная фраза без анимаций — там перетаскивание
-        button.anim-pop(
+        // Плитки появляются мгновенно: каскад anim-pop при каждом новом
+        // упражнении выглядел как мелькание (запрос пользователя);
+        // собранная фраза и раньше была без анимаций — там перетаскивание
+        button(
           v-for="(tile, i) in tiles"
           :key="i"
-          :style="{ '--anim-i': Math.min(i, 8) }"
           :class="poolTileClass(i)"
           :disabled="revealed || selected.includes(i)"
           @click="pick(i)"
@@ -1503,10 +1505,9 @@ onBeforeUnmount(() => {
           class="text-base-content/50 select-none"
           :class="revealed || stagePicked.length >= answerTiles.length ? 'invisible' : ''"
         ) {{ t('practice.stagedStep', { n: stagePicked.length + 1, total: answerTiles.length }) }}
-        button.anim-pop(
+        button(
           v-for="(tile, i) in currentStage"
           :key="stagePicked.length + '-' + i"
-          :style="{ '--anim-i': Math.min(i, 8) }"
           :class="poolTileClass(i, tile)"
           :disabled="revealed"
           @click="pick(i)"

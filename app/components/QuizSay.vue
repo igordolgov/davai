@@ -330,29 +330,33 @@ onMounted(() => {
             // Транскрипция верного ответа со значком озвучки — как звучит
             RuTranscription(:text="answerRu")
 
-    // Запасной путь: набрать кириллицей (Firefox / кнопка)
+    // Запасной путь: набрать кириллицей (Firefox / кнопка).
+    // Зона ввода/результата зарезервирована (min-h на высоту результата
+    // с подписью «Верный ответ:» и строкой ответа): карточка не
+    // вырастает при проверке (запрос пользователя)
     div(v-else)
       p.text-xs(class="text-base-content/50")
         | {{ speechSupported ? t('practice.sayTypedHint') : t('practice.micUnavailable') }}
-      input.input.input-lg.w-full.text-center.text-xl(
-        v-if="!revealed"
-        ref="field"
-        v-model="typed"
-        type="text"
-        :placeholder="t('practice.typeHere')"
-        autocomplete="off"
-        autocapitalize="none"
-        spellcheck="false"
-        @keyup.enter="checkTyped()"
-      )
-      .text-center(v-else)
-        p.text-2xl.font-bold(class="animate-feedback" :class="result === 'correct' ? 'text-success' : 'text-error'")
-          | {{ result === 'correct' ? '✓' : '✗' }} {{ typed.trim() }}
-        p(class="text-sm text-base-content/60 mt-1" v-if="result === 'wrong'") {{ t('practice.answerWas') }}
-        .min-h-14.flex.flex-col.items-center.justify-center(class="gap-0.5")
-          .flex.items-center.justify-center.gap-2
-            span.text-2xl.font-bold.text-primary {{ answerRu }}
-            RuTranscription(:text="answerRu")
+      div(class="min-h-[112px] flex flex-col justify-center")
+        input.input.input-lg.w-full.text-center.text-xl(
+          v-if="!revealed"
+          ref="field"
+          v-model="typed"
+          type="text"
+          :placeholder="t('practice.typeHere')"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          @keyup.enter="checkTyped()"
+        )
+        .text-center(v-else)
+          p.text-2xl.font-bold(class="animate-feedback" :class="result === 'correct' ? 'text-success' : 'text-error'")
+            | {{ result === 'correct' ? '✓' : '✗' }} {{ typed.trim() }}
+          p(class="text-sm text-base-content/60 mt-1" v-if="result === 'wrong'") {{ t('practice.answerWas') }}
+          .min-h-14.flex.flex-col.items-center.justify-center(class="gap-0.5")
+            .flex.items-center.justify-center.gap-2
+              span.text-2xl.font-bold.text-primary {{ answerRu }}
+              RuTranscription(:text="answerRu")
 
     // Переключатель пути: голос ⇄ клавиатура (маленькая, не мешает)
     button.btn.btn-xs.btn-ghost(

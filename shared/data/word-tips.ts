@@ -86,7 +86,7 @@ export const WORD_TIPS: Record<string, WordTip> = {
   },
   'v-idti': {
     why: '«идти́» (ir a pie) es irregular: иду, идёшь, идёт. Pasado: шёл/шла. Para vehículo: «е́хать».',
-    hack: 'идти = a pie, ехать = en carro/moto/bus. Igual que «ir» en español cubre ambos, el ruso los separa.',
+    hack: 'идти = a pie, ехать = en carro/moto/guagua. Igual que «ir» en español cubre ambos, el ruso los separa.',
     ex: { ru: 'Я иду в магазин.', es: 'Voy a la tienda (a pie).' },
   },
   'v-nravitsya': {

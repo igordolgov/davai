@@ -634,12 +634,12 @@ const refMovimiento: RefTopic = {
       ],
     },
     { kind: 'points', items: [
-      'Куда ты идёшь? — ¿adónde vas (a pie)? Куда ты едешь? — en coche/bus/tren.',
+      'Куда ты идёшь? — ¿adónde vas (a pie)? Куда ты едешь? — en coche/guagua/tren.',
       'Dirección = в/на + acusativo: иду в магазин, еду на работу.',
       'Medios de transporte: на автобусе, на поезде, на машине — «en» con на + preposicional.',
     ] },
     { kind: 'examples', items: [
-      { ru: 'Я еду на автобусе', es: 'Voy en autobús' },
+      { ru: 'Я еду на автобусе', es: 'Voy en guagua' },
       { ru: 'Я иду в магазин', es: 'Voy (a pie) a la tienda' },
     ] },
   ],

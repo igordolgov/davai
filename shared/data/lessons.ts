@@ -45,7 +45,7 @@ export const LESSONS: Lesson[] = [
   { number: 17, titleEs: 'Pasado III: verbos irregulares', hintEs: 'У меня́ была́ игра́, Я игра́л — шёл/ел/мог' },
   { number: 18, titleEs: 'Comparaciones', hintEs: 'Кофе доро́же воды́, кни́га лу́чше — más/menos/mejor que' },
   { number: 19, titleEs: 'El cuerpo y la salud', hintEs: 'У меня́ боли́т голова́ — duele/duelen + le duele' },
-  { number: 20, titleEs: 'Transporte y viajes', hintEs: 'Я е́ду на авто́бусе — en autobús, en tren, en avión' },
+  { number: 20, titleEs: 'Transporte y viajes', hintEs: 'Я е́ду на авто́бусе — en guagua, en tren, en avión' },
   { number: 21, titleEs: 'La ropa', hintEs: 'Я покупа́ю штаны́, Я примеря́ю футбо́лку' },
   { number: 22, titleEs: 'Números grandes y precios', hintEs: 'двести… ты́сяча + «Ско́лько сто́ил биле́т?» — el pasado de los precios' },
 

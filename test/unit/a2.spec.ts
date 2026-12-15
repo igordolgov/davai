@@ -225,12 +225,12 @@ describe('A2 DAVAI: тело и здоровье (урок 19)', () => {
 })
 
 describe('A2 DAVAI: транспорт (урок 20)', () => {
-  it('«Я еду на автобусе.» → «Voy en autobús.»', () => {
+  it('«Я еду на автобусе.» → «Voy en guagua.»', () => {
     const fill = { pron: w('p-ya') } as Fill
     npFill(fill, 'np', 'n-avtobus')
     const r = R(T('t-transport'), fill)
     expect(r.ru).toBe('Я еду на автобусе')
-    expect(r.es).toBe('Voy en autobús')
+    expect(r.es).toBe('Voy en guagua')
   })
   it('«Она едет на поезде.» → «Ella va en tren.»', () => {
     const fill = { pron: w('p-ona') } as Fill

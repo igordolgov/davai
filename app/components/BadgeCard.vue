@@ -24,6 +24,9 @@ const t = useT()
     h3.font-semibold.text-sm(:class="unlocked ? 'text-primary' : 'text-base-content/50'")
       | {{ achievement.titleEs }}
     p.text-xs(v-if="!compact" class="text-base-content/60 lg:line-clamp-2") {{ achievement.descEs }}
-    span.badge.badge-sm(:class="unlocked ? 'badge-success' : 'badge-ghost'")
+    // Чип статуса («Conseguido»/«Bloqueado») — только на странице
+    // достижений; на главной (compact) он не нужен: там и так только
+    // полученные, а чип выглядит лишней кнопкой (запрос пользователя)
+    span.badge.badge-sm(v-if="!compact" :class="unlocked ? 'badge-success' : 'badge-ghost'")
       | {{ unlocked ? t('ach.unlocked') : t('ach.locked') }}
 </template>

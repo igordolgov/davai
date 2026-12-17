@@ -32,6 +32,8 @@ export const QUESTIONS: Word[] = [
   acc(qw('qw-chto', 'что', 'qué', 2, { ruAccent: 'что' }), 'что'),
   acc(qw('qw-gde', 'где', 'dónde', 2, { ruAccent: 'где' }), 'где'),
   acc(qw('qw-kak', 'как', 'cómo', 2, { ruAccent: 'как' }), 'как'),
+  // какой — выбор из вариантов («Какой чай ты хочешь?»); волна 7б
+  acc(qw('qw-kakoy', 'какой', 'cuál', 1, { ruAccent: 'како́й' }), 'како́й'),
   acc(qw('qw-skolko', 'сколько', 'cuánto', 6, { ruAccent: 'ско́лько' }), 'ско́лько'),
   acc(adv('adv-zdes', 'здесь', 'aquí', 2, { ruAccent: 'здесь' }), 'здесь'),
   acc(adv('adv-tam', 'там', 'allí', 2, { ruAccent: 'там' }), 'там'),
@@ -194,6 +196,20 @@ export const ADVERBS_WAVE7: Word[] = [
   acc(adv('adv-bystro', 'быстро', 'rápido', 61, { ruAccent: 'бы́стро' }), 'бы́стро'),
   acc(adv('adv-gromko', 'громко', 'en voz alta', 61, { ruAccent: 'гро́мко' }), 'гро́мко'),
   acc(adv('adv-tikho', 'тихо', 'en voz baja', 61, { ruAccent: 'ти́хо' }), 'ти́хо'),
+  // волна 7б (закрытие остатка паритета): качество/совместность,
+  // «ещё» (рядом с «уже»), мета-фразы языков
+  acc(adv('adv-khorosho', 'хорошо', 'bien', 61, { ruAccent: 'хорошо́' }), 'хорошо́'),
+  acc(adv('adv-plokho', 'плохо', 'mal', 61, { ruAccent: 'пло́хо' }), 'пло́хо'),
+  acc(adv('adv-vmeste', 'вместе', 'juntos', 61, { ruAccent: 'вме́сте' }), 'вме́сте'),
+  acc(adv('adv-eshchyo', 'ещё', 'todavía; aún', 61, { ruAccent: 'е́щё' }), 'е́щё'),
+  acc(adv('adv-po-ispanski', 'по-испански', 'en español', 78, {
+    esHint: 'Hablo español — Я говорю́ по-испа́нски',
+    ruAccent: 'по-испа́нски',
+  }), 'по-испа́нски'),
+  acc(adv('adv-po-russki', 'по-русски', 'en ruso', 78, {
+    esHint: '¿Hablas ruso? — Ты говори́шь по-ру́сски?',
+    ruAccent: 'по-ру́сски',
+  }), 'по-ру́сски'),
 ]
 
 export const MISC: Word[] = [

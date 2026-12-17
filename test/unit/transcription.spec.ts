@@ -350,7 +350,7 @@ describe('латинская транскрипция', () => {
     expect(transcribeWord('конечно', 'lat')).toBe('kanéshna')
     expect(transcribeWord('здра́вствуйте', 'lat')).toBe('zdrástvuyte')
     expect(transcribeWord('дождь', 'lat')).toBe("dósht'") // мягкость ь — апостроф
-    expect(transcribeWord('счёт', 'lat')).toBe('shchot') // сч → [щ]
+    expect(transcribeWord('счёт', 'lat')).toBe("sh'ot") // сч → [щ]; щ — sh' ([sh'iká] — щека́)
     expect(transcribeWord('холодно', 'lat')).toBe('jólna') // «д» не произносится
   })
 

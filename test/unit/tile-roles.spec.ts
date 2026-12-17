@@ -192,4 +192,36 @@ describe('resolveTilePos — страховка цветного режима', 
     }
     expect(checked).toBeGreaterThan(50)
   })
+
+  it('токен формулы красится ролью РЕАЛЬНОГО слова, а не серым phrase', () => {
+    // Регрессия пользователя: в формулах («Вы не могли бы мне помочь»,
+    // «Сколько это стоит», «Мне бы») почти все плитки были серыми —
+    // токены формулы (phrase) перекрывали словарные роли: «вы» —
+    // местоимение (янтарное), «сколько» — вопросительное (бирюзовое),
+    // «мне» — косвенная форма «я», «могли» — глагол (красный).
+    // Серым остаются только токены без словарного владельца
+    // («пожалуйста», «бы») — формулы по дизайну
+    const known = new Set(ALL_WORDS.map((w) => w.id))
+    const t = allTemplates().find((x) => x.id === 't-service')!
+    const roles = (wordId: string): Map<string, PartOfSpeech> => {
+      const fill = { x: getWord(wordId) } as never
+      const ex = buildExercise(fill, 't-service', t.variants[0]!, Math.random, 99, known)
+      const seen = new Map<string, PartOfSpeech>()
+      for (const tile of ex.answerTiles ?? []) {
+        const pos = ex.tileWords?.[tileKey(tile)]
+        if (pos) seen.set(tileKey(tile), pos)
+      }
+      return seen
+    }
+    // «Вы не могли бы мне помочь»: местоимения и глагол — не «формула»
+    const mogli = roles('ph-vy-ne-mogli-by')
+    expect(mogli.get('вы')).toBe('pronoun')
+    expect(mogli.get('мне')).toBe('pronoun')
+    expect(mogli.get('могли')).toBe('verb')
+    // «Сколько это стоит»: «сколько» — вопросительное слово
+    expect(roles('ph-skolko-stoit').get('сколько')).toBe('question')
+    // «Счёт, пожалуйста»: чистая формула без словарного владельца
+    // остаётся серой (по дизайну)
+    expect(roles('ph-schet-please').get('пожалуйста')).toBe('phrase')
+  })
 })

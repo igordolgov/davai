@@ -601,7 +601,9 @@ export function wordForms(w: Word): string[] {
     const anim = w.animate ?? (w.nounClass === 'person' || w.nounClass === 'family' || w.nounClass === 'animal')
     for (const cas of RU_CASES as RuCase[]) {
       if (!w.pluralOnly) out.push(ruNounForm(w, cas, 'sg'))
-      if (!w.singularOnly) out.push(ruNounForm(w, cas, 'pl'))
+      // plCases у singularOnly («чай» → «десять чаёв» в заказе) — формы
+      // счёта обязаны находить роль, иначе плитка «чаёв» бесцветная
+      if (!w.singularOnly || w.plCases) out.push(ruNounForm(w, cas, 'pl'))
     }
     void anim
   }
@@ -894,6 +896,16 @@ function tilePosMap(
   )
   const resolve = (tile: string): { pos: PartOfSpeech } | undefined => {
     const key = tileKey(tile)
+    // Словарное слово ВАЖНЕЕ формулы: токен формулы («вы», «сколько»,
+    // «добрый», «мне», «понимаю») обязан краситься ролью реального
+    // слова, а не серым «phrase» — иначе в формулах («Вы не могли бы
+    // мне помочь», «Сколько это стоит», «Добрый день») почти все
+    // плитки серые и цветовой режим бесполезен (жалоба пользователя:
+    // «раскрашивается только слово „нет“» — единственное наречие
+    // среди серых токенов). Формулы без словарного владельца
+    // («пожалуйста», «спасибо») остаются нейтрально-серыми
+    const real = formIndex().get(key)?.find((w) => w.pos !== 'phrase')
+    if (real) return real
     const free = fillWords.find((w) => !claimed.has(w.id) && wordForms(w).includes(key))
     if (free) {
       claimed.add(free.id)
@@ -1552,13 +1564,17 @@ export function recordAnswer(
     const wp = progress.words[id] ?? { correct: 0, wrong: 0 }
     if (correct) {
       wp.correct++
-      // Верный ответ гасит одну ошибку: слово перестаёт быть «слабым»,
-      // когда пользователь последовательно отвечает верно (иначе один
-      // давний промах держал слово в списке слабых навсегда — жалоба:
-      // «прошёл Закрепление слабых слов, но их количество не
-      // уменьшилось»). Суммарный answers.wrong не трогаем — он
-      // исторический
-      if (wp.wrong > 0) wp.wrong--
+      // Слабость снимается быстро (запрос пользователя: «ошибок: 32 —
+      // это что, тренировать слово 32 раза? Столько повторов не нужно
+      // для усвоения»): счётчик wrong — накопленная статистика, а не
+      // план повторений. У выученного слова (correct >= KNOWN_THRESHOLD,
+      // включая момент набора порога) ОДИН верный ответ списывает
+      // накопленные ошибки целиком — слово сразу выходит из «слабых»;
+      // у слова до порога первый верный ответ гасит одну ошибку.
+      // Суммарный answers.wrong не трогаем — он исторический; SRS
+      // ведёт свой график повторений и от wrong не зависит
+      if (wp.correct >= KNOWN_THRESHOLD) wp.wrong = 0
+      else if (wp.wrong > 0) wp.wrong--
     } else wp.wrong++
     if (correct && wp.correct >= KNOWN_THRESHOLD && !wp.knownAt) {
       wp.knownAt = now

@@ -173,12 +173,39 @@ describe('Слабые слова', () => {
     expect(weakWords(p).map((w) => w.word.id)).toEqual(['v-zhit'])
     expect(p.words['v-zhit'].wrong).toBe(2)
     recordAnswer(p as never, ex as never, true)
-    expect(p.words['v-zhit'].wrong).toBe(1) // верный ответ погасил одну ошибку
+    expect(p.words['v-zhit'].wrong).toBe(1) // до порога выученности верный ответ гасит одну ошибку
     recordAnswer(p as never, ex as never, true)
-    expect(p.words['v-zhit'].wrong).toBe(0) // ошибок больше нет — слово не «слабое»
+    expect(p.words['v-zhit'].wrong).toBe(0) // порог выученности (2 верных): остаток списан
     expect(weakWords(p)).toEqual([])
     recordAnswer(p as never, ex as never, true)
     expect(p.words['v-zhit'].wrong).toBe(0) // ниже нуля не уходит
+  })
+
+  it('у выученного слова ОДИН верный ответ снимает все накопленные ошибки', () => {
+    // Запрос пользователя: «ошибок: 32 — это что, тренировать слово
+    // 32 раза? Столько повторов не нужно для усвоения». Счётчик —
+    // накопленная статистика, а не план повторений: выученное слово
+    // (correct >= KNOWN_THRESHOLD) выходит из «слабых» после одного
+    // верного ответа
+    const p = emptyProgress()
+    p.words['p-vy'] = { correct: 9, wrong: 32 }
+    const ex = { kind: 'choice', options: [], answerIndex: 0, wordIds: ['p-vy'] } as const
+    expect(weakWords(p).map((w) => w.word.id)).toEqual(['p-vy'])
+    recordAnswer(p as never, ex as never, true)
+    expect(p.words['p-vy'].wrong).toBe(0)
+    expect(p.words['p-vy'].correct).toBe(10) // верные ответы не теряются
+    expect(weakWords(p)).toEqual([])
+  })
+
+  it('ошибка снова делает слово «слабым» — счётчик копится с чистого листа', () => {
+    const p = emptyProgress()
+    p.words['n-dom'] = { correct: 5, wrong: 2 }
+    const ex = { kind: 'choice', options: [], answerIndex: 0, wordIds: ['n-dom'] } as const
+    recordAnswer(p as never, ex as never, true)
+    expect(weakWords(p)).toEqual([]) // верный ответ — слово тут же не «слабое»
+    recordAnswer(p as never, ex as never, false)
+    expect(weakWords(p).map((w) => w.word.id)).toEqual(['n-dom'])
+    expect(p.words['n-dom'].wrong).toBe(1)
   })
 })
 

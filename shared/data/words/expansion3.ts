@@ -442,7 +442,13 @@ export const APPEARANCE2: Word[] = [
 // Лоб, язык, ноготь
 // ============================================================
 export const BODY3: Word[] = [
-  acc(n('n-sheka', 'щёка', 'la mejilla', 'f', 74, 'body', { ruAccent: 'щёка' }), 'щёка'),
+  // щека́ — ударение на последний слог (пользователь: слова «щёка» нет,
+  // есть «щека» [sh'iká]; мн.ч. щёки/щёк/щёкам — «ё» всегда ударная)
+  acc(n('n-sheka', 'щека', 'la mejilla', 'f', 74, 'body', {
+    sgCases: { gen: 'щеки́', dat: 'щеке́', acc: 'щёку', instr: 'щеко́й', prep: 'щеке́' },
+    plCases: { nom: 'щёки', gen: 'щёк', dat: 'щёкам', acc: 'щёки', instr: 'щёками', prep: 'щёках' },
+    ruAccent: 'щека́',
+  }), 'щека́'),
   acc(n('n-lob', 'лоб', 'la frente', 'm', 74, 'body', {
     sgCases: { gen: 'лба', dat: 'лбу', acc: 'лоб', instr: 'лбом', prep: 'лбу' },
     plCases: { nom: 'лбы', gen: 'лбов', dat: 'лбам', acc: 'лбы', instr: 'лбами', prep: 'лбах' },

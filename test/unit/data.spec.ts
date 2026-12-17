@@ -13,18 +13,20 @@ import { tileKey } from '../../shared/phrases/tile-colors'
 import type { RuCase } from '../../shared/types'
 
 describe('Словарь DAVAI', () => {
-  it('число слов соответствует ожиданию (785: 772 + волна 7 13 — вопросительные, назад, манера, погода II)', () => {
-    // A1 187 = 184 + вежливые бытовые просьбы урока 14 (зеркало
-    // бытовых просьб vamos урока 33): ph-polozhite/vkliuchite/vykliuchite
-    expect(WORD_COUNT).toBe(785)
-    expect(ALL_WORDS.length).toBe(785)
+  it('число слов соответствует ожиданию (799: 785 + волна 7б 14 — языки/состояния, какой, заказывать)', () => {
+    // Волна 7б (закрытие остатка паритета с vamos): 6 наречий
+    // (хорошо/плохо/вместе/ещё/по-испански/по-русски) + какой,
+    // заказывать, изучать, сказать, испанский/русский язык,
+    // усталый/голодный
+    expect(WORD_COUNT).toBe(799)
+    expect(ALL_WORDS.length).toBe(799)
   })
 
-  it('77 уроков в curriculum и lessons согласованы (A1 1–14 + A2 15–77)', () => {
-    expect(LESSON_WORDS.length).toBe(77)
-    expect(LESSONS.length).toBe(77)
+  it('78 уроков в curriculum и lessons согласованы (A1 1–14 + A2 15–78)', () => {
+    expect(LESSON_WORDS.length).toBe(78)
+    expect(LESSONS.length).toBe(78)
     const nums = LESSONS.map((l) => l.number).sort((a, b) => a - b)
-    expect(nums).toEqual(Array.from({ length: 77 }, (_, i) => i + 1))
+    expect(nums).toEqual(Array.from({ length: 78 }, (_, i) => i + 1))
   })
 
   it('все слова покрыты ровно одним уроком', () => {
@@ -63,7 +65,7 @@ describe('Словарь DAVAI', () => {
   it('слова lessons указывают на корректный номер урока', () => {
     for (const w of ALL_WORDS) {
       expect(w.lesson, w.id).toBeGreaterThanOrEqual(1)
-      expect(w.lesson, w.id).toBeLessThanOrEqual(77)
+      expect(w.lesson, w.id).toBeLessThanOrEqual(78)
       expect(wordsByLesson(w.lesson).some((x) => x.id === w.id), w.id).toBe(true)
     }
   })

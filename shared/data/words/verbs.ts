@@ -272,6 +272,18 @@ export const VERBS_KEY: Word[] = [
     esInf: 'comprar',
     ruAccent: 'покупа́ть',
   }), 'покупа́ть'),
+  // заказывать — «Я заказываю меню» (волна 7б, паритет vamos pedir);
+  // e → i: pido/piden
+  acc(v('v-zakazyvat', 'заказывать', 'pedir', 14, {
+    forms: { '1s': 'заказываю', '2s': 'заказываешь', '3s': 'заказывает', '1p': 'заказываем', '2p': 'заказываете', '3p': 'заказывают' },
+    formsAccent: { '1s': 'зака́зываю', '2s': 'зака́зываешь', '3s': 'зака́зывает', '1p': 'зака́зываем', '2p': 'зака́зываете', '3p': 'зака́зывают' },
+    esForms: forms(['pido', 'pides', 'pide', 'pedimos', 'piden', 'piden']),
+    aspect: 'imp',
+    transitive: true,
+    objClasses: ['food', 'drink', 'thing'],
+    esInf: 'pedir',
+    ruAccent: 'зака́зывать',
+  }), 'зака́зывать'),
 ]
 
 // --- A2: прошедшее время (уроки 15–21) ---
@@ -481,4 +493,36 @@ export const VERBS_A2: Word[] = [
   }), 'ложи́ться'),
 ]
 
-export const VERBS: Word[] = [...VERBS_CORE, ...VERBS_KEY, ...VERBS_A2]
+// --- Волна 7б (урок 78): мета-фразы — «Я изучаю русский»,
+// «Скажи мне правду» (паритет vamos estudiar/decir) ---
+export const VERBS_WAVE7B: Word[] = [
+  acc(v('v-izuchat', 'изучать', 'estudiar', 78, {
+    forms: { '1s': 'изучаю', '2s': 'изучаешь', '3s': 'изучает', '1p': 'изучаем', '2p': 'изучаете', '3p': 'изучают' },
+    formsAccent: { '1s': 'изуча́ю', '2s': 'изуча́ешь', '3s': 'изуча́ет', '1p': 'изуча́ем', '2p': 'изуча́ете', '3p': 'изуча́ют' },
+    esForms: forms(['estudio', 'estudias', 'estudia', 'estudiamos', 'estudian', 'estudian']),
+    aspect: 'imp',
+    transitive: true,
+    objClasses: ['thing'],
+    esInf: 'estudiar',
+    ruAccent: 'изуча́ть',
+  }), 'изуча́ть'),
+  acc(v('v-skazat', 'сказать', 'decir', 78, {
+    // формы настоящего у совершенного вида — будущее время:
+    // «скажу/скажешь…» (как FUT_RU_PERF у куплю/прочитаем)
+    forms: { '1s': 'скажу', '2s': 'скажешь', '3s': 'скажет', '1p': 'скажем', '2p': 'скажете', '3p': 'скажут' },
+    formsAccent: { '1s': 'ска́жу', '2s': 'ска́жешь', '3s': 'ска́жет', '1p': 'ска́жем', '2p': 'ска́жете', '3p': 'ска́жут' },
+    // e → i: digo/dices; guttural g перед e
+    esForms: forms(['digo', 'dices', 'dice', 'decimos', 'dicen', 'dicen']),
+    aspect: 'perf',
+    transitive: true,
+    objClasses: ['thing', 'abstract'],
+    esInf: 'decir',
+    impT: 'скажи',
+    esImp: 'di',
+    impVy: 'скажи́те',
+    esImpVy: 'diga',
+    ruAccent: 'сказа́ть',
+  }), 'сказа́ть'),
+]
+
+export const VERBS: Word[] = [...VERBS_CORE, ...VERBS_KEY, ...VERBS_A2, ...VERBS_WAVE7B]

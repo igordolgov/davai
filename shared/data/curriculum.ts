@@ -21,7 +21,7 @@ export const LESSON_WORDS: string[][] = [
   [
     'p-ya', 'p-ty', 'p-on', 'p-ona', 'p-my', 'p-vy', 'p-oni',
     'qw-kto', 'qw-chto', 'qw-gde', 'qw-kak',
-    'adv-zdes', 'adv-tam', 'adv-seychas',
+    'adv-zdes', 'adv-tam', 'adv-seychas', 'qw-kakoy',
   ],
   // 3. Семья и «мой/твой»: первый падежный шаблон «у меня есть»
   [
@@ -102,7 +102,7 @@ export const LESSON_WORDS: string[][] = [
     'v-platit', 'v-pokupat', 'prep-za',
     'ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est',
     'ph-polozhite', 'ph-vkliuchite', 'ph-vykliuchite',
-    'ph-mne-by', 'ph-vy-ne-mogli-by',
+    'ph-mne-by', 'ph-vy-ne-mogli-by', 'v-zakazyvat',
   ],
 
   // ============================================================
@@ -286,7 +286,8 @@ export const LESSON_WORDS: string[][] = [
   // Я говорю медленно — зеркало despacio/rápido vamos
   ['adv-davno', 'adv-nedavno', 'adv-chasto', 'adv-redko',
    'adv-vsegda', 'adv-nikogda', 'adv-inogda', 'adv-uzhe',
-   'adv-medlenno', 'adv-bystro', 'adv-gromko', 'adv-tikho'],
+   'adv-medlenno', 'adv-bystro', 'adv-gromko', 'adv-tikho',
+   'adv-khorosho', 'adv-plokho', 'adv-vmeste', 'adv-eshchyo'],
   // 62. Времена года: Летом жарко, Зимой идёт снег
   ['n-leto', 'n-zima', 'n-vesna', 'n-osen',
    'a-teplyy', 'a-prohladnyy', 'a-dozhdlivyy', 'a-snezhnyy'],
@@ -347,4 +348,17 @@ export const LESSON_WORDS: string[][] = [
   ['n-yanvar', 'n-fevral', 'n-mart', 'n-aprel', 'n-may', 'n-iyun',
    'n-iyul', 'n-avgust', 'n-sentyabr', 'n-oktyabr', 'n-noyabr', 'n-dekabr',
    'n-gradus'],
+
+  // ============================================================
+  // УРОВЕНЬ A2, ВОЛНА 7б (урок 78): языки и мета-фразы
+  // («Я говорю по-испански», «Я изучаю русский») и состояния
+  // («Я усталый» — estar). Закрытие остатка паритета с vamos
+  // ============================================================
+
+  // 78. Языки и состояния: Я говорю по-испански, Я изучаю русский,
+  // Я усталый, Скажи мне правду, Дай мне кофе, Я заказываю меню
+  ['adv-po-ispanski', 'adv-po-russki',
+   'n-ispanskiy-yazyk', 'n-russkiy-yazyk',
+   'v-izuchat', 'v-skazat',
+   'a-ustalyy', 'a-golodnyy'],
 ]

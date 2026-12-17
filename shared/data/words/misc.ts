@@ -176,6 +176,26 @@ export const ADVERBS_FUT: Word[] = [
   acc(adv('adv-skoro', 'скоро', 'pronto', 25, { ruAccent: 'ско́ро' }), 'ско́ро'),
 ]
 
+// --- Волна 7 (паритет vamos): вопросительные «когда/почему» (урок 8),
+// «назад» (урок 10), манера сравнительная (урок 11, как «говорите
+// медленнее») и обычная (урок 61, наречия), погода II (урок 12):
+// облачно/ясно — зеркало a-nublado/a-despejado vamos урока 38
+export const ADVERBS_WAVE7: Word[] = [
+  acc(qw('qw-kogda', 'когда', 'cuándo', 8, { ruAccent: 'когда́' }), 'когда́'),
+  acc(qw('qw-pochemu', 'почему', 'por qué', 8, { ruAccent: 'почему́' }), 'почему́'),
+  acc(adv('adv-nazad', 'назад', 'hace… (tiempo atrás)', 10, { ruAccent: 'наза́д' }), 'наза́д'),
+  acc(adv('adv-medlennee', 'медленнее', 'más despacio', 11, { ruAccent: 'ме́дленнее' }), 'ме́дленнее'),
+  acc(adv('adv-bystree', 'быстрее', 'más rápido', 11, { ruAccent: 'быстре́е' }), 'быстре́е'),
+  acc(adv('adv-gromche', 'громче', 'más alto', 11, { ruAccent: 'гро́мче' }), 'гро́мче'),
+  acc(adv('adv-tishe', 'тише', 'más bajo', 11, { ruAccent: 'ти́ше' }), 'ти́ше'),
+  acc(adv('adv-oblahno', 'облачно', 'está nublado', 12, { ruAccent: 'о́блачно' }), 'о́блачно'),
+  acc(adv('adv-yasno', 'ясно', 'está despejado', 12, { ruAccent: 'я́сно' }), 'я́сно'),
+  acc(adv('adv-medlenno', 'медленно', 'despacio', 61, { ruAccent: 'ме́дленно' }), 'ме́дленно'),
+  acc(adv('adv-bystro', 'быстро', 'rápido', 61, { ruAccent: 'бы́стро' }), 'бы́стро'),
+  acc(adv('adv-gromko', 'громко', 'en voz alta', 61, { ruAccent: 'гро́мко' }), 'гро́мко'),
+  acc(adv('adv-tikho', 'тихо', 'en voz baja', 61, { ruAccent: 'ти́хо' }), 'ти́хо'),
+]
+
 export const MISC: Word[] = [
   ...PHRASES_GREETINGS,
   ...QUESTIONS,
@@ -188,4 +208,5 @@ export const MISC: Word[] = [
   ...ADVERBS_DAY,
   ...ADVERBS_IMP,
   ...ADVERBS_FUT,
+  ...ADVERBS_WAVE7,
 ]

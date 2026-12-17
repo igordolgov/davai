@@ -13,11 +13,11 @@ import { tileKey } from '../../shared/phrases/tile-colors'
 import type { RuCase } from '../../shared/types'
 
 describe('Словарь DAVAI', () => {
-  it('число слов соответствует ожиданию (612: A1 187 + A2 81 + волна 3 170 + волна 4 117)', () => {
+  it('число слов соответствует ожиданию (785: 772 + волна 7 13 — вопросительные, назад, манера, погода II)', () => {
     // A1 187 = 184 + вежливые бытовые просьбы урока 14 (зеркало
     // бытовых просьб vamos урока 33): ph-polozhite/vkliuchite/vykliuchite
-    expect(WORD_COUNT).toBe(772)
-    expect(ALL_WORDS.length).toBe(772)
+    expect(WORD_COUNT).toBe(785)
+    expect(ALL_WORDS.length).toBe(785)
   })
 
   it('77 уроков в curriculum и lessons согласованы (A1 1–14 + A2 15–77)', () => {

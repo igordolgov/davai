@@ -60,7 +60,7 @@ export const LESSON_WORDS: string[][] = [
   [
     'v-rabotat', 'v-zhit', 'v-chitat', 'v-pisat', 'v-govorit', 'v-znat',
     'v-delat', 'v-dumat', 'v-slushat', 'v-smotret', 'v-idti', 'v-ekhat',
-    'v-est', 'v-pit',
+    'v-est', 'v-pit', 'qw-kogda', 'qw-pochemu',
   ],
   // 9. Прилагательные: большой, вкусный — согласование в роде
   [
@@ -71,18 +71,20 @@ export const LESSON_WORDS: string[][] = [
   [
     'n-vremya', 'n-den', 'n-noch', 'n-utro', 'n-vecher', 'n-nedelya',
     'n-mesyats', 'n-chas', 'n-minuta', 'n-god', 'n-zhizn',
-    'adv-segodnya', 'adv-zavtra', 'adv-vchera',
+    'adv-segodnya', 'adv-zavtra', 'adv-vchera', 'adv-nazad',
   ],
   // 11. Хотеть и мочь: я хочу читать, можно? нужно?
   [
     'v-khotet', 'v-moch', 'v-davat',
     'adv-nuzhno', 'adv-mozhno',
     'ph-ya-ne-ponimayu', 'ph-govorite-medlennee',
+    'adv-medlennee', 'adv-bystree', 'adv-gromche', 'adv-tishe',
   ],
   // 12. Погода: сегодня холодно, идёт дождь
   [
     'n-pogoda', 'adv-kholodno', 'adv-zharko', 'adv-teplo',
     'n-solntse', 'n-dozhd', 'n-sneg', 'n-veter',
+    'adv-oblahno', 'adv-yasno',
   ],
   // 13. Вещи, деньги и хобби: мне нравится музыка
   [
@@ -280,9 +282,11 @@ export const LESSON_WORDS: string[][] = [
   // ============================================================
 
   // 61. Наречия времени и частотности: Я часто читаю,
-  // Я никогда не курю; «уже» — для прошедшего
+  // Я никогда не курю; «уже» — для прошедшего; манера (волна 7):
+  // Я говорю медленно — зеркало despacio/rápido vamos
   ['adv-davno', 'adv-nedavno', 'adv-chasto', 'adv-redko',
-   'adv-vsegda', 'adv-nikogda', 'adv-inogda', 'adv-uzhe'],
+   'adv-vsegda', 'adv-nikogda', 'adv-inogda', 'adv-uzhe',
+   'adv-medlenno', 'adv-bystro', 'adv-gromko', 'adv-tikho'],
   // 62. Времена года: Летом жарко, Зимой идёт снег
   ['n-leto', 'n-zima', 'n-vesna', 'n-osen',
    'a-teplyy', 'a-prohladnyy', 'a-dozhdlivyy', 'a-snezhnyy'],

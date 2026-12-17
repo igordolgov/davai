@@ -1681,24 +1681,38 @@ export const TEMPLATES: Template[] = [
   ),
 
   // 25. Сегодня холодно
-  tpl('t-weather-temp', 12, 'clima', ['adv-kholodno'], ['aff'],
+  tpl('t-weather-temp', 12, 'clima', ['adv-kholodno'], ['aff', 'neg', 'yesno'],
     [free('adv', ['adv-segodnya', 'adv-seychas'].map(getWord)), free('x', ['adv-kholodno', 'adv-zharko', 'adv-teplo'].map(getWord))],
-    (fill) => capitalize(`${(fill['adv'] as Word).ru} ${(fill['x'] as Word).ru}.`),
-    (fill) => capitalize(`${(fill['adv'] as Word).es} ${(fill['x'] as Word).es}.`),
+    (fill, kind) => {
+      const core = `${(fill['adv'] as Word).ru} ${kind === 'neg' ? 'не ' : ''}${(fill['x'] as Word).ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const core = `${(fill['adv'] as Word).es} ${kind === 'neg' ? 'no ' : ''}${(fill['x'] as Word).es}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
   ),
 
   // 26. Сегодня идёт дождь
-  tpl('t-weather-precip', 12, 'clima', ['n-dozhd'], ['aff'],
+  tpl('t-weather-precip', 12, 'clima', ['n-dozhd'], ['aff', 'neg', 'yesno'],
     [free('adv', ['adv-segodnya', 'adv-seychas'].map(getWord)), free('n', ['n-dozhd', 'n-sneg', 'n-veter'].map(getWord))],
-    (fill) => {
+    (fill, kind) => {
       const noun = fill['n'] as Word
       const verb = noun.id === 'n-veter' ? 'дует' : 'идёт'
-      return capitalize(`${(fill['adv'] as Word).ru} ${verb} ${noun.ru}.`)
+      const neg = kind === 'neg'
+      // aff/yesno: «Сегодня идёт дождь»; neg — «не» перед глаголом:
+      // «Сегодня дождь не идёт»
+      const core = neg
+        ? `${(fill['adv'] as Word).ru} ${noun.ru} не ${verb}`
+        : `${(fill['adv'] as Word).ru} ${verb} ${noun.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
-    (fill) => {
+    (fill, kind) => {
       const noun = fill['n'] as Word
       const es = noun.id === 'n-dozhd' ? 'está lloviendo' : noun.id === 'n-sneg' ? 'está nevando' : 'hace viento'
-      return capitalize(`${(fill['adv'] as Word).es} ${es}.`)
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${(fill['adv'] as Word).es} ${neg}${es}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
 
@@ -2601,25 +2615,50 @@ export const TEMPLATES: Template[] = [
 
   // Частотность: Я часто читаю; никогда — само отрицание
   // («Я никогда не читаю»): «не» входит в рендер маркера
-  tpl('t-freq', 61, 'frecuencia', ['adv-chasto'], ['aff'],
+  tpl('t-freq', 61, 'frecuencia', ['adv-chasto'], ['aff', 'neg', 'yesno'],
     [free('m', ['adv-chasto', 'adv-vsegda', 'adv-inogda', 'adv-redko', 'adv-nikogda'].map(getWord)), free('pron', ACTION_PRONOUNS), free('v', ['v-chitat', 'v-rabotat', 'v-gulyat', 'v-gotovit', 'v-slushat', 'v-smotret'].map(getWord))],
-    (fill) => {
+    (fill, kind) => {
       const m = fill['m'] as Word
       const pron = fill['pron'] as Word
       const v = fill['v'] as Word
       const verb = ruVerbForm(v, pron)
-      // «никогда» = само по себе отрицание: «Я никогда не читаю»
-      if (m.id === 'adv-nikogda') return `${capitalize(pron.ru)} никогда не ${verb}.`
-      return `${capitalize(pron.ru)} ${ruPlain(m)} ${verb}.`
+      // «никогда» = само по себе отрицание: «Я никогда не читаю» —
+      // отдельного отрицания у него нет (и в yesno то же «не»)
+      if (m.id === 'adv-nikogda') {
+        const core = `${capitalize(pron.ru)} никогда не ${verb}`
+        return kind === 'yesno' ? `${core}?` : `${core}.`
+      }
+      // neg: «не всегда/не часто» перед наречием; «иногда/редко не» —
+      // наречие остаётся при глаголе («Иногда я не работаю»)
+      if (kind === 'neg') {
+        const before = m.id === 'adv-vsegda' || m.id === 'adv-chasto'
+        const core = before
+          ? `${capitalize(pron.ru)} не ${ruPlain(m)} ${verb}`
+          : `${capitalize(ruPlain(m))} ${pron.ru} не ${verb}`
+        return `${core}.`
+      }
+      const core = `${capitalize(pron.ru)} ${ruPlain(m)} ${verb}`
+      return kind === 'yesno' ? `${core}?` : `${core}.`
     },
-    (fill) => {
+    (fill, kind) => {
       const m = fill['m'] as Word
       const pron = fill['pron'] as Word
       const v = fill['v'] as Word
       const verb = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
       const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
-      if (m.id === 'adv-nikogda') return `${subj}nunca ${verb}.`
-      return `${capitalize(m.es)} ${subj}${verb}.`
+      if (m.id === 'adv-nikogda') {
+        const core = `${subj}nunca ${verb}`
+        return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+      }
+      if (kind === 'neg') {
+        const before = m.id === 'adv-vsegda' || m.id === 'adv-chasto'
+        const core = before
+          ? capitalize(`${subj}no ${verb} ${m.es}`)
+          : `${capitalize(m.es)} ${subj}no ${verb}`
+        return `${core}.`
+      }
+      const core = `${m.es} ${subj}${verb}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
 
@@ -3064,16 +3103,20 @@ export const TEMPLATES: Template[] = [
   ),
 
   // Книга на столе — вещь и её место (находится)
-  tpl('t-np-na-meste', 53, 'verbo + lugar', ['n-stol'], ['aff'],
+  tpl('t-np-na-meste', 53, 'verbo + lugar', ['n-stol'], ['aff', 'neg', 'yesno'],
     [np('np', ['n-kniga', 'n-telefon', 'n-koshelek', 'n-podushka', 'n-maleta', 'n-chashka'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' }), np('np2', ['n-stol', 'n-stul', 'n-krovat', 'n-suelo', 'n-komnata', 'n-kuhnya'].map(getWord), { number: 'sg', dets: 'none', case: 'prep' })],
-    (fill) => {
+    (fill, kind) => {
       const place = fill['np2#noun'] as Word
       const loc = PLACE_PREP_RU[place.id] ?? `в ${ruNp(fill, 'np2', 'prep')}`
-      return capitalize(`${ruPlain(fill['np#noun'] as Word)} ${loc}.`)
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${ruPlain(fill['np#noun'] as Word)} ${neg}${loc}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
     },
-    (fill) => {
+    (fill, kind) => {
       const estar = esNumberOf(fill, 'np') === 'pl' ? 'están' : 'está'
-      return capitalize(`${esNp(fill, 'np')} ${estar} en ${esNp(fill, 'np2')}.`)
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${esNp(fill, 'np')} ${neg}${estar} en ${esNp(fill, 'np2')}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
 
@@ -3191,6 +3234,231 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const neg = kind === 'neg' ? 'No ' : ''
       return capitalize(`${neg}${v.verb?.esImpVy ?? v.verb?.esInf} ${esNp(fill, 'np')}.`)
+    },
+  ),
+
+  // ==========================================================
+  // ВОЛНА 7 — паритет с vamos (запрос пользователя: «профессии с
+  // ser/adj, неодушевлённые подлежащие, манера императива, nublado
+  // и др.»). Зеркала: t-noun-ser-prof, t-noun-v-do-adj,
+  // t-noun-v-person, t-noun-estar-place (neg/yesno), t-pron-v-manner,
+  // t-imp-manner, t-esta-nublado, t-tiempo-bueno, t-hace-clima
+  // (neg/yesno), t-llueve-nieva (neg/yesno), t-hace-tiempo,
+  // t-qw-cuando, t-qw-porque, t-qw-quien, t-qw-como-estar,
+  // t-qw-que-duele, t-pron-adv-no-v, t-pron-v-adverb/nunca (t-freq)
+  // ==========================================================
+
+  // Папа — врач: ser с профессией, тире (зеркало t-noun-ser-prof).
+  // «—» — не плитка: stripPunct вырезает тире из плиток сборки
+  // (раньше тире-плитка была серой — жалоба волны 6, теперь корректно)
+  tpl('t-np-prof-ser', 3, 'presentación', ['n-vrach'], ['aff', 'neg', 'yesno'],
+    [np('np', ['n-papa', 'n-mama', 'n-brat', 'n-sestra', 'n-muzh', 'n-zhena', 'n-drug', 'n-podruga', 'n-muzhchina', 'n-zhenshchina', 'n-abuelo', 'n-abuela'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' }), np('n2', PROFS_DAVAI, { number: 'sg', dets: 'none', case: 'nom', nounFilter: (n, chosen) => n.gender === 'm' || ((chosen['np#noun'] as Word | undefined)?.gender ?? 'm') === 'f' })],
+    (fill, kind) => {
+      const subj = ruPlain(fill['np#noun'] as Word)
+      const prof = ruPlain(fill['n2#noun'] as Word)
+      if (kind === 'neg') return `${capitalize(subj)} не ${prof}.`
+      return kind === 'yesno' ? `${capitalize(subj)} — ${prof}?` : `${capitalize(subj)} — ${prof}.`
+    },
+    (fill, kind) => {
+      const subj = capitalize(esNp(fill, 'np'))
+      const prof = esNounWord(fill['n2#noun'] as Word, 'sg')
+      if (kind === 'neg') return `${subj} no es ${prof}.`
+      return kind === 'yesno' ? `¿${subj} es ${prof}?` : `${subj} es ${prof}.`
+    },
+  ),
+
+  // Мама читает интересную книгу — сущ.-подлежащее + глагол +
+  // дополнение с прилагательным (зеркало t-noun-v-do-adj);
+  // прилагательное согласуется с ДОПОЛНЕНИЕМ
+  tpl('t-np-v-obj-adj', 9, 'verbo + objeto', ['v-chitat'], ['aff', 'neg', 'yesno'],
+    [np('np', ['n-mama', 'n-papa', 'n-brat', 'n-sestra', 'n-drug', 'n-podruga', 'n-rebenok', 'n-muzhchina', 'n-zhenshchina'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' }), free('v', ['v-chitat', 'v-pisat', 'v-gotovit', 'v-est', 'v-pit', 'v-slushat', 'v-smotret', 'v-liubit'].map(getWord)), np('o', OBJ_NOUNS, { dets: 'none', case: 'acc', nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) }), free('adj', (chosen) => {
+      const noun = chosen['o#noun'] as Word | null
+      if (!noun) return ALL_ADJECTIVES
+      const notOrdinal = (a: Word) => !ORDINAL_ADJ_IDS.has(a.id)
+      return ALL_ADJECTIVES.filter((a) => adjNounCompatible(a, noun) && notOrdinal(a))
+    })],
+    (fill, kind) => {
+      const subj = ruPlain(fill['np#noun'] as Word)
+      const v = fill['v'] as Word
+      const adj = fill['adj'] as Word
+      const noun = fill['o#noun'] as Word
+      const g = noun.gender ?? 'm'
+      const anim = noun.animate ?? (noun.nounClass === 'person' || noun.nounClass === 'family')
+      const adjRu = adj.adj ? ruAdjForm(adj.adj, 'acc', g, 'sg', anim) : adj.ru
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${capitalize(subj)} ${neg}${v.verb?.forms['3s']} ${adjRu} ${ruNp(fill, 'o', 'acc')}`
+      return kind === 'yesno' ? `${core}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const subj = capitalize(esNp(fill, 'np'))
+      const v = fill['v'] as Word
+      const adj = fill['adj'] as Word
+      const noun = fill['o#noun'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', '3s')
+      const neg = kind === 'neg' ? 'no ' : ''
+      const adjEs = esAdjWord(adj, esGenderOf(noun), 'sg')
+      const group = esNp(fill, 'o', { massBare: true, wantUn: kind !== 'neg' })
+      const core = `${subj} ${neg}${verb} ${group} ${adjEs}`
+      return kind === 'yesno' ? `¿${core}?` : `${core}.`
+    },
+  ),
+
+  // Папа любит маму — сущ.-подлежащее + глагол с ЛИЦОМ (зеркало
+  // t-noun-v-person): подлежащее и дополнение не совпадают;
+  // дополнение — женский род (вин. = вин. без осложнений морфологии),
+  // испанский — с личным «a»; «saber a» не говорят — conocer
+  tpl('t-np-v-person', 4, 'verbo + objeto', ['v-liubit'], ['aff', 'neg', 'yesno'],
+    [np('np', ['n-papa', 'n-mama', 'n-brat', 'n-sestra', 'n-muzh', 'n-zhena', 'n-drug', 'n-podruga', 'n-abuelo', 'n-abuela', 'n-rebenok', 'n-muzhchina', 'n-zhenshchina'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' }), free('v', ['v-liubit', 'v-znat'].map(getWord)), np('o', ['n-mama', 'n-sestra', 'n-zhena', 'n-podruga', 'n-chica', 'n-abuela', 'n-tia', 'n-doch', 'n-uchitelnitsa', 'n-zhenshchina', 'n-enfermera', 'n-gato', 'n-perro'].map(getWord), { number: 'sg', dets: 'none', case: 'acc', nounFilter: (n, chosen) => n.id !== (chosen['np#noun'] as Word | undefined)?.id })],
+    (fill, kind) => {
+      const subj = ruPlain(fill['np#noun'] as Word)
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${capitalize(subj)} ${neg}${v.verb?.forms['3s']} ${ruNounForm(fill['o#noun'] as Word, 'acc', 'sg')}`
+      return kind === 'yesno' ? `${core}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const subj = capitalize(esNp(fill, 'np'))
+      const v = fill['v'] as Word
+      // «знает» о лице — conocer, не saber (зеркало PERSON_VERBS vamos)
+      const inf = v.id === 'v-znat' ? 'conocer' : v.verb?.esInf ?? ''
+      const verb = esVerbForm(inf, '3s')
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${subj} ${neg}${verb} a ${esNp(fill, 'o')}`
+      return kind === 'yesno' ? `¿${core}?` : `${core}.`
+    },
+  ),
+
+  // Я говорю медленно — наречия манеры (зеркало t-pron-v-manner:
+  // despacio/rápido урока 20/26)
+  tpl('t-v-manner', 61, 'frecuencia', ['adv-medlenno'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-govorit', 'v-chitat', 'v-pet', 'v-rabotat'].map(getWord)), free('adv', ['adv-medlenno', 'adv-bystro', 'adv-gromko', 'adv-tikho'].map(getWord))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const adv = fill['adv'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruVerbForm(v, pron)} ${adv.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const adv = fill['adv'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${subj}${neg}${verb} ${adv.es}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // Говори медленнее, пожалуйста — императив + манера (зеркало
+  // t-imp-manner); сравнительная манера звучит вежливой просьбой
+  tpl('t-imper-manner', 14, 'imperativo', ['adv-medlennee'], ['aff'],
+    [free('v', ['v-govorit', 'v-chitat', 'v-slushat'].map(getWord)), free('a', ['adv-medlennee', 'adv-bystree', 'adv-gromche', 'adv-tishe'].map(getWord))],
+    (fill) => capitalize(`${(fill['v'] as Word).verb?.impT ?? ''} ${(fill['a'] as Word).ru}, пожалуйста.`),
+    (fill) => capitalize(`${(fill['v'] as Word).verb?.esImp ?? ''} ${(fill['a'] as Word).es}, por favor.`),
+  ),
+  tpl('t-imper-manner-vy', 14, 'imperativo', ['adv-medlennee'], ['aff'],
+    [free('v', ['v-govorit', 'v-chitat', 'v-slushat'].map(getWord)), free('a', ['adv-medlennee', 'adv-bystree', 'adv-gromche', 'adv-tishe'].map(getWord))],
+    (fill) => capitalize(`${(fill['v'] as Word).verb?.impVy ?? ''} ${(fill['a'] as Word).ru}, пожалуйста.`),
+    (fill) => capitalize(`${(fill['v'] as Word).verb?.esImpVy ?? ''} ${(fill['a'] as Word).es}, por favor.`),
+  ),
+
+  // Сегодня облачно — небо, безлично (зеркало t-esta-nublado:
+  // Está nublado / Está despejado)
+  tpl('t-nublado', 12, 'clima', ['adv-oblahno'], ['aff', 'yesno'],
+    [free('adv', ['adv-segodnya', 'adv-seychas'].map(getWord)), free('x', ['adv-oblahno', 'adv-yasno'].map(getWord))],
+    (fill, kind) => {
+      const core = `${(fill['adv'] as Word).ru} ${(fill['x'] as Word).ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const x = fill['x'] as Word
+      const es = x.id === 'adv-yasno' ? 'está despejado' : 'está nublado'
+      const core = `${(fill['adv'] as Word).es} ${es}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // Хорошая погода — зеркало t-tiempo-bueno (Hace buen/mal tiempo)
+  tpl('t-tiempo-bueno', 12, 'clima', ['n-pogoda'], ['aff', 'yesno'],
+    [free('adv', ['adv-segodnya', 'adv-seychas'].map(getWord)), free('wx', ['a-khoroshiy', 'a-plohoy'].map(getWord))],
+    (fill, kind) => {
+      const wx = fill['wx'] as Word
+      const adjRu = wx.adj ? ruAdjForm(wx.adj, 'nom', 'f', 'sg', false) : wx.ru
+      const core = `${(fill['adv'] as Word).ru} ${adjRu} погода`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const wx = fill['wx'] as Word
+      const es = wx.id === 'a-plohoy' ? 'mal' : 'buen'
+      const core = `${(fill['adv'] as Word).es} hace ${es} tiempo`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // Два года назад — hace + время (зеркало t-hace-tiempo)
+  tpl('t-hace-tiempo', 10, 'números', ['adv-nazad'], ['aff'],
+    [free('num', NUMS_2_10), free('n', ['n-god', 'n-mesyats', 'n-den', 'n-nedelya', 'n-chas', 'n-minuta'].map(getWord))],
+    (fill) => {
+      const num = fill['num'] as Word
+      const n = fill['n'] as Word
+      return capitalize(`${ruNumberNoun(num, n, num.numValue ?? 2)} назад.`)
+    },
+    (fill) => {
+      const num = fill['num'] as Word
+      const n = fill['n'] as Word
+      return capitalize(`Hace ${num.es} ${esNounWord(n, 'pl')}.`)
+    },
+  ),
+
+  // Когда ты работаешь? / Почему ты работаешь? — вопросительные
+  // слова урока 8 (зеркала t-qw-cuando / t-qw-porque)
+  tpl('t-qw-kogda', 8, 'preguntas', ['qw-kogda'], ['qw'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-chitat', 'v-rabotat', 'v-gulyat', 'v-gotovit', 'v-slushat', 'v-smotret', 'v-pisat', 'v-zvonit'].map(getWord))],
+    (fill) => capitalize(`Когда ${(fill['pron'] as Word).ru} ${ruVerbForm(fill['v'] as Word, fill['pron'] as Word)}?`),
+    (fill) => `¿Cuándo ${esVerbForm((fill['v'] as Word).verb?.esInf ?? '', esPersonOf(fill['pron'] as Word))}?`,
+  ),
+  tpl('t-qw-pochemu', 8, 'preguntas', ['qw-pochemu'], ['qw'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-chitat', 'v-rabotat', 'v-gulyat', 'v-gotovit', 'v-slushat', 'v-smotret', 'v-pisat', 'v-zvonit'].map(getWord))],
+    (fill) => capitalize(`Почему ${(fill['pron'] as Word).ru} ${ruVerbForm(fill['v'] as Word, fill['pron'] as Word)}?`),
+    (fill) => `¿Por qué ${esVerbForm((fill['v'] as Word).verb?.esInf ?? '', esPersonOf(fill['pron'] as Word))}?`,
+  ),
+
+  // Кто говорит? — «кто» + действие (зеркало t-qw-quien)
+  tpl('t-qw-quien-v', 3, 'preguntas', ['qw-kto'], ['qw'],
+    [free('v', ['v-chitat', 'v-rabotat', 'v-gulyat', 'v-gotovit', 'v-slushat', 'v-smotret', 'v-pisat', 'v-zvonit'].map(getWord))],
+    (fill) => capitalize(`Кто ${(fill['v'] as Word).verb?.forms['3s']}?`),
+    (fill) => `¿Quién ${esVerbForm((fill['v'] as Word).verb?.esInf ?? '', '3s')}?`,
+  ),
+
+  // Как ты? / Как вы? — вежливая и дружеская форма вопроса
+  // (зеркало t-qw-como-estar)
+  tpl('t-qw-kak-ty', 3, 'preguntas', ['qw-kak'], ['qw'],
+    [free('pron', ['p-ty', 'p-vy'].map(getWord))],
+    (fill) => capitalize(`Как ${(fill['pron'] as Word).ru}?`),
+    (fill) => ((fill['pron'] as Word).es === 'tú' ? '¿Cómo estás?' : '¿Cómo está usted?'),
+  ),
+
+  // Что у тебя болит? — вопрос о симптоме (зеркало t-qw-que-duele:
+  // ¿Qué me duele? / ¿Qué te duele?)
+  tpl('t-qw-chto-duele', 19, 'salud', ['qw-chto'], ['qw'],
+    [free('pron', ['p-ya', 'p-ty'].map(getWord))],
+    (fill) => capitalize(`Что у ${(fill['pron'] as Word).pronoun?.gen ?? 'меня'} болит?`),
+    (fill) => `¿Qué ${(fill['pron'] as Word).es === 'tú' ? 'te' : 'me'} duele?`,
+  ),
+
+  // Я уже не работаю — «уже не» перед глаголом (зеркало
+  // t-pron-adv-no-v: Ya no trabajo); «тоже не» — t-tozhe-v neg
+  tpl('t-pron-uzhe-ne', 61, 'frecuencia', ['adv-uzhe'], ['neg'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-chitat', 'v-rabotat', 'v-gulyat', 'v-gotovit', 'v-slushat', 'v-smotret'].map(getWord))],
+    (fill) => capitalize(`${(fill['pron'] as Word).ru} уже не ${ruVerbForm(fill['v'] as Word, fill['pron'] as Word)}.`),
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const verb = esVerbForm((fill['v'] as Word).verb?.esInf ?? '', esPersonOf(pron))
+      const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
+      return capitalize(`${subj}ya no ${verb}.`)
     },
   ),
 ]

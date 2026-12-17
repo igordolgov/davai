@@ -28,7 +28,7 @@ import type { Fill, Template, Unit } from './phrases/schema'
 import { WORD_TIPS, PHRASE_TIPS } from './data/word-tips'
 import type { WordTip } from './data/word-tips'
 import type { GramNumber, PartOfSpeech, RuCase } from './types'
-import { ruNounForm, ruNumberForm, stripAccent } from './phrases/ru-morph'
+import { ruAdjForm, ruNounForm, ruNumberForm, stripAccent } from './phrases/ru-morph'
 import { tileKey } from './phrases/tile-colors'
 
 // Лёгкая часть переехала в ./progress-core — re-export для совместимости
@@ -184,10 +184,12 @@ export function shuffle<T>(arr: T[], rand: () => number = Math.random): T[] {
   return a
 }
 
-/** Убрать пунктуацию для плиток сборки фразы */
+/** Убрать пунктуацию для плиток сборки фразы. «—» тоже не плитка:
+ *  «Папа — врач» (t-np-prof-ser) собирается из «Папа»+«врач» —
+ *  серая тире-плитка ломала цветной режим (жалоба волны 6) */
 function stripPunct(s: string): string[] {
   return s
-    .replace(/[¿?¡!.,]/g, '')
+    .replace(/[¿?¡!.,—]/g, '')
     .split(/\s+/)
     .filter(Boolean)
 }
@@ -623,7 +625,22 @@ export function wordForms(w: Word): string[] {
     if (w.verb.impVy) out.push(w.verb.impVy)
     if (w.verb.impNegVy) out.push(w.verb.impNegVy)
   }
-  if (w.adj) out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
+  if (w.adj) {
+    out.push(w.adj.m, w.adj.f, w.adj.n, w.adj.pl)
+    // Косвенные формы прилагательного («читаю интересную книгу»,
+    // «большого дома») — плитки прилагательного при ДОПОЛНЕНИИ
+    // (волна 7, t-np-v-obj-adj) тоже получают роль прилагательного
+    for (const cas of RU_CASES as RuCase[]) {
+      for (const g of ['m', 'f', 'n'] as const) {
+        for (const number of ['sg', 'pl'] as const) {
+          for (const anim of [true, false]) {
+            const f = ruAdjForm(w.adj, cas, g, number, anim)
+            if (f) out.push(f)
+          }
+        }
+      }
+    }
+  }
   // Сравнительная степень A2 («дороже», «новее») — плитка шаблона сравнения
   if (w.ruComp) out.push(w.ruComp)
   // Предикативные формы («нужен/нужна/нужны» от «нужно») — плитки

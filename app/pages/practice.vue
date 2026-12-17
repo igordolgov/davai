@@ -13,6 +13,7 @@ import { unlockSound, useSound } from '~/composables/useSound'
 import { useSwipeActions } from '~/composables/useSwipe'
 import { levelMaxLesson, type LevelId } from '#shared/data/lessons'
 import { CHEST_MIN_ANSWERS } from '#shared/gamify'
+import { pluralEs } from '#shared/i18n/plural'
 import { stripAccent } from '#shared/phrases/ru-morph'
 import type { Exercise, ExerciseKind } from '#shared/practice'
 import QuizChoice from '~/components/QuizChoice.vue'
@@ -90,6 +91,16 @@ const hasMaterial = computed(() => engine.value?.hasPracticeMaterial(progress.va
 
 /** Входной урок: с чего начнём, когда встречавшегося материала ещё нет */
 const entry = computed(() => engine.value?.entryLesson(progress.value) ?? 0)
+
+// Подсказка «пул мал — completa la lección» (P3, зеркало vamos): только
+// для общей практики — в режимах урока и слабых слов пул задан и
+// подсказывать нечего. null при пустом пуле: новичку — баннер входного урока
+const poolHint = computed(() => {
+  if (!engineReady.value || lessonFilter.value || weakFilter.value) return null
+  return engine.value?.practiceHint(progress.value) ?? null
+})
+// «Palabra/frases» в форме, подходящей к числу (для текста подсказки)
+const hintWord = computed(() => pluralEs(poolHint.value?.count ?? 0, 'palabra', 'palabras'))
 
 // Режим «микс» чередует типы упражнений. Адаптивная сложность (лёгкая
 // версия): после двух ошибок подряд следующее упражнение — самый
@@ -255,6 +266,8 @@ function startSession() {
   newWords.value = []
   // Очередь повторения ошибок чиста для новой сессии
   mistakes.value = []
+  // Мешок слов тоже: новая сессия — без повторов предыдущей
+  usedWordIds.clear()
   sessionStartXp.value = progress.value.xp ?? 0
   earnedXp.value = 0
   mode.value = 'session'
@@ -291,6 +304,11 @@ function finishToMenu() {
 // ============================================================
 let lastSignature: string | null = null
 
+// «Мешок без возврата» (P1, зеркало vamos): слова, уже показанные
+// в этой сессии. Генератор выбирает только неиспользованные, пока
+// мешок не исчерпан; чистится в startSession — новая сессия, новый мешок
+const usedWordIds = new Set<string>()
+
 function exerciseSignature(ex: Exercise): string {
   if (ex.kind === 'build') return 'b:' + (ex.answerTiles ?? []).join(' ').toLowerCase()
   if (ex.kind === 'say') return 's:' + (ex.answerRu ?? '').toLowerCase()
@@ -305,12 +323,17 @@ function generateUnique(chosen: ExerciseKind): Exercise | null {
     staged: stagedBuild.value,
     pool: weakPool.value,
     maxLesson: maxLesson.value,
+    usedWordIds,
   }
   let ex = engine.value.makeExercise(chosen, progress.value, Math.random, opts)
   for (let i = 0; i < 8 && ex && lastSignature && exerciseSignature(ex) === lastSignature; i++) {
     ex = engine.value.makeExercise(chosen, progress.value, Math.random, opts)
   }
-  if (ex) lastSignature = exerciseSignature(ex)
+  if (ex) {
+    lastSignature = exerciseSignature(ex)
+    // Слова упражнения — в мешок: следующие упражнения сессии их не повторят
+    for (const id of ex.wordIds) usedWordIds.add(id)
+  }
   return ex
 }
 
@@ -537,6 +560,17 @@ h1.text-2xl.font-bold.text-primary(v-if="mode !== 'session' && mode !== 'mistake
 .alert.mb-2(v-if="weakFilter && (weakPool?.length ?? 0) > 0" class="bg-secondary/10 py-2 border border-secondary/40")
   span.text-sm.font-medium {{ t('practice.weakMode', { n: weakPool?.length ?? 0 }) }}
   NuxtLink.btn.btn-ghost.btn-xs(to="/practice") {{ t('practice.lessonAll') }}
+
+// Пул мал, но материал есть: рекомендуем входной урок, который его
+// пополнит — в меню и на итогах сессии (P3, зеркало vamos). В режимах
+// урока и слабых слов подсказки нет (пул задан); при пустом пуле —
+// баннер входного урока
+.alert.mb-2(
+  v-if="(mode === 'menu' || mode === 'result') && poolHint"
+  class="bg-info/10 py-2 border border-info/40"
+)
+  span.text-sm {{ t('practice.poolHint', { n: poolHint.count, w: hintWord, m: poolHint.lesson }) }}
+  NuxtLink.btn.btn-ghost.btn-xs(:to="'/lessons/' + poolHint.lesson") {{ t('practice.poolHintGo') }}
 
 // Меню выбора типа упражнения: клик по карточке сразу запускает
 // сессию. Стеклянные карточки (.glass-card в main.css):

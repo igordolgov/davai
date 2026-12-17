@@ -255,6 +255,27 @@ export function entryLesson(progress: Progress): number {
   return 0
 }
 
+/** Порог малого пула практики: при меньшем числе слов меню показывает
+ *  подсказку «завершите lección» (равен длине сессии по умолчанию) */
+export const PRACTICE_HINT_THRESHOLD = 10
+
+/**
+ * Подсказка меню практики: пул мал — вернуть счётчик и входной урок,
+ * который его пополнит. null — пула достаточно, пула нет совсем
+ * (новичок: показывается подсказка входного урока) или весь словарь
+ * пройден. «Слово в пуле» — встречавшийся или изученный
+ */
+export function practiceHint(
+  progress: Progress,
+  threshold: number = PRACTICE_HINT_THRESHOLD,
+): { count: number; lesson: number } | null {
+  const count = practicePool(progress).length
+  if (count === 0 || count >= threshold) return null
+  const lesson = entryLesson(progress)
+  if (!lesson) return null
+  return { count, lesson }
+}
+
 /** Направление теста-выбора: видишь испанский → русский («es-ru») или наоборот */
 type WordChoiceDir = 'es-ru' | 'ru-es'
 
@@ -1042,6 +1063,10 @@ export interface MakeExerciseOpts {
   maxLesson?: number
   staged?: boolean
   pool?: Word[]
+  /** Показанные в этой сессии слова («мешок без возврата»): пока в
+   *  пуле есть неиспользованные, выбор идёт только из них — сессия
+   *  не крутит одни и те же слова (жалобы первых занятий) */
+  usedWordIds?: Set<string>
 }
 
 /**
@@ -1340,7 +1365,15 @@ function makeExerciseRaw(
 ): Exercise | null {
   const pool = pickPool(progress, opts.lesson, opts.pool, opts.maxLesson)
   if (pool.length === 0) return null
-  const word = pool[Math.floor(rand() * pool.length)]
+  // «Мешок без возврата»: пока есть слова, ещё не показанные в этой
+  // сессии, выбираем только из них; повтор возможен, лишь когда мешок
+  // исчерпан (второй круг) — при пуле от 10 слов повторов в сессии нет
+  const bag = opts.usedWordIds?.size
+    ? pool.filter((w) => !opts.usedWordIds!.has(w.id))
+    : pool
+  // Мешок пуст (все слова пула уже показаны) — второй круг: весь пул
+  const source = bag.length ? bag : pool
+  const word = source[Math.floor(rand() * source.length)]
   const known = knownSet(progress)
   const frontier = pool.reduce((m, w) => Math.max(m, w.lesson), 0)
   if (kind === 'choice') {
@@ -1361,10 +1394,10 @@ function makeExerciseRaw(
     return audioExercise(word, ALL_WORDS, rand, frontier, known)
   }
   if (kind === 'active') {
-    // Многословные формулы вводить нельзя — ищем пригодное слово пула
+    // Многословные формулы вводить нельзя — ищем пригодное слово мешка
     let word2 = word
     for (let i = 0; i < 6 && !typeableWord(word2); i++) {
-      word2 = pool[Math.floor(rand() * pool.length)]!
+      word2 = source[Math.floor(rand() * source.length)]!
     }
     if (!typeableWord(word2)) return null
     return activeExercise(word2, rand)

@@ -608,6 +608,11 @@ const PLACE_PREP_RU: Record<string, string> = {
   'n-puente': 'на мосту́',
   'n-iglesia': 'в це́ркви',
   // «на» вместо «в» (аудит предлогов: «в заправке», «в фирме», «в море» — нет)
+  // мебель (урок 53, волна 6 t-np-na-meste): «книга на столе»
+  'n-stol': 'на столе́',
+  'n-stul': 'на сту́ле',
+  'n-krovat': 'на крова́ти',
+  'n-suelo': 'на полу́',
   'n-gasolinera': 'на заправке',
   'n-empresa': 'на фирме',
   'n-mar': 'на море',
@@ -836,6 +841,47 @@ function budu(pron: Word): string {
   return table[person]!
 }
 
+/** Числа 1–10 и 2–10 (числительные урока 6) */
+const NUMS_1_10: Word[] = ['num-odin', 'num-dva', 'num-tri', 'num-chetyre', 'num-pyat', 'num-shest', 'num-sem', 'num-vosem', 'num-devyat', 'num-desyat'].map(getWord)
+const NUMS_2_10 = NUMS_1_10.slice(1)
+
+/** Дни недели (урок 76) и месяцы (77) — календарные оси */
+const DAYS_ALL: Word[] = ['n-ponedelnik', 'n-vtornik', 'n-sreda', 'n-chetverg', 'n-pyatnitsa', 'n-subbota', 'n-voskresenye'].map(getWord)
+const MONTHS_ALL: Word[] = ['n-yanvar', 'n-fevral', 'n-mart', 'n-aprel', 'n-may', 'n-iyun', 'n-iyul', 'n-avgust', 'n-sentyabr', 'n-oktyabr', 'n-noyabr', 'n-dekabr'].map(getWord)
+
+/** Календарные и мерные слова ТОЛЬКО в своих шаблонах:
+ *  «Это мой понедельник», «Градус новый», «Сколько стоит март» — нет */
+const CALENDAR_IDS: ReadonlySet<string> = new Set([
+  ...DAYS_ALL.map((w) => w.id), ...MONTHS_ALL.map((w) => w.id), 'n-gradus',
+  'n-vremya', 'n-den', 'n-noch', 'n-utro', 'n-vecher', 'n-chas', 'n-minuta',
+])
+
+/** Профессии для «Мой папа — врач»: тот же род, что у подлежащего */
+const PROFS_DAVAI: Word[] = ['n-vrach', 'n-uchitel', 'n-uchitelnitsa', 'n-student', 'n-studentka',
+  'n-ingeniero', 'n-cocinero', 'n-abogado', 'n-programmist', 'n-elektrik', 'n-voditel', 'n-mehanik'].map(getWord)
+
+/** Глаголы для «Надо/должен работать» — дело есть у всех */
+const MUST_INF_VERBS: Word[] = ['v-rabotat', 'v-chitat', 'v-govorit', 'v-idti', 'v-gotovit', 'v-otdykhat', 'v-zvonit', 'v-platit'].map(getWord)
+const DAY_ACTION_VERBS: Word[] = ['v-rabotat', 'v-gulyat', 'v-chitat', 'v-gotovit', 'v-otdykhat', 'v-zvonit'].map(getWord)
+
+/** «Я собираюсь…» — словарного глагола нет, формы литеральные */
+const SOBIRAYUS_FORMS: Record<string, string> = {
+  '1s': 'собираюсь', '2s': 'собираешься', '3s': 'собирается',
+  '1p': 'собираемся', '2p': 'собираетесь', '3p': 'собираются',
+}
+
+/** Испанские косвенные местоимения для gustar (урок 13) */
+const ES_DAT_PRON: Record<string, string> = {
+  yo: 'me', 'tú': 'te', 'él': 'le', 'ella': 'le', nosotros: 'nos', ustedes: 'les',
+}
+
+/** Испанские дни во мн.ч.: на -es не меняются (los martes), меняются
+ *  только sábado → sábados и domingo → domingos */
+const ES_DAY_PLURAL: Record<string, string> = {
+  lunes: 'lunes', martes: 'martes', 'miércoles': 'miércoles', jueves: 'jueves',
+  viernes: 'viernes', 'sábado': 'sábados', domingo: 'domingos',
+}
+
 /** Фразы-формулы (для шаблонов «формула = фраза») */
 const GREETINGS = wordsByPos('phrase').filter((p) => !['ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-polozhite', 'ph-vkliuchite', 'ph-vykliuchite', 'ph-vy-ne-mogli-by', 'ph-mne-by'].includes(p.id))
 const SERVICE_PHRASES = ['ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-vy-ne-mogli-by', 'ph-mne-by'].map(getWord)
@@ -986,7 +1032,7 @@ export const TEMPLATES: Template[] = [
 
   // 4. Это + именная группа: Это мой брат, Это книга
   tpl('t-this-is', 3, 'presentación', [], ['aff', 'neg', 'yesno'],
-    [np('np', ALL_NOUNS.filter((n) => !['n-dozhd', 'n-sneg', 'n-veter', 'n-nebo', 'n-solntse', 'n-pogoda'].includes(n.id)), { dets: POSS, case: 'nom', detFilter: (d) => d.id !== 'det-etot' })],
+    [np('np', ALL_NOUNS.filter((n) => !['n-dozhd', 'n-sneg', 'n-veter', 'n-nebo', 'n-solntse', 'n-pogoda'].includes(n.id) && !CALENDAR_IDS.has(n.id)), { dets: POSS, case: 'nom', detFilter: (d) => d.id !== 'det-etot' })],
     (fill, kind) => {
       const core = `Это ${ruNp(fill, 'np')}`
       // «Это» = 3 символа (раньше slice(0, 2) отрезал «о»: «Эт не …»);
@@ -1410,7 +1456,7 @@ export const TEMPLATES: Template[] = [
   //  «вкусный телефон», «новый дождь» — нет); части тела — только
   //  в «У меня болит» (жалобы пользователя)
   tpl('t-np-adj', 9, 'adjetivos', [], ['aff', 'neg', 'yesno'],
-    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body', detFilterReadsNoun: true, detFilter: (d, chosen) => d.id !== 'det-etot' || ((chosen['np#noun'] as Word | undefined)?.nounClass !== 'family') }), free('adj', (chosen) => {
+    [np('np', ALL_NOUNS, { dets: POSS, case: 'nom', nounFilter: (n) => n.nounClass !== 'body' && !CALENDAR_IDS.has(n.id), detFilterReadsNoun: true, detFilter: (d, chosen) => d.id !== 'det-etot' || ((chosen['np#noun'] as Word | undefined)?.nounClass !== 'family') }), free('adj', (chosen) => {
       const noun = chosen['np#noun'] as Word | null
       if (!noun) return ALL_ADJECTIVES
       // порядковые как предикат вещей — «Машина не первая», «Маланга первая» —
@@ -2698,7 +2744,457 @@ export const TEMPLATES: Template[] = [
       return kind === 'yesno' ? `¿Ya ${past} ${group}?` : `Ya ${past} ${group}.`
     },
   ),
+
+  // ==========================================================
+  // ВОЛНА 6 (уроки 76–77, P4): календарь — «Который час?»,
+  // «Сейчас три часа», дни недели, месяцы, градусы — и
+  // разговорные конструкции: «Надо/должен работать», «Я тоже»,
+  // «Куда ты идёшь?», «Где можно купить…?», «В магазине есть…?»,
+  // «Мне бы два кофе», существительное-подлежащее, «Вчера я был
+  // дома», «Я еду в Мексику», императив открывать/закрывать.
+  // ==========================================================
+
+  // Который час? — фиксированный вопрос (часы — урок 10)
+  tpl('t-que-hora-es', 77, 'números', ['n-chas'], ['qw'],
+    [],
+    () => 'Который час?',
+    () => '¿Qué hora es?',
+  ),
+
+  // Сейчас три часа — часы числом (1–10; «Son las tres»)
+  tpl('t-son-las-num', 77, 'números', ['n-chas'], ['aff'],
+    [free('num', NUMS_1_10)],
+    (fill) => {
+      const num = fill['num'] as Word
+      const chas = getWord('n-chas')
+      return capitalize(`Сейчас ${ruNumberNoun(num, chas, num.numValue ?? 1)}.`)
+    },
+    (fill) => {
+      const num = fill['num'] as Word
+      // один час — Es la una (единственное исключение), дальше Son las…
+      if ((num.numValue ?? 1) === 1) return 'Es la una.'
+      return `Son las ${num.es}.`
+    },
+  ),
+
+  // Сегодня пять градусов / Сегодня минус пять градусов — погода числом
+  tpl('t-hace-grados', 77, 'clima', ['n-gradus'], ['aff', 'neg'],
+    [free('num', NUMS_1_10)],
+    (fill, kind) => {
+      const num = fill['num'] as Word
+      const gradus = getWord('n-gradus')
+      const minus = kind === 'neg' ? 'минус ' : ''
+      return capitalize(`Сегодня ${minus}${ruNumberNoun(num, gradus, num.numValue ?? 1)}.`)
+    },
+    (fill, kind) => {
+      const num = fill['num'] as Word
+      const bajoCero = kind === 'neg' ? ' bajo cero' : ''
+      return `Hoy hace ${num.es} grados${bajoCero}.`
+    },
+  ),
+
+  // Это стоит пять песо / рублей — цена числом (песо и рубль — урок 13)
+  tpl('t-stoit-num', 22, 'precios', ['v-stoit'], ['aff'],
+    [free('num', NUMS_2_10), free('n', ['n-peso', 'n-rubli'].map(getWord))],
+    (fill) => {
+      const num = fill['num'] as Word
+      const n = fill['n'] as Word
+      return capitalize(`Это стоит ${ruNumberNoun(num, n, num.numValue ?? 2)}.`)
+    },
+    (fill) => {
+      const num = fill['num'] as Word
+      const n = fill['n'] as Word
+      return `Cuesta ${num.es} ${esNounWord(n, 'pl')}.`
+    },
+  ),
+
+  // Сегодня понедельник — календарный день
+  tpl('t-hoy-es-dia', 76, 'números', ['n-ponedelnik'], ['aff'],
+    [np('np', DAYS_ALL, { number: 'sg', dets: 'none', case: 'nom' })],
+    (fill) => capitalize(`Сегодня ${ruPlain(fill['np#noun'] as Word)}.`),
+    (fill) => capitalize(`Hoy es ${esBase(fill['np#noun'] as Word)}.`),
+  ),
+
+  // В понедельник я работаю — день недели + дело
+  tpl('t-dia-rabota', 76, 'números', ['n-ponedelnik'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), np('np', DAYS_ALL, { number: 'sg', dets: 'none', case: 'acc' }), free('v', DAY_ACTION_VERBS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `В ${ruNp(fill, 'np', 'acc')} ${pron.ru} ${neg}${ruVerbForm(v, pron)}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${verb} ${subj}${esBase(fill['np#noun'] as Word)}`.trim()
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // По вторникам я не работаю — повторяемость через «по + дат.мн.»
+  tpl('t-po-vtornikam', 76, 'números', ['n-vtornik'], ['aff', 'neg'],
+    [free('pron', ACTION_PRONOUNS), np('np', DAYS_ALL, { number: 'pl', dets: 'none', case: 'dat' }), free('v', DAY_ACTION_VERBS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `По ${ruNp(fill, 'np', 'dat')} ${pron.ru} ${neg}${ruVerbForm(v, pron)}`
+      return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
+      const neg = kind === 'neg' ? 'no ' : ''
+      const base = esBase(fill['np#noun'] as Word)
+      // испанские дни на -es не меняются во мн.ч. (los martes, los miércoles),
+      // меняются только sábado → sábados и domingo → domingos
+      const pluralEs = ES_DAY_PLURAL[base] ?? esPlural(base)
+      return `${capitalize(neg + verb)} ${subj}los ${pluralEs}.`
+    },
+  ),
+
+  // Мой день рождения в мае — месяц
+  tpl('t-cumple-mes', 77, 'números', ['n-yanvar'], ['aff'],
+    [np('np', MONTHS_ALL, { number: 'sg', dets: 'none', case: 'prep' })],
+    (fill) => capitalize(`Мой день рождения в ${ruNp(fill, 'np', 'prep')}.`),
+    (fill) => capitalize(`Mi cumpleaños es en ${esBase(fill['np#noun'] as Word)}.`),
+  ),
+
+  // В январе холодно — месяц + предикатив погоды (урок 12)
+  tpl('t-v-mes', 77, 'clima', ['n-yanvar'], ['aff'],
+    [np('np', MONTHS_ALL, { number: 'sg', dets: 'none', case: 'prep' }), free('x', ['adv-kholodno', 'adv-zharko', 'adv-teplo'].map(getWord))],
+    (fill) => capitalize(`В ${ruNp(fill, 'np', 'prep')} ${(fill['x'] as Word).ru}.`),
+    (fill) => capitalize(`En ${esBase(fill['np#noun'] as Word)} ${(fill['x'] as Word).es}.`),
+  ),
+
+  // Надо работать — безличная модальность (зеркало hay que)
+  tpl('t-nuzho-inf', 11, 'querer y poder', ['adv-nuzhno'], ['aff', 'neg'],
+    [free('v', MUST_INF_VERBS)],
+    (fill, kind) => {
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'Не надо ' : 'Надо '
+      return capitalize(`${neg}${v.ru}.`)
+    },
+    (fill, kind) => {
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'No hay que ' : 'Hay que '
+      return capitalize(`${neg}${v.verb?.esInf}.`)
+    },
+  ),
+
+  // Я должен работать — «должен/должна/должны» + tener que
+  tpl('t-dolzhen-inf', 76, 'querer y poder', ['adv-dolzhen'], ['aff', 'neg'],
+    [free('pron', ACTION_PRONOUNS), free('v', MUST_INF_VERBS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      // род: ella — должна, nosotros/ustedes — должны, остальные — должен
+      const form = pron.es === 'ella' ? 'должна' : (pron.es === 'nosotros' || pron.es === 'ustedes') ? 'должны' : 'должен'
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${form} ${v.ru}`
+      return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const have = esHave(pron)
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${have} que ${v.verb?.esInf}`
+      return `${capitalize(core)}.`
+    },
+  ),
+
+  // Я собираюсь работать — «собираюсь + инфинитив» (зеркало ir a)
+  tpl('t-voy-a-inf', 8, 'futuro', ['v-idti'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-rabotat', 'v-chitat', 'v-gotovit', 'v-gulyat', 'v-otdykhat', 'v-pisat', 'v-zvonit'].map(getWord))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const form = SOBIRAYUS_FORMS[pron.pronoun?.person ?? '1s'] ?? 'собираюсь'
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${form} ${v.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const voy = esVerbForm('ir', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${voy} a ${v.verb?.esInf}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // Мне нравится читать — gustar + инфинитив
+  tpl('t-like-inf', 13, 'querer y poder', ['v-nravitsya'], ['aff', 'neg'],
+    [free('pron', ACTION_PRONOUNS), free('v', INFINITIVE_VERBS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      return `${capitalize(pron.pronoun?.dat ?? 'мне')} ${neg}нравится ${v.ru}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const dat = ES_DAT_PRON[pron.es] ?? 'me'
+      const neg = kind === 'neg' ? 'No ' : ''
+      return `${capitalize(dat)} gusta ${v.verb?.esInf}.`
+    },
+  ),
+
+  // Сейчас я работаю — «сейчас + настоящее»
+  tpl('t-seychas-v', 2, 'verbo + objeto', ['adv-seychas'], ['aff'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-rabotat', 'v-chitat', 'v-gotovit', 'v-gulyat', 'v-slushat', 'v-smotret'].map(getWord))],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      return capitalize(`Сейчас ${pron.ru} ${ruVerbForm(v, pron)}.`)
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
+      return capitalize(`Ahora ${subj}${verb}.`)
+    },
+  ),
+
+  // Я тоже работаю / Я тоже не работаю — тоже ↔ también/tampoco
+  tpl('t-tozhe-v', 76, 'frecuencia', ['adv-tozhe'], ['aff', 'neg'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-rabotat', 'v-chitat', 'v-gotovit', 'v-gulyat'].map(getWord))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      return `${capitalize(pron.ru)} тоже ${neg}${ruVerbForm(v, pron)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      // «тоже не» по-испански — tampoco («Yo también no» не говорят)
+      const marker = kind === 'neg' ? 'tampoco' : 'también'
+      return `${capitalize(pron.es)} ${marker} ${verb}.`
+    },
+  ),
+
+  // У вас есть хлеб? — вопрос продавцу с дополнением
+  tpl('t-u-vas-est-np', 14, 'café y tienda', ['ph-u-vas-est'], ['aff'],
+    [np('np', ['n-khleb', 'n-voda', 'n-moloko', 'n-kofe', 'n-chay', 'n-jugo-rus', 'n-kefir', 'n-menu', 'n-bilet', 'n-sakhar'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' })],
+    (fill) => capitalize(`У вас есть ${ruPlain(fill['np#noun'] as Word)}?`),
+    (fill) => `¿Tienen ${esNounWord(fill['np#noun'] as Word, 'sg')}?`,
+  ),
+
+  // В магазине есть хлеб? — «есть» в месте (зеркало hay)
+  tpl('t-hay-en-place', 7, 'café y tienda', ['prep-v'], ['aff', 'neg', 'yesno'],
+    [np('np', ['n-magazin', 'n-supermercado', 'n-bodega', 'n-pekarnya', 'n-apteka', 'n-kafe'].map(getWord), { number: 'sg', dets: 'none', case: 'prep' }), np('np2', ['n-khleb', 'n-voda', 'n-moloko', 'n-kofe', 'n-chay', 'n-helado', 'n-borsch', 'n-blin'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' })],
+    (fill, kind) => {
+      const place = fill['np#noun'] as Word
+      const loc = PLACE_PREP_RU[place.id] ?? `в ${ruNp(fill, 'np', 'prep')}`
+      if (kind === 'neg') return capitalize(`${loc} нет ${ruNp(fill, 'np2', 'gen')}.`)
+      const core = `${loc} есть ${ruPlain(fill['np2#noun'] as Word)}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const food = esNp(fill, 'np2', { massBare: true })
+      const place = esNp(fill, 'np')
+      if (kind === 'neg') return `No hay ${food} en ${place}.`
+      const core = `Hay ${food} en ${place}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // Куда ты идёшь? — направление (не «где»)
+  tpl('t-adonde', 8, 'preguntas', ['v-idti'], ['qw'],
+    [free('v', ['v-idti', 'v-ekhat'].map(getWord))],
+    (fill) => `Куда ты ${(fill['v'] as Word).verb?.forms['2s']}?`,
+    (fill) => `¿Adónde ${esVerbForm('ir', '2s')}?`,
+  ),
+
+  // Где можно купить хлеб? — «где можно + инфинитив»
+  tpl('t-donde-comprar', 14, 'preguntas', ['v-pokupat'], ['qw'],
+    [free('v', ['v-pokupat', 'v-nahodit'].map(getWord)), np('np', ['n-khleb', 'n-voda', 'n-moloko', 'n-mango', 'n-kefir', 'n-borsch'].map(getWord), { number: 'sg', dets: 'none', case: 'acc' })],
+    (fill) => `Где можно ${(fill['v'] as Word).ru} ${ruNp(fill, 'np', 'acc')}?`,
+    (fill) => `¿Dónde puedo ${(fill['v'] as Word).verb?.esInf} ${esNp(fill, 'np', { massBare: true })}?`,
+  ),
+
+  // Мне бы два кофе — заказ с числом
+  tpl('t-mne-by-num', 14, 'café y tienda', ['ph-mne-by'], ['aff'],
+    [free('num', NUMS_2_10), np('np', CAFE_NOUNS, { number: 'sg', dets: 'none', case: 'acc', nounFilter: (n) => (!n.singularOnly && !n.pluralOnly) || n.id === 'n-kofe' || n.id === 'n-chay' })],
+    (fill) => {
+      const num = fill['num'] as Word
+      const noun = fill['np#noun'] as Word
+      return capitalize(`Мне бы ${ruNumberNoun(num, noun, num.numValue ?? 2)}.`)
+    },
+    (fill) => {
+      const num = fill['num'] as Word
+      const noun = fill['np#noun'] as Word
+      return `Me gustaría ${num.es} ${esNounWord(noun, 'pl')}.`
+    },
+  ),
+
+  // Это мой первый день — порядковые (урок 40)
+  tpl('t-pervyy', 40, 'adjetivos', ['a-primero-rus'], ['aff'],
+    [free('ord', ['a-primero-rus', 'a-segundo-rus', 'a-tercero-rus', 'a-ultimo-rus'].map(getWord)), np('np', ['n-den', 'n-leccion', 'n-mesyats', 'n-vacaciones'].map(getWord), { dets: POSS, case: 'nom', detFilter: (d) => d.id !== 'det-etot' })],
+    (fill) => {
+      const ord = fill['ord'] as Word
+      const noun = fill['np#noun'] as Word
+      const pl = !!noun.pluralOnly || !!noun.plCases
+      const g = noun.gender ?? 'm'
+      const det = pl ? 'мои' : g === 'f' ? 'моя' : g === 'n' ? 'моё' : 'мой'
+      const form = ord.adj![pl ? 'pl' : g === 'f' ? 'f' : g === 'n' ? 'n' : 'm']
+      return `Это ${det} ${form} ${ruPlain(noun)}.`
+    },
+    (fill) => {
+      const ord = fill['ord'] as Word
+      const noun = fill['np#noun'] as Word
+      const pl = !!noun.pluralOnly || !!noun.plCases
+      const g = esGenderOf(noun)
+      const ordEs = g === 'f' ? (ord.esF ?? ord.es) : ord.es === 'primero' ? 'primer' : ord.es
+      return capitalize(`Es mi ${ordEs} ${esNounWord(noun, pl ? 'pl' : 'sg')}.`)
+    },
+  ),
+
+  // Книга на столе — вещь и её место (находится)
+  tpl('t-np-na-meste', 53, 'verbo + lugar', ['n-stol'], ['aff'],
+    [np('np', ['n-kniga', 'n-telefon', 'n-koshelek', 'n-podushka', 'n-maleta', 'n-chashka'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' }), np('np2', ['n-stol', 'n-stul', 'n-krovat', 'n-suelo', 'n-komnata', 'n-kuhnya'].map(getWord), { number: 'sg', dets: 'none', case: 'prep' })],
+    (fill) => {
+      const place = fill['np2#noun'] as Word
+      const loc = PLACE_PREP_RU[place.id] ?? `в ${ruNp(fill, 'np2', 'prep')}`
+      return capitalize(`${ruPlain(fill['np#noun'] as Word)} ${loc}.`)
+    },
+    (fill) => {
+      const estar = esNumberOf(fill, 'np') === 'pl' ? 'están' : 'está'
+      return capitalize(`${esNp(fill, 'np')} ${estar} en ${esNp(fill, 'np2')}.`)
+    },
+  ),
+
+  // Мой папа — врач — существительное-подлежащее + профессия того же рода
+  tpl('t-np-prof', 3, 'presentación', ['n-papa'], ['aff', 'neg', 'yesno'],
+    [np('np', ['n-papa', 'n-mama', 'n-brat', 'n-sestra', 'n-muzh', 'n-zhena', 'n-drug', 'n-podruga', 'n-muzhchina', 'n-zhenshchina'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' }), np('n2', PROFS_DAVAI, { number: 'sg', dets: 'none', case: 'nom', nounFilter: (n, chosen) => ((chosen['np#noun'] as Word | undefined)?.gender ?? 'm') === n.gender })],
+    (fill, kind) => {
+      const np = ruPlain(fill['np#noun'] as Word)
+      const prof = fill['n2#noun'] as Word
+      // «работает врачом» — творительный профессии (тема Instrumental),
+      // вместо тире: плитка «—» не слово и в цветном режиме осталась бы серой
+      const profInstr = ruNounForm(prof, 'instr', 'sg')
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${np} ${neg}работает ${profInstr}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const np = esNp(fill, 'np')
+      const prof = esNounWord(fill['n2#noun'] as Word, 'sg')
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${np} ${neg}trabaja de ${prof}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // Мама читает книгу — существительное-подлежащее + глагол + дополнение
+  tpl('t-np-v-obj', 8, 'verbo + objeto', ['v-chitat'], ['aff', 'neg', 'yesno'],
+    [np('np', ['n-mama', 'n-papa', 'n-brat', 'n-sestra', 'n-drug', 'n-podruga', 'n-perro', 'n-gato', 'n-rebenok', 'n-muzhchina', 'n-zhenshchina'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' }), free('v', ['v-chitat', 'v-pisat', 'v-gotovit', 'v-est', 'v-pit', 'v-slushat', 'v-smotret', 'v-liubit'].map(getWord)), np('o', OBJ_NOUNS, { dets: 'none', case: 'acc', nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) })],
+    (fill, kind) => {
+      const subj = ruPlain(fill['np#noun'] as Word)
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${capitalize(subj)} ${neg}${v.verb?.forms['3s']} ${ruNp(fill, 'o', 'acc')}`
+      return kind === 'yesno' ? `${core}?` : `${core}.`
+    },
+    (fill, kind) => {
+      const subj = esNp(fill, 'np')
+      const v = fill['v'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', '3s')
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${capitalize(subj)} ${neg}${verb} ${esNp(fill, 'o', { massBare: true })}`
+      return kind === 'yesno' ? `¿${core}?` : `${core}.`
+    },
+  ),
+
+  // Вчера я был дома — estar в прошедшем с местом
+  tpl('t-past-byil-place', 15, 'pasado', ['adv-vchera-vecherom'], ['aff', 'neg', 'yesno'],
+    [free('m', PAST_MARKERS), free('pron', SUBJECT_PRONOUNS), np('np', ['n-dom', 'n-rabota', 'n-magazin', 'n-kafe', 'n-restoran', 'n-gostinitsa', 'n-bolnitsa'].map(getWord), { number: 'sg', dets: 'none', case: 'prep' })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const place = fill['np#noun'] as Word
+      const loc = PLACE_PREP_RU[place.id] ?? `в ${ruNp(fill, 'np', 'prep')}`
+      const g = pron.pronoun?.impliedGender ?? 'm'
+      const num = pron.pronoun?.impliedNumber ?? 'sg'
+      const was = num === 'pl' ? 'были' : g === 'f' ? 'была' : 'был'
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${was} ${loc}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const estuve = esPastForm('estar', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      if (kind === 'yesno') return `¿${capitalize(estuve)} en ${esNp(fill, 'np')} ${m.es}?`
+      return `${capitalize(neg + estuve)} en ${esNp(fill, 'np')} ${m.es}.`
+    },
+  ),
+
+  // Я еду в Мексику — движение в страну
+  tpl('t-voy-a-pais', 41, 'страны', ['n-mexico'], ['aff', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-idti', 'v-ekhat'].map(getWord)), free('pais', COUNTRIES)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const pais = fill['pais'] as Word
+      const core = `${pron.ru} ${ruVerbForm(v, pron)} в ${ruNounForm(pais, 'acc', 'sg')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const pais = fill['pais'] as Word
+      const inf = (v.verb?.esInf ?? 'ir').split(' (')[0]
+      const voy = esVerbForm(inf, esPersonOf(pron))
+      const core = `${voy} a ${esBase(pais)}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // Дайте, пожалуйста, мою сумку — вежливая просьба с вещью
+  tpl('t-dayte-np', 14, 'imperativo', ['ph-dayte'], ['aff'],
+    [np('np', ['n-sumka', 'n-telefon', 'n-pasaporte', 'n-koshelek', 'n-maleta', 'n-chek'].map(getWord), { dets: POSS, case: 'acc', detFilter: (d) => d.id === 'det-moy' })],
+    (fill) => capitalize(`Дайте, пожалуйста, ${ruNp(fill, 'np', 'acc')}.`),
+    (fill) => capitalize(`Deme ${esNp(fill, 'np')}, por favor.`),
+  ),
+
+  // Какая сегодня погода? — вопрос о погоде
+  tpl('t-kakaya-pogoda', 12, 'clima', ['n-pogoda'], ['qw'],
+    [],
+    () => 'Какая сегодня погода?',
+    () => '¿Qué tiempo hace hoy?',
+  ),
+
+  // Откройте книгу / Закройте дверь — императив новых глаголов (урок 63)
+  tpl('t-imper-abrir', 63, 'imperativo', ['v-otkryvat'], ['aff', 'neg'],
+    [free('v', ['v-otkryvat', 'v-zakryvat'].map(getWord)), np('np', ['n-kniga', 'n-dver', 'n-okno', 'n-shkaf'].map(getWord), { number: 'sg', dets: 'none', case: 'acc' })],
+    (fill, kind) => {
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'Не ' : ''
+      return capitalize(`${neg}${v.verb?.impVy ?? v.ru} ${ruNp(fill, 'np', 'acc')}.`)
+    },
+    (fill, kind) => {
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'No ' : ''
+      return capitalize(`${neg}${v.verb?.esImpVy ?? v.verb?.esInf} ${esNp(fill, 'np')}.`)
+    },
+  ),
 ]
+
 
 /** Сезонные наречия для t-seasons: летом/зимой/весной/осенью */
 const SEASON_RU: Record<string, string> = {

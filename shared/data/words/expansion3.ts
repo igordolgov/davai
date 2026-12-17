@@ -107,6 +107,10 @@ export const VERBS4: Word[] = [
     objClasses: ['thing', 'place'],
     esInf: 'cerrar',
     ruAccent: 'закрыва́ть',
+    impT: 'закро́й',
+    esImp: 'cierra',
+    impVy: 'закро́йте',
+    esImpVy: 'cierre',
   }), 'закрыва́ть'),
   acc(v('v-otkryvat', 'открывать', 'abrir', 63, {
     forms: { '1s': 'открываю', '2s': 'открываешь', '3s': 'открывает', '1p': 'открываем', '2p': 'открываете', '3p': 'открывают' },
@@ -117,6 +121,10 @@ export const VERBS4: Word[] = [
     objClasses: ['thing', 'place'],
     esInf: 'abrir',
     ruAccent: 'открыва́ть',
+    impT: 'откро́й',
+    esImp: 'abre',
+    impVy: 'откро́йте',
+    esImpVy: 'abra',
   }), 'открыва́ть'),
   acc(v('v-brat', 'брать', 'tomar', 63, {
     forms: { '1s': 'беру', '2s': 'берёшь', '3s': 'берёт', '1p': 'берём', '2p': 'берёте', '3p': 'берут' },

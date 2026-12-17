@@ -107,7 +107,12 @@ export const NOUNS_FOOD: Word[] = [
     esHint: 'en ruso «кофе» no se declina: quiero café, sin café',
     ruAccent: 'ко́фе',
   }), 'ко́фе'),
-  acc(n('n-chay', 'чай', 'el té', 'm', 5, 'drink', { singularOnly: true, ruAccent: 'чай' }), 'чай'),
+  acc(n('n-chay', 'чай', 'el té', 'm', 5, 'drink', {
+    singularOnly: true,
+    // «пять чаёв» — счётная форма в заказе (t-mne-by-num)
+    plCases: { nom: 'чаи', gen: 'чаёв', dat: 'чаям', acc: 'чай', instr: 'чаями', prep: 'чаях' },
+    ruAccent: 'чай',
+  }), 'чай'),
   acc(n('n-sakhar', 'сахар', 'el azúcar', 'm', 5, 'food', { singularOnly: true, ruAccent: 'са́хар' }), 'са́хар'),
   acc(n('n-sol', 'соль', 'la sal', 'f', 5, 'food', {
     singularOnly: true,

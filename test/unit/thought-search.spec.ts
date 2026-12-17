@@ -13,7 +13,7 @@ import {
   searchThought,
 } from '#shared/thought-search'
 
-const index = buildThoughtIndex({ maxLeaves: 60, passes: 2 })
+const index = buildThoughtIndex({ maxLeaves: 200, passes: 2 })
 
 describe('traductor de ideas: нормализация', () => {
   it('нижний регистр, диакритика снимается, пунктуация в мусор', () => {
@@ -40,7 +40,7 @@ describe('traductor de ideas: индекс', () => {
   })
 
   it('повторная сборка — тот же индекс (детерминизм walkFillsBounded)', () => {
-    const again = buildThoughtIndex({ maxLeaves: 60, passes: 2 })
+    const again = buildThoughtIndex({ maxLeaves: 200, passes: 2 })
     expect(again.phrases.length).toBe(index.phrases.length)
     const q = searchThought(again, 'quiero café')
     expect(q.map((h) => h.ru).join('|'))

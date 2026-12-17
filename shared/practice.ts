@@ -809,6 +809,12 @@ const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   'новым': 'adjective', 'новым годом': 'noun',
   'годом': 'noun', 'днем': 'noun', 'рождения': 'noun',
   'с': 'preposition', 'счастья': 'noun', 'здоровья': 'noun',
+  // Волна 6 (P4): календарь и разговорные конструкции
+  'куда': 'question', 'который': 'adjective', 'какая': 'adjective',
+  'минус': 'adverb', 'надо': 'adverb',
+  'в': 'preposition', 'по': 'preposition', 'это': 'pronoun',
+  'собираюсь': 'verb', 'собираешься': 'verb', 'собирается': 'verb',
+  'собираемся': 'verb', 'собираетесь': 'verb', 'собираются': 'verb',
 }
 
 // ============================================================

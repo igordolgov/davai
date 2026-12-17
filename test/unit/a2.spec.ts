@@ -325,9 +325,9 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     expect(lessonLevel(25)).toBe('a2')
     expect(A1_LAST_LESSON).toBe(14)
     expect(lessonsOfLevel('a1').length).toBe(14)
-    expect(lessonsOfLevel('a2').length).toBe(61)
+    expect(lessonsOfLevel('a2').length).toBe(63)
     expect(levelMaxLesson('a1')).toBe(14)
-    expect(levelMaxLesson('a2')).toBe(75)
+    expect(levelMaxLesson('a2')).toBe(77)
   })
   it('шаблоны прошедшего не активны на словаре A1 (гейт маркера)', () => {
     const a1 = new Set(LESSON_WORDS.slice(0, 14).flat())
@@ -350,7 +350,7 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     const lessons = progressByLessons(p, 'a1')
     expect(lessons.length).toBe(14)
     expect(lessons.find((l) => l.number === 15)).toBeUndefined()
-    expect(progressByLessons(p, 'a2').length).toBe(61)
+    expect(progressByLessons(p, 'a2').length).toBe(63)
     void ALL_WORDS
   })
 })

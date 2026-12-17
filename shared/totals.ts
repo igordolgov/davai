@@ -9,10 +9,10 @@
 // ============================================================
 
 /** Слов в словаре */
-export const WORD_TOTAL = 750
+export const WORD_TOTAL = 772
 
 /** Шаблонов фраз */
-export const TEMPLATE_TOTAL = 78
+export const TEMPLATE_TOTAL = 107
 
 /** Миллионы комбинаций фраз (формат футера: «3,2»).
  *  Волна 4 тем (зеркало vamos e06a8de): «со мной/с тобой»
@@ -27,4 +27,4 @@ export const TEMPLATE_TOTAL = 78
  *  3 формулы (положите/включите/выключите) — прибавка ~41 фраза,
  *  округление не меняет.
  *  Итог: 3 235 939 */
-export const PHRASES_MLN = '4,5'
+export const PHRASES_MLN = '4,6'

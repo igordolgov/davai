@@ -326,4 +326,21 @@ export const LESSON_WORDS: string[][] = [
   ['v-gladit', 'v-stirat', 'v-veshat', 'v-podmetat', 'v-polivat',
    'v-shit', 'v-vyazat', 'v-pokazyvat', 'v-nahodit', 'v-pryat',
    'v-brosat', 'v-obeschatsya', 'v-sovetovat', 'v-zakanchivat'],
+
+  // ============================================================
+  // УРОВЕНЬ A2, ВОЛНА 6 (уроки 76–77, P4): календарь — дни недели
+  // и месяцы (планы, расписание, «Мой день рождения в мае»),
+  // погода числом («Сегодня пять градусов»). Плюс «тоже» и
+  // «должен» — добор модальности урока 11.
+  // ============================================================
+
+  // 76. Дни недели: В понедельник я работаю, По вторникам — нет;
+  // Я тоже, Я должен
+  ['n-ponedelnik', 'n-vtornik', 'n-sreda', 'n-chetverg', 'n-pyatnitsa',
+   'n-subbota', 'n-voskresenye', 'adv-tozhe', 'adv-dolzhen'],
+  // 77. Месяцы и погода числом: Мой день рождения в мае;
+  // Сегодня пять градусов
+  ['n-yanvar', 'n-fevral', 'n-mart', 'n-aprel', 'n-may', 'n-iyun',
+   'n-iyul', 'n-avgust', 'n-sentyabr', 'n-oktyabr', 'n-noyabr', 'n-dekabr',
+   'n-gradus'],
 ]

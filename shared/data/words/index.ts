@@ -67,6 +67,7 @@ import {
   TRANSPORT3,
   VERBS4,
 } from './expansion3'
+import { DAYS, MONTHS } from './expansion4'
 
 // Лёгкая часть переехала в ../pos — re-export для совместимости
 // (тесты и ленивые страницы импортируют как раньше)
@@ -136,6 +137,9 @@ function buildAllWords(): Word[] {
     ...APPEARANCE2,
     ...BODY3,
     ...CHORES2,
+    // Волна 6 (уроки 76–77, P4): календарь — дни и месяцы
+    ...DAYS,
+    ...MONTHS,
     // Расширение A1–A2 (уроки 26–41)
     ...NOUNS_FAMILY2,
     ...NOUNS_ANIMALS,

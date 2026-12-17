@@ -122,6 +122,10 @@ export const PHRASE_GROUPS = [
   'pronombre objeto',
   // A2 волна 3 (расширение словаря)
   'страны',
+  // волна 5 (P4)
+  'frecuencia',
+  'estaciones',
+  'fiestas',
 ] as const
 
 export type PhraseGroup = (typeof PHRASE_GROUPS)[number]

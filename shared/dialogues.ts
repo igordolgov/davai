@@ -1320,6 +1320,1377 @@ export const DIALOGUES: Dialogue[] = [
       },
     ],
   },
+  // ---------- Выживание: телефон, такси, аптека, рынок, дорога, отель
+  // (P4, зеркало vamos: +12 сцен; учащийся отвечает по-русски) ----------
+  {
+    id: 'd-taxi-telefono',
+    title: "Такси по телефону",
+    scene: "Вы заказываете такси по телефону",
+    partner: "Диспетчер",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Алло, слушаю?", gloss: "¿Dígame?",
+      alt: [
+        { text: "Да, слушаю?", gloss: "¿Sí, buenas?" },
+      ] },
+      {
+        who: 'me',
+        task: "Buenas tardes. Necesito un taxi",
+        correct: { text: "Добрый день. Мне нужно такси", gloss: "Buenas tardes. Necesito un taxi" },
+        wrong: [
+          { text: "Я хочу комплексный обед", gloss: "Quiero un menú" },
+          { text: "Где такси?", gloss: "¿Dónde está el taxi?" },
+        ],
+        alt: [{
+          task: "Buenas tardes. ¿Me pide un taxi?",
+          correct: { text: "Добрый день. Вызовите мне такси?", gloss: "Buenas tardes. ¿Me pide un taxi?" },
+          wrong: [
+            { text: "Я хочу есть", gloss: "Quiero comer" },
+            { text: "Здесь есть такси?", gloss: "¿Hay un taxi aquí?" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Да, куда вам?", gloss: "Sí, ¿para dónde?",
+      alt: [
+        { text: "А в какую сторону?", gloss: "¿Y hacia dónde?" },
+      ] },
+      {
+        who: 'me',
+        task: "Al aeropuerto, por favor",
+        correct: { text: "В аэропорт, пожалуйста", gloss: "Al aeropuerto, por favor" },
+        wrong: [
+          { text: "Из аэропорта, пожалуйста", gloss: "Del aeropuerto, por favor" },
+          { text: "В аэропорту, пожалуйста", gloss: "En el aeropuerto, por favor" },
+        ],
+        alt: [{
+          task: "Quiero ir al aeropuerto, por favor",
+          correct: { text: "Я хочу в аэропорт, пожалуйста", gloss: "Quiero ir al aeropuerto, por favor" },
+          wrong: [
+            { text: "От аэропорта", gloss: "Desde el aeropuerto" },
+            { text: "Про аэропорт", gloss: "Sobre el aeropuerto" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "На который час?", gloss: "¿A qué hora?",
+      alt: [
+        { text: "А время?", gloss: "¿Y la hora?" },
+      ] },
+      {
+        who: 'me',
+        task: "A las siete de la mañana",
+        correct: { text: "В семь утра", gloss: "A las siete de la mañana" },
+        wrong: [
+          { text: "Сейчас семь утра", gloss: "Son las siete de la mañana" },
+          { text: "Утро семи часов", gloss: "La mañana de las siete" },
+        ],
+        alt: [{
+          task: "Para las siete de la mañana",
+          correct: { text: "К семи утра", gloss: "Para las siete de la mañana" },
+          wrong: [
+            { text: "Семь утра сейчас", gloss: "Las siete en la mañana ahora" },
+            { text: "Семь утр", gloss: "Siete mañanas" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Отлично. Ваше имя и адрес?", gloss: "Perfecto. ¿Su nombre y dirección?",
+      alt: [
+        { text: "Хорошо. Ваше имя и где вы живёте?", gloss: "De acuerdo. ¿Su nombre y dónde vive?" },
+      ] },
+      {
+        who: 'me',
+        task: "Me llamo Ana y esta es mi dirección",
+        correct: { text: "Меня зовут Ана, и вот мой адрес", gloss: "Me llamo Ana y esta es mi dirección" },
+        wrong: [
+          { text: "Её зовут Ана", gloss: "Ella se llama Ana" },
+          { text: "У меня новый адрес", gloss: "Tengo una dirección nueva" },
+        ],
+        alt: [{
+          task: "Soy Ana y mi dirección es esta",
+          correct: { text: "Я Ана, и мой адрес такой", gloss: "Soy Ana y mi dirección es esta" },
+          wrong: [
+            { text: "Ана — её зовут", gloss: "Ana se llama ella" },
+            { text: "Мой дом новый", gloss: "Mi casa está nueva" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Такси будет через десять минут", gloss: "El taxi llega en diez minutos",
+      alt: [
+        { text: "Машина едет через десять минут", gloss: "El carro viene en diez minutos" },
+      ] },
+      {
+        who: 'me',
+        task: "Muchas gracias",
+        correct: { text: "Большое спасибо", gloss: "Muchas gracias" },
+        wrong: [
+          { text: "Пожалуйста", gloss: "Por favor" },
+          { text: "Приятного аппетита", gloss: "Buen provecho" },
+        ],
+        alt: [{
+          task: "Muchísimas gracias",
+          correct: { text: "Огромное спасибо", gloss: "Muchísimas gracias" },
+          wrong: [
+            { text: "Извините", gloss: "Perdón" },
+            { text: "Не за что", gloss: "De nada" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-hotel-telefono',
+    title: "Номер по телефону",
+    scene: "Вы бронируете комнату в отеле по телефону",
+    partner: "Hotel Vista Mar",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Отель «Виста Мар», добрый день", gloss: "Hotel Vista Mar, buenas tardes",
+      alt: [
+        { text: "Добрый день, отель «Виста Мар»", gloss: "Buenas tardes, hotel Vista Mar" },
+      ] },
+      {
+        who: 'me',
+        task: "Buenas tardes. ¿Tienen habitaciones libres?",
+        correct: { text: "Добрый день. У вас есть свободные номера?", gloss: "Buenas tardes. ¿Tienen habitaciones libres?" },
+        wrong: [
+          { text: "Номер свободный?", gloss: "¿La habitación es libre?" },
+          { text: "В отеле много людей?", gloss: "¿Hay mucha gente en el hotel?" },
+        ],
+        alt: [{
+          task: "Buenas tardes. ¿Tienen cuartos para hoy?",
+          correct: { text: "Добрый день. У вас есть комнаты на сегодня?", gloss: "Buenas tardes. ¿Tienen cuartos para hoy?" },
+          wrong: [
+            { text: "Комната — ваша?", gloss: "¿El cuarto es de ustedes?" },
+            { text: "Сколько людей в комнате?", gloss: "¿Cuánta gente tiene el cuarto?" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Да, у нас есть номера на двоих", gloss: "Sí, tenemos habitaciones para dos personas",
+      alt: [
+        { text: "Да, есть комнаты на двоих", gloss: "Sí, hay cuartos para dos personas" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Cuánto cuesta una noche?",
+        correct: { text: "Сколько стоит одна ночь?", gloss: "¿Cuánto cuesta una noche?" },
+        wrong: [
+          { text: "Сколько ночей стоит?", gloss: "¿Cuántas noches cuesta?" },
+          { text: "Сколько времени — одна ночь?", gloss: "¿Cuánto tiempo es una noche?" },
+        ],
+        alt: [{
+          task: "¿Y el precio por noche?",
+          correct: { text: "А цена за ночь?", gloss: "¿Y el precio por noche?" },
+          wrong: [
+            { text: "Сколько это ночей?", gloss: "¿Cuántas noches son?" },
+            { text: "Ночь длинная?", gloss: "¿La noche es larga?" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Тридцать пять долларов за ночь, с завтраком", gloss: "Treinta y cinco dólares la noche, con desayuno",
+      alt: [
+        { text: "Тридцать пять с завтраком", gloss: "Son treinta y cinco con desayuno" },
+      ] },
+      {
+        who: 'me',
+        task: "Bien. Quiero una habitación para dos días",
+        correct: { text: "Хорошо. Я хочу номер на два дня", gloss: "Bien. Quiero una habitación para dos días" },
+        wrong: [
+          { text: "Хорошо. Я хочу два номера на один день", gloss: "Bien. Quiero dos habitaciones por un día" },
+          { text: "Хорошо. Я хочу два комплексных обеда", gloss: "Bien. Quiero un menú para dos" },
+        ],
+        alt: [{
+          task: "Perfecto. Tomo la habitación por dos días",
+          correct: { text: "Отлично. Беру номер на два дня", gloss: "Perfecto. Tomo la habitación por dos días" },
+          wrong: [
+            { text: "Отлично, двое берут номер", gloss: "Perfecto, dos toman la habitación" },
+            { text: "Отлично, хочу два обеда за день", gloss: "Perfecto, quiero dos menús por día" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Ваше имя, пожалуйста?", gloss: "¿Su nombre, por favor?",
+      alt: [
+        { text: "А ваше имя?", gloss: "¿Y su nombre?" },
+      ] },
+      {
+        who: 'me',
+        task: "Me llamo Igor, desde hoy",
+        correct: { text: "Меня зовут Игорь, с сегодняшнего дня", gloss: "Me llamo Igor, desde hoy" },
+        wrong: [
+          { text: "Его зовут Игорь с сегодняшнего дня", gloss: "Se llama Igor desde hoy" },
+          { text: "Игорь здесь до сегодняшнего дня", gloss: "Igor está hasta hoy" },
+        ],
+        alt: [{
+          task: "Mi nombre es Igor, desde hoy",
+          correct: { text: "Моё имя — Игорь, с сегодняшнего дня", gloss: "Mi nombre es Igor, desde hoy" },
+          wrong: [
+            { text: "Игорь — зовут его друга", gloss: "Igor se llama su amigo" },
+            { text: "Сегодня Игорь новый", gloss: "Hoy está Igor nuevo" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Отлично, сеньор. Ждём вас", gloss: "Perfecto, señor. Le esperamos",
+      alt: [
+        { text: "Хорошо, сеньор. Будем вас ждать", gloss: "De acuerdo, señor. Lo esperamos" },
+      ] },
+      {
+        who: 'me',
+        task: "¡Hasta la tarde!",
+        correct: { text: "До вечера!", gloss: "¡Hasta la tarde!" },
+        wrong: [
+          { text: "Доброй ночи!", gloss: "¡Buenas noches!" },
+          { text: "Не за что", gloss: "¡De nada!" },
+        ],
+        alt: [{
+          task: "¡Nos vemos en la tarde!",
+          correct: { text: "Увидимся вечером!", gloss: "¡Nos vemos en la tarde!" },
+          wrong: [
+            { text: "Доброй ночи сейчас!", gloss: "¡Buenas noches ahora!" },
+            { text: "Никакого вечера!", gloss: "¡Nada de tarde!" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-taxi-precio',
+    title: "Сколько до центра?",
+    scene: "Вы садитесь в такси и спрашиваете цену",
+    partner: "Хосе",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Такси? Садитесь, сеньор", gloss: "¿Taxi? Suba, señor",
+      alt: [
+        { text: "Куда едете? Садитесь", gloss: "¿A dónde va? Suba" },
+      ] },
+      {
+        who: 'me',
+        task: "Buenas. Al centro, por favor",
+        correct: { text: "Добрый день. До центра, пожалуйста", gloss: "Buenas. Al centro, por favor" },
+        wrong: [
+          { text: "Добрый день. Из центра, пожалуйста", gloss: "Buenas. Del centro, por favor" },
+          { text: "Добрый день. В центре, пожалуйста", gloss: "Buenas. En el centro, por favor" },
+        ],
+        alt: [{
+          task: "Buenas. Al centro de la ciudad, por favor",
+          correct: { text: "Добрый день. В центр города, пожалуйста", gloss: "Buenas. Al centro de la ciudad, por favor" },
+          wrong: [
+            { text: "Добрый день, из центра", gloss: "Buenas, desde el centro" },
+            { text: "Добрый день, город в центре", gloss: "Buenas, la ciudad en el centro" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Куда точно?", gloss: "¿A dónde exactamente?",
+      alt: [
+        { text: "А точно куда?", gloss: "¿Y exactamente?" },
+      ] },
+      {
+        who: 'me',
+        task: "A la plaza principal",
+        correct: { text: "К главной площади", gloss: "A la plaza principal" },
+        wrong: [
+          { text: "На главной площади", gloss: "En la plaza principal" },
+          { text: "От главной площади", gloss: "De la plaza principal" },
+        ],
+        alt: [{
+          task: "A la plaza principal de la ciudad",
+          correct: { text: "На главную площадь города", gloss: "A la plaza principal de la ciudad" },
+          wrong: [
+            { text: "Площадь главная", gloss: "La plaza está principal" },
+            { text: "От города к площади", gloss: "De la ciudad a la plaza" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Десять песо", gloss: "Son diez pesos",
+      alt: [
+        { text: "Десять песо, сеньор", gloss: "Diez pesos, señor" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Y cuánto es en dólares?",
+        correct: { text: "А сколько это в долларах?", gloss: "¿Y cuánto es en dólares?" },
+        wrong: [
+          { text: "У меня есть десять долларов", gloss: "Tengo diez dólares" },
+          { text: "Где он меняет деньги?", gloss: "¿Dónde cambia dinero?" },
+        ],
+        alt: [{
+          task: "¿Y cuánto sería en dólares?",
+          correct: { text: "А в долларах сколько было бы?", gloss: "¿Y cuánto sería en dólares?" },
+          wrong: [
+            { text: "У меня только доллары", gloss: "Tengo dólares solos" },
+            { text: "Где обмен?", gloss: "¿Dónde está el cambio?" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Восемь долларов, примерно", gloss: "Ocho dólares, más o menos",
+      alt: [
+        { text: "Около восьми долларов", gloss: "Como ocho dólares" },
+      ] },
+      {
+        who: 'me',
+        task: "Bien, vamos",
+        correct: { text: "Хорошо, поехали", gloss: "Bien, vamos" },
+        wrong: [
+          { text: "Ладно, не поедем", gloss: "Bueno, no vamos" },
+          { text: "Мы уже здесь", gloss: "Ya estamos aquí" },
+        ],
+        alt: [{
+          task: "Vale, vamos",
+          correct: { text: "Ладно, едем", gloss: "Vale, vamos" },
+          wrong: [
+            { text: "Ладно, не едем вместе", gloss: "Vale, no vamos juntos" },
+            { text: "Мы все уже приехали", gloss: "Ya llegamos todos" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Хорошо. Пристегнитесь", gloss: "Vale. Póngase el cinturón",
+      alt: [
+        { text: "Хорошо. Ремень, пожалуйста", gloss: "Bien. El cinturón, por favor" },
+      ] },
+      {
+        who: 'me',
+        task: "Sí, claro",
+        correct: { text: "Да, конечно", gloss: "Sí, claro" },
+        wrong: [
+          { text: "Нет, спасибо", gloss: "No, gracias" },
+          { text: "Может быть, завтра", gloss: "Tal vez mañana" },
+        ],
+        alt: [{
+          task: "Claro, ahora mismo",
+          correct: { text: "Конечно, сейчас же", gloss: "Claro, ahora mismo" },
+          wrong: [
+            { text: "Спасибо за ничего", gloss: "Gracias por nada" },
+            { text: "Завтра может быть да", gloss: "Mañana tal vez sí" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-taxi-dir',
+    title: "Не по адресу",
+    scene: "Вы объясняете таксистке дорогу",
+    partner: "Марта",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Добрый день. Ваш адрес?", gloss: "Buenas tardes. ¿Su dirección?",
+      alt: [
+        { text: "Добрый день. Куда вас везти?", gloss: "Buenas tardes. ¿A dónde le llevo?" },
+      ] },
+      {
+        who: 'me',
+        task: "Calle Martí, número veinte",
+        correct: { text: "Улица Марти, номер двадцать", gloss: "Calle Martí, número veinte" },
+        wrong: [
+          { text: "Улица двадцать, номер Марти", gloss: "Calle veinte, número Martí" },
+          { text: "Двадцать улиц от Марти", gloss: "Veinte calles de Martí" },
+        ],
+        alt: [{
+          task: "Necesito la casa veinte de la calle Martí",
+          correct: { text: "Мне нужен дом двадцать по улице Марти", gloss: "Necesito la casa veinte de la calle Martí" },
+          wrong: [
+            { text: "Мне нужны двадцать дома Марти", gloss: "Necesito veinte casas de Martí" },
+            { text: "Марти нужен мой дом двадцать", gloss: "Martí necesita mi casa veinte" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Мм, я не знаю такую улицу. Это рядом с парком?", gloss: "Mmm, no conozco esa calle. ¿Está cerca del parque?",
+      alt: [
+        { text: "Не знаю, где это. Рядом с парком?", gloss: "No sé dónde está. ¿Cerca del parque?" },
+      ] },
+      {
+        who: 'me',
+        task: "Sí, cerca del mercado",
+        correct: { text: "Да, рядом с рынком", gloss: "Sí, cerca del mercado" },
+        wrong: [
+          { text: "Нет, далеко от рынка", gloss: "No, lejos del mercado" },
+          { text: "Да, внутри рынка", gloss: "Sí, dentro del mercado" },
+        ],
+        alt: [{
+          task: "Sí, muy cerca del mercado",
+          correct: { text: "Да, очень рядом с рынком", gloss: "Sí, muy cerca del mercado" },
+          wrong: [
+            { text: "Нет, рынок далеко", gloss: "No, el mercado está lejos" },
+            { text: "Да, рынок внутри", gloss: "Sí, el mercado está dentro" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "А, понял. Поедем по этой улице", gloss: "Ah, ya sé. Vamos por esta calle",
+      alt: [
+        { text: "А, ясно. Поедем по этой улице", gloss: "Ah, claro. Tomamos esta calle" },
+      ] },
+      {
+        who: 'me',
+        task: "Siga recto y gire a la derecha",
+        correct: { text: "Идите прямо и поверните направо", gloss: "Siga recto y gire a la derecha" },
+        wrong: [
+          { text: "Идите прямо и поверните налево", gloss: "Siga recto y gire a la izquierda" },
+          { text: "Идите направо и следуйте прямому", gloss: "Venga derecha y siga el recto" },
+        ],
+        alt: [{
+          task: "Recto y después a la derecha",
+          correct: { text: "Прямо и потом направо", gloss: "Recto y después a la derecha" },
+          wrong: [
+            { text: "Потом прямо и налево", gloss: "Después recto y la izquierda" },
+            { text: "Правая следует прямому", gloss: "La derecha sigue el recto" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Здесь?", gloss: "¿Aquí?",
+      alt: [
+        { text: "Здесь поворот?", gloss: "¿Es por aquí?" },
+      ] },
+      {
+        who: 'me',
+        task: "No, aquí no. Un poco más",
+        correct: { text: "Нет, не здесь. Ещё немного", gloss: "No, aquí no. Un poco más" },
+        wrong: [
+          { text: "Да, здесь", gloss: "Sí, aquí es" },
+          { text: "Больше нигде", gloss: "No más aquí" },
+        ],
+        alt: [{
+          task: "Todavía no. Un poquito más",
+          correct: { text: "Ещё нет. Ещё чуть-чуть", gloss: "Todavía no. Un poquito más" },
+          wrong: [
+            { text: "Да, он уже здесь", gloss: "Sí, ya está aquí" },
+            { text: "Только это", gloss: "Nada más de esto" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Этот дом, да?", gloss: "Esta casa, ¿verdad?",
+      alt: [
+        { text: "Это тот дом?", gloss: "¿Es esta la casa?" },
+      ] },
+      {
+        who: 'me',
+        task: "Sí, esta es mi casa. ¡Gracias!",
+        correct: { text: "Да, это мой дом. Спасибо!", gloss: "Sí, esta es mi casa. ¡Gracias!" },
+        wrong: [
+          { text: "Нет, это мой дом", gloss: "No, es mi casa" },
+          { text: "Да, это ваш дом", gloss: "Sí, es su casa" },
+        ],
+        alt: [{
+          task: "Sí, es esa. ¡Muchas gracias!",
+          correct: { text: "Да, именно она. Большое спасибо!", gloss: "Sí, es esa. ¡Muchas gracias!" },
+          wrong: [
+            { text: "Нет, та — ваша", gloss: "No, esa es suya" },
+            { text: "Да, спасибо за ничего", gloss: "Sí, gracias por nada" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-farmacia-cabeza',
+    title: "Что-то от головы",
+    scene: "Вы в аптеке: болит голова",
+    partner: "Аптека «Сентраль»",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Добрый день, чем могу помочь?", gloss: "Buenas tardes, ¿en qué le puedo ayudar?",
+      alt: [
+        { text: "Добрый день. Что вам нужно?", gloss: "Buenas tardes. ¿Qué necesita?" },
+      ] },
+      {
+        who: 'me',
+        task: "Me duele la cabeza",
+        correct: { text: "У меня болит голова", gloss: "Me duele la cabeza" },
+        wrong: [
+          { text: "Болит мой голова", gloss: "Duele mi cabeza" },
+          { text: "У меня болит живот", gloss: "Me duele el estómago" },
+        ],
+        alt: [{
+          task: "La cabeza me duele desde la mañana",
+          correct: { text: "Голова у меня болит с утра", gloss: "La cabeza me duele desde la mañana" },
+          wrong: [
+            { text: "Живот у меня болит сегодня", gloss: "El estómago me duele hoy" },
+            { text: "Болит голова у него", gloss: "Duele la cabeza a él" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Как давно?", gloss: "¿Desde cuándo?",
+      alt: [
+        { text: "А с каких пор болит?", gloss: "¿Y desde cuándo le duele?" },
+      ] },
+      {
+        who: 'me',
+        task: "Desde esta mañana",
+        correct: { text: "С сегодняшнего утра", gloss: "Desde esta mañana" },
+        wrong: [
+          { text: "Утром (вообще)", gloss: "Por la mañana" },
+          { text: "Каждое утро", gloss: "Cada mañana" },
+        ],
+        alt: [{
+          task: "Ya desde esta mañana",
+          correct: { text: "Уже с этого самого утра", gloss: "Ya desde esta mañana" },
+          wrong: [
+            { text: "Все утра сейчас", gloss: "Todas las mañanas ahora" },
+            { text: "Утро с сегодня", gloss: "La mañana desde hoy" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "У вас есть температура?", gloss: "¿Tiene fiebre?",
+      alt: [
+        { text: "А температура?", gloss: "¿Y fiebre?" },
+      ] },
+      {
+        who: 'me',
+        task: "No, solo la cabeza",
+        correct: { text: "Нет, только голова", gloss: "No, solo la cabeza" },
+        wrong: [
+          { text: "Да, у меня много", gloss: "Sí, tengo mucho" },
+          { text: "У меня нет ничего высокой температуры", gloss: "No tengo nada de fiebre alta" },
+        ],
+        alt: [{
+          task: "No, no tengo fiebre",
+          correct: { text: "Нет, у меня нет температуры", gloss: "No, no tengo fiebre" },
+          wrong: [
+            { text: "Да, много жары сейчас", gloss: "Sí, mucho calor ahora" },
+            { text: "Голова нормальная", gloss: "La cabeza está normal" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Я даю вам эти таблетки. По одной каждые восемь часов", gloss: "Le doy estas pastillas. Una cada ocho horas",
+      alt: [
+        { text: "Принимайте эти таблетки: по одной каждые восемь часов", gloss: "Tome estas pastillas: una cada ocho horas" },
+      ] },
+      {
+        who: 'me',
+        task: "Entiendo. ¿Con comida o sin comida?",
+        correct: { text: "Понял. С едой или без еды?", gloss: "Entiendo. ¿Con comida o sin comida?" },
+        wrong: [
+          { text: "У вас есть еда?", gloss: "¿Tiene comida?" },
+          { text: "В аптеке есть еда?", gloss: "¿Hay comida en la farmacia?" },
+        ],
+        alt: [{
+          task: "Claro. ¿Antes o después de comer?",
+          correct: { text: "Ясно. До или после еды?", gloss: "Claro. ¿Antes o después de comer?" },
+          wrong: [
+            { text: "У вас есть еда?", gloss: "¿Usted tiene la comida?" },
+            { text: "Еда — из аптеки?", gloss: "¿La comida es de farmacia?" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "После еды", gloss: "Después de comer",
+      alt: [
+        { text: "После еды (обеда)", gloss: "Después de la comida" },
+      ] },
+      {
+        who: 'me',
+        task: "Gracias, doctor",
+        correct: { text: "Спасибо, доктор", gloss: "Gracias, doctor" },
+        wrong: [
+          { text: "Пожалуйста, доктор", gloss: "Por favor, doctor" },
+          { text: "Не за что, доктор", gloss: "De nada, doctor" },
+        ],
+        alt: [{
+          task: "Muchas gracias por la ayuda",
+          correct: { text: "Большое спасибо за помощь", gloss: "Muchas gracias por la ayuda" },
+          wrong: [
+            { text: "Пожалуйста с помощью", gloss: "Por favor con ayuda" },
+            { text: "Помощь — из ничего", gloss: "La ayuda es de nada" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-farmacia-receta',
+    title: "По рецепту",
+    scene: "Вы покупаете лекарство по рецепту врача",
+    partner: "Аптекарь",
+    level: 3,
+    turns: [
+      { who: 'partner', text: "Добрый день, что вам нужно?", gloss: "Buenas, ¿qué necesita?",
+      alt: [
+        { text: "Добрый день. Помочь вам?", gloss: "Buenas tardes. ¿Le ayudo?" },
+      ] },
+      {
+        who: 'me',
+        task: "Tengo una receta del médico",
+        correct: { text: "У меня есть рецепт от врача", gloss: "Tengo una receta del médico" },
+        wrong: [
+          { text: "У меня есть врач из рецепта", gloss: "Tengo un médico de receta" },
+          { text: "У врача есть мой новый рецепт", gloss: "El médico tiene mi receta nueva" },
+        ],
+        alt: [{
+          task: "Aquí tengo la receta del doctor",
+          correct: { text: "Вот у меня рецепт от доктора", gloss: "Aquí tengo la receta del doctor" },
+          wrong: [
+            { text: "У доктора здесь его рецепт", gloss: "El doctor tiene aquí su receta" },
+            { text: "У меня есть доктор без рецепта", gloss: "Tengo un doctor sin receta" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Смотрим… Это антибиотик. У вас есть аллергия на что-нибудь?", gloss: "Vamos a ver… Es antibiótico. ¿Es alérgico a algo?",
+      alt: [
+        { text: "Так… антибиотик. У вас есть аллергия?", gloss: "A ver… antibiótico. ¿Tiene alguna alergia?" },
+      ] },
+      {
+        who: 'me',
+        task: "No creo. No recuerdo",
+        correct: { text: "Не думаю. Я не помню", gloss: "No creo. No recuerdo" },
+        wrong: [
+          { text: "Да, я хорошо помню", gloss: "Sí, recuerdo bien" },
+          { text: "Я не знаю ничего об аллергии", gloss: "No sé nada de alergia" },
+        ],
+        alt: [{
+          task: "Creo que no, pero no estoy seguro",
+          correct: { text: "Кажется нет, но я не уверен", gloss: "Creo que no, pero no estoy seguro" },
+          wrong: [
+            { text: "Кажется да, я уверен", gloss: "Creo que sí, estoy seguro" },
+            { text: "Про аллергию не знаю ничего", gloss: "La alergia no sé nada" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Если у вас аллергия, нельзя его принимать", gloss: "Si es alérgico, no lo puede tomar",
+      alt: [
+        { text: "С аллергией нельзя принимать", gloss: "Con alergia no se puede tomar" },
+      ] },
+      {
+        who: 'me',
+        task: "Entonces llamo al médico",
+        correct: { text: "Тогда я позвоню врачу", gloss: "Entonces llamo al médico" },
+        wrong: [
+          { text: "Тогда врач звонит мне", gloss: "Entonces el médico llama a mí" },
+          { text: "Я звоню потому что врач", gloss: "Llamo porque el médico" },
+        ],
+        alt: [{
+          task: "En ese caso llamo al doctor",
+          correct: { text: "В таком случае я позвоню доктору", gloss: "En ese caso llamo al doctor" },
+          wrong: [
+            { text: "Доктор звонит в этом случае", gloss: "El doctor llama en ese caso" },
+            { text: "Звоню в случай врача", gloss: "Llamo al caso del médico" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Хорошо. Принимайте таблетку три раза в день", gloss: "Bien. Tome una pastilla tres veces al día",
+      alt: [
+        { text: "Ок. Одна таблетка три раза в день", gloss: "OK. Una pastilla, tres veces al día" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Y después de comer?",
+        correct: { text: "А после еды?", gloss: "¿Y después de comer?" },
+        wrong: [
+          { text: "Три таблетки в день", gloss: "Tres pastillas al día" },
+          { text: "Есть таблетки три раза", gloss: "Comer tres veces pastillas" },
+        ],
+        alt: [{
+          task: "¿Y se toma después de comer?",
+          correct: { text: "А принимается после еды?", gloss: "¿Y se toma después de comer?" },
+          wrong: [
+            { text: "Ест три таблетки после", gloss: "Come tres pastillas después" },
+            { text: "Еда принимает три раза", gloss: "La comida toma tres veces" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Да, с большим количеством воды", gloss: "Sí, con mucha agua",
+      alt: [
+        { text: "С достаточным количеством воды", gloss: "Con bastante agua" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Cuánto cuesta?",
+        correct: { text: "Сколько это стоит?", gloss: "¿Cuánto cuesta?" },
+        wrong: [
+          { text: "Сколько у вас их?", gloss: "¿Cuántos tiene?" },
+          { text: "Сколько времени принимает?", gloss: "¿Cuánto tiempo toma?" },
+        ],
+        alt: [{
+          task: "¿Y cuál es el precio?",
+          correct: { text: "А какая цена?", gloss: "¿Y cuál es el precio?" },
+          wrong: [
+            { text: "Сколько у него цен?", gloss: "¿Cuántos precios tiene?" },
+            { text: "Время — это цена", gloss: "El tiempo es el precio" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-mercado-mango',
+    title: "Полкило манго",
+    scene: "Вы покупаете фрукты на агрорынке",
+    partner: "Роза",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Что вам дать, сеньора?", gloss: "¿Qué le doy, señora?",
+      alt: [
+        { text: "Ищете что-нибудь, сеньора?", gloss: "¿Busca algo, señora?" },
+      ] },
+      {
+        who: 'me',
+        task: "Medio kilo de mango, por favor",
+        correct: { text: "Полкило манго, пожалуйста", gloss: "Medio kilo de mango, por favor" },
+        wrong: [
+          { text: "Килограмм половины, пожалуйста", gloss: "Un kilo de media, por favor" },
+          { text: "Половина из килограмма манго, пожалуйста", gloss: "Media de kilo mango, por favor" },
+        ],
+        alt: [{
+          task: "Deme medio kilo de mango, por favor",
+          correct: { text: "Дайте полкило манго, пожалуйста", gloss: "Deme medio kilo de mango, por favor" },
+          wrong: [
+            { text: "Дайте килограмм половины", gloss: "Deme un kilo de media" },
+            { text: "Манго-половина, пожалуйста", gloss: "El mango demedia por favor" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Только манго?", gloss: "¿Solo mango?",
+      alt: [
+        { text: "Больше ничего?", gloss: "¿Nada más?" },
+      ] },
+      {
+        who: 'me',
+        task: "Y cinco naranjas también",
+        correct: { text: "И ещё пять апельсинов", gloss: "Y cinco naranjas también" },
+        wrong: [
+          { text: "Пять апельсинов нет", gloss: "Cinco naranjas no" },
+          { text: "Тоже пять яблок сейчас", gloss: "También cinco manzanas ahora" },
+        ],
+        alt: [{
+          task: "Y también cinco naranjas, por favor",
+          correct: { text: "И тоже пять апельсинов, пожалуйста", gloss: "Y también cinco naranjas, por favor" },
+          wrong: [
+            { text: "Апельсины пять лишних", gloss: "Naranjas cinco de más" },
+            { text: "Тоже яблоки сейчас", gloss: "También manzanas de ahora" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Манго сегодня сладкое. Хотите попробовать?", gloss: "El mango está dulce hoy. ¿Quiere probar?",
+      alt: [
+        { text: "Сегодня манго очень сладкое. Попробуете?", gloss: "Hoy el mango está muy dulce. ¿Prueba?" },
+      ] },
+      {
+        who: 'me',
+        task: "Sí, claro",
+        correct: { text: "Да, конечно", gloss: "Sí, claro" },
+        wrong: [
+          { text: "Нет, оно сладкое", gloss: "No, es dulce" },
+          { text: "Может быть, завтра", gloss: "Tal vez mañana" },
+        ],
+        alt: [{
+          task: "Claro, pruebo uno",
+          correct: { text: "Конечно, попробую один", gloss: "Claro, pruebo uno" },
+          wrong: [
+            { text: "Нет, конечно сладкое", gloss: "No, claro que dulce" },
+            { text: "Завтра попробую может быть", gloss: "Mañana pruebo tal vez" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Видите? Двенадцать песо за всё", gloss: "¿Ve? Doce pesos todo",
+      alt: [
+        { text: "Двенадцать песо всего", gloss: "Son doce pesos en total" },
+      ] },
+      {
+        who: 'me',
+        task: "Bien, aquí tiene el dinero",
+        correct: { text: "Хорошо, вот деньги", gloss: "Bien, aquí tiene el dinero" },
+        wrong: [
+          { text: "Вот сдача", gloss: "Aquí está el cambio" },
+          { text: "Деньги мои, не ваши", gloss: "El dinero es mío, no suyo" },
+        ],
+        alt: [{
+          task: "Bien. Tome, el dinero",
+          correct: { text: "Хорошо. Возьмите, деньги", gloss: "Bien. Tome, el dinero" },
+          wrong: [
+            { text: "Сдачу здесь имеет", gloss: "El cambio aquí tiene" },
+            { text: "Ваши деньги — мои сегодня", gloss: "Su dinero es mío hoy" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Спасибо, приходите ещё", gloss: "Gracias, vuelva pronto",
+      alt: [
+        { text: "Спасибо за покупку", gloss: "Gracias por su compra" },
+      ] },
+      {
+        who: 'me',
+        task: "¡Hasta mañana!",
+        correct: { text: "До завтра!", gloss: "¡Hasta mañana!" },
+        wrong: [
+          { text: "Утром!", gloss: "¡Por la mañana!" },
+          { text: "Не за что", gloss: "¡De nada!" },
+        ],
+        alt: [{
+          task: "¡Nos vemos mañana!",
+          correct: { text: "Увидимся завтра!", gloss: "¡Nos vemos mañana!" },
+          wrong: [
+            { text: "Завтра вечером!", gloss: "¡Mañana por la tarde!" },
+            { text: "Не увидимся!", gloss: "¡No nos vemos!" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-mercado-regateo',
+    title: "Дорого!",
+    scene: "Вы торгуетесь на рынке",
+    partner: "Пепе",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Ищете что-нибудь, молодой человек?", gloss: "¿Busca algo, joven?",
+      alt: [
+        { text: "Что ищете, молодой человек?", gloss: "¿Qué busca, joven?" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Cuánto cuestan estas piñas?",
+        correct: { text: "Сколько стоят эти ананасы?", gloss: "¿Cuánto cuestan estas piñas?" },
+        wrong: [
+          { text: "Сколько ананасов стоят?", gloss: "¿Cuántas piñas cuestan?" },
+          { text: "Где ананасы?", gloss: "¿Dónde están las piñas?" },
+        ],
+        alt: [{
+          task: "¿A cómo están estas piñas?",
+          correct: { text: "Почём эти ананасы?", gloss: "¿A cómo están estas piñas?" },
+          wrong: [
+            { text: "Сколько ананасов почём?", gloss: "¿Cuántas piñas a cómo?" },
+            { text: "Где стоят ананасы?", gloss: "¿Dónde cuestan las piñas?" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Сорок песо за ананас", gloss: "Cuarenta pesos la piña",
+      alt: [
+        { text: "Ананас по сорок", gloss: "La piña a cuarenta" },
+      ] },
+      {
+        who: 'me',
+        task: "¡Es caro! Deme dos por sesenta",
+        correct: { text: "Дорого! Дайте две за шестьдесят", gloss: "¡Es caro! Deme dos por sesenta" },
+        wrong: [
+          { text: "Дайте шестьдесят за две", gloss: "Deme sesenta por dos" },
+          { text: "Дёшево, дайте только одну", gloss: "Es barato, deme una sola" },
+        ],
+        alt: [{
+          task: "¡Muy caro! Dos por sesenta",
+          correct: { text: "Очень дорого! Две за шестьдесят", gloss: "¡Muy caro! Dos por sesenta" },
+          wrong: [
+            { text: "Шестьдесят за две очень дорого", gloss: "Sesenta por dos muy caro" },
+            { text: "Одна — дешёвая", gloss: "Una sola es barata" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Не могу, сеньор. Две за семьдесят пять", gloss: "No puedo, señor. Setenta y cinco las dos",
+      alt: [
+        { text: "Семьдесят пять за две", gloss: "Setenta y cinco por las dos" },
+      ] },
+      {
+        who: 'me',
+        task: "Está bien. Trato hecho",
+        correct: { text: "Хорошо, договорились", gloss: "Está bien. Trato hecho" },
+        wrong: [
+          { text: "Не хорошо, нет спасибо", gloss: "No está bien, no gracias" },
+          { text: "Без сделки, до свидания", gloss: "Sin trato, hasta luego" },
+        ],
+        alt: [{
+          task: "Vale, trato hecho",
+          correct: { text: "Ладно, по рукам", gloss: "Vale, trato hecho" },
+          wrong: [
+            { text: "Не годится без сделки", gloss: "No vale sin trato" },
+            { text: "До свидания со сделкой", gloss: "Hasta luego con trato" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Договорились. Что-нибудь ещё?", gloss: "Hecho. ¿Algo más?",
+      alt: [
+        { text: "По рукам. Ещё что-нибудь?", gloss: "Trato hecho. ¿Otra cosa?" },
+      ] },
+      {
+        who: 'me',
+        task: "No, gracias. Es usted muy amable",
+        correct: { text: "Нет, спасибо. Вы очень добры", gloss: "No, gracias. Es usted muy amable" },
+        wrong: [
+          { text: "Да, спасибо за ничего", gloss: "Sí, gracias por nada" },
+          { text: "Вы не добрый сегодня", gloss: "No es usted amable hoy" },
+        ],
+        alt: [{
+          task: "Gracias, con esto basta. Es muy amable",
+          correct: { text: "Спасибо, этого достаточно. Вы очень любезны", gloss: "Gracias, con esto basta. Es muy amable" },
+          wrong: [
+            { text: "Спасибо за достаточно ничего", gloss: "Gracias por nada basta" },
+            { text: "Сегодня слишком любезен", gloss: "Hoy es amable de más" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-calle-playa',
+    title: "Как пройти к пляжу?",
+    scene: "Вы спрашиваете дорогу к пляжу",
+    partner: "Антонио",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Добрый день. Ищете что-нибудь?", gloss: "Buenas tardes. ¿Busca algo?",
+      alt: [
+        { text: "Добрый день. Нужна помощь?", gloss: "Buenas. ¿Necesita ayuda?" },
+      ] },
+      {
+        who: 'me',
+        task: "Sí, ¿cómo voy a la playa?",
+        correct: { text: "Да, как мне пройти к пляжу?", gloss: "Sí, ¿cómo voy a la playa?" },
+        wrong: [
+          { text: "Как идёт пляж?", gloss: "¿Cómo va la playa?" },
+          { text: "Почему я иду к пляжу?", gloss: "¿Por qué voy a la playa?" },
+        ],
+        alt: [{
+          task: "Sí. ¿Dónde está la playa?",
+          correct: { text: "Да. Где пляж?", gloss: "Sí. ¿Dónde está la playa?" },
+          wrong: [
+            { text: "Пляж идёт ко мне", gloss: "La playa va a mí" },
+            { text: "Что я иду к пляжу", gloss: "Qué voy a la playa" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Недалеко. Идите прямо до светофора", gloss: "Está cerca. Siga recto hasta el semáforo",
+      alt: [
+        { text: "Рядом. Прямо до светофора", gloss: "Cerca. Todo recto hasta el semáforo" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Y después?",
+        correct: { text: "А потом?", gloss: "¿Y después?" },
+        wrong: [
+          { text: "А теперь?", gloss: "¿Y ahora?" },
+          { text: "Почему потом?", gloss: "¿Por qué después?" },
+        ],
+        alt: [{
+          task: "¿Y luego?",
+          correct: { text: "А затем?", gloss: "¿Y luego?" },
+          wrong: [
+            { text: "Теперь что ещё", gloss: "Ahora qué más" },
+            { text: "Потом почему", gloss: "Después por qué" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Поверните налево и пройдите два квартала", gloss: "Gire a la izquierda y camine dos cuadras",
+      alt: [
+        { text: "Налево и два квартала пешком", gloss: "A la izquierda y dos cuadras a pie" },
+      ] },
+      {
+        who: 'me',
+        task: "¿A la derecha o a la izquierda?",
+        correct: { text: "Направо или налево?", gloss: "¿A la derecha o a la izquierda?" },
+        wrong: [
+          { text: "Где находится левая?", gloss: "¿Dónde está la izquierda?" },
+          { text: "Правая — это улица?", gloss: "¿La derecha es la calle?" },
+        ],
+        alt: [{
+          task: "¿Hacia qué lado, a la derecha?",
+          correct: { text: "В какую сторону, направо?", gloss: "¿Hacia qué lado, a la derecha?" },
+          wrong: [
+            { text: "Левая на улице", gloss: "La izquierda está en la calle" },
+            { text: "Улица правая или что", gloss: "La calle es derecha o qué" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Налево, у самого моря", gloss: "A la izquierda, junto al mar",
+      alt: [
+        { text: "Налево, близко к морю", gloss: "Izquierda, cerca del mar" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Está lejos?",
+        correct: { text: "Это далеко?", gloss: "¿Está lejos?" },
+        wrong: [
+          { text: "Море длинное?", gloss: "¿Es largo el mar?" },
+          { text: "Сколько это минут?", gloss: "¿Cuántos minutos son?" },
+        ],
+        alt: [{
+          task: "¿Es mucho a pie?",
+          correct: { text: "Много пешком?", gloss: "¿Es mucho a pie?" },
+          wrong: [
+            { text: "Море длинное далёкое", gloss: "El mar es largo lejos" },
+            { text: "Минуты — какие, мало?", gloss: "Los minutos son pocos qué" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Нет, десять минут пешком", gloss: "No, diez minutos a pie",
+      alt: [
+        { text: "Десять минут ходьбы, не больше", gloss: "Diez minutos caminando, no más" },
+      ] },
+      {
+        who: 'me',
+        task: "¡Muchas gracias!",
+        correct: { text: "Большое спасибо!", gloss: "¡Muchas gracias!" },
+        wrong: [
+          { text: "Многие спасибо!", gloss: "¡Muchos gracias!" },
+          { text: "Приятно познакомиться!", gloss: "¡Mucho gusto!" },
+        ],
+        alt: [{
+          task: "¡Gracias por la ayuda!",
+          correct: { text: "Спасибо за помощь!", gloss: "¡Gracias por la ayuda!" },
+          wrong: [
+            { text: "Спасибо многим удовольствиям!", gloss: "¡Gracias muchos gustos!" },
+            { text: "Помощь — удовольствие!", gloss: "¡La ayuda es gusto!" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-calle-bus',
+    title: "Автобус до центра",
+    scene: "Вы на остановке спрашиваете про автобус",
+    partner: "Луиса",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Тоже ждёте автобус?", gloss: "¿Espera el autobús también?",
+      alt: [
+        { text: "Автобус ждёте?", gloss: "¿También espera el bus?" },
+      ] },
+      {
+        who: 'me',
+        task: "Sí, al centro. ¿Qué autobús tomo?",
+        correct: { text: "Да, до центра. Каким автобусом мне ехать?", gloss: "Sí, al centro. ¿Qué autobús tomo?" },
+        wrong: [
+          { text: "Как я беру автобус?", gloss: "¿Cómo tomo el autobús?" },
+          { text: "Какой автобус здесь?", gloss: "¿Qué autobús está aquí?" },
+        ],
+        alt: [{
+          task: "Sí, voy al centro. ¿Cuál número?",
+          correct: { text: "Да, я в центр. Какой номер?", gloss: "Sí, voy al centro. ¿Cuál número?" },
+          wrong: [
+            { text: "Беру центр в автобусе", gloss: "Tomo el centro en autobús" },
+            { text: "Автобус в центре", gloss: "El autobús está al centro" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Номер три проходит здесь", gloss: "El número tres pasa por aquí",
+      alt: [
+        { text: "Третий проходит по этой улице", gloss: "El tres pasa por esta calle" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Dónde está la parada?",
+        correct: { text: "Где остановка?", gloss: "¿Dónde está la parada?" },
+        wrong: [
+          { text: "Когда остановка?", gloss: "¿Cuándo es la parada?" },
+          { text: "Кто на остановке?", gloss: "¿Quién está en la parada?" },
+        ],
+        alt: [{
+          task: "¿Y dónde queda la parada?",
+          correct: { text: "А где находится остановка?", gloss: "¿Y dónde queda la parada?" },
+          wrong: [
+            { text: "Остановка — когда", gloss: "La parada es cuándo" },
+            { text: "На остановке люди", gloss: "La parada tiene gente" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Здесь же, на углу", gloss: "Aquí mismo, en la esquina",
+      alt: [
+        { text: "Прямо здесь, на углу", gloss: "Justo aquí, en la esquina" },
+      ] },
+      {
+        who: 'me',
+        task: "¿Cuánto cuesta el boleto?",
+        correct: { text: "Сколько стоит билет?", gloss: "¿Cuánto cuesta el boleto?" },
+        wrong: [
+          { text: "Сколько у вас билетов?", gloss: "¿Cuántos boletos tiene?" },
+          { text: "Билет очень дорогой", gloss: "El boleto es muy caro" },
+        ],
+        alt: [{
+          task: "¿Y cuánto cuesta el pasaje?",
+          correct: { text: "А сколько стоит проезд?", gloss: "¿Y cuánto cuesta el pasaje?" },
+          wrong: [
+            { text: "Проезд имеет билеты", gloss: "El pasaje tiene boletos" },
+            { text: "Дорого стоит билет сегодня", gloss: "Muy caro cuesta el boleto hoy" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Пять песо. Платите водителю", gloss: "Cinco pesos. El pago es al chofer",
+      alt: [
+        { text: "Пять песо, платится водителю", gloss: "Cinco pesos, se paga al chofer" },
+      ] },
+      {
+        who: 'me',
+        task: "Entiendo. ¿Y cada cuánto pasa?",
+        correct: { text: "Понял. А как часто он ходит?", gloss: "Entiendo. ¿Y cada cuánto pasa?" },
+        wrong: [
+          { text: "Сколько лет он ходит?", gloss: "¿Cuántos años pasa?" },
+          { text: "Как он проходит каждый день?", gloss: "¿Cómo pasa cada día?" },
+        ],
+        alt: [{
+          task: "Claro. ¿Con qué frecuencia pasa?",
+          correct: { text: "Ясно. С какой частотой ходит?", gloss: "Claro. ¿Con qué frecuencia pasa?" },
+          wrong: [
+            { text: "Проходит каждый сколько лет", gloss: "Pasa cada años cuántos" },
+            { text: "Каждый день как проходит это", gloss: "Cada día cómo pasa esto" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Каждые десять минут, долго не ждите", gloss: "Cada diez minutos, no espere mucho",
+      alt: [
+        { text: "Каждые десять минут, вот-вот будет", gloss: "Cada diez minutos, casi ya viene" },
+      ] },
+      {
+        who: 'me',
+        task: "Perfecto, gracias por la ayuda",
+        correct: { text: "Отлично, спасибо за помощь", gloss: "Perfecto, gracias por la ayuda" },
+        wrong: [
+          { text: "Спасибо за весь автобус", gloss: "Gracias por todo el autobús" },
+          { text: "Без помощи, спасибо", gloss: "Sin ayuda, gracias" },
+        ],
+        alt: [{
+          task: "Genial, muchas gracias",
+          correct: { text: "Супер, большое спасибо", gloss: "Genial, muchas gracias" },
+          wrong: [
+            { text: "Автобус помогает отлично", gloss: "El autobús ayuda perfecto" },
+            { text: "Без спасибо и без помощи", gloss: "Sin gracias y sin ayuda" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-hotel-llegada',
+    title: "Заселение",
+    scene: "Вы приходите в отель вечером",
+    partner: "Карлос",
+    level: 2,
+    turns: [
+      { who: 'partner', text: "Добрый вечер. У вас есть бронь?", gloss: "Buenas noches. ¿Tiene reserva?",
+      alt: [
+        { text: "Добрый вечер. Вы бронировали номер?", gloss: "Buenas noches. ¿Reservó habitación?" },
+      ] },
+      {
+        who: 'me',
+        task: "No, busco una habitación por una noche",
+        correct: { text: "Нет, я ищу комнату на одну ночь", gloss: "No, busco una habitación por una noche" },
+        wrong: [
+          { text: "Да, я ищу ночь на комнату", gloss: "Sí, busco una noche por habitación" },
+          { text: "У меня нет ночи сегодня", gloss: "No tengo noche hoy" },
+        ],
+        alt: [{
+          task: "No reservé. Necesito un cuarto por la noche",
+          correct: { text: "Не бронировал. Мне нужна комната на ночь", gloss: "No reservé. Necesito un cuarto por la noche" },
+          wrong: [
+            { text: "Бронировал ночь без комнаты", gloss: "Reservé una noche sin cuarto" },
+            { text: "У ночи нет комнаты", gloss: "La noche no tiene cuarto" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "У нас есть номер с кондиционером", gloss: "Tenemos una habitación con aire acondicionado",
+      alt: [
+        { text: "Есть комната с кондиционером", gloss: "Hay un cuarto con aire acondicionado" },
+      ] },
+      {
+        who: 'me',
+        task: "Perfecto. ¿Cuánto cuesta?",
+        correct: { text: "Отлично. Сколько стоит?", gloss: "Perfecto. ¿Cuánto cuesta?" },
+        wrong: [
+          { text: "Сколько у него кондиционеров?", gloss: "¿Cuántos aires tiene?" },
+          { text: "У меня деньги здесь", gloss: "Tengo el dinero aquí" },
+        ],
+        alt: [{
+          task: "Bien. ¿Y el precio?",
+          correct: { text: "Хорошо. А цена?", gloss: "Bien. ¿Y el precio?" },
+          wrong: [
+            { text: "Кондиционер имеет сколько", gloss: "El aire tiene cuántos" },
+            { text: "Вот моя цена", gloss: "Aquí está mi precio" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Двадцать долларов, с завтраком включительно", gloss: "Veinte dólares, con desayuno incluido",
+      alt: [
+        { text: "Двадцать долларов, и завтрак включён", gloss: "Veinte dólares y el desayuno va incluido" },
+      ] },
+      {
+        who: 'me',
+        task: "Bien. La tomo por dos días",
+        correct: { text: "Хорошо. Беру её на два дня", gloss: "Bien. La tomo por dos días" },
+        wrong: [
+          { text: "Хорошо. Два дня берут её", gloss: "Bien. Dos días toman la" },
+          { text: "Беру два доллара за день", gloss: "Tomo dos dólares por día" },
+        ],
+        alt: [{
+          task: "Trato hecho, por dos días",
+          correct: { text: "Договорились, на два дня", gloss: "Trato hecho, por dos días" },
+          wrong: [
+            { text: "Два дня делают договоры", gloss: "Dos días hacen tratos" },
+            { text: "Деньг берёт два доллара", gloss: "El día toma dos dólares" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Ваш паспорт, пожалуйста", gloss: "Su pasaporte, por favor",
+      alt: [
+        { text: "Паспорт, пожалуйста", gloss: "El pasaporte, por favor" },
+      ] },
+      {
+        who: 'me',
+        task: "Aquí tiene",
+        correct: { text: "Вот, пожалуйста", gloss: "Aquí tiene" },
+        wrong: [
+          { text: "Вот я здесь", gloss: "Aquí estoy" },
+          { text: "Он у меня дома", gloss: "Lo tengo en la casa" },
+        ],
+        alt: [{
+          task: "Aquí lo tiene",
+          correct: { text: "Вот он", gloss: "Aquí lo tiene" },
+          wrong: [
+            { text: "Я с моим домом", gloss: "Estoy con mi casa" },
+            { text: "Дом имеет его", gloss: "La casa lo tiene a él" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Номер двенадцать, второй этаж. Вот ключ", gloss: "Habitación doce, segundo piso. Aquí está la llave",
+      alt: [
+        { text: "Двенадцатый, второй этаж. Ваш ключ", gloss: "La doce, segundo piso. Su llave" },
+      ] },
+      {
+        who: 'me',
+        task: "Gracias. ¿A qué hora es el desayuno?",
+        correct: { text: "Спасибо. А в какое время завтрак?", gloss: "Gracias. ¿A qué hora es el desayuno?" },
+        wrong: [
+          { text: "Сколько времени у завтрака?", gloss: "¿Qué hora tiene el desayuno?" },
+          { text: "Где завтракает время?", gloss: "¿Dónde desayuna la hora?" },
+        ],
+        alt: [{
+          task: "Gracias. ¿Cuándo es el desayuno?",
+          correct: { text: "Спасибо. Когда завтрак?", gloss: "Gracias. ¿Cuándo es el desayuno?" },
+          wrong: [
+            { text: "Завтрак имеет какие часы", gloss: "El desayuno tiene qué horas" },
+            { text: "Время завтракает здесь", gloss: "La hora desayuna aquí" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "С восьми до десяти на террасе", gloss: "De ocho a diez en la terraza",
+      alt: [
+        { text: "На террасе, с восьми до десяти", gloss: "En la terraza, de ocho a diez" },
+      ] },
+      {
+        who: 'me',
+        task: "Perfecto, buenas noches",
+        correct: { text: "Отлично, доброй ночи", gloss: "Perfecto, buenas noches" },
+        wrong: [
+          { text: "Отлично, добрый день", gloss: "Perfecto, buenos días" },
+          { text: "Отлично, добрый вечер", gloss: "Perfecto, buenas tardes" },
+        ],
+        alt: [{
+          task: "Entendido, que descanses",
+          correct: { text: "Понял, отдыхайте", gloss: "Entendido, que descanses" },
+          wrong: [
+            { text: "Добрые дни понятые", gloss: "Buenos días entendidos" },
+            { text: "Ночь — идеальный вечер", gloss: "La noche es perfecta tarde" },
+          ],
+        }],
+      },
+    ],
+  },
+  {
+    id: 'd-hotel-agua',
+    title: "Нет горячей воды",
+    scene: "Вы звоните на ресепшен из номера",
+    partner: "Рауль",
+    level: 3,
+    turns: [
+      { who: 'partner', text: "Ресепшен, добрый вечер. Всё хорошо?", gloss: "Recepción, buenas noches. ¿Todo bien?",
+      alt: [
+        { text: "Ресепшен. Что-то нужно?", gloss: "Recepción. ¿Necesita algo?" },
+      ] },
+      {
+        who: 'me',
+        task: "No. En mi habitación no hay agua caliente",
+        correct: { text: "Нет. В моей комнате нет горячей воды", gloss: "No. En mi habitación no hay agua caliente" },
+        wrong: [
+          { text: "Моя комната — не горячая вода", gloss: "Mi habitación no es agua caliente" },
+          { text: "В комнате нет моей воды", gloss: "No hay mi agua en la habitación" },
+        ],
+        alt: [{
+          task: "Un problema: no hay agua caliente en el cuarto",
+          correct: { text: "Проблема: в комнате нет горячей воды", gloss: "Un problema: no hay agua caliente en el cuarto" },
+          wrong: [
+            { text: "Комната — вода без проблемы", gloss: "El cuarto es agua sin problema" },
+            { text: "Моя горячая вода не есть комната", gloss: "Mi agua caliente no hay cuarto" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "В каком вы номере?", gloss: "¿En cuál habitación está usted?",
+      alt: [
+        { text: "А ваш номер комнаты?", gloss: "¿Y su número de cuarto?" },
+      ] },
+      {
+        who: 'me',
+        task: "En la doce, en el segundo piso",
+        correct: { text: "В двенадцатом, на втором этаже", gloss: "En la doce, en el segundo piso" },
+        wrong: [
+          { text: "В двенадцатом, во второй этаж", gloss: "En el doce, en la segunda piso" },
+          { text: "В два, на двенадцатом этаже", gloss: "En dos, en el piso doce" },
+        ],
+        alt: [{
+          task: "La habitación doce, segundo piso",
+          correct: { text: "Номер двенадцать, второй этаж", gloss: "La habitación doce, segundo piso" },
+          wrong: [
+            { text: "Этаж двенадцать, номер второй", gloss: "El piso doce, número segundo" },
+            { text: "Два этажа в двенадцатом", gloss: "Dos pisos en la doce" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Сейчас же отправлю техника", gloss: "Ahora mismo mando al técnico",
+      alt: [
+        { text: "Вот прямо сейчас отправлю техника", gloss: "Ya mismo voy a mandar al técnico" },
+      ] },
+      {
+        who: 'me',
+        task: "Gracias. Y el aire acondicionado no funciona",
+        correct: { text: "Спасибо. И ещё: кондиционер не работает", gloss: "Gracias. Y el aire acondicionado no funciona" },
+        wrong: [
+          { text: "Кондиционер работает не кондиционированный", gloss: "El aire funciona no acondicionado" },
+          { text: "Новый техник не работает", gloss: "No funciona el técnico nuevo" },
+        ],
+        alt: [{
+          task: "Gracias. Y el aire también está roto",
+          correct: { text: "Спасибо. И кондиционер тоже сломан", gloss: "Gracias. Y el aire también está roto" },
+          wrong: [
+            { text: "Техник ломает кондиционер", gloss: "El técnico rompe el aire" },
+            { text: "Тоже работает сломанный кондиционер", gloss: "También funciona el aire roto" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Сегодня это проблема, извините. Хотите другой номер?", gloss: "Es un problema hoy, lo siento. ¿Quiere otra habitación?",
+      alt: [
+        { text: "Извините. Переселить вас в другую комнату?", gloss: "Lo siento. ¿Le cambio de cuarto?" },
+      ] },
+      {
+        who: 'me',
+        task: "Si es posible, sí",
+        correct: { text: "Если возможно, да", gloss: "Si es posible, sí" },
+        wrong: [
+          { text: "Возможно, что нет", gloss: "Es posible que no" },
+          { text: "Да, это невозможно", gloss: "Sí es imposible" },
+        ],
+        alt: [{
+          task: "Sí, si hay posibilidad",
+          correct: { text: "Да, если есть возможность", gloss: "Sí, si hay posibilidad" },
+          wrong: [
+            { text: "Возможность — что нет", gloss: "La posibilidad es que no" },
+            { text: "Невозможно, что да", gloss: "Es imposible que sí" },
+          ],
+        }],
+      },
+      { who: 'partner', text: "Даю вам четырнадцатый, побольше", gloss: "Le doy la catorce, más grande",
+      alt: [
+        { text: "Четырнадцатый свободен, он больше", gloss: "La catorce está libre, es más grande" },
+      ] },
+      {
+        who: 'me',
+        task: "Trato hecho. Muchas gracias",
+        correct: { text: "Договорились. Большое спасибо", gloss: "Trato hecho. Muchas gracias" },
+        wrong: [
+          { text: "Договор плохо, спасибо", gloss: "Trato mal, gracias" },
+          { text: "Спасибо за ничего сегодня", gloss: "Gracias por nada hoy" },
+        ],
+        alt: [{
+          task: "De acuerdo. ¡Gracias!",
+          correct: { text: "Согласен. Спасибо!", gloss: "De acuerdo. ¡Gracias!" },
+          wrong: [
+            { text: "Руки делают плохие договоры", gloss: "Las manos hacen tratos malos" },
+            { text: "Сегодня никакого спасибо", gloss: "Hoy nada de gracias" },
+          ],
+        }],
+      },
+    ],
+  },
+
   // ---------- Социум: друзья и small talk ----------
   {
     id: 'd-quedar',

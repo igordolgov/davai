@@ -125,6 +125,46 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
   'a-alto': ['person', 'family', 'thing', 'place'], // высокий человек, высокий дом
   'a-bajo': ['person', 'family', 'thing', 'place'],
 
+  // ==== Волна 5 (уроки 61–75, P4): точечные дополнения A2 ====
+  // Чистота (зеркало limpio/sucio): предметы, места, напитки
+  'a-chistyy': ['thing', 'place', 'drink'],
+  'a-gryaznyy': ['thing', 'place', 'drink'],
+  // Свободный/занятый: люди и помещения («свободный стол/номер»)
+  'a-svobodnyy': ['person', 'family', 'place'],
+  'a-zanyatyy': ['person', 'family', 'place'],
+  // Здоровье: только одушевлённые («здоровая книга» — нет)
+  'a-zdorovyy': ['person', 'family'],
+  'a-bolnoy': ['person', 'family'],
+  // Громкость: голоса, устройства и помещения
+  'a-gromkiy': ['person', 'thing', 'place', 'abstract'],
+  'a-tikhiy': ['person', 'thing', 'place', 'abstract'],
+  // Ширина: предметы и места
+  'a-shirokiy': ['thing', 'place'],
+  'a-uzkiy': ['thing', 'place'],
+  // Температура: еда, напитки, предметы («тёплый человек» — figurатив, нет)
+  'a-teplyy': ['food', 'drink', 'thing'],
+  'a-prohladnyy': ['food', 'drink', 'thing'],
+  // Погода существительное не описывает: «дождливая книга» — нет
+  // (тема времён года — отдельный шаблон t-seasons с контролируемым рендером)
+  'a-dozhdlivyy': [],
+  'a-snezhnyy': [],
+  // Определители-прилагательные: в общие оси не идут («самая книга»,
+  // «каждые книги», «такой вода» — не говорят); живут в своих
+  // шаблонах (t-drugoy-need, t-kazhdyy-den)
+  'a-kazhdyy': [],
+  'a-samyy': [],
+  'a-takoy': [],
+  // Внешность II (урок 73): люди + осязаемое для размера
+  'a-vysokyy': ['person', 'family', 'thing', 'place'],
+  'a-nizkiy': ['person', 'family', 'thing', 'place'],
+  'a-molodoy': ['person', 'family'],
+  'a-sedoy': ['person', 'family'],
+  'a-veselyy': ['person', 'family'],
+  'a-skromnyy': ['person', 'family'],
+  'a-modnyy': ['person', 'family', 'thing'],
+  // Известный: люди, места, произведения
+  'a-izvestnyy': ['person', 'family', 'place', 'thing', 'abstract'],
+
   // Сложность: только задачи, языки и отдельные понятия —
   // «лёгкая кровать», «трудное молоко» — не генерируем
   'a-facil': [],
@@ -328,6 +368,13 @@ export const TENER_NOUN_IDS: readonly string[] = [
   'n-problema', 'n-pregunta', 'n-respuesta', 'n-idea', 'n-historia', 'n-palabra', 'n-nombre', 'n-cosa', 'n-lugar', 'n-parte', 'n-manera', 'n-razon', 'n-verdad',
   // поездки и школа (урок 20, 34, 39)
   'n-maleta', 'n-mapa', 'n-pasaporte', 'n-cuaderno', 'n-mochila', 'n-mensaje', 'n-televisor', 'n-bilet',
+  // волна 5 (уроки 67–72, P4): русская еда, дом II, деньги и техника
+  'n-borsch', 'n-blin', 'n-kasha', 'n-varenye', 'n-tvorog', 'n-smetana',
+  'n-kefir', 'n-grechka', 'n-lapsha', 'n-pelmeni', 'n-ikra', 'n-sguschyonka',
+  'n-zanaveska', 'n-podushka', 'n-odeyalo', 'n-shkaf', 'n-veshalka',
+  'n-rozetka', 'n-zamok',
+  'n-koshelek', 'n-chek', 'n-paket', 'n-adres',
+  'n-zvonok', 'n-zaryadka', 'n-naushniki', 'n-ekran', 'n-klaviatura', 'n-mysh',
 ]
 
 /** Существительные, естественно звучащие во мн.ч. с числом:
@@ -348,6 +395,8 @@ export const TENER_PLURAL_IDS: readonly string[] = [
   'n-yaytso', 'n-yabloko', 'n-limon', 'n-naranja',
   // волна 4, продолжение: посуда и фрукты — «две сковороды», «два манго»
   'n-kastryulya', 'n-skovoroda', 'n-butylka', 'n-kuvshin', 'n-bokal', 'n-mango', 'n-arbuz', 'n-avokado',
+  // волна 5: блины, пельмени, наушники, наличные — естественны во мн.ч.
+  'n-blin', 'n-pelmeni', 'n-naushniki', 'n-nalichnye',
 ]
 
 /** Еда и напитки (для «дать/платить/делать» — ручные списки) */
@@ -383,6 +432,19 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
 
   // ---------- иметь/хотеть/искать/терять ----------
   'v-tener': { classes: [], nouns: TENER_NOUN_IDS },
+  // ---- волна 5 (P4): точные списки для новых глаголов ----
+  // брать: еда/напитки + сумки/билеты — «беру стол/маму» нет
+  'v-brat': { classes: ['food', 'drink'], nouns: ['n-bilet', 'n-koshelek', 'n-sumka', 'n-maleta', 'n-paket'] },
+  // носить: одежда — «ношу телефон» нет
+  'v-nosit': { classes: [], nouns: ['n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-palto', 'n-shlyapa', 'n-falda', 'n-blusa', 'n-sueter', 'n-calcetines', 'n-pijama', 'n-lentes-rus', 'n-bufanda', 'n-bota', 'n-guante', 'n-odezhda', 'n-rubashka'] },
+  // гладить: одежда и бельё — «глажу кошку/телефон» нет
+  'v-gladit': { classes: [], nouns: ['n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-palto', 'n-rubashka', 'n-blusa', 'n-sueter', 'n-odeyalo', 'n-odezhda'] },
+  // стирать: одежда и бельё
+  'v-stirat': { classes: [], nouns: ['n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-rubashka', 'n-blusa', 'n-sueter', 'n-odeyalo', 'n-odezhda', 'n-calcetines'] },
+  // вешать: одежда
+  'v-veshat': { classes: [], nouns: ['n-futbolka', 'n-shtany', 'n-platye', 'n-kurtka', 'n-palto', 'n-rubashka', 'n-blusa', 'n-sueter', 'n-odezhda', 'n-toalla'] },
+  // поливать: цветы и растения — «поливаю телефон» нет
+  'v-polivat': { classes: [], nouns: ['n-flor', 'n-planta'] },
   // «хочу танец/сообщение/дверь/окно/стену» нет — deny внутри thing
   // (аудит фраз; зеркало vamos; дверь и окно не «хотят» — аудит сочетаемости)
   'v-khotet': { classes: ['thing', 'food', 'drink'], deny: ['n-baile', 'n-mensaje', 'n-dver', 'n-okno', 'n-pared'], nouns: ['n-vremya', 'n-dengi', 'n-rabota', 'n-mashina', 'n-camara', 'n-perro', 'n-gato', 'n-pajaro', 'n-caballo', 'n-tortuga', 'n-conejo', 'n-popugay', 'n-langust', 'n-krevetka'] },

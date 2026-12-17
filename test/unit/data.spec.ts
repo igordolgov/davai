@@ -16,15 +16,15 @@ describe('Словарь DAVAI', () => {
   it('число слов соответствует ожиданию (612: A1 187 + A2 81 + волна 3 170 + волна 4 117)', () => {
     // A1 187 = 184 + вежливые бытовые просьбы урока 14 (зеркало
     // бытовых просьб vamos урока 33): ph-polozhite/vkliuchite/vykliuchite
-    expect(WORD_COUNT).toBe(612)
-    expect(ALL_WORDS.length).toBe(612)
+    expect(WORD_COUNT).toBe(750)
+    expect(ALL_WORDS.length).toBe(750)
   })
 
-  it('60 уроков в curriculum и lessons согласованы (A1 1–14 + A2 15–60)', () => {
-    expect(LESSON_WORDS.length).toBe(60)
-    expect(LESSONS.length).toBe(60)
+  it('75 уроков в curriculum и lessons согласованы (A1 1–14 + A2 15–75)', () => {
+    expect(LESSON_WORDS.length).toBe(75)
+    expect(LESSONS.length).toBe(75)
     const nums = LESSONS.map((l) => l.number).sort((a, b) => a - b)
-    expect(nums).toEqual(Array.from({ length: 60 }, (_, i) => i + 1))
+    expect(nums).toEqual(Array.from({ length: 75 }, (_, i) => i + 1))
   })
 
   it('все слова покрыты ровно одним уроком', () => {
@@ -63,7 +63,7 @@ describe('Словарь DAVAI', () => {
   it('слова lessons указывают на корректный номер урока', () => {
     for (const w of ALL_WORDS) {
       expect(w.lesson, w.id).toBeGreaterThanOrEqual(1)
-      expect(w.lesson, w.id).toBeLessThanOrEqual(60)
+      expect(w.lesson, w.id).toBeLessThanOrEqual(75)
       expect(wordsByLesson(w.lesson).some((x) => x.id === w.id), w.id).toBe(true)
     }
   })

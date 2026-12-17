@@ -50,6 +50,23 @@ import {
   NOUNS_TRANSPORT3,
   VERBS3,
 } from './expansion2'
+import {
+  ADJECTIVES3,
+  ADVERBS_TIME2,
+  APPEARANCE2,
+  BODY3,
+  CHORES2,
+  DETERMINERS_MORE,
+  HOUSE2,
+  HOLIDAYS,
+  PROFESSIONS3,
+  RUSSIAN_FOOD,
+  SEASONS,
+  SHOP2,
+  TECH2,
+  TRANSPORT3,
+  VERBS4,
+} from './expansion3'
 
 // Лёгкая часть переехала в ../pos — re-export для совместимости
 // (тесты и ленивые страницы импортируют как раньше)
@@ -103,6 +120,22 @@ function buildAllWords(): Word[] {
     ...NOUNS_VIANDAS,
     ...NOUNS_KITCHEN,
     ...NOUNS_SHOPPING,
+    // Волна 5 (уроки 61–75, P4): точечные дополнения A2
+    ...ADVERBS_TIME2,
+    ...SEASONS,
+    ...VERBS4,
+    ...ADJECTIVES3,
+    ...DETERMINERS_MORE,
+    ...HOLIDAYS,
+    ...RUSSIAN_FOOD,
+    ...HOUSE2,
+    ...SHOP2,
+    ...PROFESSIONS3,
+    ...TRANSPORT3,
+    ...TECH2,
+    ...APPEARANCE2,
+    ...BODY3,
+    ...CHORES2,
     // Расширение A1–A2 (уроки 26–41)
     ...NOUNS_FAMILY2,
     ...NOUNS_ANIMALS,

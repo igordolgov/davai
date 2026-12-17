@@ -276,6 +276,32 @@ export function practiceHint(
   return { count, lesson }
 }
 
+/** Минимальная длина адаптивной сессии (P2): при пуле меньше шести
+ *  слов сессия всё равно содержит шесть упражнений — второй круг
+ *  «мешка» по тем же словам, а не обрыв после трёх вопросов */
+export const SESSION_MIN_LENGTH = 6
+
+/**
+ * Длина сессии по размеру пула (P2, адаптивная длина; зеркало vamos).
+ * Раньше сессия была всегда 10 вопросов: при пуле 3–8 слов половина
+ * вопросов — искусственные повторы. Теперь при малом пуле сессия
+ * равна пулу (минимум 6): пользователь честно проходит все доступные
+ * слова по разу, рекомендация «завершите lección M» — на итогах (P3).
+ *
+ * Считаются УНИКАЛЬНЫЕ слова пула: pickPool в режиме урока и слабых
+ * слов дублирует недоученные — дубль не должен удлинять сессию.
+ */
+export function sessionLength(
+  progress: Progress,
+  opts: { lesson?: number; pool?: Word[]; maxLesson?: number } = {},
+  max: number = PRACTICE_HINT_THRESHOLD,
+): number {
+  const pool = pickPool(progress, opts.lesson, opts.pool, opts.maxLesson)
+  const unique = new Set(pool.map((w) => w.id)).size
+  if (unique >= max) return max
+  return Math.max(SESSION_MIN_LENGTH, unique)
+}
+
 /** Направление теста-выбора: видишь испанский → русский («es-ru») или наоборот */
 type WordChoiceDir = 'es-ru' | 'ru-es'
 
@@ -770,6 +796,19 @@ const LITERAL_TILE_POS: Record<string, PartOfSpeech> = {
   // «Выключите свет» (ph-vykliuchite): слова «свет» в словаре нет,
   // но это очевидное существительное (аудит фраз)
   'свет': 'noun',
+  // Волна 5 (P4): «уже + прошедшее» отрицание (t-past-uzhe);
+  // «каждый день» (t-kazhdyy-den): «день» — словарного слова нет,
+  // «каждый» — a-kazhdyy (индекс форм знает), «день» — литерал
+  'еще': 'adverb',
+  'день': 'noun',
+  'каждый': 'adjective', 'каждая': 'adjective', 'каждое': 'adjective',
+  'другой': 'adjective', 'другая': 'adjective', 'другое': 'adjective',
+  'нужен': 'adverb', 'нужна': 'adverb', 'нужно': 'adverb',
+  // Поздравления (t-novyy-god / t-cumple / t-zhelat): «С + твор.п.» —
+  // литералы render; «рождения» — словарного отдельного слова нет
+  'новым': 'adjective', 'новым годом': 'noun',
+  'годом': 'noun', 'днем': 'noun', 'рождения': 'noun',
+  'с': 'preposition', 'счастья': 'noun', 'здоровья': 'noun',
 }
 
 // ============================================================

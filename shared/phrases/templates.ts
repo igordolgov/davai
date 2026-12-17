@@ -9,7 +9,7 @@
 import type { Fill, PhraseKind, Template, Unit } from './schema'
 import type { Gender, GramNumber, RuCase, VerbPerson, Word } from '../types'
 import { ALL_WORDS, getWord, wordsByPos } from '../data/words'
-import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase, ruVerbPast } from './ru-morph'
+import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase, ruVerbPast, stripAccent } from './ru-morph'
 import { TENER_NOUN_IDS, VERB_OBJ_ALLOWED, adjSemCompatible, adjPersonCompatible, compNounOk, verbObjAllowedNouns } from './collocations'
 
 // ============================================================
@@ -18,6 +18,9 @@ import { TENER_NOUN_IDS, VERB_OBJ_ALLOWED, adjSemCompatible, adjPersonCompatible
 
 /** Лица для фраз: набор латиноамериканский (без vosotros) */
 type EsPerson = VerbPerson
+
+/** Русское слово БЕЗ ударений — для промптов практики (зеркало practice.ts) */
+const ruPlain = (w: Word): string => stripAccent(w.ruAccent ?? w.ru)
 
 /** Испанский род глосса: 'el libro' → m; иначе — поле esGen */
 function esGenderOf(noun: Word): 'm' | 'f' {
@@ -80,6 +83,8 @@ function capitalize(s: string): string {
  *  «Pensan» — не говорят (pierden, oyes, piensan — жалоба-аудит фраз) */
 const ES_IRREGULAR: Record<string, Partial<Record<EsPerson, string>>> = {
   ir: { '1s': 'voy', '2s': 'vas', '3s': 'va', '1p': 'vamos', '2p': 'van', '3p': 'van' },
+  // estar: «Я здесь» — «Estoy aquí» (t-pron-place, урок 2): est+ar дал бы «esto»
+  estar: { '1s': 'estoy', '2s': 'estás', '3s': 'está', '1p': 'estamos', '2p': 'están', '3p': 'están' },
   hacer: { '1s': 'hago' },
   querer: { '1s': 'quiero', '2s': 'quieres', '3s': 'quiere', '1p': 'queremos', '2p': 'quieren', '3p': 'quieren' },
   poder: { '1s': 'puedo', '2s': 'puedes', '3s': 'puede', '1p': 'podemos', '2p': 'pueden', '3p': 'pueden' },
@@ -832,8 +837,8 @@ function budu(pron: Word): string {
 }
 
 /** Фразы-формулы (для шаблонов «формула = фраза») */
-const GREETINGS = wordsByPos('phrase').filter((p) => !['ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-polozhite', 'ph-vkliuchite', 'ph-vykliuchite'].includes(p.id))
-const SERVICE_PHRASES = ['ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est'].map(getWord)
+const GREETINGS = wordsByPos('phrase').filter((p) => !['ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-polozhite', 'ph-vkliuchite', 'ph-vykliuchite', 'ph-vy-ne-mogli-by', 'ph-mne-by'].includes(p.id))
+const SERVICE_PHRASES = ['ph-ya-ne-ponimayu', 'ph-govorite-medlennee', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est', 'ph-vy-ne-mogli-by', 'ph-mne-by'].map(getWord)
 
 // Императив (урок 14+, зеркало t-imp-* в VAMOS): формы impT/impNegT/esImp —
 // в данных глаголов (verbs.ts). Гейт ph-dayte — императив осмыслен
@@ -957,6 +962,26 @@ export const TEMPLATES: Template[] = [
     [free('x', ['qw-kto', 'qw-chto'].map(getWord))],
     (fill) => capitalize(`${(fill['x'] as Word).ru} это?`),
     (fill) => ((fill['x'] as Word).id === 'qw-kto' ? '¿Quién es?' : '¿Qué es?'),
+  ),
+
+  // 3a. Я здесь / Он там — местоимения и наречия места урока 2 (зеркало
+  // P4 vamos «сборка с первых уроков»): русская фраза без глагола,
+  // испанский перевод — estar (Estoy aquí)
+  tpl('t-pron-place', 2, 'presentación', [], ['aff', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS), free('place', ['adv-zdes', 'adv-tam'].map(getWord))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const place = fill['place'] as Word
+      const core = `${pron.ru} ${place.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : capitalize(core)
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const place = fill['place'] as Word
+      const estar = esVerbForm('estar', esPersonOf(pron))
+      const core = esSubject(pron, `${estar} ${place.es}`)
+      return kind === 'yesno' ? `¿${core}?` : core
+    },
   ),
 
   // 4. Это + именная группа: Это мой брат, Это книга
@@ -1567,6 +1592,31 @@ export const TEMPLATES: Template[] = [
       return `Deme ${un}${esNounWord(noun, 'sg')}, por favor.`
     },
     (fill) => [`Дайте ${ruNp(fill, 'np')}, пожалуйста.`],
+  ),
+
+  // 23a. Мне бы кофе — вежливый заказ без глагола (P4, зеркало
+  // t-cafe-gustaria vamos): «Мне бы кофе» — без рода говорящего,
+  // me gustaría по-испански тоже нейтрально
+  tpl('t-mne-by', 14, 'café y tienda', ['ph-mne-by'], ['aff'],
+    [np('np', CAFE_NOUNS, { number: 'sg', dets: 'none', case: 'acc' })],
+    (fill) => `Мне бы ${ruNp(fill, 'np')}.`,
+    (fill) => {
+      const noun = fill['np#noun'] as Word
+      // «порция»: кофе/чай — un café/un té, счётные — un/una по роду глосса
+      const portion = noun.id === 'n-kofe' || noun.id === 'n-chay'
+      const countable = !noun.singularOnly && !noun.pluralOnly
+      const gender = esGenderOf(noun)
+      const un = portion || countable ? esUn(gender) + ' ' : ''
+      return `Me gustaría ${un}${esNounWord(noun, 'sg')}.`
+    },
+  ),
+
+  // 23b. Можно заплатить? — вопрос-разрешение (P4, зеркало
+  // t-podria-pagar vamos): можно + инфинитив, испанский — ¿Puedo…?
+  tpl('t-mozhno-inf', 14, 'café y tienda', ['v-platit'], ['qw'],
+    [free('v', ['v-platit', 'v-smotret', 'v-primeryat'].map(getWord))],
+    (fill) => `Можно ${(fill['v'] as Word).ru}?`,
+    (fill) => `¿Puedo ${(fill['v'] as Word).verb?.esInf}?`,
   ),
 
   // 24. Сколько стоит книга? / Сколько стоят мои фрукты?
@@ -2495,7 +2545,168 @@ export const TEMPLATES: Template[] = [
       return `Soy de ${pais.es}.`
     },
   ),
+
+  // ==========================================================
+  // ВОЛНА 5 (уроки 61–75, P4): точечные дополнения A2.
+  // Частотность, времена года, «каждый день», «другой…»,
+  // «Где здесь…?», праздники, «уметь», «уже + прошедшее»
+  // (русское зеркало perfecto compuesto vamos).
+  // ==========================================================
+
+  // Частотность: Я часто читаю; никогда — само отрицание
+  // («Я никогда не читаю»): «не» входит в рендер маркера
+  tpl('t-freq', 61, 'frecuencia', ['adv-chasto'], ['aff'],
+    [free('m', ['adv-chasto', 'adv-vsegda', 'adv-inogda', 'adv-redko', 'adv-nikogda'].map(getWord)), free('pron', ACTION_PRONOUNS), free('v', ['v-chitat', 'v-rabotat', 'v-gulyat', 'v-gotovit', 'v-slushat', 'v-smotret'].map(getWord))],
+    (fill) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const verb = ruVerbForm(v, pron)
+      // «никогда» = само по себе отрицание: «Я никогда не читаю»
+      if (m.id === 'adv-nikogda') return `${capitalize(pron.ru)} никогда не ${verb}.`
+      return `${capitalize(pron.ru)} ${ruPlain(m)} ${verb}.`
+    },
+    (fill) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
+      if (m.id === 'adv-nikogda') return `${subj}nunca ${verb}.`
+      return `${capitalize(m.es)} ${subj}${verb}.`
+    },
+  ),
+
+  // Времена года: Летом жарко, Зимой идёт снег — предикативы
+  // урока 12 (жарко/холодно/тепло) + сезонные наречия
+  tpl('t-seasons', 62, 'estaciones', ['n-leto'], ['aff'],
+    [free('m', ['n-leto', 'n-zima', 'n-vesna', 'n-osen'].map(getWord)), free('x', ['adv-kholodno', 'adv-zharko', 'adv-teplo'].map(getWord))],
+    (fill) => capitalize(`${SEASON_RU[(fill['m'] as Word).id] ?? (fill['m'] as Word).ru} ${(fill['x'] as Word).ru}.`),
+    (fill) => capitalize(`En ${esBase(fill['m'] as Word)} ${(fill['x'] as Word).es}.`),
+  ),
+
+  // Каждый день: Я каждый день работаю
+  tpl('t-kazhdyy-den', 65, 'frecuencia', ['a-kazhdyy'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), free('v', ['v-chitat', 'v-rabotat', 'v-gulyat', 'v-gotovit', 'v-pisat', 'v-zvonit'].map(getWord))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const verb = ruVerbForm(v, pron)
+      if (kind === 'neg') return `${capitalize(pron.ru)} не ${verb} каждый день.`
+      const core = `${pron.ru} каждый день ${verb}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const verb = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
+      if (kind === 'neg') return `${subj}no ${verb} cada día.`
+      return kind === 'yesno' ? `¿Cada día ${verb}?` : `Cada día ${subj}${verb}.`
+    },
+  ),
+
+  // Мне нужен другой адрес / другая сумка — другой + выживание
+  tpl('t-drugoy-need', 65, 'querer y poder', ['a-drugoy'], ['aff', 'neg'],
+    [free('pron', ACTION_PRONOUNS), np('np', ['n-adres', 'n-vrach', 'n-taxi', 'n-bilet', 'n-maleta', 'n-pasaporte', 'n-kluch', 'n-sumka', 'n-telefon'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const drugoy = getWord('a-drugoy')
+      const g = noun.gender ?? 'm'
+      const form = drugoy.adj![g === 'f' ? 'f' : g === 'n' ? 'n' : 'm']
+      const need = g === 'f' ? 'нужна' : g === 'n' ? 'нужно' : 'нужен'
+      const neg = kind === 'neg' ? 'не ' : ''
+      return `${capitalize(pron.pronoun?.dat ?? 'мне')} ${neg}${need} ${form} ${ruPlain(noun)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const g = esGenderOf(noun)
+      const otro = g === 'f' ? 'otra' : 'otro'
+      const neg = kind === 'neg' ? 'no ' : ''
+      return `${capitalize(neg + esNecesitar(pron))} ${otro} ${esNounWord(noun, 'sg')}.`
+    },
+  ),
+
+  // Где здесь банк? — «где здесь + место» (неопределённый артикль)
+  tpl('t-donde-hay-aqui', 65, 'preguntas', ['n-gostinitsa'], ['qw'],
+    [np('np', ['n-gostinitsa', 'n-bank', 'n-bankomat', 'n-apteka', 'n-kafe', 'n-magazin', 'n-kassa'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' })],
+    (fill) => `Где здесь ${ruPlain(fill['np#noun'] as Word)}?`,
+    (fill) => {
+      const noun = fill['np#noun'] as Word
+      const g = esGenderOf(noun)
+      return `¿Dónde hay ${esUn(g)} ${esNounWord(noun, 'sg')} aquí?`
+    },
+  ),
+
+  // Праздники — формулы-поздравления
+  tpl('t-novyy-god', 66, 'fiestas', ['n-novyy-god'], ['aff'],
+    [],
+    () => 'С Новым годом!',
+    () => '¡Feliz Año Nuevo!',
+  ),
+  tpl('t-cumple', 66, 'fiestas', ['n-den-rozhdeniya'], ['aff'],
+    [],
+    () => 'С днём рождения!',
+    () => '¡Feliz cumpleaños!',
+  ),
+  tpl('t-zhelat', 66, 'fiestas', ['n-schastye'], ['aff'],
+    [],
+    () => 'Я желаю тебе счастья и здоровья!',
+    () => '¡Te deseo felicidad y salud!',
+  ),
+
+  // Я умею читать — уметь + инфинитив (все некарточные инфинитивы)
+  tpl('t-umet', 63, 'querer y poder', ['v-umet'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), free('v', INFINITIVE_VERBS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const umet = getWord('v-umet')
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruVerbForm(umet, pron)} ${v.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const saber = esVerbForm('saber', esPersonOf(pron))
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${saber} ${v.verb?.esInf}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // Я уже купил хлеб / Я ещё не читал книгу — «уже + прошедшее»,
+  // русское зеркало perfecto compuesto (урок 74 vamos)
+  tpl('t-past-uzhe', 61, 'pasado', ['adv-uzhe'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS), free('v', PAST_OBJ_VERBS), np('np', OBJ_NOUNS, { dets: 'poss', case: 'acc', detFilter: (d, chosen) => possDetOk(chosen['pron'] as Word | undefined, d), nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      if (kind === 'neg') return `${capitalize(pron.ru)} ещё не ${ruPastOf(v, pron)} ${ruNp(fill, 'np', 'acc')}.`
+      const core = `${pron.ru} уже ${ruPastOf(v, pron)} ${ruNp(fill, 'np', 'acc')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const past = esPastForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      if (kind === 'neg') return `Todavía no ${past} ${group}.`
+      return kind === 'yesno' ? `¿Ya ${past} ${group}?` : `Ya ${past} ${group}.`
+    },
+  ),
 ]
+
+/** Сезонные наречия для t-seasons: летом/зимой/весной/осенью */
+const SEASON_RU: Record<string, string> = {
+  'n-leto': 'Летом',
+  'n-zima': 'Зимой',
+  'n-vesna': 'Весной',
+  'n-osen': 'Осенью',
+}
 
 /** Пустые/неестественные места в шаблонах перемещения и локации:
  *  «иду в место», «буду в стране» — не говорят */

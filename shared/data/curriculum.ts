@@ -93,11 +93,14 @@ export const LESSON_WORDS: string[][] = [
   // 14. В кафе и магазине: дайте пожалуйста кофе, счёт, сколько стоит;
   // вежливый императив «вы» (смотрите, слушайте) и бытовые просьбы
   // (положите, включите, выключите)
+  // + вежливые формулы P4: «Мне бы кофе» (me gustaría) и
+  // «Вы не могли бы мне помочь» (¿Podría ayudarme?)
   [
     'n-menu', 'n-schet', 'n-chashka', 'n-stakan', 'n-sumka',
     'v-platit', 'v-pokupat', 'prep-za',
     'ph-dayte', 'ph-skolko-stoit', 'ph-schet-please', 'ph-u-vas-est',
     'ph-polozhite', 'ph-vkliuchite', 'ph-vykliuchite',
+    'ph-mne-by', 'ph-vy-ne-mogli-by',
   ],
 
   // ============================================================
@@ -267,4 +270,60 @@ export const LESSON_WORDS: string[][] = [
   // 60. За покупками на Кубе: бодега по карточкам (la libreta), агрорынок;
   // меры рынка — media libra de carne, una docena de huevos
   ['n-bodega', 'n-pekarnya', 'n-agrorynok', 'n-duzhina', 'n-funt', 'n-kilogramm'],
+
+  // ============================================================
+  // УРОВЕНЬ A2, ВОЛНА 5 (уроки 61–75, P4): точечные дополнения
+  // A2 — наречия частотности, времена года, глаголы IV/V,
+  // прилагательные III, праздники, русская еда, дом II, деньги II,
+  // профессии III, транспорт, техника, внешность, тело III.
+  // Грамматика изучена — новые слова работают во всех шаблонах.
+  // ============================================================
+
+  // 61. Наречия времени и частотности: Я часто читаю,
+  // Я никогда не курю; «уже» — для прошедшего
+  ['adv-davno', 'adv-nedavno', 'adv-chasto', 'adv-redko',
+   'adv-vsegda', 'adv-nikogda', 'adv-inogda', 'adv-uzhe'],
+  // 62. Времена года: Летом жарко, Зимой идёт снег
+  ['n-leto', 'n-zima', 'n-vesna', 'n-osen',
+   'a-teplyy', 'a-prohladnyy', 'a-dozhdlivyy', 'a-snezhnyy'],
+  // 63. Глаголы IV: Я умею готовить, Я звоню маме, Помогите мне
+  ['v-umet', 'v-probovat', 'v-vybirat', 'v-pomogat', 'v-zvonit',
+   'v-zakryvat', 'v-otkryvat', 'v-brat', 'v-nosit', 'v-stavit',
+   'v-nadeyatsya', 'v-bojatsya'],
+  // 64. Прилагательные III: Моя комната чистая, Он больной, Это важно
+  ['a-chistyy', 'a-gryaznyy', 'a-svobodnyy', 'a-zanyatyy',
+   'a-zdorovyy', 'a-bolnoy', 'a-vazhnyy', 'a-izvestnyy',
+   'a-gromkiy', 'a-tikhiy', 'a-shirokiy', 'a-uzkiy'],
+  // 65. Определители и город: Мне нужен другой адрес, Где здесь банк?
+  ['a-kazhdyy', 'a-drugoy', 'a-samyy', 'a-takoy',
+   'n-gostinitsa', 'n-adres', 'n-bank', 'n-bankomat'],
+  // 66. Праздники: С Новым годом! С днём рождения! Я желаю тебе счастья
+  ['n-prazdnik', 'n-den-rozhdeniya', 'n-novyy-god', 'n-svecha', 'n-schastye',
+   'v-pozdravlyat', 'v-zhelat'],
+  // 67. Русская еда: Мне нравится борщ, Это блины со сгущёнкой
+  ['n-blin', 'n-borsch', 'n-kasha', 'n-varenye', 'n-tvorog', 'n-smetana',
+   'n-kefir', 'n-grechka', 'n-lapsha', 'n-pelmeni', 'n-ikra', 'n-sguschyonka'],
+  // 68. Дом II: Занавеска новая, Замок на двери
+  ['n-zanaveska', 'n-podushka', 'n-odeyalo', 'n-shkaf', 'n-veshalka',
+   'n-rozetka', 'n-potolok', 'n-koridor', 'n-balkon', 'n-zamok'],
+  // 69. Магазин и деньги II: У меня нет наличных, Где сдача?
+  ['n-koshelek', 'n-sdacha', 'n-chek', 'n-skidka', 'n-kassa', 'n-paket',
+   'n-nalichnye', 'v-ahorrar'],
+  // 70. Профессии III: Это программист, Мне нужен электрик
+  ['n-voditel', 'n-programmist', 'n-elektrik', 'n-mehanik', 'n-santehnik',
+   'n-stroitel', 'n-ohrannik', 'n-buhgalter', 'n-kurjer'],
+  // 71. Транспорт и дорога: На маршрутке быстрее, Светофор на перекрёстке
+  ['n-trolleybus', 'n-tramvay', 'n-marshrutka', 'n-perekryostok',
+   'n-peshehod', 'n-shosse', 'n-probka', 'n-avariya'],
+  // 72. Техника и связь: У меня есть наушники, Экран большой
+  ['n-zvonok', 'n-zaryadka', 'n-naushniki', 'n-ekran', 'n-klaviatura', 'n-mysh'],
+  // 73. Внешность и характер II: Он молодой, Она весёлая
+  ['a-vysokyy', 'a-nizkiy', 'a-molodoy', 'a-sedoy', 'a-veselyy',
+   'a-skromnyy', 'a-modnyy'],
+  // 74. Тело III: Лоб, язык, ноготь — У меня болит кость
+  ['n-sheka', 'n-lob', 'n-yazyk', 'n-nogot', 'n-kost', 'n-myshca', 'n-legkie'],
+  // 75. Домашние дела и глаголы V: Я глажу рубашку, Он обещает помочь
+  ['v-gladit', 'v-stirat', 'v-veshat', 'v-podmetat', 'v-polivat',
+   'v-shit', 'v-vyazat', 'v-pokazyvat', 'v-nahodit', 'v-pryat',
+   'v-brosat', 'v-obeschatsya', 'v-sovetovat', 'v-zakanchivat'],
 ]

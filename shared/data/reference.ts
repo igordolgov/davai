@@ -892,6 +892,40 @@ const refInstrumental: RefTopic = {
   ],
 }
 
+// Cortesía (lección 14, P4): «мне бы», «можно», «вы не могли бы»
+const refCortesia: RefTopic = {
+  id: 'ref-cortesia',
+  title: 'Cortesía: мне бы, можно',
+  titleRu: 'Вежливые формы',
+  level: 'a1',
+  lesson: 14,
+  summary: '«Мне бы ко́фе», «Мо́жно заплати́ть?» — pedir y desear sin sonar brusco',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Fórmula', 'Cuándo', 'Ejemplo', 'Traducción'],
+      rows: [
+        ['Мне бы + accusativo', 'pedido suave en cafetería', 'Мне бы ко́фе, пожа́луйста', 'Me gustaría un café, por favor'],
+        ['Можно + infinitivo', 'permiso, pregunta', 'Мо́жно заплати́ть?', '¿Puedo pagar?'],
+        ['Вы не могли бы…?', 'petición muy educada', 'Вы не могли бы мне помо́чь?', '¿Podría ayudarme?'],
+        ['Дайте, пожалуйста', 'pedido directo (lección 14)', 'Да́йте, пожа́луйста, рис', 'Deme arroz, por favor'],
+        ['Спасибо / Спасибо большое', 'agradecimiento', 'Списибо большо́е', 'Muchas gracias'],
+      ],
+    },
+    { kind: 'points', items: [
+      '«Мне бы ко́фе» — literalmente «a mí un café»: sin verbo, sin género — la fórmula más fácil y más educada para pedir.',
+      '«Мо́жно + infinitivo» pide permiso: Мо́жно войти́? — ¿Puedo pasar?, Мо́жно смотре́ть? — ¿Puedo mirar?',
+      '«Вы не могли бы…?» — literalmente «¿no podrían ustedes…?»: la forma más educada; el «не» no es negación, es suavidad.',
+      'Regla-práctica: a desconocidos — «мне бы» y «можно»; «дайте» sin «пожалуйста» suena a orden.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Мне бы кофе, пожалуйста', es: 'Me gustaría un café, por favor' },
+      { ru: 'Можно заплатить?', es: '¿Puedo pagar?' },
+      { ru: 'Вы не могли бы мне помочь?', es: '¿Podría ayudarme?' },
+    ] },
+  ],
+}
+
 /** Todos los temas (orden = niveles y lecciones) */
 export const REFERENCE_TOPICS: RefTopic[] = [
   // Alfabeto y lectura — la base, al principio de la lista
@@ -922,6 +956,7 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refNumeros,
   refClima,
   refRescate,
+  refCortesia,
 ]
 
 /** Tema por identificador */

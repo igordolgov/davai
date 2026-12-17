@@ -344,10 +344,10 @@ export const NOUNS_ABSTRACT: Word[] = [
   acc(n('n-mundo', 'мир', 'el mundo', 'm', 52, 'abstract', { ruAccent: 'мир' }), 'мир'),
   acc(n('n-amor', 'любовь', 'el amor', 'f', 52, 'abstract', {
     singularOnly: true,
-    ruAccent: 'любовь',
+    ruAccent: 'любо́вь',
     sgCases: { gen: 'любви', dat: 'любви', acc: 'любовь', instr: 'любовью', prep: 'любви' },
     plCases: { nom: 'любви', gen: 'любове́й', dat: 'любовя́м', acc: 'любви', instr: 'любовя́ми', prep: 'любовя́х' },
-  }), 'любовь'),
+  }), 'любо́вь'),
   acc(n('n-problema', 'проблема', 'el problema', 'f', 52, 'abstract', { ruAccent: 'пробле́ма' }), 'пробле́ма'),
   acc(n('n-pregunta', 'вопрос', 'la pregunta', 'm', 52, 'abstract', { ruAccent: 'вопро́с' }), 'вопро́с'),
   acc(n('n-respuesta', 'ответ', 'la respuesta', 'm', 52, 'abstract', { ruAccent: 'отве́т' }), 'отве́т'),

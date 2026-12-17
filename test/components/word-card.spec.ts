@@ -83,7 +83,7 @@ describe('WordCard: модальное окно Conjugación', () => {
     expect(text).toContain('чита́ют')
     // Транскрипция каждой формы (латиница, смягчение апострофом)
     expect(text).toContain('chitáyu')
-    expect(text).toContain('chitáyish')
+    expect(text).toContain('chitáyesh')
     expect(text).toContain('chitáyut')
     // Транскрипция инфинитива
     expect(text).toContain("chitát'")
@@ -148,8 +148,8 @@ describe('WordCard: модальное окно Formas (прилагательн
     expect(text).toContain('plural')
     // Транскрипция каждой формы (латиница, смягчение апострофом)
     expect(text).toContain("kras'íviy")
-    expect(text).toContain("kras'ívayi")
-    expect(text).toContain("kras'íviyi")
+    expect(text).toContain("kras'ívaya")
+    expect(text).toContain("kras'íviye")
     // Перевод форм на испанский — ниже транскрипции
     expect(text).toContain('bonitos')
     expect(text).toContain('bonita')

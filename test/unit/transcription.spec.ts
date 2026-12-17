@@ -107,7 +107,7 @@ describe('ударение форм глагола (formsAccent → Conjugación
     expect(transcribeWord('платишь', 'lat')).toBe("plát'ish")
     expect(transcribeWord('платит', 'lat')).toBe("plát'it")
     expect(transcribeWord('платим', 'lat')).toBe("plát'im")
-    expect(transcribeWord('платите', 'lat')).toBe("plát'it'i")
+    expect(transcribeWord('платите', 'lat')).toBe("plát'it'e")
     // платя́т — ударение на окончание (по Зализняку): [платʼа́т]
     expect(transcribeWord('платят', 'lat')).toBe("plat'át")
     expect(transcribeWord('платишь')).toBe('пла́тʼиш')
@@ -116,15 +116,15 @@ describe('ударение форм глагола (formsAccent → Conjugación
 
   it('подвижное ударение: лю́бишь, хо́чешь, мо́жет, смо́тришь, пи́шешь, е́ду', () => {
     expect(transcribeWord('любишь', 'lat')).toBe("l'úb'ish")
-    expect(transcribeWord('любят', 'lat')).toBe("l'úb'it") // лю́бят, заударное -ят
-    expect(transcribeWord('хочешь', 'lat')).toBe('jóchish')
+    expect(transcribeWord('любят', 'lat')).toBe("l'úb'at") // лю́бят, заударное -ят — «как пишется»
+    expect(transcribeWord('хочешь', 'lat')).toBe('jóchesh')
     expect(transcribeWord('хотят', 'lat')).toBe("jat'át") // хотя́т — ударение на окончание
     expect(transcribeWord('хотим', 'lat')).toBe("jót'im")
-    expect(transcribeWord('можешь', 'lat')).toBe('mózhish') // после ж безударное е → [ы]→i
+    expect(transcribeWord('можешь', 'lat')).toBe('mózhesh') // после ж — «как пишется», без ыканья в латинице
     expect(transcribeWord('могут', 'lat')).toBe('mógut')
     expect(transcribeWord('смотришь', 'lat')).toBe("smótr'ish")
     expect(transcribeWord('смотрю', 'lat')).toBe("smatr'ú")
-    expect(transcribeWord('пишешь', 'lat')).toBe("p'íshish") // пи́шешь — не «пишэ́ш»
+    expect(transcribeWord('пишешь', 'lat')).toBe("p'íshesh") // пи́шешь — ударное и; финальное е — «как пишется»
     expect(transcribeWord('еду', 'lat')).toBe('yédu') // е́ду — не «еду́»
     expect(transcribeWord('работаю', 'lat')).toBe('rabótayu')
     expect(transcribeWord('читаю', 'lat')).toBe('chitáyu')
@@ -140,7 +140,7 @@ describe('ударение форм глагола (formsAccent → Conjugación
     expect(transcribeWord('пью', 'lat')).toBe("p'yu")
     expect(transcribeWord('пьёшь', 'lat')).toBe("p'yosh")
     expect(transcribeWord('пьют', 'lat')).toBe("p'yut")
-    expect(transcribeWord('семья', 'lat')).toBe("s'im'yá") // семья́ — ударение на я́
+    expect(transcribeWord('семья', 'lat')).toBe("s'em'yá") // семья́ — ударение на я́
     expect(transcribeWord('семья')).toBe('сʼимʼйа́')
     // ь перед согласным — только мягкость, йота нет
     expect(transcribeWord('письмо́', 'lat')).toBe("p'is'mó")
@@ -151,9 +151,10 @@ describe('ударение форм глагола (formsAccent → Conjugación
     // ставила его на последний слог: «vadú» — ошибка
     expect(transcribeRu('Мы платим за воду.', 'lat')).toBe("mi plát'im za vódu")
     // «телеви́зор» — словарное ударение (урок 39); безударная финальная «о»
-    // редуцируется (аканье) → izár, ударная «и» остаётся í
-    expect(transcribeRu('Он смотрит телевизор.', 'lat')).toBe("on smótr'it t'il'iv'ízar")
-    expect(transcribeRu('Я плачу за кофе.', 'lat')).toBe('ya plachú za kóf\'i')
+    // редуцируется (аканье) → izár, ударная «и» остаётся í; безударные е —
+    // «как пишется» (не «t'il'iv'ízar»)
+    expect(transcribeRu('Он смотрит телевизор.', 'lat')).toBe("on smótr'it t'el'ev'ízar")
+    expect(transcribeRu('Я плачу за кофе.', 'lat')).toBe('ya plachú za kóf\'e')
   })
 })
 
@@ -286,8 +287,37 @@ describe('латинская транскрипция', () => {
   it('смягчение перед е/и/ё/я/ю — апостроф; врождённо мягкие ч/щ — без метки', () => {
     expect(transcribeWord('нет', 'lat')).toBe("n'et")
     expect(transcribeWord('ночь', 'lat')).toBe('noch')
-    expect(transcribeWord('жена́', 'lat')).toBe('zhiná') // ж твёрдый всегда
-    expect(transcribeWord('Извините', 'lat')).toBe("izv'in'ít'i")
+    expect(transcribeWord('жена́', 'lat')).toBe('zhená') // ж твёрдый; безударная е — «как пишется»
+    expect(transcribeWord('Извините', 'lat')).toBe("izv'in'ít'e")
+  })
+
+  it('безударная е/я — не буквой I (жалоба пользователя: шея/время/песня/зеркало)', () => {
+    // Раньше иканье писало безударную е/я латинской i: shiyá, vr'ém'i,
+    // p'ésn'i, z'irkála — «читается как пишется» обязано сохранять
+    // качество буквы; аканье (а/о → a) при этом остаётся
+    expect(transcribeWord('шея', 'lat')).toBe('shéya') // ше́я — NOUN_STRESS sg 1
+    expect(transcribeWord('время', 'lat')).toBe("vr'ém'a") // не [vr'ém'i]
+    expect(transcribeWord('песня', 'lat')).toBe("p'ésn'a")
+    expect(transcribeWord('зеркало', 'lat')).toBe("z'erkála")
+    expect(transcribeWord('морковь', 'lat')).toBe("markóf'") // словарное морко́вь (было мо́рковь → mórkaf')
+    expect(transcribeWord('язык', 'lat')).toBe('yazík') // не [yizík]
+    expect(transcribeWord('неделя', 'lat')).toBe("n'ed'él'a")
+    expect(transcribeWord('тётя', 'lat')).toBe("t'ót'a")
+    expect(transcribeWord('месяц', 'lat')).toBe("m'és'ats")
+    // аканье сохраняется: молоко́ → malakó
+    expect(transcribeWord('молоко́', 'lat')).toBe('malakó')
+  })
+
+  it('ударение лемм, у которых ruAccent отсутствовал (аудит словаря)', () => {
+    expect(transcribeWord('любовь', 'lat')).toBe("l'ubóf'")
+    expect(transcribeWord('потолок', 'lat')).toBe('patalók')
+    expect(transcribeWord('пешеход', 'lat')).toBe("p'eshejót")
+    expect(transcribeWord('звонок', 'lat')).toBe('zvanók')
+    expect(transcribeWord('ремень', 'lat')).toBe("r'em'én'")
+    // формы по NOUN_STRESS
+    expect(transcribeWord('потолки')).toBe('паталкʼи́') // потолки́
+    expect(transcribeWord('ремня')).toBe('рʼимнʼа́') // ремня́
+    expect(transcribeWord('шеи')).toBe('шэ́йи') // ше́и
   })
 
   it('ударение из словаря: слова фраз-формул («Доброе» → до́брое)', () => {
@@ -295,15 +325,15 @@ describe('латинская транскрипция', () => {
     // у́тро» хранится в словаре одной строкой — её части обязаны
     // находить ударение по отдельности (раньше «Доброе» → «dabrayé»:
     // редукция «до» + ложное ударение на последний слог)
-    expect(transcribeWord('Доброе', 'lat')).toBe('dóbrayi')
-    expect(transcribeRu('Доброе утро', 'lat')).toBe('dóbrayi útra')
+    expect(transcribeWord('Доброе', 'lat')).toBe('dóbraye')
+    expect(transcribeRu('Доброе утро', 'lat')).toBe('dóbraye útra')
     expect(transcribeWord('добрый', 'lat')).toBe('dóbriy')
   })
 
   it('перенос ударного слога на формы прилагательных/определителей', () => {
     // У прилагательных ударение закреплено за слогом от начала:
     // хоро́ший → хоро́шее/хоро́шая; э́тот → э́того/э́той; на́ш → на́ша/на́шего
-    expect(transcribeWord('хорошее', 'lat')).toBe('jaróshiyi')
+    expect(transcribeWord('хорошее', 'lat')).toBe('jarósheye')
     // Безударное «я» после гласной — [айа]: «хорошая» → [joróshaya]
     // (раньше было [ийи] — жалоба «sv'idán'iyi» на «до свидания»)
     expect(transcribeWord('хорошая', 'lat')).toBe('jaróshaya')
@@ -312,7 +342,7 @@ describe('латинская транскрипция', () => {
     expect(transcribeWord('этой', 'lat')).toBe('étay')
     expect(transcribeWord('наша', 'lat')).toBe('násha')
     expect(transcribeWord('наши', 'lat')).toBe('náshi')
-    expect(transcribeWord('нашего', 'lat')).toBe('náshiva')
+    expect(transcribeWord('нашего', 'lat')).toBe('násheva') // ого→ава, е — «как пишется»
   })
 
   it('частные слова — тоже латиницей', () => {
@@ -326,8 +356,8 @@ describe('латинская транскрипция', () => {
 
   it('фразы: клитики и пунктуация — как в кириллице', () => {
     expect(transcribeRu('с бра́том', 'lat')).toBe('zbrátam')
-    expect(transcribeRu('у меня́', 'lat')).toBe("u m'in'á") // м/н мягкие перед е/я
-    expect(transcribeRu('Нет, не хочу́.', 'lat')).toBe("n'et n'i jachú")
+    expect(transcribeRu('у меня́', 'lat')).toBe("u m'en'á") // м/н мягкие перед е/я
+    expect(transcribeRu('Нет, не хочу́.', 'lat')).toBe("n'et n'e jachú")
     expect(transcribeRu('hola', 'lat')).toBe('')
   })
 

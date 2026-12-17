@@ -117,7 +117,7 @@ export const NOUNS_FOOD2: Word[] = [
   acc(n('n-fresa', 'клубника', 'la fresa', 'f', 29, 'food', { ruAccent: 'клу́бника' }), 'клу́бника'),
   acc(n('n-papa-rus', 'картошка', 'la papa', 'f', 29, 'food', { ruAccent: 'карто́шка' }), 'карто́шка'),
   acc(n('n-cebolla', 'лук', 'la cebolla', 'm', 29, 'food', { singularOnly: true, ruAccent: 'лук' }), 'лук'),
-  acc(n('n-zanahoria', 'морковь', 'la zanahoria', 'f', 29, 'food', { ruAccent: 'мо́рковь' }), 'мо́рковь'),
+  acc(n('n-zanahoria', 'морковь', 'la zanahoria', 'f', 29, 'food', { ruAccent: 'морко́вь' }), 'морко́вь'),
   acc(n('n-pastel', 'торт', 'el pastel', 'm', 29, 'food', { ruAccent: 'торт' }), 'торт'),
   acc(n('n-helado', 'мороженое', 'el helado', 'n', 29, 'food', {
     singularOnly: true,
@@ -235,7 +235,7 @@ export const NOUNS_BODY2: Word[] = [
     ruAccent: 'плечо́',
   }), 'плечо́'),
   acc(n('n-rodilla', 'колено', 'la rodilla', 'n', 33, 'body', { ruAccent: 'коле́но' }), 'коле́но'),
-  acc(n('n-cuello', 'шея', 'el cuello', 'f', 33, 'body', { ruAccent: 'шея' }), 'шея'),
+  acc(n('n-cuello', 'шея', 'el cuello', 'f', 33, 'body', { ruAccent: 'ше́я' }), 'ше́я'),
   acc(n('n-corazon-rus', 'сердце', 'el corazón', 'n', 33, 'body', { singularOnly: true, ruAccent: 'се́рдце' }), 'се́рдце'),
 ]
 
@@ -271,7 +271,7 @@ export const NOUNS_CLOTHES2: Word[] = [
     plCases: { nom: 'носки́', gen: 'носко́в', dat: 'носка́м', acc: 'носки́', instr: 'носка́ми', prep: 'носках' },
     ruAccent: 'носки́',
   }), 'носки́'),
-  acc(n('n-cinturon', 'ремень', 'el cinturón', 'm', 35, 'thing', { ruAccent: 'ремень' }), 'ремень'),
+  acc(n('n-cinturon', 'ремень', 'el cinturón', 'm', 35, 'thing', { ruAccent: 'реме́нь' }), 'реме́нь'),
   acc(n('n-botas', 'сапоги', 'las botas', 'f', 35, 'thing', {
     pluralOnly: true,
     esInvariable: true,

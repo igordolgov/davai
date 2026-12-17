@@ -287,7 +287,7 @@ export const HOUSE2: Word[] = [
   acc(n('n-potolok', 'потолок', 'el techo', 'm', 68, 'place', {
     sgCases: { gen: 'потолка́', dat: 'потолку́', acc: 'потолок', instr: 'потолко́м', prep: 'потолке́' },
     ruAccent: 'потоло́к',
-  }), 'потолок'),
+  }), 'потоло́к'),
   acc(n('n-koridor', 'коридор', 'el pasillo', 'm', 68, 'place', {
     sgCases: { gen: 'коридо́ра', dat: 'коридо́ру', acc: 'коридор', instr: 'коридо́ром', prep: 'коридо́ре' },
     plCases: { nom: 'коридо́ры', gen: 'коридо́ров', dat: 'коридо́рам', acc: 'коридо́ры', instr: 'коридо́рами', prep: 'коридо́рах' },
@@ -391,8 +391,8 @@ export const TRANSPORT3: Word[] = [
     animate: true,
     sgCases: { gen: 'пешехода', dat: 'пешеходу', acc: 'пешехода', instr: 'пешеходом', prep: 'пешеходе' },
     plCases: { nom: 'пешеходы', gen: 'пешеходов', dat: 'пешеходам', acc: 'пешеходов', instr: 'пешеходами', prep: 'пешеходах' },
-    ruAccent: 'пешеход',
-  }), 'пешеход'),
+    ruAccent: 'пешехо́д',
+  }), 'пешехо́д'),
   acc(n('n-shosse', 'шоссе', 'la carretera', 'n', 71, 'place', { singularOnly: true, ruAccent: 'шоссе́' }), 'шоссе́'),
   acc(n('n-probka', 'пробка', 'el tapón (atasco)', 'f', 71, 'abstract', { ruAccent: 'про́бка' }), 'про́бка'),
   acc(n('n-avariya', 'авария', 'el accidente', 'f', 71, 'abstract', { ruAccent: 'ава́рия' }), 'ава́рия'),
@@ -406,8 +406,8 @@ export const TECH2: Word[] = [
   acc(n('n-zvonok', 'звонок', 'la llamada', 'm', 72, 'thing', {
     sgCases: { gen: 'звонка́', dat: 'звонку́', acc: 'звонок', instr: 'звонко́м', prep: 'звонке́' },
     plCases: { nom: 'звонки́', gen: 'звонко́в', dat: 'звонка́м', acc: 'звонки́', instr: 'звонка́ми', prep: 'звонка́х' },
-    ruAccent: 'звонок',
-  }), 'звонок'),
+    ruAccent: 'звоно́к',
+  }), 'звоно́к'),
   acc(n('n-zaryadka', 'зарядка', 'el cargador', 'f', 72, 'thing', { singularOnly: true, ruAccent: 'заря́дка' }), 'заря́дка'),
   acc(n('n-naushniki', 'наушники', 'los auriculares', 'm', 72, 'thing', {
     pluralOnly: true,
@@ -451,8 +451,8 @@ export const BODY3: Word[] = [
   acc(n('n-yazyk', 'язык', 'la lengua', 'm', 74, 'body', {
     sgCases: { gen: 'языка́', dat: 'языку́', acc: 'язык', instr: 'языко́м', prep: 'языке́' },
     plCases: { nom: 'языки́', gen: 'языко́в', dat: 'языка́м', acc: 'языки́', instr: 'языка́ми', prep: 'языка́х' },
-    ruAccent: 'язык',
-  }), 'язык'),
+    ruAccent: 'язы́к',
+  }), 'язы́к'),
   acc(n('n-nogot', 'ноготь', 'la uña', 'm', 74, 'body', {
     sgCases: { gen: 'но́гтя', dat: 'но́гтю', acc: 'но́готь', instr: 'но́гтем', prep: 'но́гте' },
     plCases: { nom: 'но́гти', gen: 'но́гтей', dat: 'но́гтям', acc: 'но́гти', instr: 'но́гтями', prep: 'но́гтях' },

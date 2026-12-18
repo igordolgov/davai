@@ -180,6 +180,88 @@ const refAcentos: RefTopic = {
   ],
 }
 
+// Произношение: мягкие согласные и «ы» — тексты пользователя
+// (методика для кубанских говорящих на испанском)
+const refSuaves: RefTopic = {
+  id: 'ref-suaves',
+  title: 'Consonantes suaves: sonrisa + joroba',
+  titleRu: 'Мягкие согласные',
+  level: 'a1',
+  summary: '«Sonrisa + lengua en joroba»: лук → люк sin añadir una «y» — la fórmula de ть, дь, нь, ль',
+  blocks: [
+    { kind: 'text', text: 'En español no existen las consonantes suaves como en ruso. Pero la regla es fácil. La fórmula mágica: «Sonrisa + lengua en joroba». Una consonante suave (мягкий согласный) se pronuncia en tres pasos.' },
+    { kind: 'points', items: [
+      'Sonríe con las comisuras de los labios — como si fueras a decir «i», pero sin decir la «i».',
+      'La lengua se levanta en forma de joroba hacia el paladar (el techo de la boca). La punta de la lengua se aleja de los dientes y sube.',
+      'Todo es un solo movimiento — no agregues una «y» (й) después. No es «t-y-a», es «tya» de golpe.',
+    ] },
+    {
+      kind: 'table',
+      head: ['Dura (твёрдая)', 'Suave (мягкая)'],
+      rows: [
+        ['л — lengua plana, tocando los dientes', 'ль — lengua en joroba, labios sonriendo'],
+        ['лук (cebolla)', 'люк (escotilla)'],
+        ['мыл (lavó)', 'мил (amable)'],
+        ['нос (nariz)', 'нёс (llevaba)'],
+      ],
+    },
+    { kind: 'points', items: [
+      'El error más común de los cubanos: ❌ decir «ть-й-а» (con una «y» de más) — ✅ decir «тя»: la lengua sube una sola vez y los labios sonríen.',
+      'Truco para las vocales difíciles (а, о, у, э): di primero «и», luego cambia a la vocal pero sin pronunciar la «и»: тя = posición de «и» + «а»; тё = posición de «и» + «о»; тю = posición de «и» + «у».',
+      'Resumen en una frase: consonante suave = sonrisa + lengua en joroba + sin «y» extra.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Тётя', es: 'Tía' },
+      { ru: 'Дядя', es: 'Tío' },
+      { ru: 'Пять', es: 'Cinco' },
+      { ru: 'Пить', es: 'Beber' },
+      { ru: 'Спать', es: 'Dormir' },
+    ] },
+  ],
+}
+
+const refYry: RefTopic = {
+  id: 'ref-yry',
+  title: 'Cómo pronunciar la letra ы',
+  titleRu: 'Как произносить «ы»',
+  level: 'a1',
+  summary: 'Di «i» pero echa la lengua hacia atrás: «ы» = dureza, «и» = suavidad — con pares быть/бить',
+  blocks: [
+    { kind: 'text', text: 'En español no existe el sonido [ы]: lo oyes como «i» o como algo entre «i» y «u». La clave: con «ы» la lengua se va hacia atrás, y no se queda junto a los dientes como con «и». Fórmula: «Di "i", pero echa la lengua hacia atrás sin cambiar los labios». Eso es «ы».' },
+    { kind: 'points', items: [
+      'Truco «muestra la garganta»: di «и» — la lengua adelante, la punta junto a los dientes inferiores, los labios sonriendo. Ahora echa la lengua hacia atrás: la punta se aleja de los dientes y el dorso sube hacia el paladar blando. No cambies los labios — siguen sonriendo, como con «и». Sale «ы».',
+      'Puedes mostrarlo con las manos: la palma = la lengua. Con «и» la palma está junto a los dedos (los dientes); con «ы» está retirada hacia atrás.',
+      'Truco «ы = и + у, pero sin la "у"»: «ы» es como si quisieras decir «и», pero la lengua cambió de opinión y se fue hacia la «у». Labios de «и», lengua de «у». Estira «и-и-и» y poco a poco echa la lengua hacia atrás hasta que salga «ы-ы-ы» — es una transición suave, así es más fácil atrapar el sonido.',
+    ] },
+    {
+      kind: 'table',
+      head: ['Con «и» (suave)', 'Con «ы» (dura)', 'Significados'],
+      rows: [
+        ['бить', 'быть', 'golpear — ser'],
+        ['мил', 'мыл', 'amable — lavó'],
+        ['ви', 'вы', 'vi — ustedes'],
+        ['пил', 'пыл', 'bebió — ardor'],
+        ['ти', 'ты', 'ti — tú'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Pares de contraste (¡obligatorio!): sin pares no vas a oír la diferencia. Que el significado te muestre la diferencia: «мыло» (jabón) vs «мило» (lindo) — perfecto.',
+      '¿«ы» suaviza la consonante? ¡No, al contrario!: би — consonante suave (бь), бы — consonante dura (б). «ы» es una señal de dureza: si después de la consonante va «ы» — la consonante es dura, la lengua va atrás; si va «и» — la consonante es suave, la lengua va adelante y los labios sonríen. Idea clave: «ы» = dureza, «и» = suavidad.',
+      '«ы» al inicio de palabra es raro («ыкать», el nombre de la letra): no hace falta sufrir con eso. Lo importante es «ы» después de consonantes: мы, вы, ты, сын, был, мыло, рыба.',
+      'Comprobación táctil: pon un dedo en el centro de la lengua — con «ы» se siente que la lengua se fue hacia atrás y el dorso subió. O la palma frente a la boca: con «ы» la corriente de aire es más ancha y más sorda que con «и».',
+      'El error principal: ❌ decir «и» en vez de «ы» (мы → ми, был → бил) — ❌ suavizar la consonante antes de «ы» (мы → мьи) — ✅ lengua atrás, labios como con «и», consonante dura.',
+      'Orden de enseñanza: 1) oído — pares para reconocer (быть/бить, мыл/мил), señala dónde está «ы»; 2) aislado — «и-и-ы-ы», transición suave; 3) en palabras — мы, вы, ты, был, мыло; 4) contraste — бить/быть, пил/пыл, hasta que oigas la diferencia; 5) elogia el contraste, no la perfección: si «мы» y «ми» suenan diferentes — ya es una victoria.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Мы были там', es: 'Estuvimos allí' },
+      { ru: 'Ты мыл рыбу', es: 'Lavaste el pescado' },
+      { ru: 'Вы были в школе', es: 'Estuvieron en la escuela' },
+      { ru: 'Сын и мыло', es: 'El hijo y el jabón' },
+      { ru: 'Рыба и сыр', es: 'Pescado y queso' },
+    ] },
+  ],
+}
+
 const refSignos: RefTopic = {
   id: 'ref-signos',
   title: 'ь, ъ y las letras dobles',
@@ -932,6 +1014,8 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refAlphabet,
   refLetras,
   refAcentos,
+  refSuaves,
+  refYry,
   refSinSer,
   refPreguntas,
   refPosesivos,

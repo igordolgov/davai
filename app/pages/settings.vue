@@ -294,7 +294,7 @@ h1.text-2xl.font-bold.text-primary.mb-1 {{ t('set.title') }}
     button.btn.btn-outline.btn-xs.w-fit.mt-1(v-if="reminderNeedPermission" @click="askNotifications()") {{ t('set.reminderAllow') }}
     p(v-else-if="reminderDenied" class="text-xs text-base-content/50 mt-1") {{ t('set.reminderDenied') }}
 
-// Импорт/экспорт прогресса: перенос между устройствами файлом JSON.
+// Импорт/экспорт прогресса + сброс прогресса.
 // На десктопе встаёт рядом с карточкой установки PWA (если она есть)
 div(:class="installCard ? 'lg:grid lg:grid-cols-2 lg:gap-2 lg:items-start' : ''")
   .card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise
@@ -311,11 +311,19 @@ div(:class="installCard ? 'lg:grid lg:grid-cols-2 lg:gap-2 lg:items-start' : ''"
           AppIcon(name="upload" class="mr-1 inline-block align-[-0.15em]")
           | {{ t('set.import') }}
         input(type="file" accept="application/json,.json" hidden ref="fileInput" @change="onFile")
+        // Сброс прогресса — рядом с экспортом/импортом (запрос пользователя).
+        // Кнопка скрывается, пока показано подтверждение (ниже)
+        button.btn.btn-error.btn-sm(v-if="!confirmReset" @click="confirmReset = true") {{ t('set.reset') }}
       template(v-if="confirmImport")
         p(class="text-sm text-base-content/80") {{ t('set.importConfirm', { file: importName }) }}
         .flex.gap-2
           button.btn.btn-primary.btn-sm(@click="doImport") {{ t('common.yes') }}
           button.btn.btn-ghost.btn-sm(@click="cancelImport") {{ t('common.cancel') }}
+      template(v-if="confirmReset")
+        p(class="text-sm text-base-content/80") {{ t('set.resetConfirm') }}
+        .flex.gap-2
+          button.btn.btn-error.btn-sm(@click="onReset") {{ t('common.yes') }}
+          button.btn.btn-ghost.btn-sm(@click="confirmReset = false") {{ t('common.cancel') }}
 
   // Установка PWA: Chromium/Android — кнопка системного диалога;
   // iOS Safari — системного диалога НЕТ, показываем инструкцию
@@ -347,22 +355,12 @@ div(:class="installCard ? 'lg:grid lg:grid-cols-2 lg:gap-2 lg:items-start' : ''"
           p.font-medium.break-words {{ fix.fixedRu ?? fix.ru }} — {{ fix.fixedEs ?? fix.es }}
         button.btn.btn-ghost.btn-xs.shrink-0(@click="onUnfix(key)") {{ t('set.fixesRemove') }}
 
-// Сброс прогресса + о приложении (в 2 колонки на десктопе)
-.grid.grid-cols-1(class="lg:grid-cols-2 gap-2 mb-2 items-start")
-  .card.bg-base-100.shadow-sm.border(class="border-error/40 h-full")
-    .card-body(class="p-3 sm:p-4 gap-2")
-      h2.card-title.text-lg.text-error {{ t('set.reset') }}
-      button.btn.btn-error.btn-sm.w-fit(v-if="!confirmReset" @click="confirmReset = true") {{ t('set.reset') }}
-      template(v-else='')
-        p(class="text-sm text-base-content/70") {{ t('set.resetConfirm') }}
-        .flex.gap-2
-          button.btn.btn-error.btn-sm(@click="onReset") {{ t('common.yes') }}
-          button.btn.btn-ghost.btn-sm(@click="confirmReset = false") {{ t('common.cancel') }}
-
-  .card.bg-base-100.shadow-sm.border.border-base-300(class="h-full")
-    .card-body(class="p-3 sm:p-4 gap-2")
-      h2.card-title.text-lg {{ t('set.about') }}
-      p(class="text-sm text-base-content/70") {{ t('set.aboutText') }}
-      p(class="hidden lg:block text-xs text-base-content/40") Nuxt 4 · PWA · DaisyUI 5 · Pug · TypeScript · Vitest · node:sqlite
-      p(class="text-xs text-base-content/40" v-if="buildLabel") {{ t('set.version') }}: {{ buildLabel }}
+// О приложении (раньше стояла в сетке с карточкой «Сброс» — теперь
+// карточка одна, поэтому сетка убрана, карточка во всю ширину)
+.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise
+  .card-body(class="p-3 sm:p-4 gap-2")
+    h2.card-title.text-lg {{ t('set.about') }}
+    p(class="text-sm text-base-content/70") {{ t('set.aboutText') }}
+    p(class="hidden lg:block text-xs text-base-content/40") Nuxt 4 · PWA · DaisyUI 5 · Pug · TypeScript · Vitest · node:sqlite
+    p(class="text-xs text-base-content/40" v-if="buildLabel") {{ t('set.version') }}: {{ buildLabel }}
 </template>

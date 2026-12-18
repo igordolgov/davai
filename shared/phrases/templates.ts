@@ -46,7 +46,7 @@ function esPlural(base: string): string {
   const last = b.slice(-1).toLowerCase()
   if ('aeiouáéíóú'.includes(last)) return base + 's'
   if (b.endsWith('z')) return base.slice(0, -1) + 'ces'
-  // ударение уходит во мн.ч.: botón → botones, autobús → autobuses, inglés → ingleses
+  // ударение уходит во мн.ч.: botón → botones, jamón → jamones, inglés → ingleses
   if (b.endsWith('ón')) return b.slice(0, -2) + 'ones'
   if (/[úéí]s$/.test(b)) return b.replace(/ú/g, 'u').replace(/é/g, 'e').replace(/í/g, 'i') + 'es'
   return base + 'es'

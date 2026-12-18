@@ -877,7 +877,7 @@ export const DIALOGUES: Dialogue[] = [
         task: 'Perfecto. ¿Y a qué hora es la salida?',
         correct: { text: 'Отлично. А во сколько выезд?', gloss: 'Perfecto. ¿Y a qué hora es la salida?' },
         wrong: [
-          { text: 'Во сколько приходит автобус?', gloss: '¿A qué hora llega el autobús?' },
+          { text: 'Во сколько приходит автобус?', gloss: '¿A qué hora llega la guagua?' },
           { text: 'Выход далеко?', gloss: '¿La salida está lejos?' },
         ],
         alt: [
@@ -885,7 +885,7 @@ export const DIALOGUES: Dialogue[] = [
             task: 'Perfecto. ¿Y cuándo es la salida?',
             correct: { text: 'Отлично. Когда выезд?', gloss: 'Perfecto. ¿Y cuándo es la salida?' },
             wrong: [
-              { text: 'Во сколько приходит автобус?', gloss: '¿A qué hora llega el autobús?' },
+              { text: 'Во сколько приходит автобус?', gloss: '¿A qué hora llega la guagua?' },
               { text: 'Выход далеко?', gloss: '¿La salida está lejos?' },
             ],
           },
@@ -1120,8 +1120,8 @@ export const DIALOGUES: Dialogue[] = [
   },
   {
     id: 'd-bus',
-    title: 'En la estación de autobuses',
-    scene: 'Usted compra un boleto de autobús',
+    title: 'En la estación de guaguas',
+    scene: 'Usted compra un boleto de guagua',
     partner: 'Кассир',
     level: 2,
     turns: [
@@ -1135,7 +1135,7 @@ export const DIALOGUES: Dialogue[] = [
         correct: { text: 'В Оахаку, завтра утром', gloss: 'A Oaxaca, mañana por la mañana' },
         wrong: [
           { text: 'Я из Оахаки', gloss: 'Vengo de Oaxaca' },
-          { text: 'Этот автобус идёт в Оахаку?', gloss: '¿Este autobús va a Oaxaca?' },
+          { text: 'Этот автобус идёт в Оахаку?', gloss: '¿Esta guagua va a Oaxaca?' },
         ],
         alt: [
           {
@@ -1143,7 +1143,7 @@ export const DIALOGUES: Dialogue[] = [
             correct: { text: 'Один билет в Оахаку на завтра, утро', gloss: 'Un boleto a Oaxaca para mañana por la mañana' },
             wrong: [
               { text: 'Я из Оахаки', gloss: 'Vengo de Oaxaca' },
-              { text: 'Этот автобус идёт в Оахаку?', gloss: '¿Este autobús va a Oaxaca?' },
+              { text: 'Этот автобус идёт в Оахаку?', gloss: '¿Esta guagua va a Oaxaca?' },
             ],
           },
         ],
@@ -1158,7 +1158,7 @@ export const DIALOGUES: Dialogue[] = [
         correct: { text: 'В семь. Сколько стоит билет?', gloss: 'El de las siete. ¿Cuánto cuesta el boleto?' },
         wrong: [
           { text: 'Билет стоит двести песо', gloss: 'El boleto cuesta doscientos pesos' },
-          { text: 'Автобус большой?', gloss: '¿El autobús es grande?' },
+          { text: 'Автобус большой?', gloss: '¿La guagua es grande?' },
         ],
         alt: [
           {
@@ -1166,7 +1166,7 @@ export const DIALOGUES: Dialogue[] = [
             correct: { text: 'В семь. По чём билет?', gloss: 'El de las siete. ¿A cuánto el boleto?' },
             wrong: [
               { text: 'Билет стоит двести песо', gloss: 'El boleto cuesta doscientos pesos' },
-              { text: 'Автобус большой?', gloss: '¿El autobús es grande?' },
+              { text: 'Автобус большой?', gloss: '¿La guagua es grande?' },
             ],
           },
         ],
@@ -1196,14 +1196,14 @@ export const DIALOGUES: Dialogue[] = [
       },
       { who: 'partner', text: 'Вот ваш билет. Отправление с платформы пять.', gloss: 'Aquí tiene su boleto. Sale del andén cinco.',
       alt: [
-        { text: 'Ваш билет. Автобус отправляется с платформы пять.', gloss: 'Su boleto. El autobús sale del andén cinco.' },
+        { text: 'Ваш билет. Автобус отправляется с платформы пять.', gloss: 'Su boleto. La guagua sale del andén cinco.' },
       ] },
       {
         who: 'me',
-        task: 'Gracias. ¿El autobús llega a tiempo?',
-        correct: { text: 'Спасибо! А автобус приходит вовремя?', gloss: 'Gracias. ¿El autobús llega a tiempo?' },
+        task: 'Gracias. ¿La guagua llega a tiempo?',
+        correct: { text: 'Спасибо! А автобус приходит вовремя?', gloss: 'Gracias. ¿La guagua llega a tiempo?' },
         wrong: [
-          { text: 'Куда приходит автобус?', gloss: '¿Dónde llega el autobús?' },
+          { text: 'Куда приходит автобус?', gloss: '¿Dónde llega la guagua?' },
           { text: 'Платформа далеко?', gloss: '¿El andén está lejos?' },
         ],
         alt: [
@@ -1211,7 +1211,7 @@ export const DIALOGUES: Dialogue[] = [
             task: 'Gracias. ¿Sale a tiempo?',
             correct: { text: 'Спасибо! Отправляется вовремя?', gloss: 'Gracias. ¿Sale a tiempo?' },
             wrong: [
-              { text: 'Куда приходит автобус?', gloss: '¿Dónde llega el autobús?' },
+              { text: 'Куда приходит автобус?', gloss: '¿Dónde llega la guagua?' },
               { text: 'Платформа далеко?', gloss: '¿El andén está lejos?' },
             ],
           },
@@ -2334,24 +2334,24 @@ export const DIALOGUES: Dialogue[] = [
     partner: "Луиса",
     level: 2,
     turns: [
-      { who: 'partner', text: "Тоже ждёте автобус?", gloss: "¿Espera el autobús también?",
+      { who: 'partner', text: "Тоже ждёте автобус?", gloss: "¿Espera la guagua también?",
       alt: [
-        { text: "Автобус ждёте?", gloss: "¿También espera el bus?" },
+        { text: "Автобус ждёте?", gloss: "¿También espera la guagua?" },
       ] },
       {
         who: 'me',
-        task: "Sí, al centro. ¿Qué autobús tomo?",
-        correct: { text: "Да, до центра. Каким автобусом мне ехать?", gloss: "Sí, al centro. ¿Qué autobús tomo?" },
+        task: "Sí, al centro. ¿Qué guagua tomo?",
+        correct: { text: "Да, до центра. Каким автобусом мне ехать?", gloss: "Sí, al centro. ¿Qué guagua tomo?" },
         wrong: [
-          { text: "Как я беру автобус?", gloss: "¿Cómo tomo el autobús?" },
-          { text: "Какой автобус здесь?", gloss: "¿Qué autobús está aquí?" },
+          { text: "Как я беру автобус?", gloss: "¿Cómo tomo la guagua?" },
+          { text: "Какой автобус здесь?", gloss: "¿Qué guagua está aquí?" },
         ],
         alt: [{
           task: "Sí, voy al centro. ¿Cuál número?",
           correct: { text: "Да, я в центр. Какой номер?", gloss: "Sí, voy al centro. ¿Cuál número?" },
           wrong: [
-            { text: "Беру центр в автобусе", gloss: "Tomo el centro en autobús" },
-            { text: "Автобус в центре", gloss: "El autobús está al centro" },
+            { text: "Беру центр в автобусе", gloss: "Tomo el centro en guagua" },
+            { text: "Автобус в центре", gloss: "La guagua está al centro" },
           ],
         }],
       },
@@ -2427,14 +2427,14 @@ export const DIALOGUES: Dialogue[] = [
         task: "Perfecto, gracias por la ayuda",
         correct: { text: "Отлично, спасибо за помощь", gloss: "Perfecto, gracias por la ayuda" },
         wrong: [
-          { text: "Спасибо за весь автобус", gloss: "Gracias por todo el autobús" },
+          { text: "Спасибо за весь автобус", gloss: "Gracias por toda la guagua" },
           { text: "Без помощи, спасибо", gloss: "Sin ayuda, gracias" },
         ],
         alt: [{
           task: "Genial, muchas gracias",
           correct: { text: "Супер, большое спасибо", gloss: "Genial, muchas gracias" },
           wrong: [
-            { text: "Автобус помогает отлично", gloss: "El autobús ayuda perfecto" },
+            { text: "Автобус помогает отлично", gloss: "La guagua ayuda perfecto" },
             { text: "Без спасибо и без помощи", gloss: "Sin gracias y sin ayuda" },
           ],
         }],

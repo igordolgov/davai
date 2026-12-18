@@ -331,8 +331,8 @@ export const NOUNS_BODY: Word[] = [
 
 // --- A2: транспорт (урок 20) — класс transport: только «Я еду на …» ---
 export const NOUNS_TRANSPORT: Word[] = [
-  // guagua — латиноамериканское слово автобуса (вместо нейтрального
-  // «el autobús»); род в поле gender — русский («автобус» м.р.),
+  // guagua — латиноамериканское слово автобуса; род в поле gender —
+  // русский («автобус» м.р.),
   // испанский род esGenderOf выводит из артикля глосса («la » → f):
   // «Necesito una guagua», «La guagua es nueva»
   acc(n('n-avtobus', 'автобус', 'la guagua', 'm', 20, 'transport', {

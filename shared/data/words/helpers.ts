@@ -139,7 +139,7 @@ export function esPlural(es: string): string {
   return es.replace(/[a-záéíóúñü]+/gi, (w) => {
     const lw = w.normalize('NFC').toLowerCase()
     if (lw.endsWith('z')) return w.slice(0, -1) + 'ces'
-    // ударение уходит: lección → lecciones, autobús → autobuses
+    // ударение уходит: lección → lecciones, jamón → jamones
     if (lw.endsWith('ón')) return w.slice(0, -2) + 'ones'
     if (/[úéí]s$/.test(lw)) return w.replace(/ú/g, 'u').replace(/é/g, 'e').replace(/í/g, 'i') + 'es'
     return /[aeiouáéíóúü]$/.test(lw) ? w + 's' : w + 'es'

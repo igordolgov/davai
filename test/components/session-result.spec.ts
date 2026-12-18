@@ -125,4 +125,19 @@ describe('SessionResult: сундук (переменное подкреплен
     ].some((s) => text.includes(s))
     expect(anyPhrase).toBe(true)
   })
+
+  it('bajo el premio hay explicación de lo que significa (запрос пользователя)', async () => {
+    const w = mount(SessionResult, {
+      props: { correct: 7, wrong: 3, newWords: [], chest: true },
+    })
+    await w.findAll('button').find((b) => b.text().includes('Abre el cofre'))!.trigger('click')
+    // Пояснение конкретно для выпавшего вида награды (одна из трёх)
+    const hint = w.find('.chest-hint').text()
+    const anyHint = [
+      'el doble de XP', // бустер ×2: «Las próximas N respuestas…»
+      'añadido a tu saldo', // бонус XP: «уже в общем счёте»
+      'la racha no se rompe', // заморозка: «серия не сгорит»
+    ].some((s) => hint.includes(s))
+    expect(anyHint).toBe(true)
+  })
 })

@@ -514,6 +514,72 @@ body {
 }
 
 /* ============================================================
+   Раскраска слов В ТЕКСТЕ фраз (запрос: «в практике очень мало
+   раскраски»): русская фраза в вариантах теста, эталонах «Di en
+   ruso» и ответах «Traducción activa» красится ПО СЛОВАМ — цвет
+   текста по роли, БЕЗ фона (фраза читается как обычный текст).
+   Палитра — те же цвета, что у текста плиток «Сборки». Предлоги,
+   союзы и слова без роли остаются обычным цветом текста.
+   Тёмная тема — светлые оттенки той же гаммы
+   ============================================================ */
+.rutext {
+  white-space: normal;
+}
+
+.ruw--verb {
+  color: #b91c1c;
+}
+
+.ruw--noun {
+  color: #1d4ed8;
+}
+
+.ruw--pronoun {
+  color: #92400e;
+}
+
+.ruw--adverb {
+  color: #047857;
+}
+
+.ruw--adjective,
+.ruw--possessive,
+.ruw--number {
+  color: #6d28d9;
+}
+
+.ruw--question {
+  color: #0e7490;
+}
+
+[data-theme='davai-dark'] .ruw--verb {
+  color: #fca5a5;
+}
+
+[data-theme='davai-dark'] .ruw--noun {
+  color: #93c5fd;
+}
+
+[data-theme='davai-dark'] .ruw--pronoun {
+  color: #fcd34d;
+}
+
+[data-theme='davai-dark'] .ruw--adverb {
+  color: #6ee7b7;
+}
+
+[data-theme='davai-dark'] .ruw--adjective,
+[data-theme='davai-dark'] .ruw--possessive,
+[data-theme='davai-dark'] .ruw--number {
+  color: #c4b5fd;
+}
+
+[data-theme='davai-dark'] .ruw--question {
+  color: #67e8f9;
+}
+
+
+/* ============================================================
    Полупрозрачная обводка кнопок-вариантов (тест-выбор практики,
    диалоги) — как у плиток «Сборки фразы» (.word-tile--none):
    нейтральный серый с альфой вместо сплошной обводки

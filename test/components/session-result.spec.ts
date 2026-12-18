@@ -104,4 +104,25 @@ describe('SessionResult: сундук (переменное подкреплен
         after.includes('Racha protegida'),
     ).toBe(true)
   })
+
+  it('открытие анимированное: крышка откинута, искры, одна из фраз сундука', async () => {
+    const w = mount(SessionResult, {
+      props: { correct: 7, wrong: 3, newWords: [], chest: true },
+    })
+    await w.findAll('button').find((b) => b.text().includes('Abre el cofre'))!.trigger('click')
+    // Открытый сундук: блок с откинутой крышкой и шестью искрами
+    expect(w.find('.chest--open').exists()).toBe(true)
+    expect(w.findAll('.chest-spark')).toHaveLength(6)
+    // Одна из шести мотивирующих/поясняющих фраз (i18n ES)
+    const text = w.text()
+    const anyPhrase = [
+      'Cada sesión te acerca',
+      'constancia gana',
+      'Cinco minutos hoy',
+      'aleatorio: vuelve mañana',
+      'turbo ×2 dobla',
+      'congelación protege la racha',
+    ].some((s) => text.includes(s))
+    expect(anyPhrase).toBe(true)
+  })
 })

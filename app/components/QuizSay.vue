@@ -21,6 +21,7 @@ import { speechLevelIndex, type SpeechOutcome } from '#shared/speech-meter'
 import { normalizeTyped } from '#shared/progress-core'
 import RuTranscription from './RuTranscription.vue'
 import AppIcon from './AppIcon.vue'
+import PhraseColoredText from './PhraseColoredText.vue'
 
 const props = defineProps<{
   /** Испанский промпт — что сказать по-русски («Los sábados escribo») */
@@ -35,6 +36,8 @@ const props = defineProps<{
   altTypeAnswers?: string[]
   /** Краткое пояснение (после ответа) */
   explanation?: string
+  /** Раскраска слов эталона по частям речи (Настройки → «Palabras en color») */
+  colored?: boolean
 }>()
 
 const emit = defineEmits<{ spoken: []; answered: [correct: boolean]; next: [] }>()
@@ -326,7 +329,8 @@ onMounted(() => {
         .min-h-14.flex.flex-col.items-center.justify-center(class="gap-0.5")
           p.text-sm(class="text-base-content/60" v-if="result === 'wrong'") {{ t('practice.answerWas') }}
           .flex.items-center.justify-center.gap-2
-            span.text-2xl.font-bold.text-primary {{ answerRu }}
+            span.text-2xl.font-bold.text-primary
+              PhraseColoredText(:text="answerRu" :colored="colored")
             // Транскрипция верного ответа со значком озвучки — как звучит
             RuTranscription(:text="answerRu")
 
@@ -355,7 +359,8 @@ onMounted(() => {
           p(class="text-sm text-base-content/60 mt-1" v-if="result === 'wrong'") {{ t('practice.answerWas') }}
           .min-h-14.flex.flex-col.items-center.justify-center(class="gap-0.5")
             .flex.items-center.justify-center.gap-2
-              span.text-2xl.font-bold.text-primary {{ answerRu }}
+              span.text-2xl.font-bold.text-primary
+                PhraseColoredText(:text="answerRu" :colored="colored")
               RuTranscription(:text="answerRu")
 
     // Переключатель пути: голос ⇄ клавиатура (маленькая, не мешает)

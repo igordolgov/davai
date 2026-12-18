@@ -22,6 +22,7 @@ import { computed, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
 import RuTranscription from './RuTranscription.vue'
+import PhraseColoredText from './PhraseColoredText.vue'
 
 const props = defineProps<{
   questionEs?: string
@@ -39,6 +40,10 @@ const props = defineProps<{
   tip?: WordTip
   /** Что означает каждый отвлекающий вариант: текст варианта → «это …» */
   optionNotes?: Record<string, string>
+  /** Раскраска слов по частям речи (Настройки → «Palabras en color»):
+   *  русский вопрос, русские варианты и русское слово после проверки
+   *  красятся ПО СЛОВАМ (цвет текста по роли слова) */
+  colored?: boolean
 }>()
 
 const emit = defineEmits<{ answered: [correct: boolean]; next: [] }>()
@@ -89,16 +94,6 @@ function btnClass(index: number): string {
   if (index === selected.value) return 'btn-error'
   return 'btn-ghost'
 }
-
-/** Артикль-подсказка в скобках перед существительными («(la) mesa»)
- *  — серым, как подсказки-скобки в русских промптах */
-function optionParts(option: string) {
-  return [{ text: option, hint: false }]
-}
-
-/** Вопрос RU→ES тоже содержит служебные скобки: «вы (вежл.)»,
- *  «его (вин. п)» — скобочная часть серым, как в остальных местах */
-const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: false }])
 </script>
 
 <template lang="pug">
@@ -115,11 +110,7 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
     // после выбора варианта варианты-кнопки НЕ сдвигаются вниз
     .text-center
       p.text-2xl.font-bold.mb-1(class="sm:mb-2 text-base-content/60 sm:text-3xl" v-if="questionRu")
-        span(
-          v-for="(p, i) in questionParts"
-          :key="i"
-          :class="p.hint ? 'font-normal text-base-content/50' : ''"
-        ) {{ p.text }}
+        PhraseColoredText(:text="questionRu" :colored="colored")
       // min-h-9 = 36px: реальная высота транскрипции (текст-base + кнопка
       // озвучки). Резерв в 32px (min-h-8) был на 4px меньше содержимого —
       // при проверке слот дорастал и вся карточка прыгала вниз
@@ -134,7 +125,8 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
         v-if="ruAnswer"
         :class="revealed ? '' : 'invisible'"
       )
-        span.text-2xl.font-bold.text-primary {{ ruAnswer }}
+        span.text-2xl.font-bold.text-primary
+          PhraseColoredText(:text="ruAnswer" :colored="colored")
         RuTranscription(:text="ruAnswer")
 
     // Варианты — 2 колонки (и на мобильных, и на десктопе);
@@ -152,11 +144,9 @@ const questionParts = computed(() => [{ text: props.questionRu ?? '', hint: fals
         @click="choose(i)"
       )
         span.text-base(class="sm:text-lg")
-          span(
-            v-for="(p, j) in optionParts(option)"
-            :key="j"
-            :class="p.hint ? 'font-normal text-base-content/50' : ''"
-          ) {{ p.text }}
+          // Русские варианты (ES → RU) красятся по словам; испанские
+          // (RU → ES) — обычный текст: раскраска — про русский язык
+          PhraseColoredText(:text="option" :colored="colored && !!questionEs")
         // Значок всегда в DOM (невидимым плейсхолдером): ширина правой
         // части кнопки постоянна → перенос строк не меняется при ответе
         span.ml-auto(v-if="revealed && i === answerIndex") ✓

@@ -545,7 +545,9 @@ export function setProgressSetting(
     | 'soundOn'
     | 'dailyGoal'
     | 'transcriptionScript'
-    | 'level',
+    | 'level'
+    | 'reminderOn'
+    | 'reminderTime',
   value: string | boolean | number,
 ): void {
   // dailyGoal приходит из select строкой/числом — храним числом

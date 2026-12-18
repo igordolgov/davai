@@ -13,7 +13,6 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { normalizeTyped } from '#shared/progress-core'
 import RuTranscription from './RuTranscription.vue'
-import PhraseColoredText from './PhraseColoredText.vue'
 
 const props = defineProps<{
   /** Испанский глосс («el libro») — вопрос */
@@ -24,8 +23,6 @@ const props = defineProps<{
   altTypeAnswers?: string[]
   /** Краткое пояснение (после ответа) */
   explanation?: string
-  /** Раскраска слов верного ответа по частям речи (Настройки → «Palabras en color») */
-  colored?: boolean
 }>()
 
 const emit = defineEmits<{ answered: [correct: boolean]; next: [] }>()
@@ -102,8 +99,7 @@ onMounted(() => {
       .min-h-14.flex.flex-col.items-center.justify-center(class="gap-0.5")
         p.text-sm(class="text-base-content/60" v-if="revealed && !isCorrect") {{ t('practice.answerWas') }}
         .flex.items-center.justify-center.gap-2(v-if="revealed")
-          span.text-xl.font-bold.text-primary
-            PhraseColoredText(:text="typeAnswer" :colored="colored")
+          span.text-xl.font-bold.text-primary {{ typeAnswer }}
           // Транскрипция верного ответа со значком озвучки — как звучит
           RuTranscription(:text="typeAnswer")
 

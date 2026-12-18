@@ -21,7 +21,7 @@ import {
 import { todayIso } from '../../shared/streak'
 import { weakWords } from '../../shared/stats'
 import { makeExercise, recordAnswer } from '../../shared/practice'
-import { getWord, wordsByLesson } from '../../shared/data/words'
+import { ALL_WORDS, getWord, wordsByLesson } from '../../shared/data/words'
 
 const DAY = 86_400_000
 const NOW = 1_700_000_000_000
@@ -157,7 +157,22 @@ describe('Слабые слова', () => {
     const weak = weakWords(p)
     expect(weak.map((w) => w.word.id)).toEqual(['v-rabotat', 'v-zhit', 'n-dom'])
     expect(weak[0]).toMatchObject({ correct: 0, wrong: 3 })
+    // По умолчанию — ВЕСЬ список (раздел и тренировка работают с одним
+    // набором); явный лимит остаётся для точечных выборок и тестов
+    expect(weakWords(p)).toHaveLength(3)
     expect(weakWords(p, 2)).toHaveLength(2)
+  })
+
+  it('по умолчанию возвращает весь список — без «хвоста» за лимитом', () => {
+    // Раньше лимит по умолчанию прятал часть слабых слов: раздел
+    // показывал первые 10, тренировка брала первые 30, а накопленный
+    // «хвост» ошибок был невидим — список «не уменьшался» после тренировки
+    const p = emptyProgress()
+    for (const w of ALL_WORDS.slice(0, 35)) {
+      p.words[w.id] = { correct: 0, wrong: 1 }
+    }
+    expect(weakWords(p)).toHaveLength(35)
+    expect(weakWords(p, 10)).toHaveLength(10)
   })
 
   it('у пользователя без ошибок список пуст', () => {
@@ -165,28 +180,32 @@ describe('Слабые слова', () => {
     expect(weakWords(p)).toEqual([])
   })
 
-  it('верный ответ гасит одну ошибку: слово выходит из «слабых»', () => {
+  it('верный ответ снимает слабость РАЗОМ: слово выходит из «слабых»', () => {
     const p = emptyProgress()
     const ex = { kind: 'choice', options: [], answerIndex: 0, wordIds: ['v-zhit'] } as const
     recordAnswer(p as never, ex as never, false)
     recordAnswer(p as never, ex as never, false)
     expect(weakWords(p).map((w) => w.word.id)).toEqual(['v-zhit'])
     expect(p.words['v-zhit'].wrong).toBe(2)
+    // Один верный ответ закрывает ВСЕ неразобранные ошибки: слово
+    // с накопленным счётчиком («errores: 32») не должно требовать
+    // десятки повторов, чтобы покинуть список слабых (жалоба:
+    // «прошёл тренировку слабых, но их количество не уменьшилось»)
     recordAnswer(p as never, ex as never, true)
-    expect(p.words['v-zhit'].wrong).toBe(1) // до порога выученности верный ответ гасит одну ошибку
-    recordAnswer(p as never, ex as never, true)
-    expect(p.words['v-zhit'].wrong).toBe(0) // порог выученности (2 верных): остаток списан
+    expect(p.words['v-zhit'].wrong).toBe(0)
     expect(weakWords(p)).toEqual([])
     recordAnswer(p as never, ex as never, true)
     expect(p.words['v-zhit'].wrong).toBe(0) // ниже нуля не уходит
+    // Новый промах снова делает слово «слабым» (счётчик — неразобранные ошибки)
+    recordAnswer(p as never, ex as never, false)
+    expect(p.words['v-zhit'].wrong).toBe(1)
   })
 
   it('у выученного слова ОДИН верный ответ снимает все накопленные ошибки', () => {
     // Запрос пользователя: «ошибок: 32 — это что, тренировать слово
     // 32 раза? Столько повторов не нужно для усвоения». Счётчик —
-    // накопленная статистика, а не план повторений: выученное слово
-    // (correct >= KNOWN_THRESHOLD) выходит из «слабых» после одного
-    // верного ответа
+    // неразобранные ошибки, а не план повторений: слово выходит
+    // из «слабых» после одного верного ответа
     const p = emptyProgress()
     p.words['p-vy'] = { correct: 9, wrong: 32 }
     const ex = { kind: 'choice', options: [], answerIndex: 0, wordIds: ['p-vy'] } as const

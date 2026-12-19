@@ -4,8 +4,9 @@
 // транспорт, большие числа, гейтинг уровня.
 // ============================================================
 import { describe, it, expect } from 'vitest'
-import { esPastForm, esImpForm, esFutForm, esReflForm, PAST_MARKERS, PAST_BARE_VERBS, PAST_OBJ_VERBS, REFL_VERBS, BODY_PARTS, TRANSPORT_NOUNS } from '../../shared/phrases/templates'
+import { esPastForm, esImpForm, esFutForm, esReflForm, esPersonOf, PAST_MARKERS, PAST_BARE_VERBS, PAST_OBJ_VERBS, REFL_VERBS, BODY_PARTS, TRANSPORT_NOUNS } from '../../shared/phrases/templates'
 import { countTemplate, walkFills, sampleFill } from '../../shared/phrases/engine'
+import { ruVerbPast } from '../../shared/phrases/ru-morph'
 import { getWord, ALL_WORDS } from '../../shared/data/words'
 import { LESSON_WORDS } from '../../shared/data/curriculum'
 import { lessonLevel, lessonsOfLevel, levelMaxLesson, A1_LAST_LESSON } from '../../shared/data/lessons'
@@ -325,9 +326,9 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     expect(lessonLevel(25)).toBe('a2')
     expect(A1_LAST_LESSON).toBe(14)
     expect(lessonsOfLevel('a1').length).toBe(14)
-    expect(lessonsOfLevel('a2').length).toBe(64)
+    expect(lessonsOfLevel('a2').length).toBe(65)
     expect(levelMaxLesson('a1')).toBe(14)
-    expect(levelMaxLesson('a2')).toBe(78)
+    expect(levelMaxLesson('a2')).toBe(79)
   })
   it('шаблоны прошедшего не активны на словаре A1 (гейт маркера)', () => {
     const a1 = new Set(LESSON_WORDS.slice(0, 14).flat())
@@ -350,7 +351,7 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     const lessons = progressByLessons(p, 'a1')
     expect(lessons.length).toBe(14)
     expect(lessons.find((l) => l.number === 15)).toBeUndefined()
-    expect(progressByLessons(p, 'a2').length).toBe(64)
+    expect(progressByLessons(p, 'a2').length).toBe(65)
     void ALL_WORDS
   })
 })
@@ -598,5 +599,136 @@ describe('A2 DAVAI волна 2: futuro simple (урок 25)', () => {
     const a2f = new Set([...a1, 'adv-segodnya-vecherom'])
     expect(countTemplate(T('t-fut-place'), a2f)).toBeGreaterThan(0)
     expect(countTemplate(T('t-fut-poder'), a2f)).toBeGreaterThan(0)
+  })
+})
+
+// ============================================================
+// A2 DAVAI волна 8 (урок 79): два прошедших — фон (несовершенный
+// вид, imperfecto в глоссе) + эпизод (совершенный, indefinido).
+// Зеркало урока 75 vamos (t-contr-imp-past / t-contr-antes-ahora):
+// контраст несут русские виды глаголов и испанские формы глосса
+// ============================================================
+describe('A2 DAVAI волна 8: два прошедших (урок 79)', () => {
+  it('curriculum 79: союзы фона, маркеры и 4 совершенных глагола-эпизода', () => {
+    const ids = LESSON_WORDS[78]!
+    expect(ids).toContain('c-poka')
+    expect(ids).toContain('c-kogda')
+    expect(ids).toContain('adv-v-detstve')
+    expect(ids).toContain('adv-teper')
+    for (const v of ['v-priehat', 'v-pridti', 'v-vyiti', 'v-vernutsya']) expect(ids).toContain(v)
+    expect(ids.length).toBe(8)
+  })
+
+  it('совершенное прошедшее: приехал/приехала, пришёл/пришла/пришли, вышел/вышла, вернулся', () => {
+    expect(ruVerbPast(w('v-priehat'), 'm', 'sg')).toBe('приехал')
+    expect(ruVerbPast(w('v-priehat'), 'f', 'sg')).toBe('приехала')
+    expect(ruVerbPast(w('v-pridti'), 'm', 'sg')).toBe('пришёл')
+    expect(ruVerbPast(w('v-pridti'), 'f', 'sg')).toBe('пришла')
+    expect(ruVerbPast(w('v-pridti'), 'm', 'pl')).toBe('пришли')
+    expect(ruVerbPast(w('v-vyiti'), 'm', 'sg')).toBe('вышел')
+    expect(ruVerbPast(w('v-vyiti'), 'f', 'sg')).toBe('вышла')
+    expect(ruVerbPast(w('v-vyiti'), 'm', 'pl')).toBe('вышли')
+    expect(ruVerbPast(w('v-vernutsya'), 'm', 'sg')).toBe('вернулся')
+    expect(ruVerbPast(w('v-vernutsya'), 'f', 'sg')).toBe('вернулась')
+    expect(ruVerbPast(w('v-vernutsya'), 'm', 'pl')).toBe('вернулись')
+  })
+
+  it('глосс эпизода — indefinido: llegó/vino/salió/volvió; фон — imperfecto: trabajaba/comía', () => {
+    expect(esPastForm('llegar', '3s')).toBe('llegó')
+    expect(esPastForm('venir', '3s')).toBe('vino')
+    expect(esPastForm('salir', '3s')).toBe('salió')
+    expect(esPastForm('volver', '3s')).toBe('volvió')
+    expect(esImpForm('trabajar', '1s')).toBe('trabajaba')
+    expect(esImpForm('comer', '1s')).toBe('comía')
+  })
+
+  it('гейты: без слов урока 79 контраст заперт, с ними — открыт', () => {
+    const before = new Set(LESSON_WORDS.slice(0, 78).flat())
+    expect(countTemplate(T('t-fondo-epizod'), before)).toBe(0)
+    expect(countTemplate(T('t-antes-ahora'), before)).toBe(0)
+    const full = new Set(ALL_WORDS.map((x) => x.id))
+    expect(countTemplate(T('t-fondo-epizod'), full)).toBeGreaterThan(0)
+    expect(countTemplate(T('t-antes-ahora'), full)).toBeGreaterThan(0)
+  })
+
+  it('t-fondo-epizod: «Пока я работал, она приехала.» ↔ «Mientras yo trabajaba, ella llegó»', () => {
+    const t = T('t-fondo-epizod')
+    const f = { m: w('c-poka'), pron: w('p-ya'), v: w('v-rabotat'), pron2: w('p-ona'), v2: w('v-priehat') } as unknown as Fill
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('Пока я работал, она приехала')
+    expect(r.es).toBe('Mientras yo trabajaba, ella llegó')
+  })
+
+  it('t-fondo-epizod: когда + отрицание эпизода: «...она не приехала.» ↔ «...ella no llegó»', () => {
+    const t = T('t-fondo-epizod')
+    const f = { m: w('c-kogda'), pron: w('p-ya'), v: w('v-rabotat'), pron2: w('p-ona'), v2: w('v-priehat') } as unknown as Fill
+    const r = R(t, f, 'neg')
+    expect(r.ru).toBe('Когда я работал, она не приехала')
+    expect(r.es).toBe('Cuando yo trabajaba, ella no llegó')
+  })
+
+  it('t-fondo-epizod: пришёл/вышел/вернулся с глоссами vino/salió/volvió; вы — мн.ч.', () => {
+    const t = T('t-fondo-epizod')
+    const f1 = { m: w('c-poka'), pron: w('p-ya'), v: w('v-est'), pron2: w('p-on'), v2: w('v-pridti') } as unknown as Fill
+    const r1 = R(t, f1, 'aff')
+    expect(r1.ru).toBe('Пока я ел, он пришёл')
+    expect(r1.es).toBe('Mientras yo comía, él vino')
+    const f2 = { m: w('c-kogda'), pron: w('p-ona'), v: w('v-zhit'), pron2: w('p-ya'), v2: w('v-vyiti') } as unknown as Fill
+    const r2 = R(t, f2, 'aff')
+    expect(r2.ru).toBe('Когда она жила, я вышел')
+    expect(r2.es).toBe('Cuando ella vivía, yo salí')
+    const f3 = { m: w('c-poka'), pron: w('p-ya'), v: w('v-rabotat'), pron2: w('p-vy'), v2: w('v-vernutsya') } as unknown as Fill
+    const r3 = R(t, f3, 'aff')
+    expect(r3.ru).toBe('Пока я работал, вы вернулись')
+    expect(r3.es).toBe('Mientras yo trabajaba, ustedes volvieron')
+  })
+
+  it('t-fondo-epizod: субъекты и глаголы не совпадают; глосс — имперфекто фона + индефинидо эпизода (walkFills)', () => {
+    const known = new Set(ALL_WORDS.map((x) => x.id))
+    const t = T('t-fondo-epizod')
+    walkFills(t, known, (fill) => {
+      const pron = fill['pron'] as Word
+      const pron2 = fill['pron2'] as Word
+      const v = fill['v'] as Word
+      const v2 = fill['v2'] as Word
+      expect(pron.id, 'pron ≠ pron2').not.toBe(pron2.id)
+      expect(v.id, 'v ≠ v2').not.toBe(v2.id)
+      const es = t.es(fill, 'aff')
+      expect(es, es).toContain(esImpForm(v.verb?.esInf ?? '', esPersonOf(pron)))
+      expect(es, es).toContain(esPastForm(v2.verb?.esInf ?? '', esPersonOf(pron2)))
+    }, { maxLeaves: 30000 })
+  })
+
+  it('t-antes-ahora: «Раньше я работал, теперь я работаю.» ↔ «Antes yo trabajaba, ahora yo trabajo»', () => {
+    const t = T('t-antes-ahora')
+    const f = { m: w('adv-ranshe'), pron: w('p-ya'), v: w('v-rabotat') } as unknown as Fill
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('Раньше я работал, теперь я работаю')
+    expect(r.es).toBe('Antes yo trabajaba, ahora yo trabajo')
+  })
+
+  it('t-antes-ahora: в детстве и отрицание: «В детстве я играл, теперь я не играю.»', () => {
+    const t = T('t-antes-ahora')
+    const f = { m: w('adv-v-detstve'), pron: w('p-ya'), v: w('v-igrat') } as unknown as Fill
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('В детстве я играл, теперь я играю')
+    expect(r.es).toBe('De niño yo jugaba, ahora yo juego')
+    const fn = { m: w('adv-ranshe'), pron: w('p-ya'), v: w('v-rabotat') } as unknown as Fill
+    const rn = R(t, fn, 'neg')
+    expect(rn.ru).toBe('Раньше я работал, теперь я не работаю')
+    expect(rn.es).toBe('Antes yo trabajaba, ahora yo no trabajo')
+  })
+
+  it('скан walkFills: обе оси не слипаются и не выводят undefined (никаких «прийл/выйшеи»)', () => {
+    const known = new Set(ALL_WORDS.map((x) => x.id))
+    for (const id of ['t-fondo-epizod', 't-antes-ahora']) {
+      const t = T(id)
+      walkFills(t, known, (fill, kind) => {
+        const ru = t.render(fill, kind)
+        const es = t.es(fill, kind)
+        expect(ru, ru).not.toMatch(/undefined|NaN|\s{2,}|прийл|выйш/)
+        expect(es, es).not.toMatch(/undefined|NaN|\s{2,}/)
+      }, { maxLeaves: 30000 })
+    }
   })
 })

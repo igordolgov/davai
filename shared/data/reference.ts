@@ -1008,6 +1008,42 @@ const refCortesia: RefTopic = {
   ],
 }
 
+// Два прошедших в одной фразе (урок 78): фон + эпизод.
+// Зеркало ref-dos-pasados (урок 75 vamos)
+const refDosPasados: RefTopic = {
+  id: 'ref-dos-pasados',
+  title: 'Dos pasados en una frase',
+  titleRu: 'Два прошедших: фон и эпизод',
+  level: 'a2',
+  lesson: 79,
+  summary: 'фон длился (несовершенный вид, imperfecto), эпизод врывается (совершенный, indefinido)',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Роль', 'Русский (вид)', 'Испанский (глосс)'],
+      rows: [
+        ['фон: длилось', 'работал, жил, читал (несов.)', 'trabajaba, vivía (imperfecto)'],
+        ['эпизод: врывается', 'приехал, вышел, вернулся (сов.)', 'llegó, salió, volvió (indefinido)'],
+        ['союз фона', 'пока / когда', 'mientras / cuando'],
+        ['многократное «в детстве»', 'играл (каждый раз)', 'jugaba'],
+        ['до / теперь', 'Раньше работал, теперь работаю', 'Antes trabajaba, ahora trabajo'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Русский несёт контраст ВИДОМ глагола (работал ≠ приехал), испанский — ФОРМОЙ одного глагола (trabajaba ≠ llegó). Ошибка — одно прошедшее на оба действия.',
+      'Схема рассказа: фон ставит сцену (Пока я работал…), эпизод двигает сюжет (…она приехала).',
+      'Совершенные глаголы урока не имеют настоящего времени: «приеду» — это будущее (llegaré).',
+      'в детстве / обычно / раньше — маркеры фона; вчера / однажды — маркеры эпизода.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Пока я работал, она приехала', es: 'Mientras yo trabajaba, ella llegó' },
+      { ru: 'Когда я жил в Гаване, приехал мой брат', es: 'Cuando yo vivía en La Habana, llegó mi hermano' },
+      { ru: 'В детстве я играл на улице', es: 'De niño yo jugaba en la calle' },
+      { ru: 'Раньше я жил в Гаване, теперь я живу в Москве', es: 'Antes yo vivía en La Habana, ahora yo vivo en Moscú' },
+    ] },
+  ],
+}
+
 /** Todos los temas (orden = niveles y lecciones) */
 export const REFERENCE_TOPICS: RefTopic[] = [
   // Alfabeto y lectura — la base, al principio de la lista
@@ -1041,6 +1077,7 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refClima,
   refRescate,
   refCortesia,
+  refDosPasados,
 ]
 
 /** Tema por identificador */

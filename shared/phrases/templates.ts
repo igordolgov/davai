@@ -123,8 +123,8 @@ export function esVerbForm(inf: string, person: EsPerson): string {
   return stem + (ES_ENDINGS[end]?.[p] ?? '')
 }
 
-/** ser/tener по лицу местоимения */
-function esPersonOf(pron: Word): EsPerson {
+/** ser/tener по лицу местоимения (экспорт — для сканов в тестах) */
+export function esPersonOf(pron: Word): EsPerson {
   return pron.pronoun?.person ?? '1s'
 }
 function esSer(pron: Word): string { return ES_SER[esPersonOf(pron)] }
@@ -560,6 +560,27 @@ export const IMP_MARKERS: Word[] = [
 /** Маркеры будущего (урок 25); «завтра» — слово A1 (урок 10) */
 export const FUT_MARKERS: Word[] = [
   'adv-segodnya-vecherom', 'adv-skoro', 'adv-zavtra',
+].map(getWord)
+
+// ============================================================
+// ВОЛНА 7 (урок 79): ДВА ПРОШЕДШИХ — фон (imperfecto в глоссе)
+// + эпизод (indefinido) в одной фразе. Зеркало урока 75 vamos
+// ============================================================
+
+/** Союзы фона (урок 79): открывают длительное действие —
+ *  «Пока я работал…», «Когда я жил…». Глосс — imperfecto */
+export const CONTR_MARKERS: Word[] = ['c-poka', 'c-kogda'].map(getWord)
+
+/** Маркеры оси «до/теперь» (урок 79): Раньше…, В детстве…, Обычно… */
+export const CONTR_IMP_MARKERS: Word[] = [
+  'adv-ranshe', 'adv-v-detstve', 'adv-obychno',
+].map(getWord)
+
+/** Совершенные глаголы-эпизоды: врываются в фон. Русское прошедшее —
+ *  совершенного вида («приехала»), глосс — indefinido (llegó):
+ *  эпизод завершён в обоих языках, фон длился */
+export const EPISODE_VERBS: Word[] = [
+  'v-priehat', 'v-pridti', 'v-vyiti', 'v-vernutsya',
 ].map(getWord)
 
 /** Русское будущее совершенного вида [я, ты, он/она, мы, вы, они]:
@@ -3246,8 +3267,7 @@ export const TEMPLATES: Template[] = [
   // (neg/yesno), t-llueve-nieva (neg/yesno), t-hace-tiempo,
   // t-qw-cuando, t-qw-porque, t-qw-quien, t-qw-como-estar,
   // t-qw-que-duele, t-pron-adv-no-v, t-pron-v-adverb/nunca (t-freq)
-  // ==========================================================
-
+  // ===================================================
   // Папа — врач: ser с профессией, тире (зеркало t-noun-ser-prof).
   // «—» — не плитка: stripPunct вырезает тире из плиток сборки
   // (раньше тире-плитка была серой — жалоба волны 6, теперь корректно)
@@ -3459,6 +3479,70 @@ export const TEMPLATES: Template[] = [
       const verb = esVerbForm((fill['v'] as Word).verb?.esInf ?? '', esPersonOf(pron))
       const subj = pron.es === 'yo' || pron.es === 'tú' ? '' : pron.es + ' '
       return capitalize(`${subj}ya no ${verb}.`)
+    },
+  ),
+
+  // ==========================================================
+  // ВОЛНА 8 (урок 79): ДВА ПРОШЕДШИХ в одной фразе — фон
+  // (несовершенный вид, imperfecto в глоссе) + эпизод
+  // (совершенный вид, indefinido). Зеркало урока 75 vamos
+  // (t-contr-imp-past / t-contr-antes-ahora): контраст несут
+  // русские виды глаголов и испанские формы глосса. Гейт —
+  // c-poka урока 79: без него «Пока…» открылось бы сразу
+  // после урока 15 (маркеры прошедшего)
+  // ==========================================================
+
+  // Союз фона + длительное действие + эпизод:
+  // Пока я работал, она приехала ↔ Mientras yo trabajaba, ella llegó
+  tpl('t-fondo-epizod', 79, 'dos pasados', ['c-poka'], ['aff', 'neg'],
+    [free('m', CONTR_MARKERS), free('pron', SUBJECT_PRONOUNS), free('v', PAST_BARE_VERBS),
+     free('pron2', (chosen) => SUBJECT_PRONOUNS.filter((x) => x.id !== (chosen['pron'] as Word | undefined)?.id)),
+     free('v2', (chosen) => EPISODE_VERBS.filter((x) => x.id !== (chosen['v'] as Word | undefined)?.id))],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const pron2 = fill['pron2'] as Word
+      const v2 = fill['v2'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${ruPastOf(v, pron)}, ${pron2.ru} ${neg}${ruPastOf(v2, pron2)}`
+      return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const pron2 = fill['pron2'] as Word
+      const v2 = fill['v2'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const fondo = esImpForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const epizod = esPastForm(v2.verb?.esInf ?? '', esPersonOf(pron2))
+      return capitalize(`${m.es} ${pron.es} ${fondo}, ${pron2.es} ${neg}${epizod}`)
+    },
+  ),
+
+  // Одно и то же действие в двух временах — минимальная пара:
+  // Раньше я работал, теперь я работаю ↔ Antes yo trabajaba,
+  // ahora yo trabajo. Гейт — adv-v-detstve урока 79 (пара
+  // «до/теперь» требует знакомого imperfecto-фона, урок 24)
+  tpl('t-antes-ahora', 79, 'dos pasados', ['adv-v-detstve'], ['aff', 'neg'],
+    [free('m', CONTR_IMP_MARKERS), free('pron', SUBJECT_PRONOUNS), free('v', PAST_BARE_VERBS)],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${ruPastOf(v, pron)}, теперь ${pron.ru} ${neg}${ruVerbForm(v, pron)}`
+      return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const imp = esImpForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const pres = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      return capitalize(`${m.es} ${pron.es} ${imp}, ahora ${pron.es} ${neg}${pres}`)
     },
   ),
 ]

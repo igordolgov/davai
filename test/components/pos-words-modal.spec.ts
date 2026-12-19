@@ -26,7 +26,7 @@ describe('PosWordsModal: список слов кольца', () => {
     const text = wrapper.text()
     // Заголовок — название части речи (интерфейс — испанский) + счётчик
     expect(text).toContain('verbos')
-    expect(text).toContain('1 / 100')
+    expect(text).toContain('1 / 104')
     // Подсказка о группировке
     expect(text).toContain('Agrupadas por lecciones')
     // Группа урока 8 «Verbos I: presente» (rabotat, zhit, chitat…)

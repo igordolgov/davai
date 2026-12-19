@@ -20,6 +20,10 @@ const PINS: Array<[string, number, string]> = [
   ['t-who-q', 2, 'qw-kto'],
   // «Мне нужен врач» — «нужно» (adv-nuzhno) в уроке 11 «Querer y poder»
   ['t-need-np', 11, 'adv-nuzhno'],
+  // Урок 79 «Dos pasados: fondo y episodio» (зеркало урока 75 vamos) —
+  // якоря: гейт-слова урока, оба в оси своего шаблона
+  ['t-fondo-epizod', 79, 'c-poka'],
+  ['t-antes-ahora', 79, 'adv-v-detstve'],
 ]
 
 describe('уроки шаблонов соответствуют учебному плану', () => {

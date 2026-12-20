@@ -533,5 +533,10 @@ export const VERBS_EXPANSION: Word[] = [
     aspect: 'imp',
     esInf: 'gritar',
     ruAccent: 'крича́ть',
+    // запреты урока 82 (зеркало impNeg/impU vamos): Не кричи так!
+    impT: 'кричи́',
+    esImp: 'grita',
+    impVy: 'кричи́те',
+    esImpVy: 'grite',
   }), 'крича́ть'),
 ]

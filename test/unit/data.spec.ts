@@ -13,21 +13,21 @@ import { tileKey } from '../../shared/phrases/tile-colors'
 import type { RuCase } from '../../shared/types'
 
 describe('Словарь DAVAI', () => {
-  it('число слов соответствует ожиданию (807: 799 + волна 8 урока 79 — фон+эпизод, зеркало урока 75 vamos)', () => {
-    // Волна 7б (закрытие остатка паритета с vamos): 6 наречий
-    // (хорошо/плохо/вместе/ещё/по-испански/по-русски) + какой,
-    // заказывать, изучать, сказать, испанский/русский язык,
-    // усталый/голодный. Волна 8 (зеркало урока 75 vamos): пока/
-    // когда, в детстве/теперь + приехать/прийти/выйти/вернуться
-    expect(WORD_COUNT).toBe(807)
-    expect(ALL_WORDS.length).toBe(807)
+  it('число слов соответствует ожиданию (820: 807 + волна 9 уроков 80–84 — зеркала уроков 76–80 vamos)', () => {
+    // Волна 8 (зеркало урока 75 vamos): пока/когда, в детстве/
+    // теперь + приехать/прийти/выйти/вернуться. Волна 9: 4 глагола
+    // чередований (предпочитать/ходить/обедать/беречь), 4
+    // условных (помочь/отдохнуть/поехать/посмотреть), так/давай,
+    // центр, на этой неделе/на днях
+    expect(WORD_COUNT).toBe(820)
+    expect(ALL_WORDS.length).toBe(820)
   })
 
-  it('79 уроков в curriculum и lessons согласованы (A1 1–14 + A2 15–79)', () => {
-    expect(LESSON_WORDS.length).toBe(79)
-    expect(LESSONS.length).toBe(79)
+  it('84 урока в curriculum и lessons согласованы (A1 1–14 + A2 15–84)', () => {
+    expect(LESSON_WORDS.length).toBe(84)
+    expect(LESSONS.length).toBe(84)
     const nums = LESSONS.map((l) => l.number).sort((a, b) => a - b)
-    expect(nums).toEqual(Array.from({ length: 79 }, (_, i) => i + 1))
+    expect(nums).toEqual(Array.from({ length: 84 }, (_, i) => i + 1))
   })
 
   it('все слова покрыты ровно одним уроком', () => {
@@ -66,7 +66,7 @@ describe('Словарь DAVAI', () => {
   it('слова lessons указывают на корректный номер урока', () => {
     for (const w of ALL_WORDS) {
       expect(w.lesson, w.id).toBeGreaterThanOrEqual(1)
-      expect(w.lesson, w.id).toBeLessThanOrEqual(79)
+      expect(w.lesson, w.id).toBeLessThanOrEqual(84)
       expect(wordsByLesson(w.lesson).some((x) => x.id === w.id), w.id).toBe(true)
     }
   })

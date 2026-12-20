@@ -135,6 +135,17 @@ export const LESSONS: Lesson[] = [
   // (зеркало урока 75 vamos)
   // =========================================================
   { number: 79, titleEs: 'Dos pasados: fondo y episodio', hintEs: 'Пока я рабо́тал, она прие́хала — Mientras trabajaba, llegó; по́ка, когда́, в де́тстве, тепе́рь; прие́хать, прийти́, вы́йти, верну́ться' },
+
+  // =========================================================
+  // УРОВЕНЬ A2, ВОЛНА 9 (80–84): зеркала уроков 76–80 vamos —
+  // чередование согласных, условное «бы», запреты/давай,
+  // направление, три прошедших по маркеру
+  // =========================================================
+  { number: 80, titleEs: 'Alternancias de consonantes', hintEs: 'писа́ть — пишу́, ходи́ть — хожу́, бере́чь — берегу́; предпочита́ть (prefiero), обе́дать (almuerzo)' },
+  { number: 81, titleEs: 'El condicional: «бы»', hintEs: 'Мне хоте́лось бы отдо́хнуть (Me gustaría descansar); Не мог бы ты помо́чь? (¿Podrías ayudarme?); Тебе́ следова́ло бы… (Deberías); помо́чь, отдо́хнуть, пое́хать, посмотре́ть' },
+  { number: 82, titleEs: 'Prohibiciones y «давай»', hintEs: 'Не говори́ так бы́стро! (No hables tan rápido); Не кричи́ так!; Дава́й петь! (Vamos a cantar); так (así)' },
+  { number: 83, titleEs: 'Invitación con destino', hintEs: 'Дава́й в кино! (Vamos al cine); Дава́й на пло́щадь!; Дава́й домо́й!; Не говори́те так бы́стро, пожа́луйста; це́нтр' },
+  { number: 84, titleEs: 'Tres pasados: el marcador decide', hintEs: 'На э́той неде́ле я отдыха́л (he descansado), вчера́ я отдыха́л (descansé); Я ещё не ел (Todavía no he comido); на дня́х (el otro día)' },
 ]
 
 /** Метаданные урока по номеру */

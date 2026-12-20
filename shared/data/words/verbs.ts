@@ -182,6 +182,11 @@ export const VERBS_CORE: Word[] = [
     objClasses: ['food'], // ем еду (не напитки: «ем воду» — нет)
     esInf: 'comer',
     ruAccent: 'есть',
+    // запреты урока 82 (зеркало impNeg vamos): Не ешь так быстро!
+    impT: 'е́шь',
+    esImp: 'come',
+    impVy: 'е́шьте',
+    esImpVy: 'coma',
   }), 'есть'),
   acc(v('v-pit', 'пить', 'beber', 8, {
     forms: { '1s': 'пью', '2s': 'пьёшь', '3s': 'пьёт', '1p': 'пьём', '2p': 'пьёте', '3p': 'пьют' },

@@ -68,6 +68,7 @@ import {
   VERBS4,
 } from './expansion3'
 import { ADVS_FONDO, CONJ_FONDO, DAYS, LANGUAGES_WAVE7B, MONTHS, STATES_WAVE7B, VERBS_EPISODIO } from './expansion4'
+import { MISC_WAVE9, VERBS_ALTERNANCIA, VERBS_CONDICIONAL } from './expansion5'
 // Лёгкая часть переехала в ../pos — re-export для совместимости
 // (тесты и ленивые страницы импортируют как раньше)
 export { POS_LABELS } from '../../pos'
@@ -145,7 +146,13 @@ function buildAllWords(): Word[] {
     // Волна 8 (урок 79): два прошедших — фон + эпизод (зеркало урока 75 vamos)
     ...CONJ_FONDO,
     ...ADVS_FONDO,
-    ...VERBS_EPISODIO,    // Расширение A1–A2 (уроки 26–41)
+    ...VERBS_EPISODIO,
+    // Волна 9 (уроки 80–84): зеркала уроков 76–80 vamos — чередование
+    // согласных, условное «бы», запреты/давай, направление, маркеры
+    ...VERBS_ALTERNANCIA,
+    ...VERBS_CONDICIONAL,
+    ...MISC_WAVE9,
+    // Расширение A1–A2 (уроки 26–41)
     ...NOUNS_FAMILY2,
     ...NOUNS_ANIMALS,
     ...NOUNS_NATURE,

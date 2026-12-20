@@ -583,6 +583,86 @@ export const EPISODE_VERBS: Word[] = [
   'v-priehat', 'v-pridti', 'v-vyiti', 'v-vernutsya',
 ].map(getWord)
 
+// ============================================================
+// ВОЛНА 9 (уроки 80–84): зеркала уроков 76–80 vamos — пулы осей
+// ============================================================
+
+/** Совершенные глаголы урока 81 (зеркало condicional): у них нет
+ *  настоящего («помогу» = futuro) — в present-пулы не входят,
+ *  живут в оси «бы» + в инфинитиве («хочу помочь») */
+export const COND_VERBS: Word[] = [
+  'v-puthestvovat', 'v-otdochnut', 'v-pomoch',
+  'v-tancevat', 'v-gulyat', 'v-plavat', 'v-igrat',
+].map(getWord)
+
+/** Глаголы запрета с образом (урок 82, зеркало impNeg vamos):
+ *  impT/impNeg в данных. «Не кричим так быстро» — нет: кричать
+ *  только с «так» */
+export const IMP_MANNER_VERBS: Word[] = ['v-govorit', 'v-est', 'v-gritar'].map(getWord)
+
+/** Образы запрета: «так» и «так быстро» (así / tan rápido) —
+ *  только «опасные»: «Не говори так медленно» не генерируем */
+const IMP_MANNER_ADVS: Word[] = ['adv-tak', 'adv-bystro'].map(getWord)
+
+/** Вежливый запрет (урок 83, зеркало impU vamos): impVy/esImpVy
+ *  в данных; por favor обязателен */
+export const IMPU_MANNER_VERBS: Word[] = ['v-govorit', 'v-est'].map(getWord)
+
+/** Действия приглашения «Давай + инфинитив» (урок 82, зеркало
+ *  «vamos a + inf» урока 78 vamos): звучат как предложение —
+ *  без модальных и «понимать», где «Давай понимать» не говорят */
+export const DAVAI_VERBS: Word[] = [
+  'v-est', 'v-tancevat', 'v-pet', 'v-gulyat', 'v-plavat', 'v-igrat',
+  'v-otdykhat', 'v-puthestvovat', 'v-chitat',
+].map(getWord)
+
+/** Места приглашения «Давай + направление» (урок 83, зеркало
+ *  Vamos PLACE vamos): el/la в глоссе — al cine / a la plaza;
+ *  дом — «a casa» без артикля, русская сторона — «домой» */
+export const DAVAI_PLACE_NOUNS: Word[] = [
+  'n-kino', 'n-park', 'n-kafe', 'n-teatro', 'n-museo', 'n-restoran',
+  'n-centr', 'n-plaza', 'n-iglesia', 'n-dom',
+].map(getWord)
+
+/** Часы 1–10 (урок 80, зеркало «Almuerzo a las dos»):
+ *  «в час / в два часа / в пять часов» */
+const HOURS_1_10: Word[] = [
+  'num-odin', 'num-dva', 'num-tri', 'num-chetyre', 'num-pyat',
+  'num-shest', 'num-sem', 'num-vosem', 'num-devyat', 'num-desyat',
+].map(getWord)
+
+/** Маркеры ОТКРЫТОГО периода (урок 84, зеркало perfecto vamos):
+ *  hoy, esta semana → he trabajado */
+export const PERFECT_PERIOD_MARKERS: Word[] = [
+  'adv-segodnya', 'adv-na-etoy-nedele',
+].map(getWord)
+
+/** Маркеры ЗАКРЫТОГО периода (урок 84) → indefinido: ayer,
+ *  el otro día, la semana pasada */
+export const CLOSED_PAST_MARKERS: Word[] = [
+  'adv-vchera', 'adv-na-dnyah', 'adv-na-proshloy-nedele',
+].map(getWord)
+
+/** Глаголы минимальной пары маркеров (урок 84): полные без
+ *  дополнения в обеих осях, причастия и indefinido корректны */
+export const MARKER_PAIR_VERBS: Word[] = [
+  'v-rabotat', 'v-otdykhat', 'v-chitat', 'v-gulyat', 'v-tancevat',
+].map(getWord)
+
+/** Действия «ещё не …» (урок 84, зеркало «todavía no» vamos):
+ *  по-русски НЕСОВЕРШЕННЫЙ вид (до сих пор не занимался), глосс —
+ *  perfecto (he comido) */
+export const ESHCHE_NE_VERBS: Word[] = [
+  'v-est', 'v-pit', 'v-otdykhat', 'v-rabotat', 'v-chitat', 'v-pisat', 'v-smotret',
+].map(getWord)
+
+/** Форма глагола для глосса: stored esForms (стем-изменения
+ *  prefiero/almuerzo хранятся в данных слова) или спряжение
+ *  по esInf */
+function esWordForm(verb: Word, person: EsPerson): string {
+  return verb.verb?.esForms?.[person] ?? esVerbForm(verb.verb?.esInf ?? '', person)
+}
+
 /** Русское будущее совершенного вида [я, ты, он/она, мы, вы, они]:
  *  «Сегодня вечером я куплю хлеб» (не «буду покупать»). У глаголов
  *  без естественной пары — «буду + инфинитив». Экспорт — для
@@ -654,9 +734,11 @@ const PLACE_ACC_NA: ReadonlySet<string> = new Set([
 ])
 
 /** Полные формы направления с особой формой слова: «в горы» (мн.ч.) —
- *  обычного «в + вин. ед.ч.» недостаточно */
+ *  обычного «в + вин. ед.ч.» недостаточно; «домой» — идиома
+ *  направления без предлога (Давай домой! / Я иду домой) */
 const PLACE_ACC_FORM: Record<string, string> = {
   'n-montana': 'в горы',
+  'n-dom': 'домой',
 }
 
 /** Фрагмент направления для фразы «Я иду …»: особая форма или «в/на + вин.» */
@@ -830,6 +912,90 @@ export function esFutForm(inf: string, person: EsPerson): string {
   if (!single.endsWith('se')) return form
   const part: Record<string, string> = { '1s': 'me', '2s': 'te', '3s': 'se', '1p': 'nos', '2p': 'se', '3p': 'se' }
   return `${part[p]!} ${form}`
+}
+
+// ============================================================
+// ВОЛНА 9 (уроки 80–84): PERFECTO, CONDICIONAL и запрет —
+// испанская морфология глоссов зеркал уроков 76–80 vamos
+// ============================================================
+
+/** Perfecto: haber (he/has/ha/hemos/han) + participio. «вы»
+ *  (ustedes) → han, как у ellos */
+const ES_PERF_HABER: Record<string, string> = {
+  '1s': 'he', '2s': 'has', '3s': 'ha', '1p': 'hemos', '2p': 'han', '3p': 'han',
+}
+
+/** Нерегулярные причастия: he leído (ударение), he escrito, he hecho,
+ *  he visto, he vuelto — зеркало PARTICIPLE_IRREGULAR vamos */
+const ES_PERF_IRREGULAR: Record<string, string> = {
+  leer: 'leído', escribir: 'escrito', hacer: 'hecho', ver: 'visto',
+  decir: 'dicho', volver: 'vuelto', poner: 'puesto', abrir: 'abierto',
+}
+
+/** Форма испанского perfecto (урок 84, зеркало perfecto vamos:
+ *  отрезок НЕ закрыт — hoy, esta semana → he trabajado). Возвратные —
+ *  «me he levantado». Ударение в причастии только после гласной
+ *  основы: leer → leído, но comer → comido (не «comído») */
+export function esPerfForm(inf: string, person: EsPerson): string {
+  const single = inf.includes(' / ') ? inf.split(' / ').pop()!.trim() : inf
+  const base = single.endsWith('se') ? single.slice(0, -2) : single
+  const stem = base.slice(0, -2)
+  const end = base.slice(-2)
+  const part = ES_PERF_IRREGULAR[base] ?? (end === 'ar'
+    ? `${stem}ado`
+    : /[aeiouáéíóú]$/.test(stem) ? `${stem}ído` : `${stem}ido`)
+  const haber = ES_PERF_HABER[person] ?? 'ha'
+  if (!single.endsWith('se')) return `${haber} ${part}`
+  const refl: Record<string, string> = { '1s': 'me', '2s': 'te', '3s': 'se', '1p': 'nos', '2p': 'se', '3p': 'se' }
+  return `${refl[person]!} ${haber} ${part}`
+}
+
+/** Condicional: неправильные основы совпадают с futuro (podría,
+ *  haría) — хранят ПОЛНЫЕ формы (зеркало урока 77 vamos) */
+const ES_COND_IRREGULAR: Record<string, Record<EsPerson, string>> = {
+  poder: { '1s': 'podría', '2s': 'podrías', '3s': 'podría', '1p': 'podríamos', '2p': 'podrían', '3p': 'podrían' },
+  tener: { '1s': 'tendría', '2s': 'tendrías', '3s': 'tendría', '1p': 'tendríamos', '2p': 'tendrían', '3p': 'tendrían' },
+  hacer: { '1s': 'haría', '2s': 'harías', '3s': 'haría', '1p': 'haríamos', '2p': 'harían', '3p': 'harían' },
+  querer: { '1s': 'querría', '2s': 'querrías', '3s': 'querría', '1p': 'querríamos', '2p': 'querrían', '3p': 'querrían' },
+  saber: { '1s': 'sabría', '2s': 'sabrías', '3s': 'sabría', '1p': 'sabríamos', '2p': 'sabrían', '3p': 'sabrían' },
+  decir: { '1s': 'diría', '2s': 'dirías', '3s': 'diría', '1p': 'diríamos', '2p': 'dirían', '3p': 'dirían' },
+  venir: { '1s': 'vendría', '2s': 'vendrías', '3s': 'vendría', '1p': 'vendríamos', '2p': 'vendrían', '3p': 'vendrían' },
+  poner: { '1s': 'pondría', '2s': 'pondrías', '3s': 'pondría', '1p': 'pondríamos', '2p': 'pondrían', '3p': 'pondrían' },
+  salir: { '1s': 'saldría', '2s': 'saldrías', '3s': 'saldría', '1p': 'saldríamos', '2p': 'saldrían', '3p': 'saldrían' },
+}
+
+/** Форма испанского condicional (урок 81, зеркало condicional vamos:
+ *  «мягкая» модальность «бы» — podría, me gustaría, debería):
+ *  инфинитив целиком + ía/ías/ía/íamos/ían. Возвратные — «me quedaría» */
+export function esCondForm(inf: string, person: EsPerson): string {
+  const single = inf.includes(' / ') ? inf.split(' / ').pop()!.trim() : inf
+  const base = single.endsWith('se') ? single.slice(0, -2) : single
+  const irr = ES_COND_IRREGULAR[base]?.[person]
+  const p = person === '2p' ? '3p' : person
+  const end = { '1s': 'ía', '2s': 'ías', '3s': 'ía', '1p': 'íamos', '2p': 'ían', '3p': 'ían' }[p]!
+  const form = irr ?? base + end
+  if (!single.endsWith('se')) return form
+  const part: Record<string, string> = { '1s': 'me', '2s': 'te', '3s': 'se', '1p': 'nos', '2p': 'se', '3p': 'se' }
+  return `${part[p]!} ${form}`
+}
+
+/** Отрицательный императив «ты»: no + subjuntivo 2s — «наоборот»:
+ *  -ar → -es (no hables), -er/-ir → -as (no comas). Нерегулярные —
+ *  как present 1s + as (no digas, no vengas, no hagas) */
+const ES_IMP_NEG_T: Record<string, string> = {
+  decir: 'digas', hacer: 'hagas', venir: 'vengas', tener: 'tengas',
+  poner: 'pongas', salir: 'salgas', oír: 'oigas', ser: 'seas',
+  ir: 'vayas', saber: 'sepas', dar: 'des', estar: 'estés',
+}
+
+/** Форма испанского запрета «ты» (урок 82, зеркало impNeg vamos:
+ *  no hables / no comas — «форма наоборот») */
+export function esImpNegForm(inf: string): string {
+  const single = inf.includes(' / ') ? inf.split(' / ').pop()!.trim() : inf
+  const irr = ES_IMP_NEG_T[single]
+  if (irr) return irr
+  const stem = single.slice(0, -2)
+  return stem + (single.slice(-2) === 'ar' ? 'es' : 'as')
 }
 
 /** Возвратные: частица по лицу + форма основы. Таблица для стем-изменений
@@ -3543,6 +3709,270 @@ export const TEMPLATES: Template[] = [
       const imp = esImpForm(v.verb?.esInf ?? '', esPersonOf(pron))
       const pres = esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))
       return capitalize(`${m.es} ${pron.es} ${imp}, ahora ${pron.es} ${neg}${pres}`)
+    },
+  ),
+
+  // ==========================================================
+  // ВОЛНА 9 (уроки 80–84): зеркала уроков 76–80 vamos —
+  // чередование согласных, условное «бы», запреты и «давай»,
+  // направление, три прошедших по маркеру. Русская сторона несёт
+  // русскую трудность, испанский глосс — форму урока vamos
+  // ==========================================================
+
+  // 80. «Я предпочитаю кофе.» ↔ «Prefiero el café» — зеркало
+  // t-prefiero-np: глосс — стем-изменение e→ie (prefiero/
+  // preferimos), русский — без чередования. Определённый артикль
+  // в глоссе — генерика (не «un café» = один из)
+  tpl('t-predpochitayu-np', 80, 'чередование', ['v-predpochitat'], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS),
+     np('o', ALL_NOUNS, { dets: 'poss', case: 'acc',
+       nounFilter: (n) => n.nounClass === 'drink' || n.nounClass === 'food' })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const verb = ruVerbForm(getWord('v-predpochitat'), pron)
+      const core = `${pron.ru} ${neg}${verb} ${ruNp(fill, 'o', 'acc')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const verb = esWordForm(getWord('v-predpochitat'), esPersonOf(pron))
+      const core = `${pron.es} ${neg}${verb} ${esNp(fill, 'o')}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 80. «Я не нахожу ключ.» ↔ «No encuentro la llave» — фраза
+  // выживания (зеркало t-no-encuentro-np): глосс — стем-изменение
+  // o→ue (encuentro/encontramos), русский — д→ж (нахожу/находим).
+  // Гейт — v-hodit урока 80 (сам нахожу известен с урока 75)
+  tpl('t-ne-nahozhu-np', 80, 'чередование', ['v-hodit'], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS),
+     np('o', OBJ_NOUNS, { dets: 'poss', case: 'acc',
+       nounFilter: (n) => verbObjCompatible(getWord('v-nahodit'), n) })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const verb = ruVerbForm(getWord('v-nahodit'), pron)
+      const core = `${pron.ru} ${neg}${verb} ${ruNp(fill, 'o', 'acc')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const verb = esWordForm(getWord('v-nahodit'), esPersonOf(pron))
+      const core = `${pron.es} ${neg}${verb} ${esNp(fill, 'o')}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 80. «Я обедаю в два часа.» ↔ «Almuerzo a las dos» — обед по
+  // часам (зеркало t-almuerzo-hora): глосс — стем-изменение o→ue
+  // (almuerzo/almorzamos), русский — регулярный обедаю
+  tpl('t-obedat-hora', 80, 'чередование', ['v-obedat'], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS), free('num', HOURS_1_10)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const num = fill['num'] as Word
+      const h = num.numValue ?? 2
+      const hour = h === 1 ? 'в час' : `в ${num.ru} ${h <= 4 ? 'часа' : 'часов'}`
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruVerbForm(getWord('v-obedat'), pron)} ${hour}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const num = fill['num'] as Word
+      const h = num.numValue ?? 2
+      const hour = h === 1 ? 'a la una' : `a las ${num.es}`
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${pron.es} ${neg}${esWordForm(getWord('v-obedat'), esPersonOf(pron))} ${hour}`
+      return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 81. «Мне хотелось бы отдохнуть.» ↔ «Me gustaría descansar» —
+  // безличное «хотелось бы» не зависит от рода (зеркало
+  // t-gustaria-inf). Гейт — v-pomoch урока 81: без него инфинитивы
+  // известных глаголов открыли бы шаблон раньше condicional
+  tpl('t-mne-hotelos-by', 81, 'condicional', ['v-pomoch'], ['aff', 'neg', 'yesno'],
+    [free('v2', COND_VERBS)],
+    (fill, kind) => {
+      const v = fill['v2'] as Word
+      if (kind === 'neg') return `Мне не хотелось бы ${v.ru}`
+      if (kind === 'yesno') return `Тебе хотелось бы ${v.ru}?`
+      return `Мне хотелось бы ${v.ru}`
+    },
+    (fill, kind) => {
+      const v = fill['v2'] as Word
+      const inf = v.verb?.esInf ?? v.es
+      if (kind === 'neg') return `No me gustaría ${inf}`
+      if (kind === 'yesno') return `¿Te gustaría ${inf}?`
+      return `Me gustaría ${inf}`
+    },
+  ),
+
+  // 81. «Не мог бы ты мне помочь?» ↔ «¿Podrías ayudarme?» —
+  // вежливая просьба (развитие формулы урока 14 «вы не могли бы»
+  // до шаблона с «бы»); «вы» — мн.ч. (не могли бы / podrían)
+  tpl('t-ne-mog-by', 81, 'condicional', ['v-pomoch'], ['yesno'],
+    [free('pron', ['p-ty', 'p-vy'].map(getWord))],
+    (fill) => `Не ${ruPastOf(getWord('v-moch'), fill['pron'] as Word)} бы ${(fill['pron'] as Word).ru} мне помочь?`,
+    (fill) => {
+      const p = esPersonOf(fill['pron'] as Word)
+      return `¿${capitalize(esCondForm('poder', p))} ayudarme?`
+    },
+  ),
+
+  // 81. «Тебе следовало бы отдохнуть.» ↔ «Deberías descansar» —
+  // совет через дательный + «следовало бы» (мягче, чем «должен»
+  // урока 63; зеркало t-pron-deberia-inf)
+  tpl('t-sledovalo-by', 81, 'condicional', ['v-otdochnut'], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS), free('v2', COND_VERBS)],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v2'] as Word
+      const dat = capitalize(pron.pronoun?.dat ?? 'тебе')
+      if (kind === 'neg') return `${dat} не следовало бы ${v.ru}`
+      if (kind === 'yesno') return `${dat} следовало бы ${v.ru}?`
+      return `${dat} следовало бы ${v.ru}`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v2'] as Word
+      const verb = esCondForm('deber', esPersonOf(pron))
+      const inf = v.verb?.esInf ?? v.es
+      if (kind === 'neg') return capitalize(`${pron.es} no ${verb} ${inf}`)
+      if (kind === 'yesno') return `¿${capitalize(pron.es)} ${verb} ${inf}?`
+      return capitalize(`${pron.es} ${verb} ${inf}`)
+    },
+  ),
+
+  // 82. «Не говори так быстро!» ↔ «¡No hables tan rápido!» —
+  // запрет с образом (зеркало t-imp-no-manner): русский — «не» +
+  // та же форма императива, испанский — «наоборот» (-ar → -es).
+  // «кричать» только с «так»: «не кричим так быстро» — не говорят
+  tpl('t-ne-imp-manner', 82, 'спасательные фразы', ['adv-tak'], ['neg'],
+    [free('v', IMP_MANNER_VERBS),
+     free('a', (chosen) => (chosen['v'] as Word | undefined)?.id === 'v-gritar'
+       ? [getWord('adv-tak')] : IMP_MANNER_ADVS)],
+    (fill) => {
+      const v = fill['v'] as Word
+      const a = fill['a'] as Word
+      return `Не ${v.verb!.impT!} ${a.id === 'adv-tak' ? 'так' : 'так быстро'}`
+    },
+    (fill) => {
+      const v = fill['v'] as Word
+      const a = fill['a'] as Word
+      return `No ${esImpNegForm(v.verb!.esInf ?? '')} ${a.id === 'adv-tak' ? 'así' : 'tan rápido'}`
+    },
+  ),
+
+  // 82. «Давай петь!» ↔ «Vamos a cantar» — приглашение: русское
+  // «давай» — одна формула (зеркало t-vamos-a-inf, где форма «мы»
+  // ir a несёт «давай» без местоимения)
+  tpl('t-davai-inf', 82, 'модальные глаголы', ['ph-davai'], ['aff', 'yesno'],
+    [free('v2', DAVAI_VERBS)],
+    (fill, kind) => {
+      const v = fill['v2'] as Word
+      return kind === 'yesno' ? `Давай ${v.ru}?` : capitalize(`давай ${v.ru}`)
+    },
+    (fill, kind) => {
+      const v = fill['v2'] as Word
+      const inf = v.verb?.esInf ?? v.es
+      return kind === 'yesno' ? `¿Vamos a ${inf}?` : capitalize(`vamos a ${inf}`)
+    },
+  ),
+
+  // 83. «Давай в кино!» ↔ «Vamos al cine» — приглашение с
+  // направлением (зеркало t-vamos-a-place): в/на + вин. п. в
+  // русской стороне, a + el = al в глоссе (a la plaza); дом —
+  // «домой» без предлога ↔ «a casa» без артикля
+  tpl('t-davai-place', 83, 'модальные глаголы', ['n-centr'], ['aff', 'yesno'],
+    [np('pl', DAVAI_PLACE_NOUNS, { number: 'sg', case: 'acc', dets: 'none' })],
+    (fill, kind) => {
+      const noun = fill['pl#noun'] as Word
+      const dest = placeAccRu(noun, ruNp(fill, 'pl', 'acc'))
+      return kind === 'yesno' ? `Давай ${dest}?` : capitalize(`давай ${dest}`)
+    },
+    (fill, kind) => {
+      const noun = fill['pl#noun'] as Word
+      const esName = esNp(fill, 'pl', { bare: true })
+      // a + el = al; a la без слияния; страны/дома без артикля
+      const art = noun.es.startsWith('la ') ? 'a la'
+        : noun.es.startsWith('el ') ? 'al' : 'a'
+      const dest = noun.id === 'n-dom' ? 'a casa' : `${art} ${esName}`
+      return kind === 'yesno' ? `¿Vamos ${dest}?` : capitalize(`vamos ${dest}`)
+    },
+  ),
+
+  // 83. «Не говорите так быстро, пожалуйста.» ↔ «No hable tan
+  // rápido, por favor» — вежливый запрет: форма «вы» та же, что
+  // в утверждении (зеркало t-impU-no-manner; por favor обязателен)
+  tpl('t-impU-ne-manner', 83, 'спасательные фразы', ['n-centr'], ['neg'],
+    [free('v', IMPU_MANNER_VERBS),
+     free('a', IMP_MANNER_ADVS)],
+    (fill) => {
+      const v = fill['v'] as Word
+      const a = fill['a'] as Word
+      return `Не ${v.verb!.impVy!} ${a.id === 'adv-tak' ? 'так' : 'так быстро'}, пожалуйста`
+    },
+    (fill) => {
+      const v = fill['v'] as Word
+      const a = fill['a'] as Word
+      return `No ${v.verb!.esImpVy!} ${a.id === 'adv-tak' ? 'así' : 'tan rápido'}, por favor`
+    },
+  ),
+
+  // 84. «На этой неделе я отдыхал, вчера я работал.» ↔ «Esta
+  // semana yo he descansado, ayer yo trabajé» — минимальная пара
+  // в одной фразе (зеркало t-contr-perf-indef): русский вид ОДИН
+  // («отдыхал» и там и там) — время выбирает МАРКЕР, не перевод.
+  // Гейт — adv-na-dnyah урока 84: без него пара открылась бы на
+  // уроке 10 (сегодня/вчера уже известны)
+  tpl('t-marker-past-pair', 84, 'три прошедших', ['adv-na-dnyah'], ['aff', 'neg'],
+    [free('m', PERFECT_PERIOD_MARKERS), free('s', SUBJECT_PRONOUNS), free('v1', MARKER_PAIR_VERBS),
+     free('m2', CLOSED_PAST_MARKERS),
+     free('v2', (chosen) => MARKER_PAIR_VERBS.filter((x) => x.id !== (chosen['v1'] as Word | undefined)?.id))],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['s'] as Word
+      const v1 = fill['v1'] as Word
+      const m2 = fill['m2'] as Word
+      const v2 = fill['v2'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${capitalize(m.ru)} ${pron.ru} ${ruPastOf(v1, pron)}, ${m2.ru} ${pron.ru} ${neg}${ruPastOf(v2, pron)}`
+      return `${core}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['s'] as Word
+      const v1 = fill['v1'] as Word
+      const m2 = fill['m2'] as Word
+      const v2 = fill['v2'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const perf = esPerfForm(v1.verb?.esInf ?? '', esPersonOf(pron))
+      const past = esPastForm(v2.verb?.esInf ?? '', esPersonOf(pron))
+      return `${capitalize(m.es)} ${pron.es} ${perf}, ${m2.es} ${pron.es} ${neg}${past}.`
+    },
+  ),
+
+  // 84. «Сегодня я ещё не ел.» ↔ «Hoy todavía no he comido» —
+  // «ещё не»: результата до сих пор нет (зеркало t-perf-todavia-no);
+  // по-русски несовершенный вид, глосс — perfecto. Без плитки
+  // субъекта — «Я ещё не ел» звучит без «я»
+  tpl('t-eshche-ne', 84, 'спасательные фразы', ['adv-na-etoy-nedele'], ['neg'],
+    [free('m', PERFECT_PERIOD_MARKERS), free('v', ESHCHE_NE_VERBS)],
+    (fill) => {
+      const m = fill['m'] as Word
+      const v = fill['v'] as Word
+      return `${capitalize(m.ru)} я ещё не ${ruVerbPast(v, 'm', 'sg')}`
+    },
+    (fill) => {
+      const m = fill['m'] as Word
+      const v = fill['v'] as Word
+      return `${capitalize(m.es)} todavía no ${esPerfForm(v.verb?.esInf ?? '', '1s')}`
     },
   ),
 ]

@@ -4,7 +4,7 @@
 // транспорт, большие числа, гейтинг уровня.
 // ============================================================
 import { describe, it, expect } from 'vitest'
-import { esPastForm, esImpForm, esFutForm, esReflForm, esPersonOf, PAST_MARKERS, PAST_BARE_VERBS, PAST_OBJ_VERBS, REFL_VERBS, BODY_PARTS, TRANSPORT_NOUNS } from '../../shared/phrases/templates'
+import { esPastForm, esImpForm, esFutForm, esReflForm, esPersonOf, esCondForm, esPerfForm, esImpNegForm, PAST_MARKERS, PAST_BARE_VERBS, PAST_OBJ_VERBS, REFL_VERBS, BODY_PARTS, TRANSPORT_NOUNS } from '../../shared/phrases/templates'
 import { countTemplate, walkFills, sampleFill } from '../../shared/phrases/engine'
 import { ruVerbPast } from '../../shared/phrases/ru-morph'
 import { getWord, ALL_WORDS } from '../../shared/data/words'
@@ -326,9 +326,9 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     expect(lessonLevel(25)).toBe('a2')
     expect(A1_LAST_LESSON).toBe(14)
     expect(lessonsOfLevel('a1').length).toBe(14)
-    expect(lessonsOfLevel('a2').length).toBe(65)
+    expect(lessonsOfLevel('a2').length).toBe(70)
     expect(levelMaxLesson('a1')).toBe(14)
-    expect(levelMaxLesson('a2')).toBe(79)
+    expect(levelMaxLesson('a2')).toBe(84)
   })
   it('шаблоны прошедшего не активны на словаре A1 (гейт маркера)', () => {
     const a1 = new Set(LESSON_WORDS.slice(0, 14).flat())
@@ -351,7 +351,7 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     const lessons = progressByLessons(p, 'a1')
     expect(lessons.length).toBe(14)
     expect(lessons.find((l) => l.number === 15)).toBeUndefined()
-    expect(progressByLessons(p, 'a2').length).toBe(65)
+    expect(progressByLessons(p, 'a2').length).toBe(70)
     void ALL_WORDS
   })
 })
@@ -730,5 +730,250 @@ describe('A2 DAVAI волна 8: два прошедших (урок 79)', () =>
         expect(es, es).not.toMatch(/undefined|NaN|\s{2,}/)
       }, { maxLeaves: 30000 })
     }
+  })
+})
+
+// ============================================================
+// A2 DAVAI волна 9 (уроки 80–84): зеркала уроков 76–80 vamos —
+// чередование согласных («правило сапога» в глоссе), условное
+// «бы» (condicional), запреты и «давай», направление (al cine),
+// три прошедших по маркеру (perfecto vs indefinido) + «ещё не»
+// ============================================================
+describe('A2 DAVAI волна 9: зеркала 76–80 (уроки 80–84)', () => {
+  it('curriculum 80–84: чередования, условные, так/давай, центр, маркеры', () => {
+    const ids80 = LESSON_WORDS[79]!
+    expect(ids80).toEqual(['v-predpochitat', 'v-hodit', 'v-obedat', 'v-berech'])
+    const ids81 = LESSON_WORDS[80]!
+    expect(ids81).toEqual(['v-pomoch', 'v-otdochnut', 'v-poehat', 'v-posmotret'])
+    const ids82 = LESSON_WORDS[81]!
+    expect(ids82).toEqual(['adv-tak', 'ph-davai'])
+    expect(LESSON_WORDS[82]!).toEqual(['n-centr'])
+    const ids84 = LESSON_WORDS[83]!
+    expect(ids84).toEqual(['adv-na-etoy-nedele', 'adv-na-dnyah'])
+  })
+
+  it('чередования согласных: пишу/хожу/берегу; глоссы — стем-изменения prefiero/almuerzo', () => {
+    expect(w('v-hodit').verb?.forms['1s']).toBe('хожу')
+    expect(w('v-hodit').verb?.forms['3p']).toBe('ходят')
+    expect(w('v-berech').verb?.forms['1s']).toBe('берегу')
+    expect(w('v-berech').verb?.forms['2s']).toBe('бережёшь')
+    expect(w('v-predpochitat').verb?.forms['1s']).toBe('предпочитаю')
+    // глоссы: испанский «сапог» хранится в esForms
+    expect(w('v-predpochitat').verb?.esForms?.['1s']).toBe('prefiero')
+    expect(w('v-predpochitat').verb?.esForms?.['1p']).toBe('preferimos')
+    expect(w('v-obedat').verb?.esForms?.['1s']).toBe('almuerzo')
+    expect(w('v-obedat').verb?.esForms?.['1p']).toBe('almorzamos')
+    // прошедшее с чередованием и беглыми: предпочтал, берёг
+    expect(ruVerbPast(w('v-predpochitat'), 'm', 'sg')).toBe('предпочтал')
+    expect(ruVerbPast(w('v-berech'), 'm', 'sg')).toBe('берёг')
+    expect(ruVerbPast(w('v-berech'), 'f', 'sg')).toBe('берегла')
+  })
+
+  it('perf-глаголы урока 81: помог/помогла, поехали; esForms = futuro (нет настоящего)', () => {
+    expect(ruVerbPast(w('v-pomoch'), 'm', 'sg')).toBe('помог')
+    expect(ruVerbPast(w('v-pomoch'), 'f', 'sg')).toBe('помогла')
+    expect(ruVerbPast(w('v-poehat'), 'm', 'sg')).toBe('поехал')
+    expect(ruVerbPast(w('v-poehat'), 'm', 'pl')).toBe('поехали')
+    expect(ruVerbPast(w('v-otdochnut'), 'f', 'sg')).toBe('отдохнула')
+    // esForms совершенных — futuro: «помогу» = ayudaré
+    expect(w('v-pomoch').verb?.esForms?.['1s']).toBe('ayudaré')
+    expect(w('v-poehat').verb?.esForms?.['1s']).toBe('iré')
+    expect(w('v-posmotret').verb?.esForms?.['3s']).toBe('verá')
+  })
+
+  it('глоссы condicional: podría/gustaría/debería; perfecto: he descansado/he leído/he escrito', () => {
+    expect(esCondForm('poder', '2s')).toBe('podrías')
+    expect(esCondForm('poder', '2p')).toBe('podrían')
+    expect(esCondForm('deber', '2s')).toBe('deberías')
+    expect(esCondForm('descansar', '1s')).toBe('descansaría')
+    expect(esPerfForm('descansar', '1s')).toBe('he descansado')
+    expect(esPerfForm('comer', '1s')).toBe('he comido')
+    expect(esPerfForm('leer', '1s')).toBe('he leído')
+    expect(esPerfForm('escribir', '1s')).toBe('he escrito')
+    expect(esPerfForm('trabajar', '2p')).toBe('han trabajado')
+    expect(esImpNegForm('hablar')).toBe('hables')
+    expect(esImpNegForm('comer')).toBe('comas')
+    expect(esImpNegForm('gritar')).toBe('grites')
+  })
+
+  it('гейты волны 9: без слов уроков 80–84 шаблоны заперты, с ними — открыты', () => {
+    const before = new Set(LESSON_WORDS.slice(0, 79).flat())
+    for (const id of ['t-predpochitayu-np', 't-ne-nahozhu-np', 't-obedat-hora', 't-mne-hotelos-by', 't-ne-mog-by', 't-sledovalo-by', 't-ne-imp-manner', 't-davai-inf', 't-davai-place', 't-impU-ne-manner', 't-marker-past-pair', 't-eshche-ne']) {
+      expect(countTemplate(T(id), before), id).toBe(0)
+    }
+    const full = new Set(ALL_WORDS.map((x) => x.id))
+    for (const id of ['t-predpochitayu-np', 't-ne-nahozhu-np', 't-obedat-hora', 't-mne-hotelos-by', 't-ne-mog-by', 't-sledovalo-by', 't-ne-imp-manner', 't-davai-inf', 't-davai-place', 't-impU-ne-manner', 't-marker-past-pair', 't-eshche-ne']) {
+      expect(countTemplate(T(id), full), id).toBeGreaterThan(0)
+    }
+  })
+
+  it('t-predpochitayu-np: «Я предпочитаю кофе.» ↔ «Prefiero el café»; мы — preferimos', () => {
+    const t = T('t-predpochitayu-np')
+    const f = { pron: w('p-ya') } as unknown as Fill
+    Object.assign(f, npFill({}, 'o', 'n-kofe'))
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('Я предпочитаю кофе')
+    expect(r.es).toBe('Yo prefiero el café')
+    const fm = { pron: w('p-my') } as unknown as Fill
+    Object.assign(fm, npFill({}, 'o', 'n-chay'))
+    expect(R(t, fm, 'aff').es).toBe('Nosotros preferimos el té')
+  })
+
+  it('t-ne-nahozhu-np: «Я не нахожу ключ.» ↔ «No encuentro la llave»', () => {
+    const t = T('t-ne-nahozhu-np')
+    const f = Object.assign({ pron: w('p-ya') } as unknown as Fill, npFill({}, 'o', 'n-kluch'))
+    const r = R(t, f, 'neg')
+    expect(r.ru).toBe('Я не нахожу ключ')
+    expect(r.es).toBe('Yo no encuentro la llave')
+  })
+
+  it('t-obedat-hora: «Я обедаю в два часа.» ↔ «Almuerzo a las dos»', () => {
+    const t = T('t-obedat-hora')
+    const f = { pron: w('p-ya'), num: w('num-dva') } as unknown as Fill
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('Я обедаю в два часа')
+    expect(r.es).toBe('Yo almuerzo a las dos')
+    const f1 = { pron: w('p-on'), num: w('num-odin') } as unknown as Fill
+    expect(R(t, f1, 'aff').ru).toBe('Он обедает в час')
+    expect(R(t, f1, 'aff').es).toBe('Él almuerza a la una')
+  })
+
+  it('t-mne-hotelos-by: «Мне хотелось бы отдохнуть.» ↔ «Me gustaría descansar»; отрицание и вопрос', () => {
+    const t = T('t-mne-hotelos-by')
+    const f = { v2: w('v-otdochnut') } as unknown as Fill
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('Мне хотелось бы отдохнуть')
+    expect(r.es).toBe('Me gustaría descansar')
+    expect(R(t, f, 'neg').ru).toBe('Мне не хотелось бы отдохнуть')
+    expect(R(t, f, 'neg').es).toBe('No me gustaría descansar')
+    expect(R(t, f, 'yesno').ru).toBe('Тебе хотелось бы отдохнуть?')
+    expect(R(t, f, 'yesno').es).toBe('¿Te gustaría descansar?')
+  })
+
+  it('t-ne-mog-by: «Не мог бы ты мне помочь?» ↔ «¿Podrías ayudarme?»; вы — могли бы/podrían', () => {
+    const t = T('t-ne-mog-by')
+    const f1 = { pron: w('p-ty') } as unknown as Fill
+    const r1 = R(t, f1, 'yesno')
+    expect(r1.ru).toBe('Не мог бы ты мне помочь?')
+    expect(r1.es).toBe('¿Podrías ayudarme?')
+    const f2 = { pron: w('p-vy') } as unknown as Fill
+    const r2 = R(t, f2, 'yesno')
+    expect(r2.ru).toBe('Не могли бы вы мне помочь?')
+    expect(r2.es).toBe('¿Podrían ayudarme?')
+  })
+
+  it('t-sledovalo-by: «Тебе следовало бы отдохнуть.» ↔ «Tú deberías descansar»', () => {
+    const t = T('t-sledovalo-by')
+    const f = { pron: w('p-ty'), v2: w('v-otdochnut') } as unknown as Fill
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('Тебе следовало бы отдохнуть')
+    expect(r.es).toBe('Tú deberías descansar')
+    const fn = { pron: w('p-on'), v2: w('v-puthestvovat') } as unknown as Fill
+    expect(R(t, fn, 'neg').ru).toBe('Ему не следовало бы путешествовать')
+    expect(R(t, fn, 'neg').es).toBe('Él no debería viajar')
+  })
+
+  it('t-ne-imp-manner: «Не говори́ так быстро» ↔ «No hables tan rápido»; кричать — только с «так»', () => {
+    const t = T('t-ne-imp-manner')
+    const f = { v: w('v-govorit'), a: w('adv-bystro') } as unknown as Fill
+    const r = R(t, f, 'neg')
+    expect(r.ru).toBe('Не говори́ так быстро')
+    expect(r.es).toBe('No hables tan rápido')
+    const f2 = { v: w('v-gritar'), a: w('adv-tak') } as unknown as Fill
+    const r2 = R(t, f2, 'neg')
+    expect(r2.ru).toBe('Не кричи́ так')
+    expect(r2.es).toBe('No grites así')
+    const f3 = { v: w('v-est'), a: w('adv-bystro') } as unknown as Fill
+    expect(R(t, f3, 'neg').ru).toBe('Не е́шь так быстро')
+    expect(R(t, f3, 'neg').es).toBe('No comas tan rápido')
+  })
+
+  it('t-davai-inf: «Давай петь.» ↔ «Vamos a cantar»; вопрос «Давай гулять?»', () => {
+    const t = T('t-davai-inf')
+    const f = { v2: w('v-pet') } as unknown as Fill
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('Давай петь')
+    expect(r.es).toBe('Vamos a cantar')
+    const f2 = { v2: w('v-gulyat') } as unknown as Fill
+    expect(R(t, f2, 'yesno').ru).toBe('Давай гулять?')
+    expect(R(t, f2, 'yesno').es).toBe('¿Vamos a pasear?')
+  })
+
+  it('t-davai-place: «Давай в кино.» ↔ «Vamos al cine»; a la plaza; домой ↔ a casa', () => {
+    const t = T('t-davai-place')
+    const f1 = Object.assign({} as Fill, npFill({}, 'pl', 'n-kino'))
+    const r1 = R(t, f1, 'aff')
+    expect(r1.ru).toBe('Давай в кино')
+    expect(r1.es).toBe('Vamos al cine')
+    const f2 = Object.assign({} as Fill, npFill({}, 'pl', 'n-plaza'))
+    const r2 = R(t, f2, 'aff')
+    expect(r2.ru).toBe('Давай на площадь')
+    expect(r2.es).toBe('Vamos a la plaza')
+    const f3 = Object.assign({} as Fill, npFill({}, 'pl', 'n-dom'))
+    const r3 = R(t, f3, 'aff')
+    expect(r3.ru).toBe('Давай домой')
+    expect(r3.es).toBe('Vamos a casa')
+    const f4 = Object.assign({} as Fill, npFill({}, 'pl', 'n-centr'))
+    const r4 = R(t, f4, 'yesno')
+    expect(r4.ru).toBe('Давай в центр?')
+    expect(r4.es).toBe('¿Vamos al centro?')
+  })
+
+  it('t-impU-ne-manner: «Не говори́те так быстро, пожалуйста.» ↔ «No hable tan rápido, por favor»', () => {
+    const t = T('t-impU-ne-manner')
+    const f = { v: w('v-govorit'), a: w('adv-bystro') } as unknown as Fill
+    const r = R(t, f, 'neg')
+    expect(r.ru).toBe('Не говори́те так быстро, пожалуйста')
+    expect(r.es).toBe('No hable tan rápido, por favor')
+    const f2 = { v: w('v-est'), a: w('adv-tak') } as unknown as Fill
+    expect(R(t, f2, 'neg').ru).toBe('Не е́шьте так, пожалуйста')
+    expect(R(t, f2, 'neg').es).toBe('No coma así, por favor')
+  })
+
+  it('t-marker-past-pair: «На этой неделе я отдыхал, вчера я работал.» ↔ perfecto + indefinido', () => {
+    const t = T('t-marker-past-pair')
+    const f = { m: w('adv-na-etoy-nedele'), s: w('p-ya'), v1: w('v-otdykhat'), m2: w('adv-vchera'), v2: w('v-rabotat') } as unknown as Fill
+    const r = R(t, f, 'aff')
+    expect(r.ru).toBe('На этой неделе я отдыхал, вчера я работал')
+    expect(r.es).toBe('Esta semana yo he descansado, ayer yo trabajé')
+    const fn = { m: w('adv-segodnya'), s: w('p-ona'), v1: w('v-chitat'), m2: w('adv-na-dnyah'), v2: w('v-tancevat') } as unknown as Fill
+    const rn = R(t, fn, 'neg')
+    expect(rn.ru).toBe('Сегодня она читала, на днях она не танцевала')
+    expect(rn.es).toBe('Hoy ella ha leído, el otro día ella no bailó')
+  })
+
+  it('t-eshche-ne: «Сегодня я ещё не ел.» ↔ «Hoy todavía no he comido»; ещё не написал — he escrito', () => {
+    const t = T('t-eshche-ne')
+    const f = { m: w('adv-segodnya'), v: w('v-est') } as unknown as Fill
+    const r = R(t, f, 'neg')
+    expect(r.ru).toBe('Сегодня я ещё не ел')
+    expect(r.es).toBe('Hoy todavía no he comido')
+    const f2 = { m: w('adv-na-etoy-nedele'), v: w('v-pisat') } as unknown as Fill
+    expect(R(t, f2, 'neg').ru).toBe('На этой неделе я ещё не писал')
+    expect(R(t, f2, 'neg').es).toBe('Esta semana todavía no he escrito')
+  })
+
+  it('скан walkFills волны 9: оси не слипаются, глоссы содержат формы урока vamos', () => {
+    const known = new Set(ALL_WORDS.map((x) => x.id))
+    for (const id of ['t-predpochitayu-np', 't-ne-nahozhu-np', 't-obedat-hora', 't-mne-hotelos-by', 't-ne-mog-by', 't-sledovalo-by', 't-ne-imp-manner', 't-davai-inf', 't-davai-place', 't-impU-ne-manner', 't-marker-past-pair', 't-eshche-ne']) {
+      const t = T(id)
+      walkFills(t, known, (fill, kind) => {
+        const ru = t.render(fill, kind)
+        const es = t.es(fill, kind)
+        expect(ru, ru).not.toMatch(/undefined|NaN|\s{2,}/)
+        expect(es, es).not.toMatch(/undefined|NaN|\s{2,}/)
+      }, { maxLeaves: 30000 })
+    }
+    // глоссы несут испанскую форму урока: prefiero/encuentro/almuerzo/
+    // podría/gustaría/debería/hables/vamos/he — walkFills выше проверяет
+    // отсутствие undefined, здесь — точные формы в осевых фразах
+    const t80 = T('t-predpochitayu-np')
+    const f80 = Object.assign({ pron: w('p-ya') } as Fill, npFill({}, 'o', 'n-kofe'))
+    expect(t80.es(f80, 'aff')).toContain('prefiero')
+    const t84 = T('t-marker-past-pair')
+    const f84 = { m: w('adv-segodnya'), s: w('p-ya'), v1: w('v-otdykhat'), m2: w('adv-vchera'), v2: w('v-rabotat') } as unknown as Fill
+    const es84 = t84.es(f84, 'aff')
+    expect(es84).toContain('he descansado')
+    expect(es84).toContain('trabajé')
   })
 })

@@ -356,7 +356,8 @@ describe('латинская транскрипция', () => {
   it('частные слова — тоже латиницей', () => {
     expect(transcribeWord('что', 'lat')).toBe('shto')
     expect(transcribeWord('конечно', 'lat')).toBe('kanéshna')
-    expect(transcribeWord('здра́вствуйте', 'lat')).toBe('zdrástvuyte')
+    // мягкое т в «-те» — апостроф ([здра́ствуйтʼе] — орфоэпический словарь)
+    expect(transcribeWord('здра́вствуйте', 'lat')).toBe("zdrástvuyt'e")
     expect(transcribeWord('дождь', 'lat')).toBe("dósht'") // мягкость ь — апостроф
     expect(transcribeWord('счёт', 'lat')).toBe("sh'ot") // сч → [щ]; щ — sh' ([sh'iká] — щека́)
     expect(transcribeWord('холодно', 'lat')).toBe('jólna') // «д» не произносится

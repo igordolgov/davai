@@ -142,7 +142,7 @@ export const WORD_TIPS: Record<string, WordTip> = {
   },
   'ph-zdravstvuyte': {
     why: '«здра́вствуйте» — formal (usted). Con amigos: «приве́т».',
-    hack: 'El primer «в» no se pronuncia: [zdrástvuyte]. Es la palabra más larga del curso, pero la más útil.',
+    hack: 'El primer «в» no se pronuncia: [zdrástvuyt\'e]. Es la palabra más larga del curso, pero la más útil.',
     ex: { ru: 'Здравствуйте!', es: '¡Buenos días!' },
   },
   'ph-u-vas-est': {

@@ -1044,6 +1044,78 @@ const refDosPasados: RefTopic = {
   ],
 }
 
+// Урок 80 (зеркало «правила сапога» урока 76 vamos): чередование
+// согласных при спряжении — русский аналог стем-изменений
+const refAlternancias: RefTopic = {
+  id: 'ref-alternancias',
+  title: 'Consonantes que cambian',
+  titleRu: 'Чередование согласных',
+  level: 'a2',
+  lesson: 80,
+  summary: 'корень меняет согласный в одних формах и не меняет в других — как испанский «сапог»',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Инфинитив', 'Я / ты', 'Чередование'],
+      rows: [
+        ['писать', 'пишу́ / пи́шешь', 'с → ш'],
+        ['платить', 'плачу́ / пла́тишь', 'т → ч'],
+        ['любить', 'люблю́ / лю́бишь', 'б → бл'],
+        ['находить', 'нахожу́ / на́ходишь', 'д → ж'],
+        ['ходить', 'хожу́ / хо́дишь', 'д → ж'],
+        ['беречь', 'берегу́ / бережёшь', 'г → ж + ё'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Чередование видно ТОЛЬКО в спряжении: писать, но Я пишу́. Инфинитив ничего не подсказывает.',
+      'Это то же «правило сапога», что и в испанском: prefiero/preferimos — корень меняется под ударением, nosotros сохраняет основу. В русском меняется согласный, в испанском — гласный.',
+      'предпочитать и обедать — без чередования, но их глоссы — стем-изменения: prefiero, almuerzo (nosotros: preferimos, almorzamos).',
+      'Прошедшее тоже особое: предпочта́л (не «предпочитал»), берёг/берегла.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Я предпочитаю кофе', es: 'Prefiero el café' },
+      { ru: 'Я не нахожу ключ', es: 'No encuentro la llave' },
+      { ru: 'Я обедаю в два часа', es: 'Almuerzo a las dos' },
+      { ru: 'Береги деньги', es: 'Cuida el dinero' },
+    ] },
+  ],
+}
+
+// Урок 81 (зеркало condicional урока 77 vamos): «бы» + прошедшее —
+// мягкая просьба, желание и совет
+const refCondicional: RefTopic = {
+  id: 'ref-condicional',
+  title: 'El condicional: «бы»',
+  titleRu: 'Условное наклонение: бы',
+  level: 'a2',
+  lesson: 81,
+  summary: '«бы» + прошедшее = мягкая модальность: me gustaría / podría / debería',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Задача', 'Русский', 'Испанский (глосс)'],
+      rows: [
+        ['желание', 'Мне хотелось бы отдохнуть', 'Me gustaría descansar'],
+        ['просьба', 'Не мог бы ты мне помочь?', '¿Podrías ayudarme?'],
+        ['совет', 'Тебе следовало бы отдохнуть', 'Deberías descansar'],
+        ['отказ мягче', 'Мне не хотелось бы путешествовать', 'No me gustaría viajar'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Частица «бы» не меняется — всё «время» уже в прошедшем: хотел бы / хотела бы / хотели бы.',
+      '«Не мог бы ты…?» — вежливее, чем «Помоги мне»: отрицание + «бы» = просьба, а не отказ.',
+      '«Тебе следовало бы…» — совет мягче, чем «должен» (урок 63): упрёк остаётся за «должен».',
+      'У совершенных глаголов урока нет настоящего: помогу / отдохну / поеду / посмотрю — это futuro (ayudaré / descansaré).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Мне хотелось бы отдохнуть', es: 'Me gustaría descansar' },
+      { ru: 'Не мог бы ты мне помочь?', es: '¿Podrías ayudarme?' },
+      { ru: 'Тебе следовало бы отдохнуть', es: 'Tú deberías descansar' },
+      { ru: 'Мне хотелось бы путешествовать', es: 'Me gustaría viajar' },
+    ] },
+  ],
+}
+
 /** Todos los temas (orden = niveles y lecciones) */
 export const REFERENCE_TOPICS: RefTopic[] = [
   // Alfabeto y lectura — la base, al principio de la lista
@@ -1078,6 +1150,9 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refRescate,
   refCortesia,
   refDosPasados,
+  // Волна 9 (уроки 80–84): чередования и условное «бы»
+  refAlternancias,
+  refCondicional,
 ]
 
 /** Tema por identificador */

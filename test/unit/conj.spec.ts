@@ -1,0 +1,379 @@
+// ============================================================
+// test/unit/conj.spec.ts — дрилл спряжений «Conjugaciones» (kind
+// 'conj', зеркало vamos-конж, по мотивам Conjugato): оси и гейты
+// курса davai, формы совпадают с фразовой морфологией (ruVerbPast —
+// включая нерегулярные шёл/мог и возвратные), упражнение и его
+// запись в статистику осей, целевая сессия ?pool=conj-weak.
+// ============================================================
+
+import { describe, expect, it } from 'vitest'
+import { emptyProgress, type Progress } from '../../shared/types'
+import {
+  CONJ_AXES,
+  conjAxesFor,
+  conjExercise,
+  conjForm,
+  conjFormAccent,
+  conjCrossPerson,
+  conjVerbSupports,
+  conjVerbsForAxis,
+} from '../../shared/conj'
+import { makeExercise, recordAnswer, rebuildConjExercise, type Exercise } from '../../shared/practice'
+import { conjAxisStats, weakConjAxes } from '../../shared/stats'
+import { mergeProgress } from '../../app/composables/useProgress'
+import { ALL_WORDS, getWord } from '../../shared/data/words'
+import { LESSONS } from '../../shared/data/lessons'
+import { ruVerbPast } from '../../shared/phrases/ru-morph'
+
+const rand = () => 0.42 // детерминированный «жребий» для упражнений
+
+/** Прогресс, где все слова до maxLesson «встречались» */
+function touchedUpTo(maxLesson: number): Progress {
+  const p = emptyProgress()
+  for (const w of ALL_WORDS.filter((w) => w.lesson <= maxLesson)) {
+    p.words[w.id] = { correct: 1, wrong: 0 }
+  }
+  return p
+}
+
+describe('оси и гейты дрилла', () => {
+  it('каждая ось имеет гейт-урок, оси отсортированы по гейтам', () => {
+    for (const a of CONJ_AXES) expect(a.gate).toBeGreaterThan(0)
+    const gates = CONJ_AXES.map((a) => a.gate)
+    expect([...gates].sort((x, y) => x - y)).toEqual(gates)
+  })
+
+  it('гейты — по курсу: presente 8, imperativo tú 14, pasado 15, imperativo usted 33', () => {
+    expect(CONJ_AXES.map((a) => a.id)).toEqual(['present', 'impT', 'past', 'impVy'])
+    expect(CONJ_AXES.map((a) => a.gate)).toEqual([8, 14, 15, 33])
+  })
+
+  it('A1 (уроки 1–14): presente и imperativo tú, pasado/usted ещё закрыты', () => {
+    const axes = conjAxesFor(14).map((a) => a.id)
+    expect(axes).toContain('present')
+    expect(axes).toContain('impT')
+    expect(axes).not.toContain('past')
+    expect(axes).not.toContain('impVy')
+  })
+
+  it('весь курс: все четыре оси открыты', () => {
+    const axes = conjAxesFor(LESSONS.length).map((a) => a.id)
+    expect(axes).toEqual(['present', 'impT', 'past', 'impVy'])
+  })
+})
+
+describe('формы совпадают с хелперами курса (ru-morph.ts)', () => {
+  it('present: хранимые forms (работаю/живёшь), все шесть лиц', () => {
+    const v = getWord('v-rabotat')
+    expect(conjForm(v, 'present', '1s')).toBe('работаю')
+    expect(conjForm(v, 'present', '2s')).toBe('работаешь')
+    expect(conjForm(v, 'present', '2p')).toBe('работаете')
+    expect(conjForm(getWord('v-zhit'), 'present', '2s')).toBe('живёшь')
+  })
+
+  it('у совершенных видов forms — будущее (скажу/скажешь)', () => {
+    const v = getWord('v-skazat')
+    expect(v.verb?.aspect).toBe('perf')
+    expect(conjForm(v, 'present', '1s')).toBe('скажу')
+    expect(conjForm(v, 'present', '2s')).toBe('скажешь')
+  })
+
+  it('past: морфология (работал/работала/работали) — тот же код, что во фразах', () => {
+    const v = getWord('v-rabotat')
+    for (const [p, g, n] of [['past-m', 'm', 'sg'], ['past-f', 'f', 'sg'], ['past-pl', 'm', 'pl']] as const) {
+      expect(conjForm(v, 'past', p)).toBe(ruVerbPast(v, g, n))
+    }
+    expect(conjForm(v, 'past', 'past-m')).toBe('работал')
+    expect(conjForm(v, 'past', 'past-f')).toBe('работала')
+    expect(conjForm(v, 'past', 'past-pl')).toBe('работали')
+  })
+
+  it('past: нерегулярные — из данных (шёл/шла/шли, мог/могла, ел)', () => {
+    const idti = getWord('v-idti')
+    expect(conjForm(idti, 'past', 'past-m')).toBe('шёл')
+    expect(conjForm(idti, 'past', 'past-f')).toBe('шла')
+    expect(conjForm(idti, 'past', 'past-pl')).toBe('шли')
+    expect(conjForm(getWord('v-moch'), 'past', 'past-f')).toBe('могла')
+    expect(conjForm(getWord('v-est'), 'past', 'past-m')).toBe('ел')
+  })
+
+  it('past: возвратные на -ться — смеялся/смеялась/смеялись (без «смеятьсял»)', () => {
+    const refl = ALL_WORDS.find((w) => w.pos === 'verb' && w.ru === 'улыбаться')
+    expect(refl).toBeDefined()
+    expect(conjForm(refl!, 'past', 'past-m')).toBe('улыбался')
+    expect(conjForm(refl!, 'past', 'past-f')).toBe('улыбалась')
+    expect(conjForm(refl!, 'past', 'past-pl')).toBe('улыбались')
+  })
+
+  it('императивные оси — только хранимые формы с ударением (чита́й/чита́йте)', () => {
+    const v = getWord('v-chitat')
+    expect(conjForm(v, 'impT')).toBe('чита́й')
+    expect(conjForm(v, 'impVy')).toBe('чита́йте')
+    expect(conjFormAccent(v, 'impT')).toBe('чита́й')
+    // показ present — formsAccent с ударением
+    expect(conjFormAccent(getWord('v-rabotat'), 'present', '1s')).toBe('рабо́таю')
+    // у глагола без императива в данных ось не даётся
+    const noImp = ALL_WORDS.find((w) => w.pos === 'verb' && w.verb && !w.verb.impT)
+    expect(noImp).toBeDefined()
+    expect(conjVerbSupports(noImp!, 'impT')).toBe(false)
+    expect(conjVerbSupports(noImp!, 'present')).toBe(true)
+    expect(conjVerbSupports(noImp!, 'past')).toBe(true)
+  })
+})
+
+describe('пулы осей', () => {
+  const source = ALL_WORDS.filter((w) => w.lesson <= LESSONS.length)
+
+  it('только глаголы; presente/pasado — весь словарь, императивы — хранимые', () => {
+    const present = conjVerbsForAxis(source, 'present')
+    expect(present.length).toBeGreaterThan(0)
+    for (const w of present) expect(w.pos).toBe('verb')
+    const past = conjVerbsForAxis(source, 'past')
+    // прошедшее строит морфология — пул тот же, что у presente
+    expect(past.length).toBe(present.length)
+    const impT = conjVerbsForAxis(source, 'impT')
+    const impVy = conjVerbsForAxis(source, 'impVy')
+    expect(impT.length).toBeGreaterThan(0)
+    expect(impT.length).toBeLessThan(present.length)
+    for (const w of impT) expect(w.verb?.impT).toBeTruthy()
+    for (const w of impVy) expect(w.verb?.impVy).toBeTruthy()
+  })
+})
+
+describe('упражнение conjExercise', () => {
+  it('type: промпт — инфинитив с ударением + глосс, ответ — форма', () => {
+    const ex = conjExercise(getWord('v-rabotat'), 'present', rand, 'type', ['present'], [], '1s')
+    expect(ex).not.toBeNull()
+    expect(ex!.kind).toBe('conj')
+    expect(ex!.questionRu).toBe('рабо́тать')
+    expect(ex!.questionEs).toBe('trabajar')
+    expect(ex!.conjAxis).toBe('present')
+    expect(ex!.conjPerson).toBe('1s')
+    expect(ex!.typeAnswer).toBe('работаю')
+    expect(ex!.answerRu).toBe('рабо́таю')
+    expect(ex!.wordIds).toEqual(['v-rabotat'])
+    // пояснение: форма + испанский перевод формы из esForms
+    expect(ex!.explanation).toBe('работаю — trabajo')
+    expect(ex!.conjFuture).toBeUndefined()
+  })
+
+  it('лицо выбирается ДО формы: фиксированное лицо даёт свою форму', () => {
+    for (const p of ['1s', '2s', '3s', '1p', '2p', '3p'] as const) {
+      const ex = conjExercise(getWord('v-rabotat'), 'present', rand, 'type', ['present'], [], p)
+      expect(ex!.conjPerson).toBe(p)
+      expect(ex!.typeAnswer).toBe(getWord('v-rabotat').verb!.forms[p])
+    }
+  })
+
+  it('у совершенных видов упражнение помечено conjFuture', () => {
+    const ex = conjExercise(getWord('v-skazat'), 'present', rand, 'type', ['present'], [], '1s')
+    expect(ex!.conjFuture).toBe(true)
+    expect(ex!.typeAnswer).toBe('скажу')
+  })
+
+  it('императивные оси — форма одна, лица нет', () => {
+    const ex = conjExercise(getWord('v-chitat'), 'impT', rand, 'type')
+    expect(ex!.conjPerson).toBeUndefined()
+    expect(ex!.typeAnswer).toBe('чита́й')
+    const vy = conjExercise(getWord('v-chitat'), 'impVy', rand, 'type')
+    expect(vy!.conjPerson).toBeUndefined()
+    expect(vy!.typeAnswer).toBe('чита́йте')
+  })
+
+  it('прошедшее: лицо — род (past-f → работала, объяснение без выдуманного глосса)', () => {
+    const ex = conjExercise(getWord('v-rabotat'), 'past', rand, 'type', ['past'], [], 'past-f')
+    expect(ex!.conjPerson).toBe('past-f')
+    expect(ex!.typeAnswer).toBe('работала')
+    // esForms — настоящее: испанского глосса прошедшего в данных нет
+    expect(ex!.explanation).toBe('работала')
+  })
+
+  it('choice: 4 варианта из того же глагола, отметки объясняют промах', () => {
+    const pool = conjVerbsForAxis(ALL_WORDS, 'present')
+    const ex = conjExercise(
+      getWord('v-rabotat'), 'present', rand, 'choice',
+      ['present', 'past'], pool.filter((w) => w.id !== 'v-rabotat'), '2s',
+    )
+    expect(ex!.options.length).toBe(4)
+    expect(ex!.options[ex!.answerIndex]).toBe('работаешь')
+    // дистракторы: другие лица present и прошедшее того же глагола
+    for (const o of ex!.options) {
+      expect(o).not.toBe('')
+    }
+    expect(Object.keys(ex!.optionNotes ?? {}).length).toBeGreaterThan(0)
+    for (const note of Object.values(ex!.optionNotes ?? {})) {
+      expect(note.startsWith('es la forma de «') || note.startsWith('es ')).toBe(true)
+    }
+  })
+
+  it('choice у глагола без императива на императивной оси — откат на ввод', () => {
+    const noImp = ALL_WORDS.find((w) => w.pos === 'verb' && w.verb && !w.verb.impT)!
+    const ex = conjExercise(noImp, 'impT', rand, 'choice', ['present', 'impT'], [])
+    // формы нет вовсе — упражнение не собирается
+    expect(ex).toBeNull()
+  })
+
+  it('choice на императивной оси: добивка формами других глаголов той же оси', () => {
+    const pool = conjVerbsForAxis(ALL_WORDS, 'impT')
+    expect(pool.length).toBeGreaterThan(1)
+    const ex = conjExercise(
+      getWord('v-chitat'), 'impT', rand, 'choice',
+      ['present', 'impT'], pool.filter((w) => w.id !== 'v-chitat'),
+    )
+    expect(ex!.options.length).toBe(4)
+    expect(ex!.options[ex!.answerIndex]).toBe('чита́й')
+  })
+})
+
+describe('перенос лица между осями (reactive-чипы)', () => {
+  it('ты → прошедшее — мужской род (ты читал), они → мн.ч.', () => {
+    expect(conjCrossPerson('2s', 'past')).toBe('past-m')
+    expect(conjCrossPerson('1s', 'past')).toBe('past-m')
+    expect(conjCrossPerson('3p', 'past')).toBe('past-pl')
+  })
+
+  it('родовое прошедшее → настоящее — 3-е лицо (она читала → она читает)', () => {
+    expect(conjCrossPerson('past-f', 'present')).toBe('3s')
+    expect(conjCrossPerson('past-m', 'present')).toBe('3s')
+    expect(conjCrossPerson('past-pl', 'present')).toBe('3p')
+  })
+  it('императивная ось лица не хранит: на неё — undefined, с неё — заново', () => {
+    expect(conjCrossPerson('2s', 'impVy')).toBeUndefined()
+    expect(conjCrossPerson('past-m', 'impT')).toBeUndefined()
+    expect(conjCrossPerson(undefined, 'present')).toBeUndefined()
+  })
+
+  it('rebuildConjExercise: тот же глагол, та же ось — лицо сохранено, новая ось — перенос', () => {
+    const p = touchedUpTo(20)
+    const ex = conjExercise(getWord('v-rabotat'), 'present', rand, 'type', ['present', 'past'], [], '2s')!
+    const same = rebuildConjExercise(ex, 'type', 'present', p, rand)
+    expect(same!.wordIds).toEqual(['v-rabotat'])
+    expect(same!.conjPerson).toBe('2s')
+    const toPast = rebuildConjExercise(ex, 'type', 'past', p, rand)
+    expect(toPast!.conjAxis).toBe('past')
+    expect(toPast!.conjPerson).toBe('past-m')
+    expect(toPast!.typeAnswer).toBe('работал')
+  })
+
+  it('rebuildConjExercise: глагол не живёт на новой императивной оси → null', () => {
+    const p = touchedUpTo(20)
+    const ex = conjExercise(getWord('v-rabotat'), 'present', rand, 'type')!
+    // у работать императива в данных нет — ось impT не собирается
+    if (!getWord('v-rabotat').verb?.impT) {
+      expect(rebuildConjExercise(ex, 'type', 'impT', p, rand)).toBeNull()
+    }
+  })
+})
+
+describe('генератор makeExercise — ветка conj', () => {
+  it('возвращает дрилл по встречавшимся глаголам', () => {
+    const p = touchedUpTo(20)
+    const ex = makeExercise('conj', p, rand)
+    expect(ex).not.toBeNull()
+    expect(ex!.kind).toBe('conj')
+    const verb = getWord(ex!.wordIds[0]!)
+    expect(verb.pos).toBe('verb')
+  })
+
+  it('уровень A1 не видит закрытых осей (impVy — урок 33)', () => {
+    const p = touchedUpTo(14)
+    for (let i = 0; i < 20; i++) {
+      const ex = makeExercise('conj', p, rand)
+      expect(ex).not.toBeNull()
+      expect(ex!.conjAxis).not.toBe('impVy')
+    }
+  })
+
+  it('явно выбранная ось важнее: чип impVy — только impVy', () => {
+    const p = touchedUpTo(LESSONS.length)
+    const ex = makeExercise('conj', p, rand, { conjAxis: 'impVy' })
+    expect(ex!.conjAxis).toBe('impVy')
+    expect(getWord(ex!.wordIds[0]!).verb?.impVy).toBeTruthy()
+  })
+
+  it('conj-weak: жребий оси — из мешка слабых (вес — неразобранные ошибки)', () => {
+    const p = touchedUpTo(LESSONS.length)
+    p.conjAxes = {
+      past: { correct: 0, wrong: 9, unresolved: 9 },
+      present: { correct: 5, wrong: 0, unresolved: 0 },
+      impT: { correct: 0, wrong: 0, unresolved: 0 },
+      impVy: { correct: 0, wrong: 0, unresolved: 0 },
+    }
+    let pastCount = 0
+    for (let i = 0; i < 30; i++) {
+      const ex = makeExercise('conj', p, rand, { conjWeak: true })
+      expect(ex!.conjAxis).toBe('past') // единственная слабая ось — только она в мешке
+      pastCount++
+    }
+    expect(pastCount).toBe(30)
+  })
+
+  it('conj-weak: явная ось чипом перебивает взвешивание', () => {
+    const p = touchedUpTo(LESSONS.length)
+    p.conjAxes = { past: { correct: 0, wrong: 5, unresolved: 5 } }
+    const ex = makeExercise('conj', p, rand, { conjWeak: true, conjAxis: 'present' })
+    expect(ex!.conjAxis).toBe('present')
+  })
+})
+
+describe('статистика осей и работа над ошибками', () => {
+  it('recordAnswer: wrong копит unresolved, верный ответ снимает разом', () => {
+    const p = emptyProgress()
+    const ex = conjExercise(getWord('v-rabotat'), 'present', rand, 'type')!
+    recordAnswer(p, ex, false)
+    expect(p.conjAxes?.present).toEqual({ correct: 0, wrong: 1, unresolved: 1 })
+    recordAnswer(p, ex, false)
+    expect(p.conjAxes?.present).toEqual({ correct: 0, wrong: 2, unresolved: 2 })
+    // слово тоже получило промах — глагол попадает в «Palabras débiles»
+    expect(p.words['v-rabotat']?.wrong).toBe(2)
+    recordAnswer(p, ex, true)
+    expect(p.conjAxes?.present).toEqual({ correct: 1, wrong: 2, unresolved: 0 })
+    expect(weakConjAxes(p)).toEqual([])
+    // история ошибок осталась — рейтинг «какие формы чаще ошибаются»
+    expect(conjAxisStats(p)).toEqual([{ axis: 'present', correct: 1, wrong: 2, unresolved: 0 }])
+  })
+
+  it('conjAxisStats: больше ошибок выше, при равных — выше доля, при равных — ранний гейт', () => {
+    const p = emptyProgress()
+    p.conjAxes = {
+      past: { correct: 3, wrong: 2, unresolved: 0 },
+      present: { correct: 0, wrong: 5, unresolved: 5 },
+      impVy: { correct: 0, wrong: 2, unresolved: 2 },
+      impT: { correct: 4, wrong: 0, unresolved: 0 },
+    }
+    const stats = conjAxisStats(p)
+    // present: больше всего ошибок; при равных (2) — выше доля ошибок
+    // (impVy 2/2 = 100% выше past 2/5 = 40%); impT — только верные
+    expect(stats.map((s) => s.axis)).toEqual(['present', 'impVy', 'past', 'impT'])
+    expect(weakConjAxes(p).map((s) => s.axis)).toEqual(['present', 'impVy'])
+  })
+
+  it('оси без попыток не показываются', () => {
+    const p = emptyProgress()
+    expect(conjAxisStats(p)).toEqual([])
+    expect(weakConjAxes(p)).toEqual([])
+  })
+
+  it('mergeProgress: статистика осей — максимум по всем трём счётчикам', () => {
+    const local = emptyProgress()
+    local.conjAxes = { present: { correct: 5, wrong: 2, unresolved: 0 } }
+    const remote = emptyProgress()
+    remote.conjAxes = { present: { correct: 2, wrong: 4, unresolved: 3 }, past: { correct: 0, wrong: 1, unresolved: 1 } }
+    const m = mergeProgress(local, remote)
+    expect(m.conjAxes?.present).toEqual({ correct: 5, wrong: 4, unresolved: 3 })
+    expect(m.conjAxes?.past).toEqual({ correct: 0, wrong: 1, unresolved: 1 })
+  })
+})
+
+describe('сигнатура упражнения (защита от повторов)', () => {
+  it('разные оси одного глагола — разные сигнатуры, тот же вопрос при смене способа — та же', () => {
+    const p = touchedUpTo(20)
+    const ex = conjExercise(getWord('v-rabotat'), 'present', rand, 'type', ['present', 'past'], [], '2s')!
+    const same = rebuildConjExercise(ex, 'choice', 'present', p, rand)!
+    expect(same.conjMode).toBe('choice')
+    expect(same.conjPerson).toBe('2s')
+    expect(same.typeAnswer).toBe(ex.typeAnswer)
+    const past = rebuildConjExercise(ex, 'type', 'past', p, rand)!
+    expect(past.typeAnswer).not.toBe(ex.typeAnswer)
+  })
+})

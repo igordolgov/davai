@@ -242,6 +242,25 @@ export function mergeProgress(local: Progress, remote: Progress): Progress {
     else if (ld.date === rd.date) merged.daily = { date: ld.date, count: Math.max(ld.count, rd.count) }
     else merged.daily = ld.date > rd.date ? ld : rd
   }
+  // «Conjugaciones»: статистика по осям — максимум по всем трём счётчикам
+  // (монотонно, без двойного счёта между устройствами — как answers).
+  // Максимум и для unresolved: если на другом устройстве форма ещё не
+  // разобрана, она останется в списке после синка (консервативно —
+  // лишняя тренировка, а не потерянная ошибка)
+  if (local.conjAxes || remote.conjAxes) {
+    const axes: NonNullable<Progress['conjAxes']> = { ...(local.conjAxes ?? {}) }
+    for (const [id, st] of Object.entries(remote.conjAxes ?? {})) {
+      const l = axes[id]
+      axes[id] = l
+        ? {
+            correct: Math.max(l.correct, st.correct),
+            wrong: Math.max(l.wrong, st.wrong),
+            unresolved: Math.max(l.unresolved, st.unresolved),
+          }
+        : { ...st }
+    }
+    merged.conjAxes = axes
+  }
   // Дневная квота новых карточек — по тем же правилам, что и daily
   const lsnew = local.srsNew
   const rsnew = remote.srsNew
@@ -547,7 +566,8 @@ export function setProgressSetting(
     | 'transcriptionScript'
     | 'level'
     | 'reminderOn'
-    | 'reminderTime',
+    | 'reminderTime'
+    | 'conjMode',
   value: string | boolean | number,
 ): void {
   // dailyGoal приходит из select строкой/числом — храним числом

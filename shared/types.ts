@@ -410,6 +410,14 @@ export interface Progress {
   srsNew?: { date: string; count: number }
   /** Суммарные счётчики ответов */
   answers: { correct: number; wrong: number }
+  /** Дрилл «Conjugaciones»: статистика по осям (формам глагола) —
+   *  id оси → счётчики. correct/wrong — вся история (рейтинг «какие
+   *  формы чаще ошибаются» в разделе «Errores de conjugación» на
+   *  «Repaso»), unresolved — неразобранные ошибки в духе «Palabras
+   *  débiles»: верный ответ снимает разом — ось выходит из списка
+   *  слабых и из целевой сессии ?pool=conj-weak (раздел «Errores de
+   *  conjugación» на «Repaso» и сессия ?pool=conj-weak) */
+  conjAxes?: Record<string, { correct: number; wrong: number; unresolved: number }>
   /** Ответы за сегодня (для дневной цели): дата ISO + счётчик.
    *  На следующий день сбрасывается; при слиянии — поздняя дата / максимум */
   daily?: { date: string; count: number }
@@ -464,6 +472,9 @@ export interface Progress {
     reminderOn?: boolean
     /** Время напоминания «HH:MM» (по умолчанию 20:00) */
     reminderTime?: string
+    /** Дрилл «Conjugaciones»: способ ответа — набрать / сказать /
+     *  выбрать (чипы над упражнением) */
+    conjMode?: 'type' | 'say' | 'choice'
   }
   updatedAt: number
 }

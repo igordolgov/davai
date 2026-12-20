@@ -25,6 +25,14 @@ import { todayIso } from './streak'
  * статистику и включается во фразы, как пройденное в уроках).
  */
 
+/** Похвала-вариации верного ответа (зеркало vamos: режим
+ *  «Conjugaciones» — «Elegir» показывает её после выбора) */
+export const PRAISES: readonly string[] = ['¡Correcto!', '¡Bravo!', '¡Muy bien!', '¡Exacto!', '¡Perfecto!', '¡Genial!']
+
+export function randomPraise(rand: () => number = Math.random): string {
+  return PRAISES[Math.floor(rand() * PRAISES.length)]!
+}
+
 export function knownSet(progress: Progress): Set<string> {
   const set = new Set<string>()
   for (const [id, wp] of Object.entries(progress.words)) {

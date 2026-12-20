@@ -30,10 +30,16 @@ import type { WordTip } from './data/word-tips'
 import type { GramNumber, PartOfSpeech, RuCase } from './types'
 import { ruAdjForm, ruNounForm, ruNumberForm, stripAccent } from './phrases/ru-morph'
 import { tileKey } from './phrases/tile-colors'
+// Дрилл спряжений «Conjugaciones» (kind 'conj'): ядро — в ./conj,
+// здесь — рантайм-импорт для ветки 'conj' в makeExerciseRaw
+import { conjExercise, conjAxesFor, conjVerbsForAxis, conjCrossPerson, type ConjPerson } from './conj'
 
 // Лёгкая часть переехала в ./progress-core — re-export для совместимости
 // (тесты и ленивые страницы импортируют как раньше)
 export { normalizePhraseKey, phraseStarKey, starExercise, starWord, unstarWord, likePhrase, hidePhrase, normalizeTyped, fixKeyFor, addPhraseFix, removePhraseFix } from './progress-core'
+// Дрилл спряжений: константы/хелперы для страниц (practice.vue — чипы
+// осей) и тестов; генератор — в shared/conj.ts
+export { CONJ_AXES, conjAxesFor, conjVerbsForAxis, conjPersonsOf, conjPronounOf, type ConjAxis, type ConjPerson, type ConjAnswerMode } from './conj'
 
 
 // ============================================================
@@ -125,7 +131,7 @@ function phraseTip(templateId: string): WordTip {
   return PHRASE_TIPS[templateId] ?? autoPhraseTip()
 }
 
-export type ExerciseKind = 'choice' | 'build' | 'audio' | 'active' | 'say'
+export type ExerciseKind = 'choice' | 'build' | 'audio' | 'active' | 'say' | 'conj'
 
 /** Одно упражнение */
 export interface Exercise {
@@ -170,6 +176,17 @@ export interface Exercise {
   optionNotes?: Record<string, string>
   /** Активный перевод (ES → RU вводом): каноничный ответ (нижний регистр) */
   typeAnswer?: string
+  /** Дрилл спряжений (kind 'conj'): ось — форма глагола (presente/
+   *  pasado/imperativos) */
+  conjAxis?: import('./conj').ConjAxis
+  /** Лицо/род варианта (императивные оси — форма одна, лица нет) */
+  conjPerson?: import('./conj').ConjPerson
+  /** Способ ответа: набрать / сказать / выбрать (settings.conjMode) */
+  conjMode?: import('./conj').ConjAnswerMode
+  /** У совершенных видов «настоящее» — будущее (скажу/скажешь):
+   *  подпись оси в карточке меняется на «Futuro» */
+  conjFuture?: boolean
+
   /** Допустимые варианты написания */
   altTypeAnswers?: string[]
 }
@@ -1152,6 +1169,16 @@ export interface MakeExerciseOpts {
    *  пуле есть неиспользованные, выбор идёт только из них — сессия
    *  не крутит одни и те же слова (жалобы первых занятий) */
   usedWordIds?: Set<string>
+  /** Дрилл спряжений: ось — выбранная чипом или 'mix' (любая
+   *  доступная уровню) */
+  conjAxis?: import('./conj').ConjAxis | 'mix'
+  /** Дрилл спряжений: способ ответа — набрать/сказать/выбрать
+   *  (settings.conjMode) */
+  conjMode?: import('./conj').ConjAnswerMode
+  /** Дрилл спряжений: целевая сессия по слабым осям (?pool=conj-weak,
+   *  раздел «Errores de conjugación» на «Repaso») — жребий оси из мешка
+   *  с весом по неразобранным ошибкам */
+  conjWeak?: boolean
 }
 
 /**
@@ -1442,6 +1469,44 @@ export function makeExercise(
   return ex ? applyPhraseFixes(ex, progress.phraseFixes) : ex
 }
 
+/**
+ * Перестроить ТЕКУЩЕЕ упражнение дрилла под новый способ ответа/ось —
+ * реактивные чипы (запрос пользователя): смена способа ответа или оси
+ * перестраивает текущий вопрос сразу, не дожидаясь «Дальше».
+ *
+ * Тот же глагол и лицо («ты · работать»), новое время/способ: в
+ * «выбрать» варианты пересобираются под тот же вопрос, в «сказать»
+ * появляется микрофон. Лицо, не совместимое с новой осью, переносит
+ * conjCrossPerson («ты» → м.р. прошедшего, «они» → мн.ч.); на
+ * императивной оси лица нет (форма одна), с императивной — лицо
+ * выбирается заново (старого нет). Смена оси не подменяет и ГЛАГОЛ:
+ * если на новой оси форма не собирается (императивной у глагола нет) —
+ * null (нет) — страница тогда берёт свежее упражнение выбранной оси.
+ */
+export function rebuildConjExercise(
+  ex: Exercise,
+  mode: import('./conj').ConjAnswerMode,
+  axis: import('./conj').ConjAxis,
+  progress: Progress,
+  rand: () => number = Math.random,
+  opts: MakeExerciseOpts = {},
+): Exercise | null {
+  if (ex.kind !== 'conj') return null
+  const verb = getWord(ex.wordIds[0] ?? '')
+  if (!verb || !verb.verb) return null
+  // Лицо сохраняем, если оно совместимо с новой осью (Conjugato: то же
+  // местоимение, другое время); иначе — перенос conjCrossPerson или
+  // заново (conjExercise сам выберет случайно)
+  const person: ConjPerson | undefined =
+    ex.conjAxis === axis ? ex.conjPerson : conjCrossPerson(ex.conjPerson, axis)
+  // Пул — как у генерации (урок / слабые слова / общая практика):
+  // добивка дистракторов «выбрать» не шире материала сессии
+  const pool = pickPool(progress, opts.lesson, opts.pool, opts.maxLesson)
+  const otherVerbs = conjVerbsForAxis(pool, axis).filter((w) => w.id !== verb.id)
+  const axes = conjAxesFor(opts.maxLesson ?? LESSONS.length).map((a) => a.id)
+  return conjExercise(verb, axis, rand, mode, axes, otherVerbs, person)
+}
+
 function makeExerciseRaw(
   kind: ExerciseKind,
   progress: Progress,
@@ -1486,6 +1551,58 @@ function makeExerciseRaw(
     }
     if (!typeableWord(word2)) return null
     return activeExercise(word2, rand)
+  }
+  if (kind === 'conj') {
+    // ДРИЛЛ СПРЯЖЕНИЙ («Conjugaciones», зеркало vamos, по мотивам
+    // Conjugato): пул — встречавшиеся ГЛАГОЛЫ того же мешка, ось —
+    // выбранная чипом или любая доступная уровню («mix»). Императивные
+    // оси живут только на глаголах с хранимыми формами (уроки 14/33);
+    // если на оси пула нет (уровень не дошёл) — за 6 попыток пробуем
+    // другие оси, иначе null → откат на тест-выбор
+    const verbs = source.filter((w) => w.pos === 'verb' && w.verb)
+    if (!verbs.length) return null
+    const vbag = opts.usedWordIds?.size
+      ? verbs.filter((w) => !opts.usedWordIds!.has(w.id))
+      : verbs
+    const vsource = vbag.length ? vbag : verbs
+    const axes = conjAxesFor(opts.maxLesson ?? LESSONS.length)
+    const axisIds = axes.map((a) => a.id)
+    const wanted: import('./conj').ConjAxis[] =
+      opts.conjAxis && opts.conjAxis !== 'mix'
+        ? [opts.conjAxis]
+        : axes.map((a) => a.id)
+    // Целевая сессия «Errores de conjugación» (?pool=conj-weak): жребий
+    // оси — из мешка слабых осей, вес — число неразобранных ошибок
+    // (что хуже, спрашивается чаще; кэп 6 — одна ось не глушит
+    // остальные). Явно выбранная чипом ось важнее взвешивания (сессия
+    // по форме X — значит X). Все ошибки разобраны — обычный равномерный
+    // выбор
+    const weakBag: import('./conj').ConjAxis[] =
+      opts.conjWeak && wanted.length > 1
+        ? axes.flatMap((a) => {
+            const n = Math.min(progress.conjAxes?.[a.id]?.unresolved ?? 0, 6)
+            return Array.from({ length: n }, () => a.id)
+          })
+        : []
+    const axisBag = weakBag.length ? weakBag : wanted
+    for (let i = 0; i < 6; i++) {
+      const axis = axisBag[Math.floor(rand() * axisBag.length)]
+      if (!axis) break
+      const compat = conjVerbsForAxis(vsource, axis)
+      if (!compat.length) continue
+      const verb = compat[Math.floor(rand() * compat.length)]!
+      // otherVerbs — добивка дистракторов режима «выбрать» на императивных
+      // осях (у одного глагола там 1–2 формы): только глаголы ТОЙ ЖЕ оси
+      return conjExercise(
+        verb,
+        axis,
+        rand,
+        opts.conjMode ?? 'type',
+        axisIds,
+        compat.filter((w) => w.id !== verb.id),
+      )
+    }
+    return null
   }
   // build / say — только фразы, из встречавшегося материала (см. VAMOS-логику).
   // «Construir» — плитки, «Di en ruso» — произнести фразу голосом
@@ -1606,6 +1723,24 @@ export function recordAnswer(
     pp.practiced++
     if (correct) pp.correct++
     progress.phrases[ex.phraseKey] = pp
+  }
+  // «Conjugaciones»: статистика по осям (формам глагола) — id оси →
+  // счётчики. correct/wrong — вся история (рейтинг «какие формы чаще
+  // ошибаются» в разделе «Errores de conjugación» на «Repaso»);
+  // unresolved — неразобранные ошибки в духе «Palabras débiles»:
+  // верный ответ снимает их РАЗОМ — форма выходит из списка слабых
+  // осей и из целевой сессии ?pool=conj-weak (подсказка раздела
+  // обещает ровно это)
+  if (ex.kind === 'conj' && ex.conjAxis) {
+    const st = progress.conjAxes?.[ex.conjAxis] ?? { correct: 0, wrong: 0, unresolved: 0 }
+    if (correct) {
+      st.correct++
+      st.unresolved = 0
+    } else {
+      st.wrong++
+      st.unresolved++
+    }
+    progress.conjAxes = { ...(progress.conjAxes ?? {}), [ex.conjAxis]: st }
   }
   return newlyKnown
 }

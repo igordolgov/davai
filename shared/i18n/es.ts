@@ -179,6 +179,9 @@ export const ES = {
   'practice.micNoSpeech': 'No se ha oído la frase — inténtalo de nuevo',
   'practice.micNetwork': 'El reconocimiento de voz necesita internet',
   'practice.say': 'Di en ruso',
+  'practice.conj': 'Conjugaciones',
+  'practice.conjAxisMix': 'Mezcla',
+  'practice.conjWeakMode': 'Refuerzo de errores de conjugación — lo más débil se preguntará más',
   'practice.sayTask': 'Dilo en ruso',
   'practice.sayHint': 'Pulsa el micrófono y di la frase en ruso',
   'practice.sayWordsHint': 'Verde — reconocido, rojo — no',
@@ -272,6 +275,32 @@ export const ES = {
   'review.weakErrors': 'errores: {n}',
   'review.weakEmpty': 'Sin errores — ¡así se hace!',
   'review.weakTrain': 'Practicar las débiles',
+  'review.conjTitle': 'Errores de conjugación',
+  'review.conjHint': 'Qué formas de «Conjugaciones» cuestan más. Un acierto quita la forma de la lista — repásalas en una sesión aparte',
+  'review.conjEmpty': 'Todavía no hay respuestas en «Conjugaciones»: haz el ejercicio y aquí se verá qué formas cuestan más',
+  'review.conjTrain': 'Corregir los errores',
+
+  // Дрилл спряжений «Conjugaciones» (зеркало conj.* в vamos:
+  // интерфейс davai — испанский, формы — русские)
+  'conj.question': 'Escribe la forma del verbo',
+  'conj.questionSay': 'Di la forma del verbo',
+  'conj.questionChoice': 'Elige la forma del verbo',
+  'conj.modeType': 'Escribir',
+  'conj.modeSay': 'Decir',
+  'conj.modeChoice': 'Elegir',
+  'conj.micSay': 'Di la forma',
+  'conj.sayHint': 'Pulsa el micrófono y pronuncia la forma',
+  'conj.sayTypedHint': 'Escribir la forma',
+  'conj.axisLocked': 'Se abrirá después de la lección {n}',
+  // Presente/Futuro — одна ось: у совершенных видов forms хранит будущее
+  // (скажу/скажешь), у несовершенных — настоящее; подпись в карточке уточняет
+  // (conj.axis.present — чип оси и строка раздела «Errores de conjugación»)
+  'conj.axis.present': 'Presente / Futuro',
+  'conj.axis.presentImp': 'Presente',
+  'conj.axis.presentPerf': 'Futuro',
+  'conj.axis.past': 'Pasado',
+  'conj.axis.impT': 'Imperativo: tú',
+  'conj.axis.impVy': 'Imperativo: usted',
 
   'opps.title': 'Oportunidades',
   'opps.subtitle': 'Aprendes una palabra — sabrás muchas frases',

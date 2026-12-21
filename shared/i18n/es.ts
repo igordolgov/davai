@@ -293,9 +293,12 @@ export const ES = {
   'conj.sayTypedHint': 'Escribir la forma',
   'conj.axisLocked': 'Se abrirá después de la lección {n}',
   // Presente/Futuro — одна ось: у совершенных видов forms хранит будущее
-  // (скажу/скажешь), у несовершенных — настоящее; подпись в карточке уточняет
-  // (conj.axis.present — чип оси и строка раздела «Errores de conjugación»)
-  'conj.axis.present': 'Presente / Futuro',
+  // (скажу/скажешь), у несовершенных — настоящее. Чип оси и строка
+  // раздела «Errores de conjugación» — просто «Presente»: два имени в
+  // одном чипе читались как «два времени сразу» (запрос пользователя),
+  // какая форма в вопросе — уточняет бейдж карточки
+  // (conj.axis.presentImp/presentPerf — Presente↔Futuro по виду глагола)
+  'conj.axis.present': 'Presente',
   'conj.axis.presentImp': 'Presente',
   'conj.axis.presentPerf': 'Futuro',
   'conj.axis.past': 'Pasado',

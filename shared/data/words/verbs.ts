@@ -522,7 +522,7 @@ export const VERBS_WAVE7B: Word[] = [
     transitive: true,
     objClasses: ['thing', 'abstract'],
     esInf: 'decir',
-    impT: 'скажи',
+    impT: 'скажи́',
     esImp: 'di',
     impVy: 'скажи́те',
     esImpVy: 'diga',

@@ -31,7 +31,8 @@
 // ============================================================
 
 import type { VerbPerson, Word } from './types'
-import { ruVerbPast } from './phrases/ru-morph'
+import { ruVerbPast, stripAccent } from './phrases/ru-morph'
+import { accentPastLikeInfinitive } from './phrases/transcription'
 import type { Exercise } from './practice'
 
 /**
@@ -79,21 +80,24 @@ export function conjAxesFor(maxLesson: number): ConjAxisDef[] {
 /**
  * Местоимение-подлежащее для промпта: русское (то, что видит
  * ученик — как испанское в vamos) + испанский подсказ (tú = ты).
+ * Многосложные — с ударением (она́, они́): в дрилле всё русское
+ * показывается с метками (запрос пользователя). Односложные
+ * (я, ты, мы, вы, он) — без меток, как принято в словарях.
  */
 export const CONJ_PRONOUNS: Record<VerbPerson, { ru: string; es: string }> = {
   '1s': { ru: 'я', es: 'yo' },
   '2s': { ru: 'ты', es: 'tú' },
-  '3s': { ru: 'он/она', es: 'él/ella' },
+  '3s': { ru: 'он/она́', es: 'él/ella' },
   '1p': { ru: 'мы', es: 'nosotros' },
   '2p': { ru: 'вы', es: 'ustedes' },
-  '3p': { ru: 'они', es: 'ellos' },
+  '3p': { ru: 'они́', es: 'ellos' },
 }
 
 /** Местоимения родовых вариантов прошедшего: он читал / она читала / они читали */
 export const CONJ_PAST_PRONOUNS: Record<'past-m' | 'past-f' | 'past-pl', { ru: string; es: string }> = {
   'past-m': { ru: 'он', es: 'él' },
-  'past-f': { ru: 'она', es: 'ella' },
-  'past-pl': { ru: 'они', es: 'ellos' },
+  'past-f': { ru: 'она́', es: 'ella' },
+  'past-pl': { ru: 'они́', es: 'ellos' },
 }
 
 /**
@@ -160,14 +164,85 @@ export function conjForm(verb: Word, axis: ConjAxis, person: ConjPerson = '2s'):
   }
 }
 
+// ============================================================
+// УДАРЕНИЯ: в дрилле всё русское показывается с метками — варианты
+// «выбрать», пояснение после ответа, местоимения (запрос
+// пользователя «поставь ударение в русских словах»). Настоящее —
+// formsAccent из данных; императивы хранятся с ударением; прошедшее
+// — правило транскрипции «тот же слог, что в инфинитиве» + таблица
+// исключений (подвижное женское: писала́; ё-глаголы: берегла́).
+// ============================================================
+
 /**
- * Форма для ПОКАЗА (после ответа): present — formsAccent с ударением
- * (рабо́таю); императивы хранятся с ударением (чита́й); прошедшее —
- * как построила морфология (шёл — «ё» всегда ударный).
+ * Прошедшее, где правило «слог инфинитива» не работает: подвижное
+ * женское ударение (жила́, писала́, брала́), ё-глаголы (берегла́/
+ * берегли́) и безметочные инфинитивы (могла́, е́ла). Проверено по
+ * словарю; форма в таблице обязана совпадать с построенной морфологией
+ * без учёта меток — иначе она игнорируется (страховка от расползания
+ * данных).
+ */
+const PAST_ACCENT: Record<string, { m?: string; f?: string; pl?: string }> = {
+  'v-zhit': { f: 'жила́', pl: 'жи́ли' },
+  'v-znat': { f: 'зна́ла', pl: 'зна́ли' },
+  'v-pisat': { f: 'писала́' },
+  'v-pet': { f: 'пела́', pl: 'пе́ли' },
+  'v-pit': { f: 'пила́', pl: 'пи́ли' },
+  'v-shit': { f: 'шила́' },
+  'v-brat': { f: 'брала́' },
+  'v-lavar': { f: 'мыла́', pl: 'мы́ли' },
+  'v-myt': { f: 'мыла́сь' },
+  'v-britsya': { f: 'брила́сь' },
+  'v-moch': { f: 'могла́', pl: 'могли́' },
+  'v-est': { f: 'е́ла', pl: 'е́ли' },
+  'v-vyiti': { f: 'вышла́' },
+  'v-berech': { f: 'берегла́', pl: 'берегли́' },
+}
+
+/** Гласные русского алфавита (для подсчёта слогов) */
+const RU_VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я'])
+
+/**
+ * Форма прошедшего с ударением. Порядок:
+ * 1) «ё»/метка в форме — она и есть ответ (шёл, чита́й);
+ * 2) таблица исключений (писала́/берегла́/могла́);
+ * 3) правило транскрипции «тот же слог, что в инфинитиве» (рабо́тал);
+ * 4) односложная форма — гласная одна, ударение детерминировано
+ *    (жил → жи́л, шла → шла́, мог → мо́г);
+ * 5) многосложная без правила — как построила морфология (не рискуем).
+ */
+export function conjPastAccent(verb: Word, form: string, person: ConjPerson = 'past-m'): string {
+  if (!form || form.includes('ё') || form.includes('\u0301')) return form
+  const key = person === 'past-f' ? 'f' : person === 'past-pl' ? 'pl' : 'm'
+  const fixed = PAST_ACCENT[verb.id]?.[key]
+  if (fixed && stripAccent(fixed) === form) return fixed
+  const byInf = accentPastLikeInfinitive(verb, form)
+  if (byInf && byInf !== form) return byInf
+  const chars = [...form]
+  let vowels = 0
+  let idx = -1
+  for (let i = 0; i < chars.length; i++) {
+    if (RU_VOWELS.has(chars[i]!)) {
+      vowels++
+      idx = i
+    }
+  }
+  if (vowels === 1 && idx >= 0) {
+    return chars.slice(0, idx + 1).join('') + '\u0301' + chars.slice(idx + 1).join('')
+  }
+  return form
+}
+
+/**
+ * Форма для ПОКАЗА (варианты «выбрать», пояснение после ответа):
+ * present — formsAccent с ударением (рабо́таю); прошедшее —
+ * conjPastAccent (писала́/берегла́); императивы хранятся с ударением
+ * (чита́й). Одна функция для ВСЕХ мест показа — варианты и пояснение
+ * не разойдутся с каноничным ответом.
  */
 export function conjFormAccent(verb: Word, axis: ConjAxis, person: ConjPerson = '2s'): string {
   const form = conjForm(verb, axis, person)
   if (axis === 'present') return verb.verb?.formsAccent?.[person as VerbPerson] ?? form
+  if (axis === 'past') return conjPastAccent(verb, form, person)
   return form
 }
 
@@ -262,11 +337,12 @@ function conjChoices(
     seen.add(key)
     pool.push({ form, note })
   }
-  // 1) та же ось, другие лица (у императивных осей форма одна — пропуск)
+  // 1) та же ось, другие лица (у императивных осей форма одна — пропуск);
+  //    варианты — с ударением (conjFormAccent), как весь показ в дрилле
   if (!imp) {
     for (const p of conjPersonsOf(axis)) {
       if (p === person) continue
-      add(conjForm(verb, axis, p), `es la forma de «${conjPronounOf(axis, p).ru}»`)
+      add(conjFormAccent(verb, axis, p), `es la forma de «${conjPronounOf(axis, p).ru}»`)
     }
   }
   // 2) другие доступные оси: лицо переносится между осями (ты → м.р.
@@ -275,7 +351,7 @@ function conjChoices(
     if (a === axis) continue
     if (!conjVerbSupports(verb, a)) continue
     const p = conjCrossPerson(person, a) ?? '2s'
-    add(conjForm(verb, a, p), axisNoteFor(verb, a))
+    add(conjFormAccent(verb, a, p), axisNoteFor(verb, a))
   }
   // 3) добивка формами других глаголов той же оси (императивы)
   for (const w of shuffle(otherVerbs, rand)) {
@@ -284,7 +360,7 @@ function conjChoices(
     const p = persons.length
       ? persons[Math.floor(rand() * persons.length)]!
       : '2s'
-    add(conjForm(w, axis, p))
+    add(conjFormAccent(w, axis, p))
   }
   const distractors = shuffle(pool, rand).slice(0, 3)
   const options = shuffle([answer, ...distractors.map((d) => d.form)], rand)
@@ -310,6 +386,9 @@ function conjChoices(
  * карточка «ты · работать», другое время/способ. Лицо, не совместимое
  * с новой осью, переносит conjCrossPerson (ты → м.р. прошедшего);
  * для императивных осей лицо не показывается (форма одна).
+ *
+ * Варианты «выбрать» и пояснение — с ударением (conjFormAccent);
+ * typeAnswer остаётся без меток — проверка ввода их не различает.
  */
 export function conjExercise(
   verb: Word,
@@ -330,9 +409,11 @@ export function conjExercise(
   const display = conjFormAccent(verb, axis, person ?? '2s')
   const gloss = conjEsGloss(verb, axis, person ?? '2s')
   const ru = verb.ruAccent ?? verb.ru
+  // Варианты — от показа с ударением: метки в вариантах не ломают
+  // проверку (режим «выбрать» сверяет ИНДЕКС, не строку)
   const choices =
     mode === 'choice'
-      ? conjChoices(verb, axis, person, form, axes, otherVerbs, rand)
+      ? conjChoices(verb, axis, person, display, axes, otherVerbs, rand)
       : null
   const asChoice = choices && choices.options.length >= 3 ? choices : null
   return {
@@ -351,6 +432,6 @@ export function conjExercise(
     // у совершенных видов «настоящее» — будущее: подпись оси в карточке
     ...(axis === 'present' && verb.verb?.aspect === 'perf' ? { conjFuture: true } : {}),
     ...(asChoice && Object.keys(asChoice.notes).length ? { optionNotes: asChoice.notes } : {}),
-    explanation: gloss ? `${form} — ${gloss}` : form,
+    explanation: gloss ? `${display} — ${gloss}` : display,
   }
 }

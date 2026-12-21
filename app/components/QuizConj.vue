@@ -138,10 +138,12 @@ let spokenWrong = 0
 /** Каноничная форма без ударений — эталон для сверки речи и озвучки */
 const canonicalPlain = computed(() => stripAccent(props.answerRu))
 
-/** Кандидаты речи: форма и «местоимение + форма» («работаю», «я работаю») */
+/** Кандидаты речи: форма и «местоимение + форма» («работаю», «я работаю»).
+ *  Местоимение — без меток: сверка речи идёт по чистым словам
+ *  (ударение в отображении не участвует) */
 const sayCandidates = computed(() => {
   const list = [canonicalPlain.value]
-  list.push(`${pron.value.ru} ${canonicalPlain.value}`)
+  list.push(`${stripAccent(pron.value.ru)} ${canonicalPlain.value}`)
   return list
 })
 

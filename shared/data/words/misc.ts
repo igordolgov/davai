@@ -16,8 +16,11 @@ export const PHRASES_GREETINGS: Word[] = [
   acc(ph('ph-do-svidaniya', 'до свидания', 'adiós (formal)', 1, { ruAccent: 'до свида́ния' }), 'до свида́ния'),
   acc(ph('ph-poka', 'пока', 'chao', 1, { ruAccent: 'пока́' }), 'пока́'),
   acc(ph('ph-spasibo', 'спасибо', 'gracias', 1, { ruAccent: 'спаси́бо' }), 'спаси́бо'),
-  acc(ph('ph-pozhaluysta', 'пожалуйста', 'de nada; por favor', 1, {
-    esHint: 'respuesta a «gracias» y también «por favor»',
+  acc(ph('ph-pozhaluysta', 'пожалуйста', 'por favor; de nada', 1, {
+    // «de nada; por favor» без пояснения читалось непонятно: какое
+    // значение когда? Теперь порядок — вежливое «por favor» первым
+    // (как слово работает в уроках), а esHint разводит значения
+    esHint: 'al pedir — «por favor»; en respuesta a «спасибо» — «de nada»',
     ruAccent: 'пожа́луйста',
   }), 'пожа́луйста'),
   acc(ph('ph-izvinite', 'извините', 'disculpe; perdón', 1, { ruAccent: 'извини́те' }), 'извини́те'),

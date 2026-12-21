@@ -763,8 +763,11 @@ describe('A2 DAVAI волна 9: зеркала 76–80 (уроки 80–84)', (
     expect(w('v-predpochitat').verb?.esForms?.['1p']).toBe('preferimos')
     expect(w('v-obedat').verb?.esForms?.['1s']).toBe('almuerzo')
     expect(w('v-obedat').verb?.esForms?.['1p']).toBe('almorzamos')
-    // прошедшее с чередованием и беглыми: предпочтал, берёг
-    expect(ruVerbPast(w('v-predpochitat'), 'm', 'sg')).toBe('предпочтал')
+    // прошедшее: предпочитал — по общему правилу «-ать → -ал»
+    // (явный «предпочтал» был опечаткой — такой формы нет), берёг —
+    // ё-форма из данных
+    expect(ruVerbPast(w('v-predpochitat'), 'm', 'sg')).toBe('предпочитал')
+    expect(ruVerbPast(w('v-predpochitat'), 'f', 'sg')).toBe('предпочитала')
     expect(ruVerbPast(w('v-berech'), 'm', 'sg')).toBe('берёг')
     expect(ruVerbPast(w('v-berech'), 'f', 'sg')).toBe('берегла')
   })

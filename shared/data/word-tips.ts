@@ -136,7 +136,7 @@ export const WORD_TIPS: Record<string, WordTip> = {
 
   // --- Frases de servicio ---
   'ph-pozhaluysta': {
-    why: '«пожа́луйста» sirve para dos cosas: «de nada» y «por favor».',
+    why: '«пожа́луйста» tiene dos usos: al pedir — «por favor»; en respuesta a «спасибо» — «de nada».',
     hack: 'Una palabra, dos usos: «Спасибо» — «Пожалуйста». «Дайте, пожалуйста, кофе».',
     ex: { ru: 'Счёт, пожалуйста.', es: 'La cuenta, por favor.' },
   },

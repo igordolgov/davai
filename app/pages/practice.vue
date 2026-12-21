@@ -509,7 +509,12 @@ async function onAnswered(correct: boolean) {
   const newly = await applyAnswer(current.value, correct)
   if (correct) correctCount.value++
   else wrongCount.value++
-  if (newly.length) newWords.value = [...newWords.value, ...newly.map((w) => ({ ru: stripAccent(w.ruAccent || w.ru), es: w.es }))]
+  // В «Conjugaciones» глагол — материал дрилла, а не «новое слово»:
+  // он и так в каждом вопросе, а список «Nuevas palabras» на итогах —
+  // из режима слов; в конце спряжений слова другого режима не
+  // предлагаются (запрос пользователя). Прогресс глагола при этом
+  // пишется как раньше (слабые — в «Palabras débiles» и SRS)
+  if (newly.length && current.value.kind !== 'conj') newWords.value = [...newWords.value, ...newly.map((w) => ({ ru: stripAccent(w.ruAccent || w.ru), es: w.es }))]
   // Ошибленное упражнение берём в очередь повторения в конце сессии
   // (без дублей: одна и та же фраза — один раз, как в Duolingo)
   if (!correct) {

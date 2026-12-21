@@ -532,6 +532,22 @@ function stressAtSyllable(word: string, s: number): string | null {
   return null
 }
 
+/** Ударение в форме ПРОШЕДШЕГО времени: тот же слог, что в инфинитиве
+ *  («рабо́тал», «говори́ла») — то же правило, что в Проходе 4
+ *  accentIndex() ниже, чтобы дрилл «Conjugaciones» показывал ровно те
+ *  же метки, что транскрипция рядом. «ё»/метка в форме — она и есть
+ *  ответ (шёл); у слова без метки в инфинитиве (мочь, есть) или без
+ *  такого слога в форме — null: вызывающий решает сам (таблица
+ *  исключений PAST_ACCENT в shared/conj.ts) */
+export function accentPastLikeInfinitive(word: Word, form: string): string | null {
+  if (!form || form.includes('ё') || form.includes(STRESS)) return form
+  const inf = word.ruAccent
+  if (!inf) return null
+  const s = stressSyllableFromStart(inf)
+  if (s < 0) return null
+  return stressAtSyllable(form, s)
+}
+
 /** Все формы слова В ОРИГИНАЛЬНОМ написании (с ударениями) —
  *  зеркало shared/practice.ts wordForms(), но без нормализации */
 function accentForms(w: Word): string[] {

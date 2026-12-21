@@ -4,17 +4,23 @@
 // курса davai, формы совпадают с фразовой морфологией (ruVerbPast —
 // включая нерегулярные шёл/мог и возвратные), упражнение и его
 // запись в статистику осей, целевая сессия ?pool=conj-weak.
+// Показ — ВСЁ русское с ударением (запрос пользователя):
+// варианты «выбрать», пояснение, прошедшее (правило слога
+// инфинитива + исключения писала́/берегла́/могла́).
 // ============================================================
 
 import { describe, expect, it } from 'vitest'
 import { emptyProgress, type Progress } from '../../shared/types'
 import {
   CONJ_AXES,
+  CONJ_PAST_PRONOUNS,
+  CONJ_PRONOUNS,
   conjAxesFor,
   conjExercise,
   conjForm,
   conjFormAccent,
   conjCrossPerson,
+  conjPastAccent,
   conjVerbSupports,
   conjVerbsForAxis,
 } from '../../shared/conj'
@@ -152,8 +158,8 @@ describe('упражнение conjExercise', () => {
     expect(ex!.typeAnswer).toBe('работаю')
     expect(ex!.answerRu).toBe('рабо́таю')
     expect(ex!.wordIds).toEqual(['v-rabotat'])
-    // пояснение: форма + испанский перевод формы из esForms
-    expect(ex!.explanation).toBe('работаю — trabajo')
+    // пояснение: форма с ударением + испанский перевод формы из esForms
+    expect(ex!.explanation).toBe('рабо́таю — trabajo')
     expect(ex!.conjFuture).toBeUndefined()
   })
 
@@ -184,8 +190,9 @@ describe('упражнение conjExercise', () => {
     const ex = conjExercise(getWord('v-rabotat'), 'past', rand, 'type', ['past'], [], 'past-f')
     expect(ex!.conjPerson).toBe('past-f')
     expect(ex!.typeAnswer).toBe('работала')
-    // esForms — настоящее: испанского глосса прошедшего в данных нет
-    expect(ex!.explanation).toBe('работала')
+    // esForms — настоящее: испанского глосса прошедшего в данных нет;
+    // показ — с ударением (правило «слог инфинитива»)
+    expect(ex!.explanation).toBe('рабо́тала')
   })
 
   it('choice: 4 варианта из того же глагола, отметки объясняют промах', () => {
@@ -195,7 +202,9 @@ describe('упражнение conjExercise', () => {
       ['present', 'past'], pool.filter((w) => w.id !== 'v-rabotat'), '2s',
     )
     expect(ex!.options.length).toBe(4)
-    expect(ex!.options[ex!.answerIndex]).toBe('работаешь')
+    // ответ в вариантах — с ударением (показ дрилла весь меткованный)
+    expect(ex!.options[ex!.answerIndex]).toBe('рабо́таешь')
+    expect(ex!.explanation).toContain('рабо́таешь')
     // дистракторы: другие лица present и прошедшее того же глагола
     for (const o of ex!.options) {
       expect(o).not.toBe('')
@@ -222,6 +231,88 @@ describe('упражнение conjExercise', () => {
     )
     expect(ex!.options.length).toBe(4)
     expect(ex!.options[ex!.answerIndex]).toBe('чита́й')
+  })
+})
+
+describe('ударения в показе дрилла (запрос пользователя)', () => {
+  const ACC = '\u0301'
+  it('прошедшее по правилу транскрипции: тот же слог, что в инфинитиве', () => {
+    const v = getWord('v-rabotat') // рабо́тать → рабо́тал/рабо́тала/рабо́тали
+    expect(conjPastAccent(v, 'работал', 'past-m')).toBe('рабо' + ACC + 'тал')
+    expect(conjPastAccent(v, 'работала', 'past-f')).toBe('рабо' + ACC + 'тала')
+    expect(conjPastAccent(v, 'работали', 'past-pl')).toBe('рабо' + ACC + 'тали')
+    // -ить с ударением на конце: говори́ть → говори́л/говори́ла
+    const g = getWord('v-govorit')
+    expect(conjPastAccent(g, 'говорил', 'past-m')).toBe('говори' + ACC + 'л')
+    expect(conjPastAccent(g, 'говорила', 'past-f')).toBe('говори' + ACC + 'ла')
+    // форма с «ё» и меткой — как есть (шёл, берёг)
+    expect(conjPastAccent(getWord('v-idti'), 'шёл', 'past-m')).toBe('шёл')
+  })
+
+  it('исключения: подвижное женское (жила́, писала́, брала́), ё-глаголы (берегла́/берегли́)', () => {
+    expect(conjPastAccent(getWord('v-zhit'), 'жила', 'past-f')).toBe('жила' + ACC)
+    expect(conjPastAccent(getWord('v-zhit'), 'жили', 'past-pl')).toBe('жи' + ACC + 'ли')
+    expect(conjPastAccent(getWord('v-pisat'), 'писала', 'past-f')).toBe('писала' + ACC)
+    expect(conjPastAccent(getWord('v-brat'), 'брала', 'past-f')).toBe('брала' + ACC)
+    expect(conjPastAccent(getWord('v-pet'), 'пела', 'past-f')).toBe('пела' + ACC)
+    // мн.ч. у ё-глаголов — тоже на окончание
+    expect(conjPastAccent(getWord('v-berech'), 'берегла', 'past-f')).toBe('берегла' + ACC)
+    expect(conjPastAccent(getWord('v-berech'), 'берегли', 'past-pl')).toBe('берегли' + ACC)
+    // вышла — на окончание, вы́шел/вы́шли — на приставку (правило)
+    expect(conjPastAccent(getWord('v-vyiti'), 'вышла', 'past-f')).toBe('вышла' + ACC)
+    expect(conjPastAccent(getWord('v-vyiti'), 'вышли', 'past-pl')).toBe('вы' + ACC + 'шли')
+  })
+
+  it('исключения у безметочных инфинитивов (могла́/могли́, е́ла/е́ли)', () => {
+    // у мочь/есть метки в инфинитиве нет — правило не даёт слог,
+    // таблица исключений меткует формы явно
+    expect(conjPastAccent(getWord('v-moch'), 'могла', 'past-f')).toBe('могла' + ACC)
+    expect(conjPastAccent(getWord('v-moch'), 'могли', 'past-pl')).toBe('могли' + ACC)
+    expect(conjPastAccent(getWord('v-est'), 'ела', 'past-f')).toBe('е' + ACC + 'ла')
+    expect(conjPastAccent(getWord('v-est'), 'ели', 'past-pl')).toBe('е' + ACC + 'ли')
+  })
+
+  it('односложные формы — гласная одна, ударение детерминировано (жил → жи́л, шла → шла́)', () => {
+    expect(conjPastAccent(getWord('v-zhit'), 'жил', 'past-m')).toBe('жи' + ACC + 'л')
+    expect(conjPastAccent(getWord('v-idti'), 'шла', 'past-f')).toBe('шла' + ACC)
+    expect(conjPastAccent(getWord('v-idti'), 'шли', 'past-pl')).toBe('шли' + ACC)
+    expect(conjPastAccent(getWord('v-moch'), 'мог', 'past-m')).toBe('мо' + ACC + 'г')
+    expect(conjPastAccent(getWord('v-est'), 'ел', 'past-m')).toBe('е' + ACC + 'л')
+    // многосложная без правила — не рискуем (в курсе таких нет:
+    // все длинные формы дают таблица или правило инфинитива)
+  })
+
+  it('conjFormAccent прошедшего идёт через conjPastAccent', () => {
+    expect(conjFormAccent(getWord('v-zhit'), 'past', 'past-f')).toBe('жила' + ACC)
+    expect(conjFormAccent(getWord('v-rabotat'), 'past', 'past-m')).toBe('рабо' + ACC + 'тал')
+  })
+
+  it('местоимения — с ударением (она́/они́), односложные без меток', () => {
+    expect(CONJ_PRONOUNS['3s'].ru).toBe('он/она' + ACC)
+    expect(CONJ_PRONOUNS['3p'].ru).toBe('они' + ACC)
+    expect(CONJ_PAST_PRONOUNS['past-f'].ru).toBe('она' + ACC)
+    expect(CONJ_PAST_PRONOUNS['past-pl'].ru).toBe('они' + ACC)
+    expect(CONJ_PRONOUNS['1s'].ru).toBe('я')
+    expect(CONJ_PAST_PRONOUNS['past-m'].ru).toBe('он')
+  })
+
+  it('варианты «выбрать» — все меткованные (present + прошедшее того же глагола)', () => {
+    const ex = conjExercise(
+      getWord('v-zhit'), 'past', rand, 'choice',
+      ['present', 'past'], conjVerbsForAxis(ALL_WORDS, 'past').filter((w) => w.id !== 'v-zhit'), 'past-f',
+    )
+    expect(ex!.options.length).toBe(4)
+    // жила́ — верный ответ с меткой; дистракторы (живёт и др.) — тоже
+    expect(ex!.options[ex!.answerIndex]).toBe('жила' + ACC)
+    for (const o of ex!.options) {
+      expect(o.includes(ACC) || o.includes('ё')).toBe(true)
+    }
+  })
+
+  it('typeAnswer остаётся без меток — проверка ввода их не различает', () => {
+    const ex = conjExercise(getWord('v-rabotat'), 'past', rand, 'choice', ['past'], [], 'past-f')
+    expect(ex!.typeAnswer).toBe('работала')
+    expect(ex!.answerRu).toBe('рабо' + ACC + 'тала')
   })
 })
 

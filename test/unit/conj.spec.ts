@@ -232,6 +232,39 @@ describe('упражнение conjExercise', () => {
     expect(ex!.options.length).toBe(4)
     expect(ex!.options[ex!.answerIndex]).toBe('чита́й')
   })
+
+  it('мало дистракторов — честный откат на ввод: options пуст, conjMode понижается до type', () => {
+    // один глагол, одна ось, никаких otherVerbs и доноров — собирать
+    // не из чего; прежний код оставлял conjMode='choice' с пустыми
+    // вариантами — заголовок обещал «Elige…» над полем ввода (баг
+    // скриншота пользователя)
+    const ex = conjExercise(getWord('v-chitat'), 'impT', rand, 'choice', ['impT'], [])
+    expect(ex!.options.length).toBe(0)
+    expect(ex!.conjMode).toBe('type')
+    // императивы хранятся с ударением — typeAnswer их сохраняет (normalizeTyped
+    // ввода их не различает), как у всех type-упражнений дрилла
+    expect(ex!.typeAnswer).toBe('чита́й')
+  })
+
+  it('императивная ось без других глаголов: доноры-лица presente дают 3 дистрактора (регрессия скриншота: говори́ть · Imperativo tú)', () => {
+    // реализм сессии: «мешок без возврата» исчерпал impT-глаголы
+    // (otherVerbs пуст), из осей доступен только presente (урок 8 —
+    // раньше императива 14) — прежде получался один дистрактор (форма
+    // 2s) и «выбрать» срывалось на ввод с заголовком «Elige…»
+    for (let i = 0; i < 20; i++) {
+      const ex = conjExercise(getWord('v-govorit'), 'impT', Math.random, 'choice', ['present', 'impT'], [])
+      expect(ex!.conjMode).toBe('choice')
+      expect(ex!.options.length).toBe(4)
+      expect(ex!.options[ex!.answerIndex]).toBe('говори́')
+      expect(new Set(ex!.options.map((o) => o.toLowerCase())).size).toBe(4)
+      // дистракторы — формы presente того же глагола (говорю́/говори́шь/
+      // говоря́т…), у каждого — пояснение «что это на самом деле»
+      for (const o of ex!.options) {
+        if (o === 'говори́') continue
+        expect(ex!.optionNotes?.[o]).toMatch(/^es /)
+      }
+    }
+  })
 })
 
 describe('ударения в показе дрилла (запрос пользователя)', () => {
@@ -404,6 +437,40 @@ describe('генератор makeExercise — ветка conj', () => {
     p.conjAxes = { past: { correct: 0, wrong: 5, unresolved: 5 } }
     const ex = makeExercise('conj', p, rand, { conjWeak: true, conjAxis: 'present' })
     expect(ex!.conjAxis).toBe('present')
+  })
+
+  it('регрессия сессии (скриншот пользователя): «мешок без возврата» исчерпал impT-глаголы — «выбрать» не срывается на ввод', () => {
+    // 463 XP: встречались только три impT-глагола; сессия съедает их
+    // по одному (usedWordIds) — прежде на середине сессии появлялось
+    // «Elige la forma del verbo» над полем ввода «en ruso…»
+    const p = emptyProgress()
+    for (const id of ['v-govorit', 'v-chitat', 'v-slushat']) {
+      p.words[id] = { correct: 1, wrong: 0 }
+    }
+    const usedWordIds = new Set<string>()
+    let answered = 0
+    for (let q = 0; q < 10; q++) {
+      const ex = makeExercise('conj', p, Math.random, {
+        maxLesson: 14,
+        conjAxis: 'impT',
+        conjMode: 'choice',
+        usedWordIds,
+      })
+      if (!ex) break
+      answered++
+      for (const id of ex.wordIds) usedWordIds.add(id)
+      expect(ex.kind).toBe('conj')
+      // инвариант: choice ⇒ варианты собраны; без вариантов ⇒ честный type
+      if (ex.conjMode === 'choice') {
+        expect(ex.options.length).toBeGreaterThanOrEqual(3)
+        expect(ex.options).toContain(ex.answerRu)
+        expect(ex.answerIndex).toBe(ex.options.indexOf(ex.answerRu!))
+      } else {
+        expect(ex.conjMode).toBe('type')
+        expect(ex.options.length).toBe(0)
+      }
+    }
+    expect(answered).toBeGreaterThanOrEqual(3)
   })
 })
 

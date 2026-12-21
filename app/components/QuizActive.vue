@@ -12,6 +12,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { normalizeTyped } from '#shared/progress-core'
+import { classifyTypedDiff, pickWrongLead } from '#shared/feedback'
 import RuTranscription from './RuTranscription.vue'
 
 const props = defineProps<{
@@ -31,6 +32,10 @@ const t = useT()
 const input = ref('')
 const revealed = ref(false)
 const field = ref<HTMLInputElement | null>(null)
+/** Подводка к верному ответу при промахе (вероятностная обратная
+ *  связь, shared/feedback.ts): направляющая «casi — revisa la
+ *  terminación» / мягкая «aún no se fijó» / обычная метка */
+const leadKey = ref('practice.answerWas')
 
 /** Русский вопрос — показываем как есть */
 const promptParts = computed(() => [{ text: props.questionEs ?? '', hint: false }])
@@ -46,8 +51,16 @@ const isCorrect = computed(() => {
 
 function check() {
   if (revealed.value || !input.value.trim()) return
+  const ok = isCorrect.value
+  // Вероятностная подводка: чем набранное отличается от эталона
+  // (shared/feedback.ts)
+  if (!ok) {
+    leadKey.value = pickWrongLead(
+      classifyTypedDiff(input.value, [props.typeAnswer, ...(props.altTypeAnswers ?? [])]),
+    )
+  }
   revealed.value = true
-  emit('answered', isCorrect.value)
+  emit('answered', ok)
 }
 
 function onNext() {
@@ -97,7 +110,7 @@ onMounted(() => {
       // (при ошибке — ещё подпись «Верный ответ:»). До проверки держит
       // пустое место той же высоты — без сдвига кнопки
       .min-h-14.flex.flex-col.items-center.justify-center(class="gap-0.5")
-        p.text-sm(class="text-base-content/60" v-if="revealed && !isCorrect") {{ t('practice.answerWas') }}
+        p.text-sm(class="text-base-content/60" v-if="revealed && !isCorrect") {{ t(leadKey) }}
         .flex.items-center.justify-center.gap-2(v-if="revealed")
           span.text-xl.font-bold.text-primary {{ typeAnswer }}
           // Транскрипция верного ответа со значком озвучки — как звучит

@@ -236,6 +236,12 @@ export const ES = {
   'feedback.diffNear': 'Casi — un par de letras no coincide:',
   'feedback.softReturn': 'Aún no se fijó — lo repetiremos al final:',
   'feedback.softCompare': 'Compara con la forma correcta — la diferencia enseña:',
+  // Escalera de andamiaje (ZPD, Ola 2, espejo de vamos): pista antes
+  // de responder — disponibilidad según la serie de aciertos
+  'practice.hint': 'Pista',
+  'practice.hintMore': 'Más pista',
+  'practice.hintLen': '{n} letras, termina en -{ch}',
+  'conj.hintEnding': 'Final de la forma: {end}',
   'practice.needLesson': 'La práctica general repasa lo ya estudiado: las palabras y frases aparecen aquí después de las lecciones y las respuestas. Completa una lección y su material aparecerá en la práctica.',
   'practice.poolHint': 'En la práctica hay {n} {w} — completa la lección {m} para ampliar el repertorio',
   'practice.poolHintGo': 'Abrir la lección',

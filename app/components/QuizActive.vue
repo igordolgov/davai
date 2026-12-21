@@ -12,8 +12,9 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { normalizeTyped } from '#shared/progress-core'
-import { classifyTypedDiff, pickWrongLead } from '#shared/feedback'
+import { classifyTypedDiff, pickWrongLead, hintMask, type Scaffold } from '#shared/feedback'
 import RuTranscription from './RuTranscription.vue'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{
   /** Испанский глосс («el libro») — вопрос */
@@ -24,6 +25,10 @@ const props = defineProps<{
   altTypeAnswers?: string[]
   /** Краткое пояснение (после ответа) */
   explanation?: string
+  /** Лестница опор (ZPD, Волна 2): уровень подсказок перед ответом —
+   *  по серии верных подряд в сессии (practice.vue → scaffoldLevel):
+   *  full — обе ступени, light — только лёгкая, none — без кнопки */
+  scaffold?: Scaffold
 }>()
 
 const emit = defineEmits<{ answered: [correct: boolean]; next: [] }>()
@@ -36,6 +41,31 @@ const field = ref<HTMLInputElement | null>(null)
  *  связь, shared/feedback.ts): направляющая «casi — revisa la
  *  terminación» / мягкая «aún no se fijó» / обычная метка */
 const leadKey = ref('practice.answerWas')
+
+// ============================================================
+// ЛЕСТНИЦА ОПОР (ZPD, Волна 2, зеркало vamos): подсказка ПЕРЕД
+// ответом — ступень 1 «N букв, на -X» (направляющая: длина и
+// последняя буква, ответ не раскрывает), ступень 2 — маска «L ••••».
+// Доступность ступеней — из практики (scaffold — по серии верных
+// подряд; снятая опора возвращается после промаха). Строка живёт
+// внутри зарезервированной зоны ввода — «Comprobar» не сдвигается
+// ============================================================
+const scaffoldLv = computed(() => props.scaffold ?? 'full')
+const canHint = computed(() => scaffoldLv.value !== 'none')
+const hintMax = computed(() => (scaffoldLv.value === 'full' ? 2 : 1))
+const hintLevel = ref(0)
+const hintText = computed(() => {
+  if (hintLevel.value <= 0) return ''
+  if (hintLevel.value === 1) {
+    const a = props.typeAnswer.replace(/\s/g, '')
+    return t('practice.hintLen', { n: a.length, ch: a.slice(-1) })
+  }
+  return hintMask(props.typeAnswer)
+})
+const hintMore = computed(() => hintLevel.value < hintMax.value)
+function showHint() {
+  if (hintLevel.value < hintMax.value) hintLevel.value++
+}
 
 /** Русский вопрос — показываем как есть */
 const promptParts = computed(() => [{ text: props.questionEs ?? '', hint: false }])
@@ -91,18 +121,25 @@ onMounted(() => {
     // (min-h-14, существует и пустой до проверки) — «Comprobar» стоит
     // на одном месте и до, и после проверки (как «Проверить» на vamos)
     div
-      input.input.input-lg.w-full.text-center.text-xl(
-        v-if="!revealed"
-        ref="field"
-        v-model="input"
-        type="text"
-        class="h-12"
-        :placeholder="t('practice.typeHere')"
-        autocomplete="off"
-        autocapitalize="none"
-        spellcheck="false"
-        @keyup.enter="check()"
-      )
+      template(v-if="!revealed")
+        input.input.input-lg.w-full.text-center.text-xl(
+          ref="field"
+          v-model="input"
+          type="text"
+          class="h-12"
+          :placeholder="t('practice.typeHere')"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          @keyup.enter="check()"
+        )
+        // Лестница опор: кнопка/подсказка в зарезервированной строке —
+        // карточка не прыгает при показе ступеней
+        .flex.items-center.justify-center.gap-2.min-h-7(v-if="canHint")
+          p.text-sm.font-medium(class="text-primary/80" v-if="hintText") {{ hintText }}
+          button.btn.btn-ghost.btn-xs(v-if="hintMore" @click="showHint()")
+            AppIcon(name="lightbulb" class="text-sm")
+            | {{ hintLevel === 0 ? t('practice.hint') : t('practice.hintMore') }}
       .h-12.flex.items-center.justify-center(v-else)
         p.text-2xl.font-bold(class="animate-feedback" :class="isCorrect ? 'text-success' : 'text-error'")
           | {{ isCorrect ? '✓' : '✗' }} {{ input.trim() }}

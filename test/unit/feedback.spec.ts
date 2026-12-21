@@ -6,7 +6,15 @@
 // ============================================================
 
 import { describe, it, expect } from 'vitest'
-import { classifyTypedDiff, pickWrongLead, type AnswerDiff } from '../../shared/feedback'
+import {
+  classifyTypedDiff,
+  pickWrongLead,
+  scaffoldLevel,
+  hintSuffix,
+  hintMask,
+  type AnswerDiff,
+  type Scaffold,
+} from '../../shared/feedback'
 import { DICTS } from '../../shared/i18n'
 
 describe('Классификация промаха', () => {
@@ -68,10 +76,50 @@ describe('Вероятностная подводка к верному отве
 })
 
 describe('Словарь: ключи подводок на месте', () => {
-  it('es содержит все ключи feedback.*', () => {
-    const keys = ['feedback.diffEnding', 'feedback.diffNear', 'feedback.softReturn', 'feedback.softCompare']
+  it('es содержит все ключи feedback.* и лестницы опор', () => {
+    const keys = [
+      'feedback.diffEnding',
+      'feedback.diffNear',
+      'feedback.softReturn',
+      'feedback.softCompare',
+      'practice.hint',
+      'practice.hintMore',
+      'practice.hintLen',
+      'conj.hintEnding',
+    ]
     for (const k of keys) {
       expect(DICTS.es[k]).toBeTruthy()
     }
+  })
+})
+
+describe('Лестница опор (ZPD, Волна 2)', () => {
+  it('серия верных постепенно снимает опору: full → light → none', () => {
+    expect(scaffoldLevel(0)).toBe<Scaffold>('full')
+    expect(scaffoldLevel(1)).toBe<Scaffold>('full')
+    expect(scaffoldLevel(2)).toBe<Scaffold>('light')
+    expect(scaffoldLevel(3)).toBe<Scaffold>('light')
+    expect(scaffoldLevel(4)).toBe<Scaffold>('none')
+    expect(scaffoldLevel(10)).toBe<Scaffold>('none')
+  })
+
+  it('подсказка-окончание направляет, не раскрывая ответ', () => {
+    expect(hintSuffix('работала')).toBe('-ла')
+    expect(hintSuffix('читайте')).toBe('-те')
+    expect(hintSuffix('сказал')).toBe('-ал')
+    // коротким словам — только последняя буква: две из трёх — это ответ
+    expect(hintSuffix('ёл')).toBe('-л')
+    // ударная последняя буква — одна (в т.ч. диакритика отдельным
+    // символом): именно ударение различает формы
+    expect(hintSuffix('писала́')).toBe('-а́')
+    expect(hintSuffix('')).toBe('')
+  })
+
+  it('маска показывает скелет формы: первая буква слова + точки', () => {
+    expect(hintMask('работала')).toBe('Р •••••••')
+    expect(hintMask('ёл')).toBe('Ё •')
+    expect(hintMask('много года')).toBe('М •••• Г •••')
+    expect(hintMask('а')).toBe('А')
+    expect(hintMask('  ')).toBe('')
   })
 })

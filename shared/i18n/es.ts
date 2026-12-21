@@ -291,6 +291,7 @@ export const ES = {
   'conj.micSay': 'Di la forma',
   'conj.sayHint': 'Pulsa el micrófono y pronuncia la forma',
   'conj.sayTypedHint': 'Escribir la forma',
+  'conj.autoVoice': 'Pronunciar la respuesta',
   'conj.axisLocked': 'Se abrirá después de la lección {n}',
   // Presente/Futuro — одна ось: у совершенных видов forms хранит будущее
   // (скажу/скажешь), у несовершенных — настоящее. Чип оси и строка

@@ -567,7 +567,8 @@ export function setProgressSetting(
     | 'level'
     | 'reminderOn'
     | 'reminderTime'
-    | 'conjMode',
+    | 'conjMode'
+    | 'conjAutoVoice',
   value: string | boolean | number,
 ): void {
   // dailyGoal приходит из select строкой/числом — храним числом

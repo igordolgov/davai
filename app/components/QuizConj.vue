@@ -31,10 +31,15 @@
 // После ответа — каноничная форма с ударением (рабо́таю), транскрипция
 // и озвучка (как в «Di la frase»): услышал, как звучит, и видишь,
 // как это записано.
+//
+// Автоозвучка верного ответа (settings.conjAutoVoice, чип в сессии):
+// при показе ответа форма произносится сама — не тянсь к значку
+// озвучки у транскрипции (запрос пользователя).
 // ============================================================
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
+import { speakRu } from '~/composables/useSpeech'
 import { useSpeechRecognition } from '~/composables/useSpeechRecognition'
 import { normalizeTyped, randomPraise } from '#shared/progress-core'
 import { spokenCompare, type SpokenCompareResult } from '#shared/speech'
@@ -108,7 +113,7 @@ const axisLabel = computed(() =>
 // +1 за эталоном; typed: +1 / штраф) — но полоса в этой компактной
 // карточке не дублируется, исход только записывается.
 // ============================================================
-const { applySpeechOutcome } = useProgress()
+const { progress, applySpeechOutcome } = useProgress()
 
 /** Как отвечаем: голосом (mic) или набрать (typed) */
 const inputMode = ref<'mic' | 'typed'>('mic')
@@ -145,6 +150,19 @@ const sayCandidates = computed(() => {
   const list = [canonicalPlain.value]
   list.push(`${stripAccent(pron.value.ru)} ${canonicalPlain.value}`)
   return list
+})
+
+// ============================================================
+// Автоозвучка верного ответа: при показе ответа форма произносится
+// сама (тот же голос, что у значка озвучки транскрипции).
+// Переключатель — чип в сессии «Conjugaciones» (practice.vue),
+// настройка settings.conjAutoVoice синхронизируется; включена по
+// умолчанию. Говорим форму БЕЗ меток ударения — синтез их не читает
+// ============================================================
+const autoVoice = computed(() => progress.value.settings.conjAutoVoice !== false)
+
+watch(revealed, (v) => {
+  if (v && autoVoice.value) void speakRu(canonicalPlain.value)
 })
 
 function toggleSpeech() {

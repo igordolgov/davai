@@ -272,6 +272,22 @@ export function conjVerbSupports(verb: Word, axis: ConjAxis): boolean {
 }
 
 /**
+ * Текст озвучки ответа: С ПОДЛЕЖАЩИМ «ты работаешь», а не голая форма
+ * (зеркало vamos 542bf42 — запрос пользователя: «озвучка в ответа
+ * вместе с местоимением»). Императивные оси — форма одна и звучит
+ * одна («читай», «читайте»): подлежащее с императивом не произносят.
+ * Местоимение — без меток ударения (синтез их не читает) и без
+ * составных («он/она́» → «он»): форма настоящего работает с любым
+ * родом. Вход — pronRu из conjPronounOf и форма БЕЗ ударений
+ * (canonicalPlain).
+ */
+export function conjSpeechText(pronRu: string, axis: ConjAxis, plainForm: string): string {
+  if (axis === 'impT' || axis === 'impVy') return plainForm
+  const p = stripAccent((pronRu.split('/')[0] ?? pronRu).trim())
+  return p ? `${p} ${plainForm}` : plainForm
+}
+
+/**
  * Пул глаголов оси из заданного источника (встречавшийся материал
  * практики).
  */

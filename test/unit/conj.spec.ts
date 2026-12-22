@@ -21,6 +21,7 @@ import {
   conjFormAccent,
   conjCrossPerson,
   conjPastAccent,
+  conjSpeechText,
   conjVerbSupports,
   conjVerbsForAxis,
 } from '../../shared/conj'
@@ -533,5 +534,26 @@ describe('сигнатура упражнения (защита от повто�
     expect(same.typeAnswer).toBe(ex.typeAnswer)
     const past = rebuildConjExercise(ex, 'type', 'past', p, rand)!
     expect(past.typeAnswer).not.toBe(ex.typeAnswer)
+  })
+})
+
+describe('озвучка ответа с подлежащим (зеркало vamos 542bf42 — запрос пользователя)', () => {
+  it('настоящее/прошедшее — «местоимение + форма» без меток ударения', () => {
+    // «ты работаешь», «я читаю» — как в кандидатах речи (sayCandidates)
+    expect(conjSpeechText('ты', 'present', 'работаешь')).toBe('ты работаешь')
+    expect(conjSpeechText('я', 'present', 'читаю')).toBe('я читаю')
+    expect(conjSpeechText('он', 'past', 'читал')).toBe('он читал')
+  })
+
+  it('составное местоимение «он/она́» — для озвучки только «он» (форма работает с любым родом)', () => {
+    expect(conjSpeechText(CONJ_PRONOUNS['3s']!.ru, 'present', 'работает')).toBe('он работает')
+    // метки ударения и составные чистятся: «они́» → «они»
+    expect(conjSpeechText(CONJ_PRONOUNS['3p']!.ru, 'present', 'работают')).toBe('они работают')
+    expect(conjSpeechText(CONJ_PAST_PRONOUNS['past-f']!.ru, 'past', 'читала')).toBe('она читала')
+  })
+
+  it('императивы — форма одна и звучит одна, без подлежащего («ты читай» — не звучит)', () => {
+    expect(conjSpeechText('ты', 'impT', 'читай')).toBe('читай')
+    expect(conjSpeechText('вы', 'impVy', 'читайте')).toBe('читайте')
   })
 })

@@ -46,7 +46,7 @@ import { normalizeTyped, randomPraise } from '#shared/progress-core'
 import { classifyTypedDiff, pickWrongLead, hintSuffix, hintMask, type Scaffold } from '#shared/feedback'
 import { spokenCompare, type SpokenCompareResult } from '#shared/speech'
 import { stripAccent } from '#shared/phrases/ru-morph'
-import { conjPronounOf } from '#shared/conj'
+import { conjPronounOf, conjSpeechText } from '#shared/conj'
 import type { ConjAxis, ConjPerson } from '#shared/practice'
 import RuTranscription from './RuTranscription.vue'
 import AppIcon from './AppIcon.vue'
@@ -168,12 +168,15 @@ const sayCandidates = computed(() => {
 // сама (тот же голос, что у значка озвучки транскрипции).
 // Переключатель — чип в сессии «Conjugaciones» (practice.vue),
 // настройка settings.conjAutoVoice синхронизируется; включена по
-// умолчанию. Говорим форму БЕЗ меток ударения — синтез их не читает
+// умолчанию. Озвучка — ВМЕСТЕ с подлежащим: «ты работаешь», а не
+// голая форма (зеркало vamos 542bf42 — запрос пользователя);
+// императивы звучат без подлежащего (форма одна). Говорим БЕЗ меток
+// ударения — синтез их не читает
 // ============================================================
 const autoVoice = computed(() => progress.value.settings.conjAutoVoice !== false)
 
 watch(revealed, (v) => {
-  if (v && autoVoice.value) void speakRu(canonicalPlain.value)
+  if (v && autoVoice.value) void speakRu(conjSpeechText(pron.value.ru, props.conjAxis, canonicalPlain.value))
 })
 
 function toggleSpeech() {

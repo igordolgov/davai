@@ -417,6 +417,8 @@ export const ES = {
   'set.version': 'Versión de la aplicación',
   'set.dailyGoal': 'Meta diaria',
   'set.dailyGoalHint': 'Las respuestas de la práctica y las tarjetas cuentan para la meta — el anillo de progreso está en la pantalla principal',
+  'set.goalRing': 'Meta del día en la pantalla principal',
+  'set.goalRingHint': 'El anillo de respuestas de hoy. Puedes ocultarlo — la meta, la racha y las estadísticas siguen funcionando',
   'set.install': 'Instalar como aplicación',
   'set.installHint': 'Funciona sin conexión como una aplicación normal',
   'set.installIosHint': 'En iPhone y iPad no hay diálogo de instalación del sistema: la aplicación se añade desde el menú de Safari:',

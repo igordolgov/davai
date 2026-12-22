@@ -608,6 +608,7 @@ export function setProgressSetting(
     | 'soundOn'
     | 'dailyGoal'
     | 'transcriptionScript'
+    | 'goalRingOn'
     | 'level'
     | 'reminderOn'
     | 'reminderTime'

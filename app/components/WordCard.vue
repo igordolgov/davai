@@ -518,3 +518,50 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
       class="mt-3 border-t border-base-300/60 pt-2 text-[0.8125rem] leading-snug text-base-content/55"
     ) {{ word.esHint }}
 </template>
+
+<style scoped>
+/* Сворачиваемая грамматика: системный маркер <summary> спрятан,
+   вместо него — CSS-каретка (повёрнутый квадрат с правой/нижней
+   границей), вращающаяся при открытии. 180ms на easing анимаций
+   приложения; prefers-reduced-motion — мгновенно */
+.grammar-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-base-content);
+  opacity: 0.55;
+  list-style: none;
+}
+
+.grammar-sum::-webkit-details-marker {
+  display: none;
+}
+
+.grammar-sum::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-top: -0.15rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.grammar[open] .grammar-sum {
+  opacity: 0.7;
+}
+
+.grammar[open] .grammar-sum::after {
+  transform: rotate(225deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grammar-sum::after {
+    transition: none;
+  }
+}
+</style>

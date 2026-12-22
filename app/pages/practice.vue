@@ -813,6 +813,13 @@ div.mb-2(v-if="mode === 'menu' && progressReady")
         option(value="cyr") {{ t('practice.transcCyr') }}
     //- p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.transcHint') }}
 
+  // Экзамен: строгая проверка уровня — вход из меню практики
+  // (отдельная страница /exam: 20 вопросов без льгот практики)
+  .flex.justify-center.mt-2.mb-1
+    NuxtLink.btn.btn-ghost.btn-sm(to="/exam")
+      AppIcon(name="medal" class="text-base")
+      | {{ t('practice.examLink') }}
+
 // Скелетон меню практики: та же сетка плиток и строки переключателей
 div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
   .skeleton.h-6.w-40.mb-2(class="sm:w-52")

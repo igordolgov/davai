@@ -1334,13 +1334,17 @@ function makePhraseAudio(
     return pick ? phraseAudioExercise(pick.fill, pick.templateId, pick.variant, allowed, rand) : null
   }
   // Общая практика: встречавшийся материал — слова с попытками (уроки,
-  // предыдущие сессии) + изученное (knownSet, «Уже знал»)
+  // предыдущие сессии) + изученное (knownSet, «Уже знал»).
+  // opts.maxLesson (если задан) режет и этот набор: экзамен A1 не должен
+  // собирать фразы из слов A2, даже выученных
   const seen = new Set([
     ...ALL_WORDS.filter((w) => {
       const wp = progress.words[w.id]
       return !!wp && (wp.correct > 0 || wp.wrong > 0)
-    }).map((w) => w.id),
-    ...known,
+    })
+      .filter((w) => opts.maxLesson === undefined || w.lesson <= opts.maxLesson)
+      .map((w) => w.id),
+    ...withinMaxLesson(known, opts.maxLesson),
   ])
   const templates = allTemplates().filter((t) => countTemplate(t, seen) > 0)
   for (let i = 0; i < 10; i++) {
@@ -1355,6 +1359,17 @@ function makePhraseAudio(
     if (ex) return ex
   }
   return null
+}
+
+/**
+ * Идентификаторы слов, укладывающиеся в диапазон уроков (maxLesson).
+ * «Выученное» (knownSet) уроками не ограничено — урок слова смотрится
+ * у слова через getWord. Без maxLesson — без изменений.
+ * Экзамен A1 не должен собирать фразы из слов A2, даже выученных.
+ */
+function withinMaxLesson(ids: Iterable<string>, maxLesson?: number): string[] {
+  if (maxLesson === undefined) return [...ids]
+  return [...ids].filter((id) => (getWord(id)?.lesson ?? Infinity) <= maxLesson)
 }
 
 /** Скрытое/коллекционное заполнение шаблона для генератора упражнений */
@@ -1639,12 +1654,18 @@ function makeExerciseRaw(
   }
   let fallback: FillPick | null = null
   let likedFallback: FillPick | null = null
+  // Встречавшийся материал: слово с хотя бы одной попыткой (урок или
+  // практика) + изученное. Неизученные вопросительные слова в seen не
+  // попадают сами — их просто не было в ответах пользователя.
+  // opts.maxLesson режет диапазон (экзамен A1: фразы только из уроков 1–14)
   const seen = new Set([
     ...ALL_WORDS.filter((w) => {
       const wp = progress.words[w.id]
       return !!wp && (wp.correct > 0 || wp.wrong > 0)
-    }).map((w) => w.id),
-    ...known,
+    })
+      .filter((w) => opts.maxLesson === undefined || w.lesson <= opts.maxLesson)
+      .map((w) => w.id),
+    ...withinMaxLesson(known, opts.maxLesson),
   ])
   const templates = allTemplates().filter((t) => countTemplate(t, seen) > 0)
   for (let i = 0; i < 10; i++) {

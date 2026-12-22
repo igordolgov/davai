@@ -39,6 +39,8 @@ export interface AchievementContext {
   spokenTotal: number
   /** Текущий уровень XP (см. gamify.levelFromXp) */
   level: number
+  /** Сданные экзамены (/exam): id'ы с взятой датой первой сдачи */
+  examsPassed: string[]
 }
 
 /** Все достижения приложения */
@@ -241,6 +243,22 @@ export const ACHIEVEMENTS: Achievement[] = [
     descEs: 'Alcanza el nivel 20',
     check: (c) => c.level >= 20,
   },
+  // Экзамены (/exam): бейдж за первую сдачу порога (80%) каждого уровня —
+  // подтверждение уровня без подсказок и повторных попыток на вопрос
+  {
+    id: 'exam-a1',
+    icon: 'medal',
+    titleEs: 'Examen A1',
+    descEs: 'Aprueba el examen A1: 20 preguntas sin pistas, umbral 80%',
+    check: (c) => c.examsPassed.includes('a1'),
+  },
+  {
+    id: 'exam-a2',
+    icon: 'graduation-cap',
+    titleEs: 'Examen A2',
+    descEs: 'Aprueba el examen final A2 — todo el curso bajo control',
+    check: (c) => c.examsPassed.includes('a2'),
+  },
 ]
 
 /**
@@ -267,6 +285,9 @@ export function achievementContext(progress: Progress): AchievementContext {
     phraseFirstTry,
     spokenTotal: spokenTotal(progress),
     level: levelFromXp(progress.xp ?? 0),
+    examsPassed: Object.entries(progress.exams ?? {})
+      .filter(([, r]) => r.passedAt !== undefined)
+      .map(([id]) => id),
   }
 }
 

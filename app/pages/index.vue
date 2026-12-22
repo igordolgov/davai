@@ -307,6 +307,15 @@ div(:aria-busy="!progressReady" class="lg:gap-2 lg:grid lg:grid-cols-4")
         .card-body(class="flex-row justify-between items-center gap-2 p-3 lg:p-2.5 sm:p-4")
           h2.card-title.text-sm {{ t('dash.srsDue', { n: srsDue }) }}
           span.btn.btn-primary.btn-sm {{ t('dash.reviewStart') }}
+
+      // Экзамен: строгая проверка уровня (после карточек повторения —
+      // повторение полезнее, экзамен — контрольная работа)
+      NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.block.anim-rise(to="/exam" :style="{ '--anim-i': 3 }")
+        .card-body(class="flex-row justify-between items-center gap-2 p-3 lg:p-2.5 sm:p-4")
+          h2.card-title.text-sm.flex.items-center.gap-2
+            AppIcon(name="medal" class="text-primary text-base")
+            | {{ t('dash.exam') }}
+          span.btn.btn-ghost.btn-sm {{ t('dash.examHint') }}
     template(v-else)
       .card.bg-base-100.shadow-sm.border.border-base-300.mb-2
         .card-body(class="flex-row justify-between items-center gap-2 p-3 lg:p-2.5 sm:p-4")
@@ -316,6 +325,10 @@ div(:aria-busy="!progressReady" class="lg:gap-2 lg:grid lg:grid-cols-4")
         .card-body(class="flex-row justify-between items-center gap-2 p-3 lg:p-2.5 sm:p-4")
           .skeleton.h-5.w-36
           .skeleton.h-8.w-28.rounded-full.shrink-0
+      .card.bg-base-100.shadow-sm.border.border-base-300.mb-2
+        .card-body(class="flex-row justify-between items-center gap-2 p-3 lg:p-2.5 sm:p-4")
+          .skeleton.h-5.w-44
+          .skeleton.h-8.w-32.rounded-full.shrink-0
 
 
 // Прогресс по частям речи: кольца. Когда текущий уровень выучен

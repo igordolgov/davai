@@ -820,6 +820,15 @@ describe('A2 DAVAI волна 9: зеркала 76–80 (уроки 80–84)', (
     const fm = { pron: w('p-my') } as unknown as Fill
     Object.assign(fm, npFill({}, 'o', 'n-chay'))
     expect(R(t, fm, 'aff').es).toBe('Nosotros preferimos el té')
+    // зеркало vamos 510253d: согласование по лицам и винительный объекта
+    // (в vamos шаблон-родоначальник давал «Мы предпочитаю вода»)
+    expect(R(t, fm, 'aff').ru).toBe('Мы предпочитаем чай')
+    const fo = { pron: w('p-oni') } as unknown as Fill
+    Object.assign(fo, npFill({}, 'o', 'n-chay'))
+    expect(R(t, fo, 'aff').ru).toBe('Они предпочитают чай')
+    // одушевлённое ж.р. — винительный «креветку», не именительный
+    const fk = Object.assign({ pron: w('p-ya') } as unknown as Fill, npFill({}, 'o', 'n-krevetka'))
+    expect(R(t, fk, 'aff').ru).toBe('Я предпочитаю креветку')
   })
 
   it('t-ne-nahozhu-np: «Я не нахожу ключ.» ↔ «No encuentro la llave»', () => {
@@ -828,6 +837,11 @@ describe('A2 DAVAI волна 9: зеркала 76–80 (уроки 80–84)', (
     const r = R(t, f, 'neg')
     expect(r.ru).toBe('Я не нахожу ключ')
     expect(r.es).toBe('Yo no encuentro la llave')
+    // зеркало vamos 510253d: «Мы находим», не «Мы нахожу»
+    const fm = Object.assign({ pron: w('p-my') } as unknown as Fill, npFill({}, 'o', 'n-kluch'))
+    expect(R(t, fm, 'aff').ru).toBe('Мы находим ключ')
+    expect(R(t, fm, 'neg').ru).toBe('Мы не находим ключ')
+    expect(R(t, fm, 'neg').es).toBe('Nosotros no encontramos la llave')
   })
 
   it('t-obedat-hora: «Я обедаю в два часа.» ↔ «Almuerzo a las dos»', () => {
@@ -839,6 +853,12 @@ describe('A2 DAVAI волна 9: зеркала 76–80 (уроки 80–84)', (
     const f1 = { pron: w('p-on'), num: w('num-odin') } as unknown as Fill
     expect(R(t, f1, 'aff').ru).toBe('Он обедает в час')
     expect(R(t, f1, 'aff').es).toBe('Él almuerza a la una')
+    // зеркало vamos 510253d: «Мы обедаем», не «Мы обедаю» (скриншот пользователя)
+    const fm = { pron: w('p-my'), num: w('num-odin') } as unknown as Fill
+    expect(R(t, fm, 'neg').ru).toBe('Мы не обедаем в час')
+    expect(R(t, fm, 'neg').es).toBe('Nosotros no almorzamos a la una')
+    const fo = { pron: w('p-oni'), num: w('num-dva') } as unknown as Fill
+    expect(R(t, fo, 'aff').ru).toBe('Они обедают в два часа')
   })
 
   it('t-mne-hotelos-by: «Мне хотелось бы отдохнуть.» ↔ «Me gustaría descansar»; отрицание и вопрос', () => {

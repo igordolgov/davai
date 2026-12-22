@@ -8,6 +8,7 @@ export const ES = {
   'app.name': '¡Davai!',
   'app.tagline': 'aprendemos ruso',
   'nav.dashboard': 'Inicio',
+  'nav.progress': 'Progreso',
   'nav.lessons': 'Lecciones',
   'nav.words': 'Palabras',
   'nav.phrases': 'Frases',
@@ -23,7 +24,7 @@ export const ES = {
   'dash.continuePhrases': 'Practicar frases',
   'dash.start': 'Empezar a aprender',
   'dash.nextLesson': 'Próxima lección',
-  'dash.stats.words': 'aprendidas: {n}',
+  'dash.stats.words': 'Palabras aprendidas: {n}',
   'dash.stats.wordsTotal': '{n} palabras en el diccionario',
   'dash.stats.phrases': 'disponibles: {n} frases',
   'dash.stats.phrasesTotal': '{n} frases posibles',
@@ -85,6 +86,21 @@ export const ES = {
   'streak.risk': '¡Último día para salvar tu racha de {n}!',
   'dash.badgesAll': 'Todos los logros →',
   'dash.install': 'Instalar la aplicación',
+
+  // Дашборд спокойный (зеркало ru): герой — продолжение конкретного
+  // урока, подробности — на /progress
+  'dash.eyebrow': 'Continuar aprendiendo',
+  'dash.chooseLesson': 'Elegir lección',
+  'dash.lessonPos': 'Lección {n} de {m}',
+  'dash.lessonWords': '{n} de {m} palabras de la lección',
+  'dash.levelDoneMeta': 'Palabras del nivel completadas — practica en frases',
+  'dash.progressCard': 'Progreso y estadísticas',
+  'dash.progressOpen': 'Detalles',
+
+  // Страница «Прогресс» (/progress)
+  'progress.title': 'Progreso',
+  'progress.subtitle': 'Estadísticas detalladas del aprendizaje',
+  'progress.wordsKnown': 'Palabras aprendidas',
 
   'lessons.title': 'Lecciones',
   'lessons.subtitle': 'Del pronombre a la conversación libre',

@@ -11,6 +11,7 @@
 // ============================================================
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
+import { useLeadMemory } from '~/composables/useLeadMemory'
 import { normalizeTyped } from '#shared/progress-core'
 import { classifyTypedDiff, pickWrongLead, hintMask, type Scaffold } from '#shared/feedback'
 import RuTranscription from './RuTranscription.vue'
@@ -38,6 +39,7 @@ const props = defineProps<{
 const emit = defineEmits<{ answered: [correct: boolean]; next: []; guessed: [] }>()
 
 const t = useT()
+const fb = useLeadMemory()
 const input = ref('')
 const revealed = ref(false)
 const field = ref<HTMLInputElement | null>(null)
@@ -109,7 +111,10 @@ function check() {
   if (!ok && !props.strict) {
     leadKey.value = pickWrongLead(
       classifyTypedDiff(input.value, [props.typeAnswer, ...(props.altTypeAnswers ?? [])]),
+      Math.random,
+      fb.recentLeads(),
     )
+    fb.rememberLead(leadKey.value)
   }
   revealed.value = true
   emit('answered', ok)

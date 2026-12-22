@@ -29,9 +29,13 @@ const props = defineProps<{
    *  по серии верных подряд в сессии (practice.vue → scaffoldLevel):
    *  full — обе ступени, light — только лёгкая, none — без кнопки */
   scaffold?: Scaffold
+  /** Строгий режим (экзамен): обратная связь нейтральная — без
+   *  вероятностных подводок и подсказок-«почти»: экзамен —
+   *  измерение, а не учёба (общий баннер «pistas desactivadas») */
+  strict?: boolean
 }>()
 
-const emit = defineEmits<{ answered: [correct: boolean]; next: [] }>()
+const emit = defineEmits<{ answered: [correct: boolean]; next: []; guessed: [] }>()
 
 const t = useT()
 const input = ref('')
@@ -67,6 +71,20 @@ function showHint() {
   if (hintLevel.value < hintMax.value) hintLevel.value++
 }
 
+// ============================================================
+// SRL-мониторинг (Волна 3): честная метка после ВЕРНОГО ответа —
+// «Знал» или «Догадался». «Догадался» emit('guessed') → практика
+// добавит упражнение в очередь повторения сессии: верный ответ с
+// низкой уверенностью — не закрепление. Ряд НИЖЕ кнопки — карточка
+// дорастает вниз, «Siguiente» не сдвигается. В экзамене (strict) метки
+// нет — измерение, а не учёба
+// ============================================================
+const tagged = ref(false)
+function tag(knew: boolean) {
+  tagged.value = true
+  if (!knew) emit('guessed')
+}
+
 /** Русский вопрос — показываем как есть */
 const promptParts = computed(() => [{ text: props.questionEs ?? '', hint: false }])
 
@@ -83,8 +101,8 @@ function check() {
   if (revealed.value || !input.value.trim()) return
   const ok = isCorrect.value
   // Вероятностная подводка: чем набранное отличается от эталона
-  // (shared/feedback.ts)
-  if (!ok) {
+  // (shared/feedback.ts); в экзамене — нейтральная метка без подсказок
+  if (!ok && !props.strict) {
     leadKey.value = pickWrongLead(
       classifyTypedDiff(input.value, [props.typeAnswer, ...(props.altTypeAnswers ?? [])]),
     )
@@ -134,10 +152,14 @@ onMounted(() => {
           @keyup.enter="check()"
         )
         // Лестница опор: кнопка/подсказка в зарезервированной строке —
-        // карточка не прыгает при показе ступеней
-        .flex.items-center.justify-center.gap-2.min-h-7(v-if="canHint")
+        // карточка не прыгает при показе ступеней. Пока подсказка не
+        // открыта, строку занимает ПЛАН (SRL, Волна 3): планирование
+        // перед ответом. План — не опора: ответ не раскрывает и живёт
+        // на всех уровнях лестницы; в экзамене строки нет
+        .flex.items-center.justify-center.gap-2.min-h-7.mt-1(v-if="!strict")
           p.text-sm.font-medium(class="text-primary/80" v-if="hintText") {{ hintText }}
-          button.btn.btn-ghost.btn-xs(v-if="hintMore" @click="showHint()")
+          p.text-xs(v-else class="text-base-content/40") {{ t('srl.planActive') }}
+          button.btn.btn-ghost.btn-xs(v-if="canHint && hintMore" @click="showHint()")
             AppIcon(name="lightbulb" class="text-sm")
             | {{ hintLevel === 0 ? t('practice.hint') : t('practice.hintMore') }}
       .h-12.flex.items-center.justify-center(v-else)
@@ -159,4 +181,11 @@ onMounted(() => {
       :disabled="!revealed && !input.trim()"
       @click="revealed ? onNext() : check()"
     ) {{ revealed ? t('practice.next') : t('practice.check') }}
+
+    // SRL-мониторинг: честная метка после верного ответа — ниже
+    // кнопки («Дальше» не сдвигается), в экзамене нет
+    .flex.items-center.justify-center.gap-2(v-if="revealed && isCorrect && !strict && !tagged")
+      p.text-xs(class="text-base-content/50") {{ t('srl.tagTitle') }}
+      button.btn.btn-ghost.btn-xs(@click="tag(true)") {{ t('srl.knew') }}
+      button.btn.btn-ghost.btn-xs(@click="tag(false)") {{ t('srl.guessed') }}
 </template>

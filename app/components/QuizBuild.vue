@@ -61,11 +61,14 @@ const props = withDefaults(
     colorTiles?: boolean
     /** Объяснение ошибки: почему путают и как запомнить — при неверном ответе */
     tip?: WordTip
+    /** Строгий режим (экзамен): без честной метки «знал/догадался» —
+     *  измерение, а не учёба */
+    strict?: boolean
   }>(),
   { colorTiles: true },
 )
 
-const emit = defineEmits<{ answered: [correct: boolean]; next: [] }>()
+const emit = defineEmits<{ answered: [correct: boolean]; next: []; guessed: [] }>()
 
 const t = useT()
 /** Выбранные плитки: индексы в исходном массиве tiles */
@@ -906,6 +909,18 @@ const isCorrect = computed(() => {
   return candidates.some((c) => tileKey(built.value) === tileKey(c))
 })
 
+// ============================================================
+// SRL-мониторинг (Волна 3): честная метка после ВЕРНОГО ответа.
+// «Догадался» emit('guessed') → практика добавит упражнение в
+// очередь повторения сессии: верный ответ с низкой уверенностью —
+// не закрепление. В экзамене (strict) метки нет
+// ============================================================
+const tagged = ref(false)
+function tag(knew: boolean) {
+  tagged.value = true
+  if (!knew) emit('guessed')
+}
+
 /** Эталон, совпавший с собранной фразой: основной или alt-порядок слов.
  *  Подсветка позиций после проверки сверяется с НИМ — верный
  *  «Дайте рис, пожалуйста» не красит плитки красным */
@@ -1537,6 +1552,15 @@ onBeforeUnmount(() => {
       @click="revealed ? emit('next') : check()"
     ) {{ revealed ? t('practice.next') : t('practice.check') }}
 
+    // SRL-мониторинг (Волна 3): честная метка после ВЕРНОГО ответа —
+    // ниже кнопки («Дальше» не сдвигается, как tip-блок), в экзамене
+    // нет. «Догадался» → @guessed в практике: упражнение уйдёт в
+    // очередь повторения сессии (верный ответ с низкой уверенностью —
+    // не закрепление)
+    .flex.items-center.justify-center.gap-2(v-if="revealed && isCorrect && !strict && !tagged")
+      p.text-xs(class="text-base-content/50") {{ t('srl.tagTitle') }}
+      button.btn.btn-ghost.btn-xs(@click="tag(true)") {{ t('srl.knew') }}
+      button.btn.btn-ghost.btn-xs(@click="tag(false)") {{ t('srl.guessed') }}
     // Объяснение ошибки: сначала — целевая подсказка про конкретную
     // ошибку (🎯 артикль, le/les, предлог, форма глагола…), если она
     // однозначная; иначе — общий разбор шаблона (почему путают +

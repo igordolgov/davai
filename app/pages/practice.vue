@@ -16,7 +16,7 @@ import { CHEST_MIN_ANSWERS } from '#shared/gamify'
 import { pluralEs } from '#shared/i18n/plural'
 import { stripAccent } from '#shared/phrases/ru-morph'
 import { PRACTICE_HINT_THRESHOLD, SESSION_MIN_LENGTH } from '#shared/practice'
-import { scaffoldLevel } from '#shared/feedback'
+import { scaffoldLevel, type SessionBias } from '#shared/feedback'
 import type { Exercise, ExerciseKind } from '#shared/practice'
 import QuizChoice from '~/components/QuizChoice.vue'
 import QuizBuild from '~/components/QuizBuild.vue'
@@ -116,13 +116,18 @@ const poolHint = computed(() => {
 const hintWord = computed(() => pluralEs(poolHint.value?.count ?? 0, 'palabra', 'palabras'))
 
 // Режим «микс» чередует типы упражнений. Адаптивная сложность в
-// ОБЕ стороны (ZPD, зеркало Волны 2 vamos): после двух ошибок подряд
-// — самый простой тест-выбор (70–80% успехов); после трёх верных
-// подряд — усложнение: сборка/аудио/активный перевод вместо теста
+// ОБЕ стороны (ZPD): после двух ошибок подряд следующее упражнение —
+// самый простой тест-выбор, чтобы вернуть пользователя в поток
+// (70–80% успехов); после трёх верных подряд — усложнение: вместо
+// тест-выбора — сборка/аудио/активный перевод (серия верных — сигнал,
+// что простой уровень пройден и можно поднять планку). Порог
+// усложнения смещает самооценка прошлой сессии (SRL, Волна 3):
+// «легко» — планка раньше (2 верных), «сложно» — позже (5)
 function pickKind(): ExerciseKind {
   if (kind.value !== 'mixed') return kind.value
   if (wrongStreak.value >= 2) return 'choice'
-  if (goodStreak.value >= 3) {
+  const hardFrom = lastBias.value === 'down' ? 5 : lastBias.value === 'up' ? 2 : 3
+  if (goodStreak.value >= hardFrom) {
     const hard: ExerciseKind[] = ['build', 'audio', 'active']
     return hard[Math.floor(Math.random() * hard.length)]!
   }
@@ -131,13 +136,44 @@ function pickKind(): ExerciseKind {
 }
 
 // ============================================================
-// Лестница опор (ZPD + динамическое оценивание, Волна 2, зеркало
-// vamos): подсказки перед ответом — в «Escribir» Conjugaciones и
-// «Traducción activa». Уровень опоры — ПО ТЕКУЩЕМУ ВЫПОЛНЕНИЮ:
-// была ошибка (серия 0–1) — полная лестница (окончание + маска
-// «П ••••»); 2–3 верных подряд — только лёгкая; 4+ — без кнопки
-// (самостоятельность), промах возвращает лестницу. Уровень считает
-// scaffoldLevel (shared/feedback.ts)
+// SRL (Волна 3): мониторинг — «Догадался» после верного ответа
+// добавляет упражнение в очередь повторения сессии (верный ответ
+// с низкой уверенностью — не закрепление); оценивание — самооценка
+// сессии на итогах (SessionResult → sessionSelfNote) возвращает
+// смещение сложности lastBias, его применяет pickKind выше —
+// самооценка питает планирование следующей сессии. Сброс — при
+// выходе в меню: явный выбор источника там — план пользователя
+// сам по себе
+// ============================================================
+const lastBias = ref<SessionBias>(null)
+
+function onRated(bias: SessionBias) {
+  lastBias.value = bias
+}
+
+/** Честная метка «Догадался» после верного ответа: упражнение —
+ *  в очередь повторения в конце сессии (как ошибка; без дублей),
+ *  с toast-подтверждением. Только в основном прогоне: в повторении
+ *  ошибок статистики нет — метить там нечего */
+function onGuessed() {
+  const ex = current.value
+  if (!ex || lastCorrect.value !== true || mode.value !== 'session') return
+  const sig = exerciseSignature(ex)
+  if (mistakes.value.some((m) => exerciseSignature(m) === sig)) return
+  mistakes.value = [...mistakes.value, ex]
+  const w = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
+  w.__davaiToast?.(t('practice.guessQueued'), 'repeat')
+}
+
+// ============================================================
+// Лестница опор (ZPD + динамическое оценивание, Волна 2):
+// подсказки перед ответом — в «Escribir» Conjugaciones и
+// «Traducción activa». Уровень опоры — ПО ТЕКУЩЕМУ ВЫПОЛНЕНИЮ,
+// не тестом уровня: была ошибка (серия 0–1) — полная лестница
+// (окончание + маска «П ••••»); 2–3 верных подряд — только лёгкая
+// (маска снята); 4+ — без кнопки (самостоятельность), промах
+// возвращает лестницу. Уровень считает scaffoldLevel
+// (shared/feedback.ts), в экзамене подсказок нет (QuizActive strict)
 // ============================================================
 const scaffold = computed<'full' | 'light' | 'none'>(() => scaffoldLevel(goodStreak.value))
 
@@ -444,9 +480,12 @@ watch(
   },
 )
 
-/** Итоги → меню: чистим ?mode из URL (не оставляем шаг истории) */
+/** Итоги → меню: чистим ?mode из URL (не оставляем шаг истории).
+ *  Самооценка сессии тоже сбрасывается: выбор источника в меню —
+ *  план пользователя сам по себе (SRL) */
 function finishToMenu() {
   mode.value = 'menu'
+  lastBias.value = null
   if (route.query.mode) void router.replace({ query: { ...route.query, mode: undefined } })
 }
 
@@ -988,6 +1027,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       :tip="current.tip"
       :option-notes="current.optionNotes"
       @answered="onAnswered"
+      @guessed="onGuessed"
       @next="onNext"
     )
 
@@ -1003,6 +1043,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       :tip="current.tip"
       :color-tiles="colorTiles"
       @answered="onAnswered"
+      @guessed="onGuessed"
       @next="onNext"
     )
 
@@ -1017,6 +1058,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       :explanation="current.explanation"
       :scaffold="scaffold"
       @answered="onAnswered"
+      @guessed="onGuessed"
       @next="onNext"
     )
 
@@ -1032,6 +1074,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       :explanation="current.explanation"
       @spoken="onSpoken"
       @answered="onAnswered"
+      @guessed="onGuessed"
       @next="onNext"
     )
 
@@ -1057,6 +1100,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       :scaffold="scaffold"
       @spoken="onSpoken"
       @answered="onAnswered"
+      @guessed="onGuessed"
       @next="onNext"
     )
 
@@ -1110,6 +1154,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
         :tip="current.tip"
         :option-notes="current.optionNotes"
         @answered="onAnswered"
+        @guessed="onGuessed"
         @next="onNext"
       )
 
@@ -1122,6 +1167,7 @@ SessionResult(
   :chest="correctCount + wrongCount >= CHEST_MIN_ANSWERS"
   :xp="earnedXp"
   @again="startSession"
+  @rated="onRated"
   @finish="finishToMenu"
 )
 

@@ -159,9 +159,24 @@ describe('упражнение conjExercise', () => {
     expect(ex!.typeAnswer).toBe('работаю')
     expect(ex!.answerRu).toBe('рабо́таю')
     expect(ex!.wordIds).toEqual(['v-rabotat'])
-    // пояснение: форма с ударением + испанский перевод формы из esForms
-    expect(ex!.explanation).toBe('рабо́таю — trabajo')
+    // пояснение: испанский перевод формы С ПОДЛЕЖАЩИМ из esForms
+    // (зеркало vamos d927c68: внизу «usted gana — Вы выигрываете»;
+    // полная русская фраза «ты работаешь» — жирная строка карточки)
+    expect(ex!.explanation).toBe('yo trabajo')
     expect(ex!.conjFuture).toBeUndefined()
+  })
+
+  it('explanation — испанский перевод с подлежащим по лицу (зеркало vamos d927c68)', () => {
+    const fixed = (p: string) =>
+      conjExercise(getWord('v-rabotat'), 'present', rand, 'type', ['present'], [], p as never)
+    // «вы» (2p) → ustedes + форма мн.ч. из esForms, «он/она» → él/ella
+    expect(fixed('2s')!.explanation).toBe('tú trabajas')
+    expect(fixed('3s')!.explanation).toBe('él/ella trabaja')
+    expect(fixed('1p')!.explanation).toBe('nosotros trabajamos')
+    expect(fixed('2p')!.explanation).toBe('ustedes trabajan')
+    // императивы — глосс уже с лицом, подлежащего нет
+    expect(conjExercise(getWord('v-chitat'), 'impT', rand, 'type')!.explanation).toBe('lee')
+    expect(conjExercise(getWord('v-chitat'), 'impVy', rand, 'type')!.explanation).toBe('lea')
   })
 
   it('лицо выбирается ДО формы: фиксированное лицо даёт свою форму', () => {
@@ -191,9 +206,9 @@ describe('упражнение conjExercise', () => {
     const ex = conjExercise(getWord('v-rabotat'), 'past', rand, 'type', ['past'], [], 'past-f')
     expect(ex!.conjPerson).toBe('past-f')
     expect(ex!.typeAnswer).toBe('работала')
-    // esForms — настоящее: испанского глосса прошедшего в данных нет;
-    // показ — с ударением (правило «слог инфинитива»)
-    expect(ex!.explanation).toBe('рабо́тала')
+    // esForms — настоящее: испанского глосса прошедшего в данных нет —
+    // строка перевода не рисуется (форма с подлежащим уже в карточке)
+    expect(ex!.explanation).toBe('')
   })
 
   it('choice: 4 варианта из того же глагола, отметки объясняют промах', () => {
@@ -205,7 +220,7 @@ describe('упражнение conjExercise', () => {
     expect(ex!.options.length).toBe(4)
     // ответ в вариантах — с ударением (показ дрилла весь меткованный)
     expect(ex!.options[ex!.answerIndex]).toBe('рабо́таешь')
-    expect(ex!.explanation).toContain('рабо́таешь')
+    expect(ex!.explanation).toBe('tú trabajas')
     // дистракторы: другие лица present и прошедшее того же глагола
     for (const o of ex!.options) {
       expect(o).not.toBe('')

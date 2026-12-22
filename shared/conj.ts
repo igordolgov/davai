@@ -475,6 +475,16 @@ export function conjExercise(
     // у совершенных видов «настоящее» — будущее: подпись оси в карточке
     ...(axis === 'present' && verb.verb?.aspect === 'perf' ? { conjFuture: true } : {}),
     ...(asChoice && Object.keys(asChoice.notes).length ? { optionNotes: asChoice.notes } : {}),
-    explanation: gloss ? `${display} — ${gloss}` : display,
+    // Испанский перевод С ПОДЛЕЖАЩИМ для presente: «tú trabajas»,
+    // «ustedes trabajan», «él/ella lee» (зеркало vamos d927c68 — запрос
+    // пользователя: внизу «usted gana — Вы выигрываете», а не «gana —
+    // выигрывает»; полная русская фраза «ты работаешь» — жирная строка
+    // карточки, дубля формы дважды нет). Императивы — глосс уже с лицом
+    // («lee», «lea»), подлежащего не ставят; pasado — испанского глосса
+    // в данных нет (esForms — настоящее), строка перевода не рисуется:
+    // форма с подлежащим уже показана жирной строкой
+    explanation: (gloss && axis === 'present'
+      ? `${CONJ_PRONOUNS[person as VerbPerson]?.es ?? ''} ${gloss}`.trim()
+      : gloss) ?? '',
   }
 }

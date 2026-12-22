@@ -74,7 +74,8 @@ const props = defineProps<{
   typeAnswer: string
   /** Каноничная форма как показывать (с ударением) */
   answerRu: string
-  /** Пояснение после ответа: «работаю — trabajo» */
+  /** Испанский перевод формы с подлежащим: «tú trabajas» (императивы —
+   *  «lee», pasado — без глосса) */
   explanation?: string
   /** Лестница опор (ZPD, Волна 2): уровень подсказок перед ответом —
    *  по серии верных подряд в сессии (practice.vue → scaffoldLevel):
@@ -100,6 +101,17 @@ const field = ref<HTMLInputElement | null>(null)
 const pron = computed(() =>
   conjPronounOf(props.conjAxis, props.conjPerson),
 )
+
+/** Жирная строка ответа внизу: С ПОДЛЕЖАЩИМ «ты работаешь», не голая
+ *  форма (зеркало vamos d927c68 — запрос пользователя: внизу читается
+ *  «usted gana — Вы выигрываете», испанский перевод — explanation).
+ *  Императивы — форма одна («читай», «читайте»): подлежащее с
+ *  императивом не ставят, как и в озвучке (conjSpeechText) */
+const answerDisplay = computed(() => {
+  if (props.conjAxis === 'impT' || props.conjAxis === 'impVy') return props.answerRu
+  const p = pron.value.ru
+  return p ? `${p} ${props.answerRu}` : props.answerRu
+})
 
 /** Заголовок задания зависит от способа ответа */
 const effMode = computed(() => props.mode ?? 'type')
@@ -460,7 +472,7 @@ onMounted(() => {
           | {{ result === 'correct' ? '✓' : '✗' }} {{ input.trim() }}
         p(class="text-sm text-base-content/60 mt-1" v-if="result === 'wrong'") {{ t(leadKey) }}
         .flex.items-center.justify-center.gap-2.mt-1
-          span.text-2xl.font-bold.text-primary {{ answerRu }}
+          span.text-2xl.font-bold.text-primary {{ answerDisplay }}
           // Транскрипция верного ответа со значком озвучки — как звучит
           RuTranscription(:text="answerRu")
         p(class="text-sm mt-1" v-if="explanation" :class="result === 'correct' ? 'text-base-content/60' : 'text-base-content/70'") {{ explanation }}
@@ -517,7 +529,7 @@ onMounted(() => {
           | {{ result === 'correct' ? '✓' : '✗' }} {{ heard ?? input.trim() }}
         p(class="text-sm text-base-content/60 mt-1" v-if="result === 'wrong'") {{ t(leadKey) }}
         .flex.items-center.justify-center.gap-2.mt-1
-          span.text-2xl.font-bold.text-primary {{ answerRu }}
+          span.text-2xl.font-bold.text-primary {{ answerDisplay }}
           RuTranscription(:text="answerRu")
         p(class="text-sm mt-1" v-if="explanation" :class="result === 'correct' ? 'text-base-content/60' : 'text-base-content/70'") {{ explanation }}
 
@@ -555,7 +567,7 @@ onMounted(() => {
             p.text-sm.font-semibold(class="text-error" v-if="pickedNote") {{ pickedNote }}
             p.text-sm.font-semibold(class="text-base-content/60") {{ t('practice.answerWas') }}
           .flex.items-center.justify-center.gap-2.mt-1
-            span.text-2xl.font-bold.text-primary {{ answerRu }}
+            span.text-2xl.font-bold.text-primary {{ answerDisplay }}
             RuTranscription(:text="answerRu")
           p(class="text-sm mt-1" v-if="explanation" :class="isChoiceCorrect ? 'text-base-content/60' : 'text-base-content/70'") {{ explanation }}
 

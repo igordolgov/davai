@@ -521,7 +521,7 @@ export const ES = {
   // Экзамен-режим (/exam) — зеркало vamos f592658
   'exam.title': 'Examen',
   'exam.subtitle': 'Comprobación del nivel: 20 preguntas del material estudiado, sin pistas',
-  'exam.rules': 'Un intento por pregunta · las estadísticas de palabras no cambian',
+  'exam.rules': 'Un intento por pregunta · cada pregunta tiene su tiempo · las estadísticas de palabras no cambian',
   'exam.menuHint': 'El examen pregunta solo lo que ya has visto en las lecciones y la práctica: no habrá palabras desconocidas.',
   'exam.a1.title': 'Examen A1',
   'exam.a1.desc': 'Vocabulario básico y presente — lecciones 1–14',
@@ -546,6 +546,7 @@ export const ES = {
   'exam.bonus': 'Primera aprobación: +{n} XP',
   'exam.passBadge': 'aprobado',
   'exam.examMode': 'Examen: pistas desactivadas',
+  'exam.timeUp': 'Se acabó el tiempo — verás la respuesta correcta y seguiremos',
   'exam.time': 'Tiempo: {t}',
   'exam.lessonsTitle': 'Dónde fallaste más:',
   'exam.lessonsLesson': 'Lección {n}',

@@ -32,6 +32,7 @@
 
 import type { VerbPerson, Word } from './types'
 import { ruVerbPast, stripAccent } from './phrases/ru-morph'
+import { esPastForm } from './phrases/es-past'
 import { accentPastLikeInfinitive } from './phrases/transcription'
 import type { Exercise } from './practice'
 
@@ -248,9 +249,13 @@ export function conjFormAccent(verb: Word, axis: ConjAxis, person: ConjPerson = 
 
 /**
  * Испанский перевод формы (пояснение после ответа: «работаю —
- * yo trabajo»): данные курса esForms/esImp/esImpVy. Для прошедшего
- * перевода в данных нет (esForms — настоящее), а выводить его нельзя:
- * он читал = yo leía И él leyó — глосс не выдумываем.
+ * yo trabajo»): данные курса esForms/esImp/esImpVy, прошедшее —
+ * esPastForm (indefinido). Русское прошедшее двусмысленно
+ * («он читал» = и leía, и leyó), но весь курс переводит его
+ * INDEFINIDO-шаблонами уроков 15–17 («Ayer leí el libro»), поэтому
+ * глосс дрилла совпадает с фразами практики — прежний запрет
+ * («глосс не выдумываем») снят запросом «перевод не везде»
+ * (зеркало.fix vamos 04cf72f).
  */
 export function conjEsGloss(verb: Word, axis: ConjAxis, person: ConjPerson = '2s'): string | undefined {
   const v = verb.verb
@@ -258,6 +263,15 @@ export function conjEsGloss(verb: Word, axis: ConjAxis, person: ConjPerson = '2s
   if (axis === 'present') return v.esForms?.[person as VerbPerson]
   if (axis === 'impT') return v.esImp
   if (axis === 'impVy') return v.esImpVy
+  if (axis === 'past') {
+    // Русское прошедшее согласуется по роду («читал/читала/читали»),
+    // испанский эквивалент — indefinido, ТОТ ЖЕ esPastForm, что рендерит
+    // шаблоны прошедших уроков 15–17: дрилл не противоречит фразам.
+    // Род → испанское лицо: él/ella → 3s (в indefinido рода нет),
+    // ellos → 3p (зеркало.fix vamos 04cf72f: «перевод не везде» —
+    // у оси past объяснения не было вовсе)
+    return esPastForm(v.esInf ?? '', person === 'past-pl' ? '3p' : '3s')
+  }
   return undefined
 }
 
@@ -475,16 +489,15 @@ export function conjExercise(
     // у совершенных видов «настоящее» — будущее: подпись оси в карточке
     ...(axis === 'present' && verb.verb?.aspect === 'perf' ? { conjFuture: true } : {}),
     ...(asChoice && Object.keys(asChoice.notes).length ? { optionNotes: asChoice.notes } : {}),
-    // Испанский перевод С ПОДЛЕЖАЩИМ для presente: «tú trabajas»,
-    // «ustedes trabajan», «él/ella lee» (зеркало vamos d927c68 — запрос
+    // Испанский перевод С ПОДЛЕЖАЩИМ для presente и pasado: «tú trabajas»,
+    // «ella leyó», «ustedes trabajan» (зеркало vamos d927c68 — запрос
     // пользователя: внизу «usted gana — Вы выигрываете», а не «gana —
-    // выигрывает»; полная русская фраза «ты работаешь» — жирная строка
+    // выигрывает»; полная русская фраза «она прочитала» — жирная строка
     // карточки, дубля формы дважды нет). Императивы — глосс уже с лицом
-    // («lee», «lea»), подлежащего не ставят; pasado — испанского глосса
-    // в данных нет (esForms — настоящее), строка перевода не рисуется:
-    // форма с подлежащим уже показана жирной строкой
-    explanation: (gloss && axis === 'present'
-      ? `${CONJ_PRONOUNS[person as VerbPerson]?.es ?? ''} ${gloss}`.trim()
+    // («lee», «lea»), подлежащего не ставят; прошедшее — родовое
+    // местоимение («él/ella/ellos») + indefinido (в нём рода нет)
+    explanation: (gloss && (axis === 'present' || axis === 'past')
+      ? `${conjPronounOf(axis, person).es} ${gloss}`.trim()
       : gloss) ?? '',
   }
 }

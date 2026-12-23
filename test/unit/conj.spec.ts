@@ -16,6 +16,7 @@ import {
   CONJ_PAST_PRONOUNS,
   CONJ_PRONOUNS,
   conjAxesFor,
+  conjEsGloss,
   conjExercise,
   conjForm,
   conjFormAccent,
@@ -202,13 +203,20 @@ describe('упражнение conjExercise', () => {
     expect(vy!.typeAnswer).toBe('чита́йте')
   })
 
-  it('прошедшее: лицо — род (past-f → работала, объяснение без выдуманного глосса)', () => {
+  it('прошедшее: лицо — род (past-f → работала), глосс — indefinido с подлежащим', () => {
     const ex = conjExercise(getWord('v-rabotat'), 'past', rand, 'type', ['past'], [], 'past-f')
     expect(ex!.conjPerson).toBe('past-f')
     expect(ex!.typeAnswer).toBe('работала')
-    // esForms — настоящее: испанского глосса прошедшего в данных нет —
-    // строка перевода не рисуется (форма с подлежащим уже в карточке)
-    expect(ex!.explanation).toBe('')
+    // Глосс прошедшего — indefinido, как в шаблонах уроков 15–17
+    // («Ayer trabajé»), с родовым подлежащим: «ella trabajó»
+    // (зеркало.fix vamos 04cf72f: раньше объяснения не было вовсе)
+    expect(ex!.explanation).toBe('ella trabajó')
+    // мужской род: «él trabajó», мн.ч.: «ellos trabajaron»
+    expect(conjExercise(getWord('v-rabotat'), 'past', rand, 'type', ['past'], [], 'past-m')!.explanation).toBe('él trabajó')
+    expect(conjExercise(getWord('v-rabotat'), 'past', rand, 'type', ['past'], [], 'past-pl')!.explanation).toBe('ellos trabajaron')
+    // неправильный indefinido глосса не противоречит фразам: leer
+    expect(conjEsGloss(getWord('v-chitat'), 'past', 'past-m')).toBe('leyó')
+    expect(conjEsGloss(getWord('v-chitat'), 'past', 'past-pl')).toBe('leyeron')
   })
 
   it('choice: 4 варианта из того же глагола, отметки объясняют промах', () => {

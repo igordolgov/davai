@@ -51,26 +51,30 @@ function cellClass(c: HeatCell): string {
   return c.future ? 'invisible' : HEAT_CLASS[c.level]
 }
 
-/** Подсказка ячейки: «13 дек · 20 respuestas» */
+/** Подсказка ячейки: «13 dic · 20 respuestas» */
 function cellTip(c: HeatCell): string | undefined {
   if (c.future) return undefined
   const date = new Date(c.iso + 'T12:00:00').toLocaleDateString('es-ES', {
     day: 'numeric',
     month: 'short',
   })
-  return c.count > 0 ? `${date} · ${c.count} respuestas` : date
+  if (c.count === 0) return date
+  return `${date} · ${c.count} respuestas`
 }
 </script>
 
 <template lang="pug">
-section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise(:aria-label="t('game.activity')")
-  .card-body(class="p-3 sm:p-4 lg:p-2.5 gap-1.5")
-    // Полоса уровня: значок + «Nivel N» + бар + сколько XP до следующего.
+// mb-2 не здесь, а у обёртки: на /progress карточка живёт в сетке
+// в две колонки рядом со счётчиками (запрос пользователя) — отступ
+// управляется родителем
+section.card.bg-base-100.shadow-sm.border.border-base-300.anim-rise(:aria-label="t('game.activity')")
+  .card-body(class="gap-1.5 p-3 sm:p-4 lg:p-2.5")
+    // Полоса уровня: значок + «Уровень N» + бар + сколько XP до следующего.
     // На мобильных (до lg) полоса переехала в самый верх дашборда
     // (GameLevelStrip в герое) — здесь остаётся только на десктопе:
     // без дубля и без ломки уложенного в один экран дашборда
-    .flex.items-center.gap-2(class="text-sm hidden lg:flex")
-      AppIcon(name="medal" class="text-lg text-primary shrink-0")
+    .flex.items-center.gap-2(class="hidden lg:flex text-sm")
+      AppIcon(name="medal" class="text-primary text-lg shrink-0")
       span.font-bold.whitespace-nowrap {{ t('game.level', { n: lv.level }) }}
       .flex-1.h-2.rounded-full.overflow-hidden(class="bg-base-200")
         .h-full.rounded-full(
@@ -82,17 +86,19 @@ section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise(:aria-l
       span.text-xs.whitespace-nowrap(class="text-base-content/60") {{ levelRight }}
     // Приветственный курс: новичок видит объяснение заполненной полосы
     // (только десктоп — на мобиле строка в GameLevelStrip наверху)
-    p.text-xs(v-if="welcomeDone" class="text-base-content/50 -mt-0.5 hidden lg:block") {{ t('game.welcomeDone') }}
+    p.text-xs(v-if="welcomeDone" class="hidden lg:block -mt-0.5 text-base-content/50") {{ t('game.welcomeDone') }}
     // Тепловая карта: 26 недель по 7 дней (понедельник — начало колонки);
-    // на мобильном горизонтальная прокрутка (26 × 12px ≈ 312px — влезает)
+    // на мобильном горизонтальная прокрутка (26 × 12px ≈ 312px — влезает),
+    // на десктопе клетки крупнее и карта центрируется в своей колонке
+    // (карта живёт в сетке в две колонки рядом со счётчиками)
     .overflow-x-auto
-      .flex(role="img" :aria-label="t('game.activity')" class="gap-[2px] w-max")
+      .flex(role="img" :aria-label="t('game.activity')" class="gap-[2px] w-max mx-auto lg:gap-[3px]")
         .flex.flex-col(
           v-for="(col, ci) in columns"
           :key="ci"
-          class="gap-[2px]"
+          class="gap-[2px] lg:gap-[3px]"
         )
-          span(class="size-2.5 rounded-sm"
+          span(class="rounded-sm size-2.5 lg:size-3"
             v-for="c in col"
             :key="c.iso"
             :class="cellClass(c)"

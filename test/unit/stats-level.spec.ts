@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { emptyProgress, KNOWN_THRESHOLD, type Progress } from '../../shared/types'
-import { phraseStatsOfLevel, totalPhrases } from '../../shared/stats'
+import { phraseStatsOfLevel, totalPhrases, srsForecast } from '../../shared/stats'
 import { lessonLevel } from '../../shared/data/lessons'
 import { ALL_WORDS } from '../../shared/data/words'
 
@@ -49,5 +49,33 @@ describe('phraseStatsOfLevel: в границах уровня', () => {
     starred.words[a2Word.id] = { correct: 0, wrong: 0, star: 1000 }
     const scoped = phraseStatsOfLevel(starred, 'a1')
     expect(scoped.total).toBe(a1Done.total)
+  })
+})
+
+describe('srsForecast: раскладка карточек по дням', () => {
+  const DAY = 86_400_000
+  const now = 1_700_000_000_000
+
+  it('просрочка — в «hoy», окно 7 дней, остальное — «más tarde»', () => {
+    const p = emptyProgress()
+    const ids = ['w-due-past', 'w-due-now', 'w-tomorrow', 'w-day3', 'w-day6', 'w-far']
+    // карточки бывают только у выученных слов — помечаем их выученными
+    for (const id of ids) p.words[id] = { correct: KNOWN_THRESHOLD, wrong: 0, knownAt: 1 }
+    p.srs = {
+      'w-due-past': { box: 1, due: now - 3 * DAY },
+      'w-due-now': { box: 1, due: now - 1 },
+      'w-tomorrow': { box: 2, due: now + DAY },
+      'w-day3': { box: 3, due: now + 3 * DAY + 3600_000 },
+      'w-day6': { box: 4, due: now + 6 * DAY },
+      'w-far': { box: 5, due: now + 20 * DAY },
+    }
+    const f = srsForecast(p, now, 7)
+    expect(f.days).toEqual([2, 1, 0, 1, 0, 0, 1])
+    expect(f.later).toBe(1)
+    // без карточек — нули; карточка невыученного слова не считается
+    expect(srsForecast(emptyProgress(), now).days).toEqual([0, 0, 0, 0, 0, 0, 0])
+    const unknown = emptyProgress()
+    unknown.srs = { 'x-unknown-id': { box: 1, due: now } }
+    expect(srsForecast(unknown, now).days[0]).toBe(0)
   })
 })

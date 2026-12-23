@@ -36,7 +36,7 @@
 // при показе ответа форма произносится сама — не тянсь к значку
 // озвучки у транскрипции (запрос пользователя).
 // ============================================================
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { useLeadMemory } from '~/composables/useLeadMemory'
 import { useProgress } from '~/composables/useProgress'
@@ -47,8 +47,11 @@ import { classifyTypedDiff, pickWrongLead, hintSuffix, hintMask, type Scaffold }
 import { spokenCompare, type SpokenCompareResult } from '#shared/speech'
 import { stripAccent } from '#shared/phrases/ru-morph'
 import { conjPronounOf, conjSpeechText } from '#shared/conj'
+import { getRefTopic } from '#shared/data/reference'
+import type { RefTopic } from '#shared/data/reference'
 import type { ConjAxis, ConjPerson } from '#shared/practice'
 import RuTranscription from './RuTranscription.vue'
+import RefTopicBody from './RefTopicBody.vue'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{
@@ -183,12 +186,24 @@ const sayCandidates = computed(() => {
 // умолчанию. Озвучка — ВМЕСТЕ с подлежащим: «ты работаешь», а не
 // голая форма (зеркало vamos 542bf42 — запрос пользователя);
 // императивы звучат без подлежащего (форма одна). Говорим БЕЗ меток
-// ударения — синтез их не читает
+// ударения — синтез их не читает.
+// ПОРЯДОК «ЗВУК — ПОТОМ ГОЛОС» (зеркало vamos — запрос пользователя):
+// звук ответа играется мгновенно (practice.vue → playAnswer), озвучка
+// — через короткую паузу: колокольчик успевает прозвучать. Таймер
+// гасится при уходе с вопроса
 // ============================================================
 const autoVoice = computed(() => progress.value.settings.conjAutoVoice !== false)
 
+const AUTO_VOICE_DELAY_MS = 700
+let voiceTimer: ReturnType<typeof setTimeout> | null = null
+
 watch(revealed, (v) => {
-  if (v && autoVoice.value) void speakRu(conjSpeechText(pron.value.ru, props.conjAxis, canonicalPlain.value))
+  if (!v || !autoVoice.value) return
+  if (voiceTimer) clearTimeout(voiceTimer)
+  voiceTimer = setTimeout(() => {
+    voiceTimer = null
+    void speakRu(conjSpeechText(pron.value.ru, props.conjAxis, canonicalPlain.value))
+  }, AUTO_VOICE_DELAY_MS)
 })
 
 function toggleSpeech() {
@@ -391,6 +406,52 @@ function onNext() {
   emit('next')
 }
 
+// ============================================================
+// СПРАВКА О ФОРМЕ (зеркало vamos — запрос пользователя): чип оси под
+// заданием кликабелен — открывает модалку с темой Гида (справочника)
+// про эту форму: когда употребляется, как строится. Данные — общая
+// Guía (shared/data/reference.ts), рендер RefTopicBody — как на
+// странице «Guía»
+// ============================================================
+const AXIS_REF: Record<ConjAxis, string> = {
+  present: 'ref-presente',
+  past: 'ref-pasado',
+  impT: 'ref-imperativo',
+  impVy: 'ref-imperativo',
+}
+
+const refTopic = ref<RefTopic | null>(null)
+const refModalEl = ref<HTMLDialogElement | null>(null)
+
+function openFormRef() {
+  refTopic.value = getRefTopic(AXIS_REF[props.conjAxis]) ?? null
+  if (!refTopic.value) return
+  // Блокируем скролл фона, пока модалка открыта (как в Guía);
+  // showModal — нативный dialog (Esc и бекдроп закрывают сами)
+  document.documentElement.style.overflow = 'hidden'
+  const el = refModalEl.value
+  if (el && !el.open && typeof el.showModal === 'function') el.showModal()
+}
+
+/** Идемпотентно: @close срабатывает и от Esc/бекдропа нативного dialog */
+function onRefClose() {
+  refTopic.value = null
+  document.documentElement.style.overflow = ''
+}
+
+function closeRefModal() {
+  refModalEl.value?.close()
+  onRefClose()
+}
+
+onUnmounted(() => {
+  // Страховки при уходе с вопроса/сессии: не оставить
+  // заблокированный скролл и висящий таймер озвучки
+  if (refModalEl.value?.open) refModalEl.value.close()
+  document.documentElement.style.overflow = ''
+  if (voiceTimer) clearTimeout(voiceTimer)
+})
+
 /** Нижняя кнопка: в «Decir» голосом до ответа её нет (микрофон рулит) */
 const showBottomBtn = computed(() => {
   if (effMode.value === 'say' && inputMode.value === 'mic') return revealed.value
@@ -431,10 +492,17 @@ onMounted(() => {
 <template lang="pug">
 .card.bg-base-100.shadow-lg.border.border-base-300.w-full
   .card-body(class="gap-2 sm:gap-3 p-3 sm:p-4")
-    // Задание: ось чипом + инфинитив с ударением + местоимение
+    // Задание: ось чипом (клик — справка о форме) + инфинитив с ударением + местоимение
     .text-center
       p(class="text-sm text-base-content/60") {{ taskText }}
-      .badge.badge-sm.badge-primary.badge-outline.mb-1 {{ axisLabel }}
+      button.badge.badge-sm.badge-primary.badge-outline.mb-1.cursor-pointer.inline-flex.items-center(
+        class="gap-1 transition-colors hover:bg-primary/10 focus-visible:bg-primary/10"
+        :title="t('conj.formRef')"
+        :aria-label="t('conj.formRef')"
+        @click="openFormRef()"
+      )
+        AppIcon(name="book-open" class="text-xs")
+        span {{ axisLabel }}
       h2.text-xl.font-bold.text-base-content(class="sm:text-2xl")
         | {{ questionRu }}
       p(class="text-sm text-base-content/60") {{ questionEs }}
@@ -587,4 +655,24 @@ onMounted(() => {
       p.text-xs(class="text-base-content/50") {{ t('srl.tagTitle') }}
       button.btn.btn-ghost.btn-xs(@click="tag(true)") {{ t('srl.knew') }}
       button.btn.btn-ghost.btn-xs(@click="tag(false)") {{ t('srl.guessed') }}
+
+    // Справка о форме (клик по чипу оси, зеркало vamos): модалка с темой
+    // Гида — когда употребляется форма, как строится. Sticky-шапка —
+    // заголовок и крест видны при скролле
+    dialog.modal(ref="refModalEl" @close="onRefClose")
+      .modal-box(class="max-w-3xl overflow-y-auto")
+        .sticky.top-0.z-10.flex.items-start.justify-between.gap-3(
+          class="bg-base-100 pb-2 mb-2 border-b border-base-300"
+        )
+          h2.card-title.text-lg.truncate {{ refTopic?.title }}
+          button.btn.btn-ghost.btn-sm.btn-circle(
+            :aria-label="t('common.close')"
+            :title="t('common.close')"
+            @click="closeRefModal"
+          )
+            AppIcon(name="x" class="text-base")
+        .flex.flex-col.gap-3(v-if="refTopic")
+          RefTopicBody(:blocks="refTopic.blocks" lang="ru" :speak="speakRu" :tap-hint="t('reference.tapToHear')")
+      form(method="dialog").modal-backdrop
+        button(:aria-label="t('common.close')")
 </template>

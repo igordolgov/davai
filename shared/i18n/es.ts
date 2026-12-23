@@ -359,6 +359,9 @@ export const ES = {
   'conj.axis.past': 'Pasado',
   'conj.axis.impT': 'Imperativo: tú',
   'conj.axis.impVy': 'Imperativo: usted',
+  // Справка о форме: чип оси в «Conjugaciones» кликабелен — открывает
+  // тему Гида про это время/наклонение (зеркало vamos — запрос пользователя)
+  'conj.formRef': 'Guía de la forma: cuándo se usa y cómo se forma',
 
   'opps.title': 'Oportunidades',
   'opps.subtitle': 'Aprendes una palabra — sabrás muchas frases',

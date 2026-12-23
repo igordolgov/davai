@@ -633,3 +633,12 @@ div(v-else-if="mode === 'menu'" aria-busy="true")
       button.btn.btn-primary(@click="retake()") {{ t('exam.again') }}
       button.btn.btn-ghost(@click="toMenu()") {{ t('exam.toMenu') }}
 </template>
+
+<style scoped>
+/* «Шляпка» конца дуги у daisyui рисуется через ::after и при
+   --size: 100% остаётся в центре кольца, накрывая проценты (зеркало
+   vamos 0a0190e; та же правка — в SessionResult/GoalRing/StatRing) */
+.radial-progress::after {
+  display: none;
+}
+</style>

@@ -38,6 +38,7 @@
 // ============================================================
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
+import { useKbReveal } from '~/composables/useKbReveal'
 import { useLeadMemory } from '~/composables/useLeadMemory'
 import { useProgress } from '~/composables/useProgress'
 import { speakRu } from '~/composables/useSpeech'
@@ -99,6 +100,11 @@ const result = ref<'correct' | 'wrong'>('correct')
  *  В «Elegir» промах уже разобран pickedNote — метка остаётся */
 const leadKey = ref('practice.answerWas')
 const field = ref<HTMLInputElement | null>(null)
+/** Кнопка «Проверить/Дальше» — useKbReveal подводит её над клавиатуру
+ *  (режим «написать»: клавиатура при resizes-visual не перестраивает
+ *  страницу, кнопка под полем остаётся за ней — запрос пользователя) */
+const btn = ref<HTMLButtonElement | null>(null)
+useKbReveal(btn, field)
 
 /** Подлежащее промпта: «ты» + подсказка «tú» (императивы — фиксированные) */
 const pron = computed(() =>
@@ -642,6 +648,7 @@ onMounted(() => {
     // Кнопка: «Comprobar» → «Siguiente» на том же месте (в «выбрать» до
     // ответа невидима — зона кнопки резервируется, раскладка не скачет)
     button.btn.text-lg(
+      ref="btn"
       v-if="showBottomBtn"
       :class="isChoice ? (revealed ? 'btn-primary' : 'btn-primary invisible') : revealed ? 'btn-primary' : 'bg-green-800 text-white'"
       :disabled="needInput && !input.trim()"

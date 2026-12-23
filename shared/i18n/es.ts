@@ -233,7 +233,7 @@ export const ES = {
   'practice.stagedStep': 'Paso {n} de {total}',
   'practice.colorTilesHint': 'Fichas en color: verbo, objeto, pronombre, adverbio, determinante, pregunta y preposición, cada uno de su color',
   'practice.mistakesLeft': 'Quedan por repasar: {n}',
-  'practice.mistakesBanner': 'Repetimos errores y suposiciones — cada una hasta responderla sin fallos',
+  'practice.mistakesBanner': 'Repetimos errores y suposiciones',
   'practice.examLink': 'Rendir el examen — comprobación del nivel',
   'practice.transcLabel': 'Transcripción del ruso',
   'practice.transcLat': 'Latina: se lee como se escribe',

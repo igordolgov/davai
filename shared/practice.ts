@@ -32,7 +32,7 @@ import { ruAdjForm, ruNounForm, ruNumberForm, stripAccent } from './phrases/ru-m
 import { tileKey } from './phrases/tile-colors'
 // Дрилл спряжений «Conjugaciones» (kind 'conj'): ядро — в ./conj,
 // здесь — рантайм-импорт для ветки 'conj' в makeExerciseRaw
-import { conjExercise, conjAxesFor, conjVerbsForAxis, conjCrossPerson, type ConjPerson } from './conj'
+import { conjExercise, conjAxesFor, conjVerbsForAxis, conjCrossPerson, type ConjAxis, type ConjPerson } from './conj'
 
 // Лёгкая часть переехала в ./progress-core — re-export для совместимости
 // (тесты и ленивые страницы импортируют как раньше)
@@ -318,10 +318,16 @@ export const SESSION_MIN_LENGTH = 6
  */
 export function sessionLength(
   progress: Progress,
-  opts: { lesson?: number; pool?: Word[]; maxLesson?: number } = {},
+  opts: { lesson?: number; pool?: Word[]; maxLesson?: number; conj?: boolean } = {},
   max: number = PRACTICE_HINT_THRESHOLD,
 ): number {
-  const pool = pickPool(progress, opts.lesson, opts.pool, opts.maxLesson)
+  // Дрилл «Conjugaciones» в уроке без глаголов (словарные волны без
+  // новой грамматики): реальный пул — встречавшиеся глаголы до урока
+  // (conjDrillPool), а не пара слов урока — иначе сессия сжималась
+  // до минимума
+  const pool = opts.conj
+    ? conjDrillPool(progress, opts)
+    : pickPool(progress, opts.lesson, opts.pool, opts.maxLesson)
   const unique = new Set(pool.map((w) => w.id)).size
   if (unique >= max) return max
   return Math.max(SESSION_MIN_LENGTH, unique)
@@ -1157,6 +1163,44 @@ function pickPool(progress: Progress, lesson?: number, pool?: Word[], maxLesson?
   return practicePool(progress, maxLesson)
 }
 
+/**
+ * Пул глаголов дрилла «Conjugaciones»: в режиме урока — глаголы урока;
+ * словарные уроки без единого глагола (числа, погода, дни, месяцы —
+ * грамматика на них не учится) оставляют пул без глаголов, и дрилл
+ * молча вырождался в тест-выбор (зеркало vamos 0c7ceea: жалоба —
+ * в уроке времени ждут формы глагола, приходят фразы урока).
+ * Дрилл урока тогда берёт ВСТРЕЧАВШИЕСЯ глаголы уроков до него —
+ * именно на них строится практика форм.
+ * Второй случай (специфика данных davai): урок ОТКРЫВАЕТ ось (гейт),
+ * но его собственные глаголы форм этой оси не хранят — гейт impT
+ * урок 14, impVy урок 33, а формы императивов лежат на глаголах
+ * урока 8 (читай/говорите…) и отдельных более поздних. Дрилл оси
+ * чипа/урока тогда тоже берёт встречавшиеся глаголы до урока.
+ * Граница «не вперёд» соблюдена как в сборках фраз: только слова,
+ * которые пользователь уже встречал (попытки или «Ya lo sabía»)
+ */
+function conjDrillPool(progress: Progress, opts: MakeExerciseOpts, axis?: ConjAxis): Word[] {
+  const pool = pickPool(progress, opts.lesson, opts.pool, opts.maxLesson)
+  if (!(opts.lesson && opts.lesson > 0)) return pool
+  const lessonVerbs = pool.filter((w) => w.pos === 'verb' && w.verb)
+  if (!lessonVerbs.length) return encounteredVerbsUpTo(progress, opts.lesson)
+  if (axis && !conjVerbsForAxis(pool, axis).length) {
+    return encounteredVerbsUpTo(progress, opts.lesson)
+  }
+  return pool
+}
+
+/** Встречавшиеся глаголы уроков ДО lesson (попытки или «Уже знал») */
+function encounteredVerbsUpTo(progress: Progress, lesson: number): Word[] {
+  const known = knownSet(progress)
+  return ALL_WORDS.filter((w) => {
+    if (!(w.pos === 'verb' && w.verb)) return false
+    if ((w.lesson ?? 0) > lesson) return false
+    const wp = progress.words[w.id]
+    return known.has(w.id) || (!!wp && (wp.correct > 0 || wp.wrong > 0))
+  })
+}
+
 /** Опции генератора упражнений */
 export interface MakeExerciseOpts {
   lesson?: number
@@ -1514,9 +1558,11 @@ export function rebuildConjExercise(
   // заново (conjExercise сам выберет случайно)
   const person: ConjPerson | undefined =
     ex.conjAxis === axis ? ex.conjPerson : conjCrossPerson(ex.conjPerson, axis)
-  // Пул — как у генерации (урок / слабые слова / общая практика):
+  // Пул — как у генерации (урок / слабые слова / общая практика),
+  // с той же подменой на встречавшиеся глаголы: и в уроках вовсе без
+  // глаголов, и когда ось чипа не обслуживается глаголами урока:
   // добивка дистракторов «выбрать» не шире материала сессии
-  const pool = pickPool(progress, opts.lesson, opts.pool, opts.maxLesson)
+  const pool = conjDrillPool(progress, opts, axis)
   const otherVerbs = conjVerbsForAxis(pool, axis).filter((w) => w.id !== verb.id)
   const axes = conjAxesFor(opts.maxLesson ?? LESSONS.length).map((a) => a.id)
   return conjExercise(verb, axis, rand, mode, axes, otherVerbs, person)
@@ -1570,11 +1616,20 @@ function makeExerciseRaw(
   if (kind === 'conj') {
     // ДРИЛЛ СПРЯЖЕНИЙ («Conjugaciones», зеркало vamos, по мотивам
     // Conjugato): пул — встречавшиеся ГЛАГОЛЫ того же мешка, ось —
-    // выбранная чипом или любая доступная уровню («mix»). Императивные
-    // оси живут только на глаголах с хранимыми формами (уроки 14/33);
-    // если на оси пула нет (уровень не дошёл) — за 6 попыток пробуем
-    // другие оси, иначе null → откат на тест-выбор
-    const verbs = source.filter((w) => w.pos === 'verb' && w.verb)
+    // выбранная чипом или любая доступная уровню («mix»). В режиме
+    // урока conjDrillPool подставляет встречавшиеся глаголы до урока —
+    // когда у урока своих глаголов нет вовсе или конкретная ось чипа
+    // их глаголам не по силам (гейты 14/33 — формы императивов на
+    // глаголах урока 8). Если на оси пула нет (уровень не дошёл) —
+    // за 6 попыток пробуем другие оси, иначе null → откат на тест-выбор
+    const verbs = conjDrillPool(
+      progress,
+      opts,
+      // Конкретная ось чипа/урока учитывается в подмене пула; «mix» —
+      // нет: глаголы урока обслуживают presente/pasado, неудачные
+      // попытки императивных осей среди 6 — прежнее поведение
+      opts.conjAxis && opts.conjAxis !== 'mix' ? opts.conjAxis : undefined,
+    ).filter((w) => w.pos === 'verb' && w.verb)
     if (!verbs.length) return null
     const vbag = opts.usedWordIds?.size
       ? verbs.filter((w) => !opts.usedWordIds!.has(w.id))

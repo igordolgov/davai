@@ -38,7 +38,7 @@
 // ============================================================
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
-import { useKbReveal } from '~/composables/useKbReveal'
+// import { useKbReveal } from '~/composables/useKbReveal'
 import { useLeadMemory } from '~/composables/useLeadMemory'
 import { useProgress } from '~/composables/useProgress'
 import { speakRu } from '~/composables/useSpeech'
@@ -100,11 +100,13 @@ const result = ref<'correct' | 'wrong'>('correct')
  *  В «Elegir» промах уже разобран pickedNote — метка остаётся */
 const leadKey = ref('practice.answerWas')
 const field = ref<HTMLInputElement | null>(null)
-/** Кнопка «Проверить/Дальше» — useKbReveal подводит её над клавиатуру
+/** Кнопка «Проверить/Дальше» — useKbReveal подводил её над клавиатуру
  *  (режим «написать»: клавиатура при resizes-visual не перестраивает
- *  страницу, кнопка под полем остаётся за ней — запрос пользователя) */
+ *  страницу, кнопка под полем остаётся за ней — запрос пользователя).
+ *  Механизм отключён зеркалом vamos (итерации «клавиатура не уезжает»):
+ *  подводка scrollIntoView мешала клавиатуре уезжать */
 const btn = ref<HTMLButtonElement | null>(null)
-useKbReveal(btn, field)
+// useKbReveal(btn, field)
 
 /** Подлежащее промпта: «ты» + подсказка «tú» (императивы — фиксированные) */
 const pron = computed(() =>

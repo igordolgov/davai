@@ -11,7 +11,7 @@
 // ============================================================
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
-import { useKbReveal } from '~/composables/useKbReveal'
+// import { useKbReveal } from '~/composables/useKbReveal'
 import { useLeadMemory } from '~/composables/useLeadMemory'
 import { normalizeTyped } from '#shared/progress-core'
 import { classifyTypedDiff, pickWrongLead, hintMask, type Scaffold } from '#shared/feedback'
@@ -45,12 +45,12 @@ const input = ref('')
 const revealed = ref(false)
 const field = ref<HTMLInputElement | null>(null)
 /** Кнопка «Проверить/Дальше» — useKbReveal подводит её над клавиатуру */
-const btn = ref<HTMLButtonElement | null>(null)
-// Пока поле в фокусе, клавиатура сжимает визуальный вьюпорт: запас
-// прокрутки (--kb-inset) + scrollIntoView — кнопка не остаётся за
-// клавиатурой (запрос пользователя, resizes-visual не перестраивает
-// страницу)
-useKbReveal(btn, field)
+// const btn = ref<HTMLButtonElement | null>(null)
+// // Пока поле в фокусе, клавиатура сжимает визуальный вьюпорт: запас
+// // прокрутки (--kb-inset) + scrollIntoView — кнопка не остаётся за
+// // клавиатурой (запрос пользователя, resizes-visual не перестраивает
+// // страницу)
+// useKbReveal(btn, field)
 /** Подводка к верному ответу при промахе (вероятностная обратная
  *  связь, shared/feedback.ts): направляющая «casi — revisa la
  *  terminación» / мягкая «aún no se fijó» / обычная метка */

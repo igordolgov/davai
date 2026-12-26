@@ -26,7 +26,7 @@ import {
   conjVerbSupports,
   conjVerbsForAxis,
 } from '../../shared/conj'
-import { makeExercise, recordAnswer, rebuildConjExercise, type Exercise } from '../../shared/practice'
+import { makeExercise, recordAnswer, rebuildConjExercise, sessionLength, type Exercise } from '../../shared/practice'
 import { conjAxisStats, weakConjAxes } from '../../shared/stats'
 import { mergeProgress } from '../../app/composables/useProgress'
 import { ALL_WORDS, getWord } from '../../shared/data/words'
@@ -495,6 +495,100 @@ describe('генератор makeExercise — ветка conj', () => {
       }
     }
     expect(answered).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('дрилл урока без глаголов (зеркало vamos 0c7ceea)', () => {
+  // Урок 62 «Las estaciones»: 4 существительных + 4 прилагательных —
+  // ни одного глагола. Раньше «Conjugaciones» по такому уроку молча
+  // откатывались на тест-выбор (пул без глаголов → null), а сессия
+  // сжималась до числа слов урока
+  const VERBLESS = 62
+
+  it('условие бага: в уроке 62 нет ни одного глагола (инвариант данных)', () => {
+    const lessonWords = ALL_WORDS.filter((w) => w.lesson === VERBLESS)
+    expect(lessonWords.length).toBeGreaterThan(0)
+    expect(lessonWords.some((w) => w.pos === 'verb' && w.verb)).toBe(false)
+  })
+
+  it('«Conjugaciones» в уроке 62 работают: встречавшиеся глаголы до урока', () => {
+    const p = touchedUpTo(VERBLESS - 1)
+    const ex = makeExercise('conj', p, rand, { lesson: VERBLESS, maxLesson: LESSONS.length })
+    expect(ex).not.toBeNull()
+    expect(ex!.kind).toBe('conj')
+    const verb = getWord(ex!.wordIds[0]!)
+    expect(verb.pos).toBe('verb')
+    expect(verb.lesson ?? 0).toBeLessThanOrEqual(VERBLESS)
+  })
+
+  it('граница «не вперёд»: встречались только до урока 10 — глаголы 11–62 не возьмутся', () => {
+    const p = touchedUpTo(10)
+    for (let i = 0; i < 12; i++) {
+      const ex = makeExercise('conj', p, rand, { lesson: VERBLESS, maxLesson: LESSONS.length })
+      expect(ex).not.toBeNull()
+      const verb = getWord(ex!.wordIds[0]!)
+      expect(verb.lesson ?? 0).toBeLessThanOrEqual(10)
+    }
+  })
+
+  it('sessionLength: без conj-флага — по пулу урока (8), с conj — по встречавшимся глаголам (10)', () => {
+    const p = touchedUpTo(VERBLESS - 1)
+    const opts = { lesson: VERBLESS, maxLesson: LESSONS.length }
+    expect(sessionLength(p, opts)).toBe(8)
+    expect(sessionLength(p, { ...opts, conj: true })).toBe(10)
+  })
+
+  it('rebuild чипа оси в уроке без глаголов: дистракторы не шире подменного пула', () => {
+    const p = touchedUpTo(VERBLESS - 1)
+    const opts = { lesson: VERBLESS, maxLesson: LESSONS.length }
+    const ex = makeExercise('conj', p, rand, { ...opts, conjAxis: 'present' })
+    expect(ex).not.toBeNull()
+    const rebuilt = rebuildConjExercise(ex!, 'type', 'past', p, rand, opts)
+    expect(rebuilt).not.toBeNull()
+    expect(rebuilt!.kind).toBe('conj')
+    expect(rebuilt!.conjAxis).toBe('past')
+    const verb = getWord(rebuilt!.wordIds[0]!)
+    expect(verb.lesson ?? 0).toBeLessThanOrEqual(VERBLESS)
+  })
+
+  it('урок с глаголами (14) не тронут: пул урока как раньше', () => {
+    const p = touchedUpTo(14)
+    const ex = makeExercise('conj', p, rand, { lesson: 14, maxLesson: LESSONS.length, conjAxis: 'present' })
+    expect(ex).not.toBeNull()
+    expect(ex!.conjAxis).toBe('present')
+    // Глагол — из урока 14 (платить/покупать/заказывать), не из всей истории
+    expect(getWord(ex!.wordIds[0]!).lesson).toBe(14)
+  })
+
+  it('урок 14 открывает impT, но его глаголы форм не хранят — дрилл оси берёт встречавшихся до урока', () => {
+    // Специфика данных davai (vamos обходился подменой только в уроках
+    // вовсе без глаголов): гейт impT — урок 14, а формы императива
+    // лежат на глаголах урока 8 (читай, говори…). Прежде чип impT в
+    // уроке 14 давал null → молчаливый откат на тест-выбор
+    const p = touchedUpTo(14)
+    expect(getWord('v-platit').verb?.impT).toBeFalsy()
+    const ex = makeExercise('conj', p, rand, { lesson: 14, maxLesson: LESSONS.length, conjAxis: 'impT' })
+    expect(ex).not.toBeNull()
+    expect(ex!.conjAxis).toBe('impT')
+    const verb = getWord(ex!.wordIds[0]!)
+    expect(verb.verb?.impT).toBeTruthy()
+    expect(verb.lesson ?? 0).toBeLessThanOrEqual(14)
+  })
+
+  it('rebuild оси impT в уроке 14: дистракторы из подменного пула, не пустые', () => {
+    const p = touchedUpTo(14)
+    const opts = { lesson: 14, maxLesson: LESSONS.length }
+    const ex = makeExercise('conj', p, rand, { ...opts, conjAxis: 'impT' })
+    expect(ex).not.toBeNull()
+    const rebuilt = rebuildConjExercise(ex!, 'choice', 'impT', p, rand, opts)
+    expect(rebuilt).not.toBeNull()
+    expect(rebuilt!.conjAxis).toBe('impT')
+    // «Выбрать» с дистракторами — либо честный ввод: пустых вариантов нет
+    if (rebuilt!.conjMode === 'choice') {
+      expect(rebuilt!.options.length).toBeGreaterThanOrEqual(3)
+    } else {
+      expect(rebuilt!.conjMode).toBe('type')
+    }
   })
 })
 

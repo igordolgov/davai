@@ -230,7 +230,7 @@ const forecastLabels = computed<string[]>(() => {
 div(:aria-busy="!progressReady")
   // ── Герой: «Продолжить урок» + «Выбрать урок» ──────────────
   section.hero.bg-base-100.rounded-2xl.shadow-sm.border.border-base-300.mb-2.anim-rise
-    .hero-content.p-3.w-full.text-left.justify-between.flex-col(class="sm:p-4 lg:p-5 lg:flex-row lg:items-center lg:gap-6")
+    .hero-content.p-3.w-full.text-left.justify-between.flex-col(class="lg:flex-row lg:items-center lg:gap-6 sm:p-4 lg:p-5 lg:py-2")
       // Левая колонка: полоса уровня, урок, кнопки — по левому краю
       .flex-1.w-full
         template(v-if="progressReady")
@@ -300,7 +300,7 @@ div(:aria-busy="!progressReady")
   // ── Карточки действий: одна строка, одно действие на карточку ──
   // «Повторение» и «Карточки» появляются только когда есть что
   // повторять; «Экзамен» и «Прогресс» — всегда
-  .grid.grid-cols-1(class="gap-2 sm:grid-cols-2 lg:grid-cols-4 mb-2")
+  .grid.grid-cols-1(class="gap-2 sm:grid-cols-2 lg:grid-cols-3 mb-2")
     template(v-if="progressReady")
       // Повторение: слова «в процессе» — карточка только когда есть что повторять
       NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.block.anim-rise(
@@ -327,17 +327,18 @@ div(:aria-busy="!progressReady")
       // Экзамен: строгая проверка уровня. На мобиле две надписи —
       // ПОЛОВИНЫ ШИРИНЫ каждая (grid-cols-2 на мобиле: flex-row сжимал
       // их в одну уродливую строку); на десктопе карточка узкая
-      // (четверть строки) — надписи СТОПКОЙ: заголовок, под ним ghost
+      // (треть строки) — надписи СТОПКОЙ: заголовок с иконкой, под ним
+      // тихий ghost
       NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.block.anim-rise(
         to="/exam"
         :style="{ '--anim-i': 3 }"
-        class="transition-colors hover:shadow-md hover:border-primary"
+        class="hover:shadow-md hover:border-primary transition-colors"
       )
-        .card-body(class="grid grid-cols-2 items-center gap-2 p-3 lg:flex lg:flex-col lg:items-start lg:justify-center lg:gap-1")
+        .card-body(class="lg:flex lg:flex-col lg:justify-between items-center lg:items-start gap-2 lg:gap-1 grid grid-cols-2 p-3")
           h2.card-title.text-sm.flex.items-center.gap-2(class="min-w-0")
             AppIcon(name="medal" class="text-primary text-base shrink-0")
             span {{ t('dash.exam') }}
-          span.btn.btn-ghost.btn-xs(class="lg:mt-0.5") {{ t('dash.examHint') }}
+            span.btn.btn-ghost.btn-xs(class="lg:mt-0.5") {{ t('dash.examHint') }}
 
       // Прогресс: подробная статистика — отдельный экран (аудит:
       // «статистика — отдельно и по запросу»)

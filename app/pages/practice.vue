@@ -383,6 +383,20 @@ const lessonFilter = computed(() => {
 const userLevel = computed<LevelId>(() => progress.value.settings.level ?? 'a1')
 const maxLesson = computed(() => levelMaxLesson(userLevel.value))
 
+// Урок, открывающий ось дрилла (8 presente, 14 императив «ты», 15
+// pasado, 33 вежливый «вы»): «Conjugaciones» по такому уроку стартуют
+// НА ОСИ УРОКА, а не в «Mezcla» всех открытых форм (зеркало vamos
+// 0c7ceea: в уроке времени ждут формы этого времени — приходил микс).
+// У 14/33 своих форм императива нет — дрилл оси обслуживает подменный
+// пул встречавшихся глаголов (conjDrillPool). Ось, ещё запертая
+// уровнем (урок старшего уровня), не подставляем
+const lessonConjAxis = computed<string | null>(() => {
+  if (!engine.value || !lessonFilter.value) return null
+  const hit = engine.value.CONJ_AXES.filter((a) => a.gate === lessonFilter.value)
+  if (hit.length !== 1) return null
+  return hit[0]!.gate <= maxLesson.value ? hit[0]!.id : null
+})
+
 // Слабые слова: /practice?pool=weak — сессия по словам с ошибками
 // (кнопка «Practicar las débiles» на странице «Repaso»).
 // Пул — ВЕСЬ список слабых (weakWords без лимита): ровно то, что
@@ -405,6 +419,12 @@ function startWith(k: ExerciseKind | 'mixed') {
   // Движок ещё не догрузился (медленная сеть) — тихо игнорируем клик
   if (!engineReady.value) return
   kind.value = k
+  // Дрилл урока, открывающего форму (15 → Pasado, 14 → императив «ты»…):
+  // фокус на оси урока (зеркало vamos 0c7ceea). Явный выбор пользователя
+  // ценнее: чип, переключённый вручную в этой сессии, не перебиваем
+  if (k === 'conj' && lessonConjAxis.value && conjAxisSel.value === 'mix') {
+    conjAxisSel.value = lessonConjAxis.value as import('#shared/practice').ConjAxis
+  }
   // iOS/Safari: разблокировка речи обязана случиться в жесте клика —
   // поэтому вызываем синхронно здесь, до возможного await навигации
   unlockSpeech()
@@ -448,6 +468,7 @@ function startSession() {
       lesson: lessonFilter.value || undefined,
       pool: weakPool.value,
       maxLesson: maxLesson.value,
+      conj: kind.value === 'conj',
     },
     weakFilter.value
       ? Math.max(weakPool.value?.length ?? 0, SESSION_MIN_LENGTH)

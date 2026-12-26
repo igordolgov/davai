@@ -141,18 +141,21 @@ body {
    зеркало vamos 0a0190e) ──
    При interactive-widget=resizes-visual лейаут не перестраивается над
    клавиатурой, и кнопка под полем ввода остаётся за ней. Пока поле в
-   фокусе, useKbReveal (QuizActive/QuizConj) выставляет --kb-inset =
-   высота клавиатуры: body добирает padding-bottom — появляется запас
-   прокрутки ПОД кнопкой; html получает scroll-padding-bottom —
-   scrollIntoView подводит кнопку к кромке клавиатуры. Клавиатура
-   ушла — переменная 0, оба отступа исчезают */
-html {
+   фокусе, useKbReveal (QuizActive/QuizConj) выставлял --kb-inset =
+   высота клавиатуры: body добирал padding-bottom — запас прокрутки
+   ПОД кнопкой; html получал scroll-padding-bottom — scrollIntoView
+   подводил кнопку к кромке клавиатуры. Клавиатура ушла — переменная
+   0, оба отступа исчезают.
+   ОТКЛЮЧЕНО (зеркало vamos, итерации «клавиатура не уезжает»):
+   подводка мешала клавиатуре уезжать — правила закомментированы,
+   вызов useKbReveal снят в компонентах */
+/* html {
   scroll-padding-bottom: var(--kb-inset, 0px);
-}
+} */
 
-body {
+/* body {
   padding-bottom: var(--kb-inset, 0px);
-}
+} */
 
 /* Активный пункт меню в шапке (десктоп) */
 .navbar-center ul.menu a.router-link-active {

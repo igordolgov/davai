@@ -9,7 +9,7 @@
 import type { Fill, PhraseKind, Template, Unit } from './schema'
 import type { Gender, GramNumber, RuCase, VerbPerson, Word } from '../types'
 import { ALL_WORDS, getWord, wordsByPos } from '../data/words'
-import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase, ruVerbPast, stripAccent } from './ru-morph'
+import { ruNounForm, ruAdjForm, ruDetForm, ruNumberNoun, ruCountPhrase, ruVerbPast, ruGenitive, ruGenitivePlural, stripAccent } from './ru-morph'
 import { esPastForm } from './es-past'
 // Реэкспорт: тесты и внешние импортеры берут esPastForm отсюда (путь сохранён)
 export { esPastForm }
@@ -1170,6 +1170,70 @@ function tpl(
     es: (fill, kind) => trimFinalDot(es(fill, kind)),
     ...(alt ? { alt: (fill: Fill, kind: PhraseKind) => alt(fill, kind).map(trimFinalDot) } : {}),
   }
+}
+
+// ============================================================
+// ВОЛНА B1 (уроки 85–120): пулы слов для новых шаблонов.
+// Определены ДО массива TEMPLATES — оси юнитов вычисляются
+// при построении массива; рендеры (ES_REFLEXIVE и т.п.) —
+// ленивы, могут быть ниже.
+// ============================================================
+
+/** Совершенные глаголы с дополнением (уроки 89–90, 118): «уже
+ *  сделал», «завтра куплю» — forms хранит будущее */
+export const PERF_B1_VERBS: Word[] = [
+  'v-sdelat', 'v-prochitat', 'v-napisat', 'v-kupit', 'v-poluchit', 'v-povtorit', 'v-obyasnit',
+].map(getWord)
+
+/** Родительный ед.ч. при «много» — несчётные: много времени/работы;
+ *  остальные — родительный мн.ч. (много книг) */
+export const MNOGO_GEN_SG: ReadonlySet<string> = new Set(['n-vremya', 'n-rabota'])
+
+/** «Много + родительный»: ручной список естественных сочетаний
+ *  (много книг/людей/друзей/дней/времени; «много работ» не запрещено —
+ *  несчётная через MNOGO_GEN_SG) */
+export const MNOGO_NOUNS: Word[] = [
+  'n-kniga', 'n-pregunta', 'n-drug', 'n-podruga', 'n-chelovek', 'n-dengi',
+  'n-mashina', 'n-dom', 'n-chas', 'n-minuta', 'n-den', 'n-rabota', 'n-vremya',
+].map(getWord)
+
+/** Профессии для «стать кем»: одушевлённые-носители профессий
+ *  (без родни: «стать мамой» не говорим) */
+export const B1_PROFESSIONS: Word[] = [
+  'n-vrach', 'n-uchitel', 'n-uchitelnitsa', 'n-student', 'n-studentka',
+  'n-cocinero', 'n-camarero', 'n-policia', 'n-ingeniero', 'n-enfermera',
+  'n-vendedor', 'n-taxista', 'n-conductor', 'n-abogado', 'n-programmist',
+  'n-voditel', 'n-elektrik', 'n-perevodchik', 'n-mehanik', 'n-buhgalter',
+].map(getWord)
+
+/** Полные глаголы без дополнения для «потому что» (94) */
+export const B1_BARE_VERBS: Word[] = [
+  'v-rabotat', 'v-gulyat', 'v-chitat', 'v-otdykhat', 'v-tancevat',
+].map(getWord)
+
+/** Глаголы места для «где живёт / говорят, что» (114–115) */
+export const B1_PLACE_VERBS: Word[] = [
+  'v-zhit', 'v-rabotat', 'v-gulyat',
+].map(getWord)
+
+/** Совершенные глаголы движения для «когда придёт» (114b) */
+export const B1_SAY_VERBS: Word[] = [
+  'v-pridti', 'v-priehat', 'v-vernutsya', 'v-pozvonit',
+].map(getWord)
+
+/** Испанские возвратные местоимения по лицу (irse: me fui) */
+const ES_REFLEXIVE: Record<EsPerson, string> = {
+  '1s': 'me', '2s': 'te', '3s': 'se', '1p': 'nos', '2p': 'se', '3p': 'se',
+}
+
+/** estar по лицу (состояния «кажется, что занят») */
+const ES_ESTAR: Record<EsPerson, string> = {
+  '1s': 'estoy', '2s': 'estás', '3s': 'está', '1p': 'estamos', '2p': 'están', '3p': 'están',
+}
+
+/** Испанский род подлежащего-местоимения (она → f) */
+function esGenderOfPron(pron: Word): 'm' | 'f' {
+  return (pron.pronoun?.impliedGender ?? 'm') === 'f' ? 'f' : 'm'
 }
 
 export const TEMPLATES: Template[] = [
@@ -3968,6 +4032,377 @@ export const TEMPLATES: Template[] = [
       const m = fill['m'] as Word
       const v = fill['v'] as Word
       return `${capitalize(m.es)} todavía no ${esPerfForm(v.verb?.esInf ?? '', '1s')}`
+    },
+  ),
+
+  // ==========================================================
+  // ВОЛНА B1 (уроки 85–120): глаголы движения, видовые пары,
+  // количество, творительный, сложные фразы (причина, цель,
+  // условие), косвенная речь и безличные. Русская сторона несёт
+  // русскую трудность уровня B1, испанский глосс — живой перевод
+  // ==========================================================
+
+  // 85. «Я часто хожу в парк.» — регулярное движение (ходить/ездить)
+  // против однократного t-go-to; отрицание — «редко» (аноним маркера,
+  // не «часто не хожу»)
+  tpl('t-hodit-place', 85, 'movimiento', ['adv-chasto'], ['aff', 'neg', 'yesno'],
+    [free('pron', ACTION_PRONOUNS),
+     free('v', ['v-hodit', 'v-ezdit'].map(getWord)),
+     np('np', PLACE_NOUNS, { number: 'sg', case: 'acc', nounFilter: (n) => goPlaceOk(n) && n.id !== 'n-dom' })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const marker = kind === 'neg' ? 'редко' : 'часто'
+      const place = placeAccRu(fill['np#noun'] as Word, ruNp(fill, 'np', 'acc'))
+      const core = `${pron.ru} ${marker} ${ruVerbForm(v, pron)} ${place}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const noun = fill['np#noun'] as Word
+      const marker = kind === 'neg' ? 'rara vez' : 'a menudo'
+      const esV = esWordForm(v, esPersonOf(pron))
+      const esName = esNp(fill, 'np', { bare: true })
+      const art = noun.es.startsWith('la ') || noun.es.startsWith('el ')
+        ? (noun.es.startsWith('la ') ? 'a la' : 'al')
+        : 'a'
+      const core = `${esV} ${marker} ${art} ${esName}`
+      return kind === 'yesno' ? `¿${capitalize(esV)} ${marker} ${art} ${esName}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 87. «Вчера он ушёл из дома.» ↔ «Ayer se fue de casa» — приставка
+  // у-: направление ОТ, место ухода в родительном; salir — без «me»
+  tpl('t-ushel-iz', 87, 'movimiento', [], ['aff', 'neg'],
+    [free('m', PAST_MARKERS), free('pron', SUBJECT_PRONOUNS),
+     free('v', ['v-uyti', 'v-uehat', 'v-vyiti'].map(getWord)),
+     np('np', ['n-dom', 'n-shkola', 'n-magazin', 'n-oficina', 'n-gostinitsa', 'n-restoran', 'n-gorod', 'n-moscu', 'n-museo', 'n-teatro', 'n-kafe', 'n-universidad'].map(getWord), { number: 'sg', case: 'gen', dets: 'none' })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${ruPastOf(v, pron)} из ${ruNp(fill, 'np', 'gen')}`
+      return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const person = esPersonOf(pron)
+      const neg = kind === 'neg' ? 'no ' : ''
+      // уйти/уехать — irse (me fui); выйти — salir (salí, без «me»)
+      const past = v.id === 'v-vyiti' ? esPastForm('salir', person) : esPastForm('ir', person)
+      const refl = v.id === 'v-vyiti' ? '' : `${ES_REFLEXIVE[person]} `
+      return capitalize(`${m.es} ${pron.es} ${neg}${refl}${past} de ${esNp(fill, 'np', { bare: true })}.`)
+    },
+  ),
+
+  // 89. «Я уже прочитал книгу.» ↔ «Ya leí el libro» — совершенный
+  // вид в прошедшем = результат (indefinido в глоссе); «ещё не» —
+  // отрицательная пара без perfecto-аналитики
+  tpl('t-perf-uzhe', 89, 'aspecto', ['adv-uzhe'], ['aff', 'neg'],
+    [free('pron', ACTION_PRONOUNS), free('v', PERF_B1_VERBS),
+     np('np', OBJ_NOUNS, { dets: 'poss', case: 'acc', detFilter: (d, chosen) => possDetOk(chosen['pron'] as Word | undefined, d), nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const marker = kind === 'neg' ? 'ещё не ' : 'уже '
+      const core = `${pron.ru} ${marker}${ruPastOf(v, pron)} ${ruNp(fill, 'np', 'acc')}`
+      return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const past = esPastForm(v.verb?.esInf ?? '', esPersonOf(pron))
+      const marker = kind === 'neg' ? 'Todavía no ' : 'Ya '
+      return `${marker}${past} ${esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })}.`
+    },
+  ),
+
+  // 90. «Завтра я куплю хлеб.» ↔ «Mañana compraré el pan» — будущее
+  // совершенного вида: одна форма без «буду»
+  tpl('t-perf-fut', 90, 'aspecto', ['adv-zavtra'], ['aff', 'neg', 'yesno'],
+    [free('m', FUT_MARKERS), free('pron', ACTION_PRONOUNS), free('v', PERF_B1_VERBS),
+     np('np', OBJ_NOUNS, { dets: 'poss', case: 'acc', detFilter: (d, chosen) => possDetOk(chosen['pron'] as Word | undefined, d), nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) })],
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${m.ru} ${pron.ru} ${neg}${ruVerbForm(v, pron)} ${ruNp(fill, 'np', 'acc')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const fut = esWordForm(v, esPersonOf(pron))
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      const core = `${neg}${fut} ${group} ${m.es}`
+      return kind === 'yesno' ? `¿${capitalize(fut)} ${group} ${m.es}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 91. «У меня много книг.» ↔ «Tengo muchos libros» — мно́го + род.
+  // мн.ч. (счётные), род. ед.ч. (несчётные: времени, работы)
+  tpl('t-mnogo-gen', 91, 'cantidad', ['adv-mnogo'], ['aff', 'neg'],
+    [free('pron', SUBJECT_PRONOUNS),
+     np('np', MNOGO_NOUNS, { case: 'gen', dets: 'none' })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      // несчётные (время, работа) — родительный ед.ч., счётные — мн.ч.
+      const gen = MNOGO_GEN_SG.has(noun.id)
+        ? ruGenitive(noun)
+        : ruGenitivePlural(noun)
+      // отрицание — «мало» (аноним «много»): У меня мало книг
+      const marker = kind === 'neg' ? 'мало' : 'много'
+      const core = `У ${pron.pronoun?.gen ?? 'меня'} ${marker} ${gen}`
+      return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const noun = fill['np#noun'] as Word
+      const gender = esGenderOf(noun)
+      const singular = MNOGO_GEN_SG.has(noun.id) || noun.esInvariable
+      if (kind === 'neg') {
+        // Tengo poco tiempo / pocas libros
+        const few = singular
+          ? (gender === 'f' ? 'poca' : 'poco')
+          : (gender === 'f' ? 'pocas' : 'pocos')
+        const esName = singular ? esBase(noun) : esPlural(esBase(noun))
+        return capitalize(`${esHave(pron)} ${few} ${esName}.`)
+      }
+      const esName = singular
+        ? `${gender === 'f' ? 'mucha' : 'mucho'} ${esBase(noun)}`
+        : `${gender === 'f' ? 'muchas' : 'muchos'} ${esPlural(esBase(noun))}`
+      return capitalize(`${esHave(pron)} ${esName}.`)
+    },
+  ),
+
+  // 92. «Он хочет стать врачом.» ↔ «Quiere ser médico» — стать +
+  // творительный (профессии, без определителей)
+  tpl('t-stat-prof', 92, 'instrumental', ['v-khotet'], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS),
+     np('np', B1_PROFESSIONS, { number: 'sg', case: 'instr', dets: 'none' })],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const want = ruVerbForm(getWord('v-khotet'), pron)
+      const core = `${pron.ru} ${neg}${want} стать ${ruNp(fill, 'np', 'instr')}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const prof = esNp(fill, 'np', { bare: true })
+      const want = esQuerer(pron)
+      const core = `${neg}${want} ser ${prof}`
+      return kind === 'yesno' ? `¿${capitalize(want)} ser ${prof}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 93. «Я собираюсь поехать.» ↔ «Pienso ir» — план: собираться +
+  // инфинитив совершенных глаголов движения/дела
+  tpl('t-sobirayus-inf', 93, 'instrumental', ['v-sobiratsya'], ['aff', 'neg', 'yesno'],
+    [free('pron', SUBJECT_PRONOUNS),
+     free('inf', ['v-poehat', 'v-otdochnut', 'v-pozvonit', 'v-vernutsya', 'v-priehat'].map(getWord))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const inf = fill['inf'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruVerbForm(getWord('v-sobiratsya'), pron)} ${inf.ru}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const inf = fill['inf'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const core = `${neg}${esWordForm(getWord('v-sobiratsya'), esPersonOf(pron))} ${inf.verb?.esInf ?? ''}`
+      return kind === 'yesno' ? `¿${capitalize(esWordForm(getWord('v-sobiratsya'), esPersonOf(pron)))} ${inf.verb?.esInf ?? ''}?` : `${capitalize(core)}.`
+    },
+  ),
+
+  // 94. «Я не работаю, потому что читаю.» — причина: потому что
+  // (porque); два простых предложения, подлежащие разные
+  tpl('t-potomu-chto', 94, 'cláusulas', ['c-potomu-chto'], ['aff', 'neg'],
+    [free('pron', SUBJECT_PRONOUNS), free('v', B1_BARE_VERBS),
+     free('pron2', (chosen) => SUBJECT_PRONOUNS.filter((x) => x.id !== (chosen['pron'] as Word | undefined)?.id)),
+     free('v2', (chosen) => B1_BARE_VERBS.filter((x) => x.id !== (chosen['v'] as Word | undefined)?.id))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const pron2 = fill['pron2'] as Word
+      const v2 = fill['v2'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `${pron.ru} ${neg}${ruVerbForm(v, pron)}, потому что ${pron2.ru} ${ruVerbForm(v2, pron2)}`
+      return `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const pron2 = fill['pron2'] as Word
+      const v2 = fill['v2'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      return capitalize(`${pron.es} ${neg}${esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))}, porque ${pron2.es} ${esVerbForm(v2.verb?.esInf ?? '', esPersonOf(pron2))}.`)
+    },
+  ),
+
+  // 95. «Я изучаю русский язык, чтобы работать.» ↔ «Aprendo ruso para
+  // trabajar» — цель: чтобы + инфинитив (одна подлежащная сторона)
+  tpl('t-chtoby-inf', 95, 'cláusulas', ['c-chtoby', 'n-russkiy-yazyk'], ['aff'],
+    [free('pron', SUBJECT_PRONOUNS),
+     free('inf', ['v-rabotat', 'v-zhit', 'v-chitat', 'v-gulyat', 'v-otdykhat'].map(getWord))],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const inf = fill['inf'] as Word
+      const lang = getWord('n-russkiy-yazyk')
+      return `${capitalize(pron.ru)} ${ruVerbForm(getWord('v-izuchat'), pron)} ${lang.ru}, чтобы ${inf.ru}.`
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const inf = fill['inf'] as Word
+      const lang = getWord('n-russkiy-yazyk')
+      return capitalize(`${esVerbForm('estudiar', esPersonOf(pron))} ${esBase(lang)} para ${inf.verb?.esInf ?? ''}.`)
+    },
+  ),
+
+  // 96. «Если пойдёт дождь, я останусь дома.» ↔ «Si llueve, me quedaré
+  // en casa» — условие: если + БУДУЩЕЕ (si + presente в глоссе)
+  tpl('t-esli-dozhd', 96, 'cláusulas', ['c-esli'], ['aff', 'neg'],
+    [free('n', ['n-dozhd', 'n-sneg'].map(getWord)), free('pron', SUBJECT_PRONOUNS),
+     free('v', ['v-ostatsya', 'v-posmotret'].map(getWord)),
+     np('np', ['n-film'].map(getWord), { number: 'sg', case: 'acc', dets: 'none' })],
+    (fill, kind) => {
+      const n = fill['n'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const tail = v.id === 'v-posmotret' ? `${ruVerbForm(v, pron)} ${ruNp(fill, 'np', 'acc')}` : `${ruVerbForm(v, pron)} дома`
+      return `${capitalize(n.id === 'n-dozhd' ? 'Если пойдёт дождь' : 'Если пойдёт снег')}, ${pron.ru} ${neg}${tail}.`
+    },
+    (fill, kind) => {
+      const n = fill['n'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const si = n.id === 'n-dozhd' ? 'Si llueve' : 'Si nieva'
+      const esV = esWordForm(v, esPersonOf(pron))
+      // фильм — единственная опция оси: с артиклем (ver la película)
+      const tail = v.id === 'v-posmotret' ? `${neg}${esV} ${esPrimary(fill['np#noun'] as Word)}` : `${neg}${esV} en casa`
+      return `${si}, ${pron.es} ${tail}.`
+    },
+  ),
+
+  // 114. «Он сказал, что придёт завтра.» ↔ «Dijo que vendrá mañana» —
+  // косвенная речь: союз «что», время НЕ сдвигается (ventaja
+  // против испанского vendría)
+  tpl('t-skazal-chto', 114, 'habla indirecta', ['c-chto'], ['aff'],
+    [free('pron', SUBJECT_PRONOUNS), free('m', FUT_MARKERS),
+     free('v', ['v-pridti', 'v-priehat', 'v-poehat', 'v-pozvonit', 'v-vernutsya'].map(getWord))],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const m = fill['m'] as Word
+      const v = fill['v'] as Word
+      return `${capitalize(pron.ru)} ${ruPastOf(getWord('v-skazat'), pron)}, что ${ruVerbForm(v, pron)} ${m.ru}.`
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const m = fill['m'] as Word
+      const v = fill['v'] as Word
+      return capitalize(`${esPastForm('decir', esPersonOf(pron))} que ${esWordForm(v, esPersonOf(pron))} ${m.es}.`)
+    },
+  ),
+
+  // 114b. «Я не знаю, где он живёт.» ↔ «No sé dónde vive» — косвенный
+  // вопрос: слово вопроса сохраняется; «когда» — будущее
+  tpl('t-ne-znayu-gde', 114, 'habla indirecta', ['v-znat'], ['aff', 'neg'],
+    [free('pron', SUBJECT_PRONOUNS), free('qw', ['qw-gde', 'qw-kogda'].map(getWord)),
+     free('pron2', (chosen) => SUBJECT_PRONOUNS.filter((x) => x.id !== (chosen['pron'] as Word | undefined)?.id)),
+     free('v2', (chosen) => ((chosen['qw'] as Word | undefined)?.id === 'qw-gde' ? B1_PLACE_VERBS : B1_SAY_VERBS))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const qw = fill['qw'] as Word
+      const pron2 = fill['pron2'] as Word
+      const v2 = fill['v2'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      return `${capitalize(pron.ru)} ${neg}${ruVerbForm(getWord('v-znat'), pron)}, ${qw.ru} ${pron2.ru} ${ruVerbForm(v2, pron2)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const qw = fill['qw'] as Word
+      const pron2 = fill['pron2'] as Word
+      const v2 = fill['v2'] as Word
+      const neg = kind === 'neg' ? 'no sé' : 'sé'
+      // в косвенном вопросе испанский подлежащее опускает, но форма
+      // согласуется с ним: No sé dónde vives (где ТЫ живёшь)
+      return capitalize(`${neg} ${qw.es} ${esWordForm(v2, esPersonOf(pron2))}.`)
+    },
+  ),
+
+  // 115. «Говорят, что он работает здесь.» ↔ «Dicen que trabaja aquí» —
+  // безличная формула молвы (3-е л. мн.ч. без подлежащего)
+  tpl('t-govoryat-chto', 115, 'habla indirecta', ['v-govorit'], ['aff'],
+    [free('pron', SUBJECT_PRONOUNS), free('v', B1_PLACE_VERBS)],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      return `Говорят, что ${pron.ru} ${ruVerbForm(v, pron)} здесь.`
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      return capitalize(`Dicen que ${pron.es} ${esVerbForm(v.verb?.esInf ?? '', esPersonOf(pron))} aquí.`)
+    },
+  ),
+
+  // 115b. «Мне кажется, что он занят.» ↔ «Me parece que está ocupado» —
+  // мнение + состояние через estar (краткая семантика занят/устал)
+  tpl('t-kazhetsya', 115, 'habla indirecta', ['v-kazatsya'], ['aff', 'neg'],
+    [free('pron', SUBJECT_PRONOUNS),
+     free('adj', ['a-ustalyy', 'a-zanyatyy', 'a-bolnoy'].map(getWord))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const adj = fill['adj'] as Word
+      const g = pron.pronoun?.impliedGender ?? 'm'
+      const form = adj.adj ? ruAdjForm(adj.adj, 'nom', g, 'sg', true) : adj.ru
+      const neg = kind === 'neg' ? 'не ' : ''
+      return `Мне кажется, что ${pron.ru} ${neg}${form}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const adj = fill['adj'] as Word
+      const gender = esGenderOfPron(pron)
+      const neg = kind === 'neg' ? 'no ' : ''
+      return `Me parece que ${pron.es} ${neg}${ES_ESTAR[esPersonOf(pron)]} ${esAdjWord(adj, gender, 'sg')}.`
+    },
+  ),
+
+  // 117. «Через час я позвоню.» ↔ «Dentro de una hora llamaré» —
+  // через + винительный (срок) + будущее
+  tpl('t-cherez', 117, 'tiempo', ['prep-cherez'], ['aff', 'neg', 'yesno'],
+    [np('np', ['n-chas', 'n-minuta', 'n-den', 'n-nedelya', 'n-mesyats', 'n-god'].map(getWord), { number: 'sg', case: 'acc', dets: 'none' }),
+     free('pron', SUBJECT_PRONOUNS),
+     free('v', ['v-poehat', 'v-pozvonit', 'v-vernutsya', 'v-pridti', 'v-priehat'].map(getWord))],
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      const core = `Через ${ruNp(fill, 'np', 'acc')} ${pron.ru} ${neg}${ruVerbForm(v, pron)}`
+      return kind === 'yesno' ? `${capitalize(core)}?` : `${capitalize(core)}.`
+    },
+    (fill, kind) => {
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const noun = fill['np#noun'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const un = esGenderOf(noun) === 'f' ? 'una' : 'un'
+      const fut = esWordForm(v, esPersonOf(pron))
+      const core = `${neg}${fut} dentro de ${un} ${esBase(noun)}`
+      return kind === 'yesno' ? `¿${capitalize(fut)} dentro de ${un} ${esBase(noun)}?` : `${capitalize(core)}.`
     },
   ),
 ]

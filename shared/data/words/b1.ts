@@ -162,10 +162,6 @@ export const B1_WORDS: Word[] = [
   acc(n('n-parkovka', 'парковка', 'el aparcamiento', 'f', 104, 'place', {
     ruAccent: 'парко́вка',
   }), 'парко́вка'),
-  acc(n('n-zapravka', 'заправка', 'la gasolinera', 'f', 104, 'place', {
-    ruAccent: 'запра́вка',
-  }), 'запра́вка'),
-
   // --- 105. Эмоции II ---
   // рад — краткая форма (нет полной: «радый» не говорят); формы
   // вручную, ruA() по м.р. «рад» не работает
@@ -263,9 +259,6 @@ export const B1_WORDS: Word[] = [
   acc(n('n-smyisl', 'смысл', 'el sentido / el significado', 'm', 111, 'abstract', {
     ruAccent: 'смысл',
   }), 'смысл'),
-  acc(n('n-prichina', 'причина', 'la causa / la razón', 'f', 111, 'abstract', {
-    ruAccent: 'причи́на',
-  }), 'причи́на'),
   acc(n('n-vozmozhnost', 'возможность', 'la posibilidad', 'f', 111, 'abstract', {
     ruAccent: 'возмо́жность',
   }), 'возмо́жность'),

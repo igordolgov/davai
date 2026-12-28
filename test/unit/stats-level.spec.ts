@@ -21,15 +21,19 @@ function withWords(ids: string[]): Progress {
 }
 
 describe('phraseStatsOfLevel: в границах уровня', () => {
-  it('весь словарь выучен: A2 совпадает с глобальным тоталом, A1 меньше', () => {
+  it('весь словарь выучен: b2 совпадает с глобальным тоталом, a2 меньше (волна B1)', () => {
     const full = withWords(ALL_WORDS.map((w) => w.id))
-    const a2 = phraseStatsOfLevel(full, 'a2')
-    expect(a2.total).toBe(totalPhrases())
-    expect(a2.known).toBe(a2.total) // всё выучено — дубль прячет сам себя
+    const b2 = phraseStatsOfLevel(full, 'b2')
+    expect(b2.total).toBe(totalPhrases())
+    expect(b2.known).toBe(b2.total) // всё выучено — дубль прячет сам себя
     const a1Words = ALL_WORDS.filter((w) => lessonLevel(w.lesson) === 'a1').map((w) => w.id)
     const a1Done = phraseStatsOfLevel(withWords(a1Words), 'a1')
     expect(a1Done.known).toBe(a1Done.total)
-    expect(a1Done.total).toBeLessThan(a2.total)
+    expect(a1Done.total).toBeLessThan(b2.total)
+    // a2 кумулятивен до урока 84: волна B1 открыла фразы поверх
+    const a2 = phraseStatsOfLevel(withWords(ALL_WORDS.filter((w) => lessonLevel(w.lesson) !== 'b1').map((w) => w.id)), 'a2')
+    expect(a2.known).toBe(a2.total)
+    expect(a2.total).toBeLessThan(b2.total)
   })
 
   it('начинающий: «puedes decir» ниже «posibles» уровня', () => {

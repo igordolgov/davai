@@ -560,7 +560,7 @@ export const LESSON_THEORY: Record<number, LessonTheory> = {
     'фотографи́ровать + винительный: Я фотографи́рую мо́ре/друзе́й (fotografío el mar/a los amigos).',
   ] },
   104: { points: [
-    'парко́вка (aparcamiento), запра́вка (gasolinera): Маши́на на парковке (el carro en el aparcamiento).',
+    'парко́вка (aparcamiento) — новое; заправка — gasolinera (урок 45): Маши́на на запра́вке.',
     'заправля́ть машину = echar gasolina: Я заправля́ю маши́ну (pongo gasolina al carro).',
   ] },
   105: { points: [
@@ -591,7 +591,7 @@ export const LESSON_THEORY: Record<number, LessonTheory> = {
     'Я чита́ю но́вости (leo las noticias) — «новости» мн.ч.: мно́го новосте́й.',
   ] },
   111: { points: [
-    'Абстрактные: мы́сль (pensamiento), смысл (sentido), причи́на (causa), возмо́жность (posibilidad), слу́чай (caso), реше́ние (solución).',
+    'Абстрактные: мы́сль (pensamiento), смысл (sentido), возмо́жность (posibilidad), слу́чай (caso), реше́ние (solución); причи́на — la razón (урок 52).',
     'реши́ть пробле́му — resolver el problema: парное к реше́ние (решить → решение).',
   ] },
   112: { points: [
@@ -616,7 +616,7 @@ export const LESSON_THEORY: Record<number, LessonTheory> = {
   ] },
   116: { points: [
     'Я соглашу́сь С + творительный (acepto): Я соглашу́сь с тобо́й (estoy de acuerdo contigo).',
-    'Я предлага́ю + винительный (propongo): Я предлага́ю по́мощь (propongo ayuda).',
+    'предлага́ть помощь — ofrecer ayuda (глагол урока 48; пропозировать план — proponer).',
     'отказа́ться ОТ + родительный (renunciar a): отка́жусь от ко́фе (renuncio al café).',
   ] },
   117: { points: [

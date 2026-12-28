@@ -26,6 +26,9 @@ export default defineConfig({
           name: 'unit',
           include: ['test/unit/**/*.spec.ts'],
           environment: 'node',
+          // Комбинаторные тесты перечисляют шаблоны по всему словарю:
+          // с ростом учебного плана (A1 + A2 + B1) лимит 5с стал впритык
+          testTimeout: 20000,
         },
       },
       {

@@ -128,6 +128,15 @@ export const PHRASE_GROUPS = [
   'fiestas',
   // волна 7 (урок 78): два прошедших — фон + эпизод (зеркало урока 75 vamos)
   'dos pasados',
+  // волна B1 (уроки 85–120): движение, виды, количество, творительный,
+  // сложные фразы, косвенная речь, время
+  'movimiento',
+  'aspecto',
+  'cantidad',
+  'instrumental',
+  'cláusulas',
+  'habla indirecta',
+  'tiempo',
 ] as const
 
 export type PhraseGroup = (typeof PHRASE_GROUPS)[number]

@@ -59,6 +59,18 @@ export const ADJ_NOUN_CLASSES: Record<string, readonly NounClass[]> = {
   // Красота: люди и осязаемое («красивые деньги» — нет)
   'a-krasivyy': ['person', 'family', 'thing', 'place'],
 
+  // ==== B1 (уроки 105–107): эмоции и характер — только одушевлённые ====
+  // грустный/честный/ленивый/надёжный/жадный/рад — о людях;
+  // «честная книга», «ленивое море» — нет
+  'a-grustnyy': ['person', 'family'],
+  'a-chestnyy': ['person', 'family'],
+  'a-lenivyy': ['person', 'family'],
+  'a-nadezhnyy': ['person', 'family'],
+  'a-zhadnyy': ['person', 'family'],
+  'a-rad': ['person', 'family'],
+  // спокойный: человек, место, ночь/день (спокойное море — figurатив нет)
+  'a-spokoynyy': ['person', 'family', 'place', 'time'],
+
   // ==== Записи ниже — ключи-заготовки из vamos (a-caro, a-blanco, a-zloy…):
   // таких id в словаре davai нет — строки инертны, оставлены для мержа ====
 
@@ -433,6 +445,39 @@ const FOOD_DRINK: readonly string[] = [
  *  Запись ЗАМЕНЯЕТ грубые objClasses (как в vamos). id — реальные слова
  *  davai: «читаю жизнь», «вожу книгу», «отвечаю маму» (нужен дательный) — не генерируем. */
 export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
+  // ---------- волна B1 (уроки 85–120): точные списки новых глаголов ----------
+  // сделать: задание/работа/фото — «сделал книгу/маму» нет
+  'v-sdelat': { classes: [], nouns: ['n-zadanie', 'n-rabota', 'n-foto'] },
+  // прочитать — как читать (книга/слово/история/меню)
+  'v-prochitat': { classes: [], nouns: ['n-kniga', 'n-palabra', 'n-historia', 'n-menu', 'n-statya'] },
+  // написать: письмо/сообщение/статью/слово — «написал маму» нет
+  'v-napisat': { classes: [], nouns: ['n-pismo', 'n-mensaje', 'n-statya', 'n-palabra'] },
+  // купить: еда/напитки + вещи и билет — «купил маму/время» нет
+  'v-kupit': { classes: ['food', 'drink', 'thing'], deny: ['n-vremya', 'n-rabota', 'n-dom', 'n-kvartira'], nouns: ['n-bilet', 'n-podarok'] },
+  // получить: зарплату/письмо/сообщение/подарок/ответ/визу —
+  // «получил проблему» нет
+  'v-poluchit': { classes: [], nouns: ['n-sueldo', 'n-pismo', 'n-mensaje', 'n-podarok', 'n-respuesta', 'n-viza'] },
+  // подписать: договор/документ — «подписал маму» нет
+  'v-podpisat': { classes: [], nouns: ['n-dogovor', 'n-dokument'] },
+  // заполнить: анкету/документ
+  'v-zapolnit': { classes: [], nouns: ['n-anketa', 'n-dokument'] },
+  // решить: проблему/вопрос/задание
+  'v-reshit': { classes: [], nouns: ['n-problema', 'n-pregunta', 'n-zadanie'] },
+  // выполнить: задание/работу
+  'v-vypolnit': { classes: [], nouns: ['n-zadanie', 'n-rabota'] },
+  // объяснить: вопрос/задание/смысл — «объяснил слово» тоже
+  'v-obyasnit': { classes: [], nouns: ['n-pregunta', 'n-zadanie', 'n-smyisl', 'n-palabra'] },
+  // повторить: слово/вопрос/урок
+  'v-povtorit': { classes: [], nouns: ['n-palabra', 'n-pregunta', 'n-leccion'] },
+  // фотографировать: люди и живописные места — «фотографирую стол» нет
+  'v-fotografirovat': { classes: [], nouns: ['n-semya', 'n-drug', 'n-podruga', 'n-rebenok', 'n-mar', 'n-gorod', 'n-park', 'n-plaza', 'n-bosque', 'n-perro', 'n-gato'] },
+  // заправлять: только машину
+  'v-zapravlyat': { classes: [], nouns: ['n-mashina'] },
+  // позвать: близкие люди — «позвал врача» тоже можно
+  'v-pozvat': { classes: [], nouns: ['n-drug', 'n-podruga', 'n-semya', 'n-brat', 'n-sestra', 'n-mama', 'n-papa'] },
+  // объяснить/повторить — выше; «сделал» и др. B1-глаголы добавлены
+  // перед основным списком (см. волну B1)
+
   // ---------- чтение/письмо/память/речь: «читаю жизнь», «верю историю» — нет ----------
   'v-chitat': { classes: [], nouns: ['n-kniga', 'n-palabra', 'n-historia', 'n-menu'] },
   'v-pisat': { classes: [], nouns: ['n-mensaje', 'n-kniga', 'n-historia', 'n-nombre', 'n-palabra'] },

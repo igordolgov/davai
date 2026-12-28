@@ -1,8 +1,8 @@
 /** Слов в словаре */
-export const WORD_TOTAL = 820
+export const WORD_TOTAL = 939
 
 /** Шаблонов фраз */
-export const TEMPLATE_TOTAL = 136
+export const TEMPLATE_TOTAL = 151
 
 /** Миллионы комбинаций фраз (формат футера: «3,2»).
  *  Волна 7 (паритет vamos: «профессии с ser», неодушевлённые
@@ -20,5 +20,13 @@ export const TEMPLATE_TOTAL = 136
  *  almuerzo ~31 тыс.), «бы» (хотелось бы/не мог бы/следовало бы
  *  ~170), запреты и «давай» (~27), направление «Давай в кино»
  *  (~20), маркеры «На этой неделе…, вчера…» + «ещё не» (~1 694).
- *  Итог: 5 137 726 — округление не меняет (5,1) */
-export const PHRASES_MLN = '5,1'
+ *  Итог: 5 137 726 — округление не меняет (5,1)
+ *  Волна B1 (уроки 85–120): каркас уровней B1/B2 + 36 уроков —
+ *  глаголы движения (t-hodit-place, t-ushel-iz), видовые пары
+ *  (t-perf-uzhe «уже сделал», t-perf-fut «завтра куплю»), количество
+ *  (t-mnogo-gen «много книг» + «мало»-пара), творительный (t-stat-prof
+ *  «стать врачом», t-sobirayus-inf), сложные фразы (t-potomu-chto,
+ *  t-chtoby-inf, t-esli-dozhd), косвенная речь и безличные
+ *  (t-skazal-chto, t-ne-znayu-gde, t-govoryat-chto, t-kazhetsya),
+ *  срок (t-cherez). 5 137 726 → 5 744 328 — округление 5,7 */
+export const PHRASES_MLN = '5,7'

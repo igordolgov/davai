@@ -476,7 +476,7 @@ export const LESSON_WORDS: string[][] = [
   // фотографировать
   ['n-poezdka', 'n-ekskursiya', 'n-putevoditel', 'v-fotografirovat'],
   // 104. Автомобиль и дорога: парковка, заправка; заправлять машину
-  ['n-parkovka', 'n-zapravka', 'v-zapravlyat'],
+  ['n-parkovka', 'v-zapravlyat'],
   // 105. Эмоции II: рад (краткая форма), грустный; скучать по + дат.,
   // гордиться + тв.
   ['a-rad', 'a-grustnyy', 'v-skuchat', 'v-gorditsya'],
@@ -494,7 +494,7 @@ export const LESSON_WORDS: string[][] = [
   ['n-novost', 'n-statya', 'n-zhurnal', 'n-programma'],
   // 111. Абстрактные B1: мысль, смысл, причина, возможность, случай,
   // решение; решить проблему
-  ['n-myisl', 'n-smyisl', 'n-prichina', 'n-vozmozhnost', 'n-sluchay', 'n-reshenie', 'v-reshit'],
+  ['n-myisl', 'n-smyisl', 'n-vozmozhnost', 'n-sluchay', 'n-reshenie', 'v-reshit'],
   // 112. Встречи и договорённости: договариваться о + предл.,
   // встреча; позвать друга
   ['v-dogovarivatsya', 'n-vstrecha', 'v-pozvat'],
@@ -508,7 +508,7 @@ export const LESSON_WORDS: string[][] = [
   ['v-kazatsya'],
   // 116. Мнение и согласие: мнение, согласиться с + тв., предлагать,
   // отказаться от + род.
-  ['n-mnenie', 'v-soglasit', 'v-predlagat', 'v-otkazatsya'],
+  ['n-mnenie', 'v-soglasit', 'v-otkazatsya'],
   // 117. Время: через + винительный («Через час я позвоню» — dentro
   // de una hora); успеть
   ['prep-cherez', 'v-uspet'],

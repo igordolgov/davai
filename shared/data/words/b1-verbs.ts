@@ -413,16 +413,6 @@ export const B1_VERBS: Word[] = [
     esInf: 'aceptar',
     ruAccent: 'согласи́ться',
   }), 'согласи́ться'),
-  acc(v('v-predlagat', 'предлагать', 'proponer / ofrecer', 116, {
-    forms: { '1s': 'предлагаю', '2s': 'предлагаешь', '3s': 'предлагает', '1p': 'предлагаем', '2p': 'предлагаете', '3p': 'предлагают' },
-    formsAccent: { '1s': 'предлага́ю', '2s': 'предлага́ешь', '3s': 'предлага́ет', '1p': 'предлага́ем', '2p': 'предлага́ете', '3p': 'предлага́ют' },
-    esForms: forms(['propongo', 'propones', 'propone', 'proponemos', 'proponen', 'proponen']),
-    aspect: 'imp',
-    transitive: true,
-    objClasses: ['abstract'],
-    esInf: 'proponer',
-    ruAccent: 'предлага́ть',
-  }), 'предлага́ть'),
   acc(v('v-otkazatsya', 'отказаться', 'renunciar / rechazar', 116, {
     forms: { '1s': 'откажусь', '2s': 'откажешься', '3s': 'откажется', '1p': 'откажемся', '2p': 'откажетесь', '3p': 'откажутся' },
     formsAccent: { '1s': 'откажу́сь', '2s': 'о́ткажешься', '3s': 'о́ткажется', '1p': 'о́ткажемся', '2p': 'о́ткажетесь', '3p': 'о́ткажутся' },

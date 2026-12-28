@@ -35,6 +35,12 @@ const ES_PAST_IRREGULAR: Record<string, Record<EsPerson, string>> = {
   // ver — неправильный в indefinido: vi/vio (регулярка давала «vió/ví»)
   // (аудит фраз; зеркало фикса vamos)
   ver: { '1s': 'vi', '2s': 'viste', '3s': 'vio', '1p': 'vimos', '2p': 'vieron', '3p': 'vieron' },
+  // explicar → expliqué (c→qu перед e), repetir → repitió (e→i в 3л),
+  // alcanzar → alcancé (c→qu): орфографические/стем-изменения
+  // indefinido (B1-глаголы: объяснить, повторить, успеть)
+  explicar: { '1s': 'expliqué', '2s': 'explicaste', '3s': 'explicó', '1p': 'explicamos', '2p': 'explicaron', '3p': 'explicaron' },
+  repetir: { '1s': 'repetí', '2s': 'repetiste', '3s': 'repitió', '1p': 'repetimos', '2p': 'repitieron', '3p': 'repitieron' },
+  alcanzar: { '1s': 'alcancé', '2s': 'alcancaste', '3s': 'alcancó', '1p': 'alcancamos', '2p': 'alcancaron', '3p': 'alcancaron' },
   // reír/sonreír: ударное «í» выпадает в 3л (rió), -ír в стем не
   // режется — без таблицы регулярка давала «Re anoche» вместо «Rió»
   reír: { '1s': 'reí', '2s': 'reíste', '3s': 'rió', '1p': 'reímos', '2p': 'rieron', '3p': 'rieron' },

@@ -517,7 +517,7 @@ const refPresente: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Лицо', 'I: рабо́тать', 'II: говори́ть'],
+      head: ['Persona', 'I: рабо́тать', 'II: говори́ть'],
       rows: [
         ['я', 'рабо́таю', 'говорю́'],
         ['ты', 'рабо́таешь', 'го́воришь'],
@@ -648,7 +648,7 @@ const refPasado: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Форма', 'работать', 'irregular: идти → шёл'],
+      head: ['Forma', 'работать', 'irregular: идти → шёл'],
       rows: [
         ['masculino', 'рабо́тал', 'шёл'],
         ['femenino', 'рабо́тала', 'шла́'],
@@ -678,7 +678,7 @@ const refAspecto: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Форма', 'Imperfectivo (proceso)', 'Perfectivo (resultado)'],
+      head: ['Forma', 'Imperfectivo (proceso)', 'Perfectivo (resultado)'],
       rows: [
         ['infinitivo', 'делать', 'сделать'],
         ['presente', 'Я делаю', '— (no existe)'],
@@ -709,7 +709,7 @@ const refMovimiento: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Форма', 'a pie (идти)', 'en vehículo (ехать)'],
+      head: ['Forma', 'a pie (идти)', 'en vehículo (ехать)'],
       rows: [
         ['presente 1s', 'иду', 'еду'],
         ['presente 2s', 'идёшь', 'едешь'],
@@ -888,7 +888,7 @@ const refFuturo: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Лицо', 'буду', 'Пример'],
+      head: ['Persona', 'буду', 'Ejemplo'],
       rows: [
         ['я', 'буду', 'Я бу́ду рабо́тать'],
         ['ты', 'бу́дешь', 'Ты бу́дешь до́ма?'],
@@ -922,7 +922,7 @@ const refReflexivos: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Лицо', 'мыться', 'ложиться', 'просыпаться'],
+      head: ['Persona', 'мыться', 'ложиться', 'просыпаться'],
       rows: [
         ['я', 'мо́юсь', 'ложу́сь', 'просыпа́юсь'],
         ['ты', 'мо́ешься', 'ло́жишься', 'просыпа́ешься'],
@@ -1023,12 +1023,12 @@ const refTresPasados: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Маркер', 'Русский', 'Испанский (глосс)'],
+      head: ['Marcador', 'Ruso', 'Español (glosa)'],
       rows: [
-        ['период ещё идёт: сегодня, на этой неделе, в этом месяце', 'На этой неделе я отдыхал', 'He descansado esta semana (perfecto)'],
-        ['период закрыт: вчера, на прошлой неделе, в 2020-м', 'Вчера я отдыхал', 'Descansé ayer (indefinido)'],
-        ['«ещё не» — всегда с perfecto', 'Я ещё не ел', 'Todavía no he comido'],
-        ['«на днях» — закрытый эпизод', 'На днях я вернулся', 'El otro día volví (indefinido)'],
+        ['период ещё идёт (periodo abierto): сегодня, на этой неделе, в этом месяце', 'На этой неделе я отдыхал', 'He descansado esta semana (perfecto)'],
+        ['период закрыт (periodo cerrado): вчера, на прошлой неделе, в 2020-м', 'Вчера я отдыхал', 'Descansé ayer (indefinido)'],
+        ['«ещё не» (todavía no) — siempre con perfecto', 'Я ещё не ел', 'Todavía no he comido'],
+        ['«на днях» (el otro día) — episodio cerrado', 'На днях я вернулся', 'El otro día volví (indefinido)'],
       ],
     },
     { kind: 'points', items: [
@@ -1057,13 +1057,13 @@ const refDosPasados: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Роль', 'Русский (вид)', 'Испанский (глосс)'],
+      head: ['Rol', 'Ruso (aspecto)', 'Español (glosa)'],
       rows: [
-        ['фон: длилось', 'работал, жил, читал (несов.)', 'trabajaba, vivía (imperfecto)'],
-        ['эпизод: врывается', 'приехал, вышел, вернулся (сов.)', 'llegó, salió, volvió (indefinido)'],
-        ['союз фона', 'пока / когда', 'mientras / cuando'],
-        ['многократное «в детстве»', 'играл (каждый раз)', 'jugaba'],
-        ['до / теперь', 'Раньше работал, теперь работаю', 'Antes trabajaba, ahora trabajo'],
+        ['Fondo: duraba', 'работал, жил, читал (несов.)', 'trabajaba, vivía (imperfecto)'],
+        ['Episodio: irrumpe', 'приехал, вышел, вернулся (сов.)', 'llegó, salió, volvió (indefinido)'],
+        ['Conector de fondo', 'пока / когда', 'mientras / cuando'],
+        ['Repetido: «в де́тстве» (en la infancia)', 'играл (каждый раз)', 'jugaba'],
+        ['Antes / ahora', 'Раньше работал, теперь работаю', 'Antes trabajaba, ahora trabajo'],
       ],
     },
     { kind: 'points', items: [
@@ -1093,7 +1093,7 @@ const refAlternancias: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Инфинитив', 'Я / ты', 'Чередование'],
+      head: ['Infinitivo', 'Yo / tú', 'Alternancia'],
       rows: [
         ['писать', 'пишу́ / пи́шешь', 'с → ш'],
         ['платить', 'плачу́ / пла́тишь', 'т → ч'],
@@ -1130,12 +1130,12 @@ const refCondicional: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Задача', 'Русский', 'Испанский (глосс)'],
+      head: ['Función', 'Ruso', 'Español (glosa)'],
       rows: [
-        ['желание', 'Мне хотелось бы отдохнуть', 'Me gustaría descansar'],
-        ['просьба', 'Не мог бы ты мне помочь?', '¿Podrías ayudarme?'],
-        ['совет', 'Тебе следовало бы отдохнуть', 'Deberías descansar'],
-        ['отказ мягче', 'Мне не хотелось бы путешествовать', 'No me gustaría viajar'],
+        ['Deseo', 'Мне хотелось бы отдохнуть', 'Me gustaría descansar'],
+        ['Petición', 'Не мог бы ты мне помочь?', '¿Podrías ayudarme?'],
+        ['Consejo', 'Тебе следовало бы отдохнуть', 'Deberías descansar'],
+        ['Rechazo más suave', 'Мне не хотелось бы путешествовать', 'No me gustaría viajar'],
       ],
     },
     { kind: 'points', items: [
@@ -1171,7 +1171,7 @@ const refMovIdti: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Лицо', 'идти́ (ahora)', 'ходи́ть (cada día)', 'пойти́ (una vez, futuro)'],
+      head: ['Persona', 'идти́ (ahora)', 'ходи́ть (cada día)', 'пойти́ (una vez, futuro)'],
       rows: [
         ['я', 'иду́', 'хожу́', 'пойду́'],
         ['ты', 'идёшь', 'хо́дишь', 'пойдёшь'],
@@ -1204,7 +1204,7 @@ const refMovEhat: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Лицо', 'е́хать (ahora)', 'е́здить (regularmente)', 'прие́хать (una vez)'],
+      head: ['Persona', 'е́хать (ahora)', 'е́здить (regularmente)', 'прие́хать (una vez)'],
       rows: [
         ['я', 'е́ду', 'е́зжу', 'прие́ду'],
         ['ты', 'е́дешь', 'е́здишь', 'прие́дешь'],
@@ -1238,7 +1238,7 @@ const refMovU: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Форма', 'a pie', 'en vehículo'],
+      head: ['Forma', 'a pie', 'en vehículo'],
       rows: [
         ['infinitivo', 'уходи́ть', 'уезжа́ть'],
         ['ahora (несов.)', 'ухожу́', 'уезжа́ю'],
@@ -1271,7 +1271,7 @@ const refMovZa: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Конструкция', 'Падеж', 'Пример'],
+      head: ['Construcción', 'Caso', 'Ejemplo'],
       rows: [
         ['зайти́ К кому́ (persona)', 'к + дат.', 'Зайду́ к врачу́'],
         ['зайти́ В куда́ (lugar)', 'в + вин.', 'Зайду́ в апте́ку'],
@@ -1304,7 +1304,7 @@ const refMovKuda: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Вопрос', 'Предлог + падеж', 'Пример'],
+      head: ['Pregunta', 'Preposición + caso', 'Ejemplo'],
       rows: [
         ['куда́? (dirección)', 'в / на + вин.', 'иду́ в магази́н, е́ду на рабо́ту'],
         ['отку́да? (salida)', 'из / с + род.', 'из до́ма, из го́рода'],
@@ -1337,7 +1337,7 @@ const refVidPary: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Пара', 'Несовершенный (proceso)', 'Совершенный (resultado)'],
+      head: ['Par', 'Imperfectivo (proceso)', 'Perfectivo (resultado)'],
       rows: [
         ['делать', 'Я де́лал (hacía)', 'Я сде́лал (hice y listo)'],
         ['читать', 'Я чита́л (leía)', 'Я прочита́л (me leí)'],
@@ -1371,7 +1371,7 @@ const refVidEs: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Русский вид', 'Испанское время', 'Пример'],
+      head: ['Aspecto ruso', 'Tiempo español', 'Ejemplo'],
       rows: [
         ['совершенный (resultado)', 'indefinido', 'Я написа́л письмо́ — Escribí la carta'],
         ['несовершенный (proceso)', 'imperfecto', 'Я писа́л письмо́ — Escribía la carta'],
@@ -1404,9 +1404,9 @@ const refVidFuturo: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Будущее', 'Как строится', 'Пример'],
+      head: ['Futuro', 'Cómo se forma', 'Ejemplo'],
       rows: [
-        ['совершенного вида', 'одна форма', 'Я куплю́ хле́б — Compraré pan'],
+        ['совершенного вида', 'una sola forma', 'Я куплю́ хле́б — Compraré pan'],
         ['несовершенного вида', 'бу́ду + infinitivo', 'Я бу́ду покупа́ть — Voy a comprar'],
         ['получить', 'получу́', 'Я получу́ зарпла́ту — Recibiré el sueldo'],
         ['подписать', 'подпишу́', 'Он подпи́шет догово́р — Firmará el contrato'],
@@ -1437,7 +1437,7 @@ const refVidPlan: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Лицо', 'Конструкция', 'Испанский'],
+      head: ['Persona', 'Construcción', 'Español'],
       rows: [
         ['я', 'собира́юсь пое́хать', 'pienso ir'],
         ['ты', 'собира́ешься отдохну́ть', 'piensas descansar'],
@@ -1470,7 +1470,7 @@ const refRodMnogo: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Слово', 'Русский', 'Испанский'],
+      head: ['Palabra', 'Ruso', 'Español'],
       rows: [
         ['мно́го (contables)', 'мно́го книг / друзе́й', 'muchos libros / amigos'],
         ['мно́го (no contables)', 'мно́го вре́мени / воды́', 'mucho tiempo / agua'],
@@ -1504,17 +1504,17 @@ const refDatKomu: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Конструкция', 'Русский', 'Испанский'],
+      head: ['Construcción', 'Ruso', 'Español'],
       rows: [
         ['звони́ть кому́', 'Я звони́ю ма́ме', 'Le llamo a mamá'],
         ['помога́ть кому́', 'Я помогу́ дру́гу', 'Le ayudo al amigo'],
-        ['возраст', 'Мне пятна́дцать лет', 'Tengo 15 años'],
+        ['La edad', 'Мне пятна́дцать лет', 'Tengo 15 años'],
         ['скуча́ть по кому́', 'Я скуча́ю по тебе́', 'Te extraño'],
       ],
     },
     { kind: 'points', items: [
       'El dativo responde ¿A QUIÉN? — destinatario: ма́ма → ма́ме, дру́г → дру́гу, жена́ → жене́.',
-      'позвони́ть / позвони́ть pide dativo SIEMPRE: позвони́те мне (llámenme) — nunca «звонить маму».',
+      'Позвони́ть pide dativo SIEMPRE: позвони́те мне (llámenme) — nunca «звони́ть ма́му».',
       'La edad: la persona en dativo (Мне, ему́, ма́ме) + число + лет: Мне двадца́ть лет.',
       'скуча́ть ПО + dativo: по тебе́, по ма́ме (extrañar a / añorar).',
     ] },
@@ -1537,7 +1537,7 @@ const refTvorKem: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Конструкция', 'Русский', 'Испанский'],
+      head: ['Construcción', 'Ruso', 'Español'],
       rows: [
         ['стать + твор. (profesión)', 'Он ста́л врачо́м', 'Se hizo médico'],
         ['хочу стать + твор.', 'Я хочу стать перево́дчиком', 'Quiero ser traductor'],
@@ -1549,7 +1549,7 @@ const refTvorKem: RefTopic = {
       'El instrumental responde ¿CÓMO DE QUÉ? = «кем?»: врачо́м, учи́телем, инжене́ром, программи́стом.',
       'стать + instrumental = «hacerse» — cambio de estado: ста́л врачо́м (antes no era).',
       'Con compañía: С + instrumental — с дру́гом, с А́ней; los verbos de relaciones lo piden (знако́миться с, встреча́ться с, поми́риться с).',
-      'горди́ться (+ твор. «кем?»): горжу́сь сы́ном; femenino: учи́тельницей, перево́дчицей.',
+      'Горди́ться + instrumental («кем?»): горжу́сь сы́ном (estoy orgulloso de mi hijo); femenino: учи́тельницей, перево́дчицей.',
     ] },
     { kind: 'examples', items: [
       { ru: 'Он стал врачом', es: 'Se hizo médico' },
@@ -1571,7 +1571,7 @@ const refCherez: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Значение', 'Русский', 'Испанский'],
+      head: ['Significado', 'Ruso', 'Español'],
       rows: [
         ['tiempo: dentro de', 'че́рез час / неде́лю / ме́сяц', 'Dentro de una hora / semana / mes'],
         ['tiempo + futuro', 'Че́рез час я позвоню́', 'Dentro de una hora llamaré'],
@@ -1610,19 +1610,19 @@ const refEsliBy: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Конструкция', 'Русский', 'Испанский'],
+      head: ['Construcción', 'Ruso', 'Español'],
       rows: [
         ['если бы + прошедшее', 'Если бы я знал…', 'Si lo hubiera sabido…'],
         ['…бы + прошедшее', '…я бы позвонил', '…habría llamado'],
         ['если бы не + род.', 'Если бы не дождь…', 'Si no fuera por la lluvia…'],
-        ['сравнение', 'Если пойдёт дождь… (реально)', 'Si llueve… (конструкция 96)'],
+        ['Comparación (real)', 'Если пойдёт дождь… (реально)', 'Si llueve… (конструкция 96)'],
       ],
     },
     { kind: 'points', items: [
-      '«бы» стоит в ОБОИХ частях: Если бы знал, я бы позвонил — el «бы» duplica al habría/hubiera español.',
-      'Глагол в обеих частях — в ПРОШЕДШЕМ: для русского это прошедшее, для испанского — pluscuamperfecto + condicional compuesto.',
-      '«если бы не» + родительный — «если бы не дождь, я бы поехал»: blame prevention.',
-      'Не путать с реальным условием урока 96: Если пойдёт дождь (si llueve) — там будущее!',
+      'El «бы» va en AMBAS partes: Если бы знал, я бы позвонил — el «бы» duplica al habría/hubiera español.',
+      'El verbo en AMBAS partes va en PASADO: para el ruso es simplemente pasado; para el español, pluscuamperfecto + condicional compuesto.',
+      '«Если бы не» + genitivo = quitar la culpa del hombre: Если бы не дождь, я бы поехал (si no fuera por la lluvia…).',
+      'No confundir con la condición REAL (lección 96): Если пойдёт дождь (si llueve) — ¡ahí va futuro!',
     ] },
     { kind: 'examples', items: [
       { ru: 'Если бы я знал, я бы позвонил', es: 'Si lo hubiera sabido, habría llamado' },
@@ -1642,7 +1642,7 @@ const refNavernoUzhe: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Русский', 'Испанский', 'Оттенок'],
+      head: ['Ruso', 'Español', 'Matiz'],
       rows: [
         ['наверное, уже + прошедшее', 'seguramente ya habrá + participio', 'обычная догадка'],
         ['должно быть', 'debe de ser / probablemente', 'логический вывод'],
@@ -1651,9 +1651,9 @@ const refNavernoUzhe: RefTopic = {
       ],
     },
     { kind: 'points', items: [
-      'Догадка о ПРОШЛОМ: прошедшее время без вспомогательных — Он, наверное, уже ушёл.',
-      'Испанский ставит futuro perfecto (habrá salido); русский прошедшее проще: в этом и ловушка.',
-      'Вводные слова выделяются запятыми: Он, наверное, уже спит.',
+      'Conjetura sobre el PASADO: pasado simple, sin auxiliares — Он, наверное, уже ушёл.',
+      'El español usa futuro perfecto (habrá salido); el ruso, el pasado simple: ahí está la trampa.',
+      'Las palabras introductoras van entre comas: Он, наверное, уже спит (se duerme, probablemente).',
     ] },
     { kind: 'examples', items: [
       { ru: 'Он, наверное, уже ушёл', es: 'Seguramente ya se habrá ido' },
@@ -1673,19 +1673,19 @@ const refKonnektory: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Функция', 'Русский', 'Испанский'],
+      head: ['Función', 'Ruso', 'Español'],
       rows: [
-        ['перечисление', 'во-первых, во-вторых, наконец', 'en primer lugar, en segundo lugar, por último'],
-        ['добавление', 'не только… но и; также', 'no solo… sino que también; además'],
-        ['противопоставление', 'однако, тем не менее', 'sin embargo, no obstante'],
-        ['уступка', 'хотя; несмотря на', 'aunque; a pesar de'],
-        ['вывод', 'таким образом; в целом', 'de este modo; en general'],
+        ['Enumeración', 'во-первых, во-вторых, наконец', 'en primer lugar, en segundo lugar, por último'],
+        ['Adición', 'не только… но и; также', 'no solo… sino que también; además'],
+        ['Contraste', 'однако, тем не менее', 'sin embargo, no obstante'],
+        ['Concesión', 'хотя; несмотря на', 'aunque; a pesar de'],
+        ['Conclusión', 'таким образом; в целом', 'de este modo; en general'],
       ],
     },
     { kind: 'points', items: [
-      'Вводные коннекторы выделяются запятыми: Однако, было поздно.',
-      '«не только… но и» — жёсткая пара: вторая часть всегда с «и».',
-      '«несмотря на» + винительный, «хотя» + целая фраза: Несмотря на дождь / Хотя шёл дождь.',
+      'Los conectores introductorios van entre comas: Однако, было поздно (sin embargo, era tarde).',
+      '«Не то́лько… но и» es un par rígido: la segunda parte siempre con «и».',
+      '«Несмотря́ на» + acusativo (solo nombres); «хотя» + frase entera con verbo: Несмотря на дождь / Aunque llovía.',
     ] },
     { kind: 'examples', items: [
       { ru: 'Он не только читает, но и пишет', es: 'No solo lee, sino que también escribe' },
@@ -1705,7 +1705,7 @@ const refVerbPrep: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Глагол', 'Падеж', 'Пример', 'Испанский'],
+      head: ['Verbo', 'Caso', 'Ejemplo', 'Español'],
       rows: [
         ['зави́сеть', 'от + род.', 'Это зависит от пого́ды', 'depende del tiempo'],
         ['полага́ться', 'на + вин.', 'На меня́ можно положи́ться', 'puedes contar conmigo'],
@@ -1718,9 +1718,9 @@ const refVerbPrep: RefTopic = {
       ],
     },
     { kind: 'points', items: [
-      'Испанский предлог и русский часто НЕ совпадают: depender DE = зависеть ОТ; dudar DE = сомневаться В.',
-      'Падеж после глагола — как в испанском артикль-контракция: учить целиком глагол + предлог.',
-      'добиваться + родительный БЕЗ предлога: добиваться успеха (luchar por el éxito).',
+      'La preposición española y la rusa a menudo NO coinciden: depender DE = зави́сеть ОТ; dudar DE = сомнева́ться В.',
+      'El caso tras el verbo funciona como la contracción de artículo en español: aprende verbo + preposición JUNTOS.',
+      'Добива́ться + genitivo SIN preposición: добива́ться успе́ха (luchar por el éxito).',
     ] },
     { kind: 'examples', items: [
       { ru: 'Это зависит от погоды', es: 'Eso depende del tiempo' },
@@ -1740,7 +1740,7 @@ const refKSrok: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Русский', 'Испанский', 'Смысл'],
+      head: ['Ruso', 'Español', 'Sentido'],
       rows: [
         ['к пя́тнице', 'para el viernes', 'срок: к этому дню — готово'],
         ['к конце́ ме́сяца', 'para fin de mes', 'срок'],
@@ -1749,9 +1749,9 @@ const refKSrok: RefTopic = {
       ],
     },
     { kind: 'points', items: [
-      '«к» + дательный: к пя́тнице, к конце́ — día límite, no momento.',
-      'В главном — будущее СОВЕРШЕННОЕ: К пятнице я закончу отчёт.',
-      'Испанское «para el viernes» — то же слово para; не путать с «в пятницу» (el viernes, день события).',
+      '«К» + dativo: к пя́тнице, к конце́ — fecha límite, no el momento exacto.',
+      'En la frase principal — futuro PERFECTIVO: К пя́тнице я зако́нчу отчёт.',
+      'El español «para el viernes» usa la misma palabra para; no confundir con «в пя́тницу» (el viernes, el día del evento).',
     ] },
     { kind: 'examples', items: [
       { ru: 'К пятнице я закончу отчёт', es: 'Para el viernes terminaré el informe' },
@@ -1771,7 +1771,7 @@ const refNesmotrya: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Конструкция', 'Русский', 'Испанский'],
+      head: ['Construcción', 'Ruso', 'Español'],
       rows: [
         ['хотя + фраза', 'Хотя шёл дождь, мы вышли', 'Aunque llovía, salimos'],
         ['несмотря на + вин.', 'Несмотря на дождь, мы вышли', 'A pesar de la lluvia, salimos'],
@@ -1780,9 +1780,9 @@ const refNesmotrya: RefTopic = {
       ],
     },
     { kind: 'points', items: [
-      '«хотя» соединяет ЦЕЛУЮ фразу с глаголом; «несмотря на» — только имя: Но́ в «несмотря на шёл дождь» нельзя!',
-      '«несмотря на» + ВИНИТЕЛЬНЫЙ: несмотря на дождь (как «через дождь»).',
-      '«всё-таки» усиливает уступку: вопреки всему — всё-таки получилось.',
+      '«Хотя» une una FRASE completa con verbo; «несмотря́ на» — solo un nombre: ¡«несмотря́ на шёл дождь» es imposible!',
+      '«Несмотря́ на» + acusativo: несмотря́ на дождь (como «че́рез дождь»).',
+      '«Всё-таки» refuerza la concesión: вопреки всему́ — всё-таки получилось (contra todo — al final se logró).',
     ] },
     { kind: 'examples', items: [
       { ru: 'Несмотря на дождь, мы всё-таки вышли', es: 'A pesar de la lluvia, aun así salimos' },
@@ -1802,7 +1802,7 @@ const refDeepr: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Глагол', 'Деепричастие', 'Испанский'],
+      head: ['Verbo', 'Gerundio', 'Español'],
       rows: [
         ['говори́ть', 'говоря́', 'hablando'],
         ['чита́ть', 'чита́я', 'leyendo'],
@@ -1811,10 +1811,10 @@ const refDeepr: RefTopic = {
       ],
     },
     { kind: 'points', items: [
-      'От глагола несовершенного вида: основа настоящего + -я: говоря́, чита́я.',
-      'Деепричастие = ОДНОВРЕМЕННОЕ действие с главным глаголом: Он читал, слушая музыку.',
-      'В испанском это gerundio (-ando/-endo) — совпадает по смыслу, но русский образует форму иначе.',
-      'У совершенного вида деепричастие на -в: прочитав (después de leer) — одновременности нет!',
+      'Del verbo IMPERFECTIVO: base del presente + -я: говоря́, чита́я (hablando, leyendo).',
+      'El gerundio = acción SIMULTÁNEA al verbo principal: Он чита́л, слу́шая му́зыку (leía escuchando música).',
+      'En español es el gerundio (-ando/-endo) — el sentido coincide, pero el ruso forma su otra palabra distinto.',
+      'El PERFECTIVO lo forma con -в: прочитав (después de leer) — ¡NO hay simultaneidad!',
     ] },
     { kind: 'examples', items: [
       { ru: 'Он читал, слушая музыку', es: 'Leía escuchando música' },
@@ -1833,18 +1833,18 @@ const refKosvLi: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Прямой вопрос', 'Косвенный', 'Испанский'],
+      head: ['Pregunta directa', 'Indirecta', 'Español'],
       rows: [
         ['Ты приедешь?', 'Он спросил, приеду ли я', 'Preguntó si vendría'],
         ['Будет ли дождь?', 'Я не знаю, будет ли дождь', 'No sé si lloverá'],
-        ['«приеду ли» — порядок', 'вопрос-слово + ЛИ', '—'],
+        ['«приеду ли» — el orden de «ли»', 'вопрос-слово + ЛИ', '—'],
       ],
     },
     { kind: 'points', items: [
-      '«ли» ставится СРАЗУ ПОСЛЕ слова-вопроса: приеду ЛИ я; дождь ЛИ будет.',
-      'Русское время в косвенной речи НЕ сдвигается: приеду → сказал, что приедет.',
-      'Испанский сдвигает: vendré → dijo que vendría (condicional) — выгода для испаноговорящего: русских правил меньше.',
-      '«обещать, что + будущее»: Он обещал, что приедет.',
+      '«Ли» va JUSTO DESPUÉS de la palabra preguntada: прие́ду ЛИ я; дождь ЛИ бу́дет.',
+      'El tiempo ruso en el estilo indirecto NO se corre: прие́ду → сказа́л, что прие́дет.',
+      'El español sí lo corre: vendré → dijo que vendría (condicional) — ventaja: menos reglas que memorizar en ruso.',
+      '«Обеща́ть, что + futuro»: Он обе́щал, что прие́дет (prometió que vendría).',
     ] },
     { kind: 'examples', items: [
       { ru: 'Он спросил, приеду ли я завтра', es: 'Preguntó si vendría mañana' },
@@ -1863,7 +1863,7 @@ const refHotBy: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Конструкция', 'Русский', 'Испанский'],
+      head: ['Construcción', 'Ruso', 'Español'],
       rows: [
         ['хоть бы + прошедшее', 'Хоть бы дождь кончился!', '¡Ojalá pare la lluvia!'],
         ['хоть бы + будущее', 'Хоть бы приехали!', '¡Ojalá vengan!'],
@@ -1872,9 +1872,9 @@ const refHotBy: RefTopic = {
       ],
     },
     { kind: 'points', items: [
-      '«хоть бы» — сильное желание (часто нетерпеливое): как испанское Ojalá + subjuntivo.',
-      'Глагол в прошедшем: Хоть бы дождь кончился (событие ещё НЕ произошло).',
-      '«пусть» — разрешение или поручение: Пусть они придут (Que vengan).',
+      '«Хоть бы» = deseo FUERTE (a menudo impaciente): como el Ojalá + subjuntivo español.',
+      'El verbo va en PASADO: Хоть бы дождь ко́нчился (el hecho TODAVÍA no ocurrió).',
+      '«Пусть» = permiso o encargo: Пусть они приду́т (Que vengan).',
     ] },
     { kind: 'examples', items: [
       { ru: 'Хоть бы дождь кончился!', es: '¡Ojalá pare la lluvia!' },
@@ -1893,7 +1893,7 @@ const refIdiomy: RefTopic = {
   blocks: [
     {
       kind: 'table',
-      head: ['Идиома', 'Буквально', 'Испанский'],
+      head: ['Modismo', 'Literalmente', 'Español'],
       rows: [
         ['попасть впросак', 'попасть в неудобное положение', 'meter la pata / quedar mal'],
         ['водить за нос', 'обманывать (показывая нос)', 'tomar el pelo / engañar'],
@@ -1904,9 +1904,9 @@ const refIdiomy: RefTopic = {
       ],
     },
     { kind: 'points', items: [
-      'Идиомы НЕ переводятся дословно: учить парой целиком.',
-      'попасть впросак — прошедшее от «попасть»: Он попал впросак (metió la pata).',
-      'дать слово = обещать (не «dar la palabra» в значении разрешить говорить).',
+      'Los modismos NO se traducen literalmente: apréndelos de par en par.',
+      'Попа́сть впроса́к — pasado de «попа́сть»: Он попа́л впроса́к (metió la pata).',
+      'Дать сло́во = prometer (no «dar la palabra» en el sentido de ceder el uso de la palabra).',
     ] },
     { kind: 'examples', items: [
       { ru: 'Он попал впросак', es: 'Metió la pata' },

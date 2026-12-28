@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // ============================================================
-// pages/reference.vue — Guía: reglas y chuletas A1–A2 del ruso.
+// pages/reference.vue — Guía: reglas y chuletas A1–B1 del ruso.
 // Temas de shared/data/reference.ts: tarjetas con resumen.
 // Móvil: el tema se despliega en línea bajo la tarjeta;
 // escritorio (lg+): el artículo se abre en una ventana modal —

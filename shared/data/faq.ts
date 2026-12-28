@@ -75,15 +75,45 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-levels',
-    q: '¿Cómo activo el nivel A2?',
-    a: 'En «Lecciones» cambia A1 → A2: A1 son las lecciones 1–14, A2 va de la 15 a la 84. Los niveles B1/B2 aparecerán con nuevas oleadas del curso. El examen A2 confirma el nivel y abre la insignia.',
+    q: '¿Cómo activo el nivel A2, B1 o B2?',
+    a: 'En «Lecciones» cambia el nivel arriba: A1 son las lecciones 1–14, A2 va de la 15 a la 84, B1 — de la 85 a la 120 (verbos de movimiento, aspecto, casos). Los niveles sin contenido aparecen desactivados. El examen del nivel confirma el umbral y abre la insignia.',
     to: '/lessons',
+  },
+  {
+    id: 'faq-cefr',
+    q: '¿Qué significan A1, A2, B1 y B2?',
+    a: 'Son los niveles del Marco Común Europeo. A1 — las bases (lecciones 1–14), A2 — el círculo cotidiano (15–84), B1 — el umbral: verbos de movimiento, aspecto y casos (85–120), B2 — la onda final. La Guía muestra los temas de tu nivel y de los anteriores.',
+    to: '/lessons',
+  },
+  {
+    id: 'faq-known',
+    q: '¿Cuándo una palabra está «aprendida»?',
+    a: 'Tras 2 respuestas correctas en las pruebas — el contador objetivo, sin autodeclaración. Si ya conocías la palabra, márcala «Ya lo sabía» en su tarjeta: entra al diccionario activo igual que las aprendidas en lecciones.',
+    to: '/words',
+  },
+  {
+    id: 'faq-xp',
+    q: '¿Qué es XP y de dónde salen los niveles?',
+    a: 'Cada respuesta correcta da +5 XP, una incorrecta +1. El nivel L pide 100·L·(L−1) XP en total: los primeros niveles crecen rápido y luego el ritmo se asienta. El cofre diario añade refuerzos ×2 y congelaciones para la racha.',
+    to: '/progress',
   },
   {
     id: 'faq-frases',
     q: '¿Qué significa «ya puedes decir N frases»?',
-    a: 'La app cuenta cuántas frases reales se pueden construir con las palabras que ya sabes. En «Oportunidades» verás qué palabra abrirá más frases nuevas — útil para elegir qué aprender hoy.',
+    a: 'La app cuenta cuántas frases reales se pueden construir con las palabras que ya sabes: plantillas gramaticales + declinaciones + listas de combinaciones correctas («пишу кровать» no se genera jamás). En «Oportunidades» verás qué palabra abrirá más frases nuevas. Si ves una frase rara, corrigela allí mismo: «Corrección de frases» guarda tu versión.',
     to: '/opportunities',
+  },
+  {
+    id: 'faq-motion',
+    q: '¿Por qué el ruso tiene dos verbos «ir»?',
+    a: 'El ruso pregunta SIEMPRE el modo del movimiento: иду́ — a pie y ahora, е́ду — en vehículo, хожу́ / е́зжу — regularmente, пойду́ — una vez (iré). A esto se añaden los prefijos у- (irse), за- (de paso), в- (entrar). La Guía, sección «Movimiento», tiene las chuletas completas.',
+    to: '/reference',
+  },
+  {
+    id: 'faq-speak',
+    q: '¿Cómo funciona «Di la frase»?',
+    a: 'Con el micrófono: reconocimiento de ruso (ru-RU) compara tu frase con la referencia y la escala de hablar sube con cada frase dicha sin mirar la referencia. Si el navegador no soporta reconocimiento (Firefox), la misma frase se escribe con el teclado cirílico.',
+    to: '/practice',
   },
   {
     id: 'faq-guia',
@@ -100,7 +130,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-goal',
     q: '¿La meta del día?',
-    a: 'Por defecto son 20 respuestas al día; se cambia en Ajustes. El anillo de la meta se puede ocultar — la serie de días y la meta siguen contando aunque el anillo no se muestre.',
+    a: 'Por defecto son 20 respuestas al día; se cambia en Ajustes. La racha son los días consecutivos con meta cumplida — una congelación del cofre salva UN día perdido (hay máximo 2 a la vez), un día salvado no la rompe. El anillo se puede ocultar: la serie y la meta siguen contando.',
     to: '/settings',
   },
   {
@@ -112,7 +142,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-data',
     q: '¿Dónde se guardan mis datos?',
-    a: 'En tu dispositivo y, si entras con código de progreso, también en tu cuenta. En Ajustes puedes exportar/importar el progreso en JSON o borrarlo todo.',
+    a: 'En tu dispositivo (localStorage — guardado instantáneo) y, si entras con código de progreso, también en tu cuenta: palabras, frases, XP, racha y ajustes viajan contigo entre dispositivos. En Ajustes puedes exportar/importar el progreso en JSON o borrarlo todo.',
     to: '/settings',
   },
   {

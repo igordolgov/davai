@@ -132,7 +132,7 @@ export const ES = {
 
   // Guía
   'reference.title': 'Guía',
-  'reference.subtitle': 'Reglas y chuletas A1–A2 del ruso: tablas, ejemplos y audio — con las palabras de tus lecciones',
+  'reference.subtitle': 'Reglas y chuletas A1–B1 del ruso: tablas, ejemplos y audio — con las palabras de tus lecciones',
   'reference.levelAll': 'Todos los niveles',
   'reference.search': 'Buscar regla…',
   'reference.lesson': 'lección',
@@ -562,6 +562,7 @@ export const ES = {
   'exam.lessonsTitle': 'Dónde fallaste más:',
   'exam.lessonsLesson': 'Lección {n}',
   'exam.lessonsClean': 'Ningún error: nivel parejo en todas las temas',
+
 
   'footer.tagline': '¡Davai! — ruso para hispanohablantes · Nuxt 4 + PWA',
   'footer.stats': '{words} palabras · {templates} plantillas · {mln} millones de frases',

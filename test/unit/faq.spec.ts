@@ -81,7 +81,7 @@ describe('ЧаВо: данные', () => {
     expect(motion).toContain('иду́')
     expect(motion).toContain('е́ду')
     expect(motion).toContain('хожу́')
-    expect(motion).toContain('езжу')
+    expect(motion).toContain('е́зжу')
     expect(motion).toContain('пойду́')
     // B1 уже наполнен (волна 85–120): ответ не обещает «появится потом»
     expect(byId('faq-levels').a).toContain('85')

@@ -142,6 +142,15 @@ interface Reading {
   form?: 'm' | 'f' | 'n' | 'pl'
 }
 
+/** Подсказка вежливости императивов — null, если это не оно */
+function politenessHint(bt: string, at: string): string | null {
+  const kind = verbMismatch(stripAccent(bt).toLowerCase(), stripAccent(at).toLowerCase())
+  if (kind === 'politeness') {
+    return `«${bt}» es el imperativo de «tú»; la frase pide la forma de «ustedes»: «${at}».`
+  }
+  return null
+}
+
 // ============================================================
 // Индекс форм: строится лениво, один раз на процесс
 // ============================================================
@@ -338,6 +347,12 @@ export function targetedHint(
     if (b[i] !== a[i]) diffs.push(i)
   }
   if (diffs.length === 1) {
+    // Вежливость императивов («говори»/«говорите») — ДО полного
+    // индекса: обе формы лежат на оси imp, и без этого приоритета
+    // мультипрочтение «говорите» (настоящее 2p + императив)
+    // классифицировалось бы как «другое время»
+    const polite = politenessHint(b[diffs[0]!]!, a[diffs[0]!]!)
+    if (polite) return polite
     const situational = formHint(b[diffs[0]!]!, a[diffs[0]!]!, a)
     if (situational) return situational
     // полная морфология не классифицировала: вежливость императивов
@@ -374,24 +389,36 @@ function formHint(wrong: string, correct: string, answer: string[]): string | nu
   const correctV = correctR.filter((r) => r.kind === 'verb')
   const sameVerb = correctV.find((c) => wrongV.some((w) => w.word.id === c.word.id))
   if (sameVerb) {
-    const w = wrongV.find((x) => x.word.id === sameVerb.word.id)!
+    // Токен может иметь несколько прочтений («говорите» — настоящее 2p
+    // И императив «ustedes»): выбираем пару по приоритету классификаций
+    // (лицо → род прошедшего → время), а не по порядку прочтений
+    const verbPairs = correctV.flatMap((c) =>
+      wrongV.filter((w2) => w2.word.id === c.word.id).map((w2) => ({ w: w2, c })),
+    )
+    const pair =
+      verbPairs.find(({ w, c }) => w.person && c.person && w.person !== c.person) ??
+      verbPairs.find(({ w, c }) => w.axis === 'past' && c.axis === 'past' && w.form !== c.form) ??
+      verbPairs.find(({ w, c }) => w.axis !== c.axis)
+    if (!pair) return null
+    const w = pair.w
+    const same = pair.c
     // обе формы одного ряда «лицо» (настоящее/будущее) — согласование
-    if (w.person && sameVerb.person && w.person !== sameVerb.person) {
-      if (subject?.person && sameVerb.person === subject.person) {
+    if (w.person && same.person && w.person !== same.person) {
+      if (subject?.person && same.person === subject.person) {
         return `Concordancia: «${subject.word.ru}» pide «${correct}». «${wrong}» — otra persona.`
       }
-      return `Concordancia: se necesita «${correct}» (${PERSON_ES[sameVerb.person]}). «${wrong}» — otra persona.`
+      return `Concordancia: se necesita «${correct}» (${PERSON_ES[same.person]}). «${wrong}» — otra persona.`
     }
     // прошедшее — род и число
-    if (w.axis === 'past' && sameVerb.axis === 'past' && w.form !== sameVerb.form) {
-      if (subject?.word.pronoun?.impliedGender && sameVerb.gender === subject.word.pronoun.impliedGender && sameVerb.number === 'sg') {
+    if (w.axis === 'past' && same.axis === 'past' && w.form !== same.form) {
+      if (subject?.word.pronoun?.impliedGender && same.gender === subject.word.pronoun.impliedGender && same.number === 'sg') {
         return `El género del pasado: «${subject.word.ru}» pide «${correct}». «${wrong}» — ${GENDER_ES[w.form ?? 'm']}.`
       }
-      return `El pasado cambia por género y número: se necesita «${correct}» (${GENDER_ES[sameVerb.form ?? 'm']}). «${wrong}» — ${GENDER_ES[w.form ?? 'm']}.`
+      return `El pasado cambia por género y número: se necesita «${correct}» (${GENDER_ES[same.form ?? 'm']}). «${wrong}» — ${GENDER_ES[w.form ?? 'm']}.`
     }
     // разные оси одного глагола — время/наклонение
-    if (w.axis !== sameVerb.axis) {
-      return `El tiempo no coincide: se necesita «${correct}» (${AXIS_ES[sameVerb.axis!]}). «${wrong}» — ${AXIS_ES[w.axis!]}.`
+    if (w.axis !== same.axis) {
+      return `El tiempo no coincide: se necesita «${correct}» (${AXIS_ES[same.axis!]}). «${wrong}» — ${AXIS_ES[w.axis!]}.`
     }
     return null
   }

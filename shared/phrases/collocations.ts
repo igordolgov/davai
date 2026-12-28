@@ -605,7 +605,10 @@ export const VERB_OBJ_ALLOWED: Record<string, VerbObjRule> = {
   },
 }
 
-/** Существительные, допустимые в роли дополнения глагола */
+/** Существительные, допустимые в роли дополнения глагола.
+ *  БЕЗ кеша по массиву оси: движок davai вызывает предикат через
+ *  nounFilter по одному слову (кеш по ссылке массива оси не попадает),
+ *  а выборка пула кешируется на уровне движка (memo.rawNouns). */
 export function verbObjAllowedNouns(verb: Word, nouns: Word[]): Word[] {
   const rule = VERB_OBJ_ALLOWED[verb.id]
   if (!rule) {

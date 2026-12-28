@@ -347,7 +347,11 @@ function possFamilyOk(pron: Word | undefined, noun: Word, chosen?: Fill): boolea
 
 /** Глагол × дополнение: белый список сочетаемости (collocations.ts) —
  *  «пишу кровать», «вожу книгу», «убираю книгу» исключены; запись ЗАМЕНЯЕТ
- *  грубые objClasses (как в vamos); без записи — objClasses из данных */
+ *  грубые objClasses (как в vamos); без записи — objClasses из данных.
+ *  БЕЗ кеша пар (замерено): nounFilter вызывается из движка, где выборка
+ *  пула уже кешируется на уровень прохода прироста (memo.rawNouns), и
+ *  каждая пара проверяется один-два раза — предикат дешевле сборки
+ *  строкового ключа (тот же вывод, что у detCompatible в vamos). */
 export function verbObjCompatible(verb: Word, noun: Word): boolean {
   const rule = VERB_OBJ_ALLOWED[verb.id]
   if (rule) {

@@ -299,6 +299,62 @@ const WORD_BY_ID: Map<string, Word> = new Map(ALL_WORDS.map((w) => [w.id, w]))
  *  полный проход — один на состав известных слов, дальше — lookup. */
 const gainsCache = new Map<string, Map<string, number>>()
 
+/**
+ * Приросты ОДНОГО шаблона с кешем по составу известных слов НА ЕГО ОСЯХ.
+ * Прирост зависит от known только через (1) requires и (2) known-фильтры
+ * слов осей: состав known, изменившийся ВНЕ осей шаблона, не меняет
+ * результат. После каждого выученного слова шаблоны, у которых слово
+ * не лежит ни на одной оси (обычно большинство), отдают кеш — полный
+ * проход прироста нужен только шаблонам с этим словом на оси.
+ */
+const templateAxisIds = new Map<string, string[]>()
+const templateGainsCache = new Map<string, Map<string, Map<string, number>>>()
+
+function templateAxisWordIds(t: Template): string[] {
+  let ids = templateAxisIds.get(t.id)
+  if (!ids) {
+    ids = [...t.requires]
+    const seen = new Set(ids)
+    const add = (w: Word): void => {
+      if (!seen.has(w.id)) {
+        seen.add(w.id)
+        ids!.push(w.id)
+      }
+    }
+    for (const unit of t.units) {
+      if (unit.kind === 'free') {
+        for (const w of typeof unit.words === 'function' ? unit.words({}) : unit.words) add(w)
+      } else {
+        for (const n of unit.nouns) add(n)
+        for (const d of detWordsOf(unit.dets)) add(d)
+        if (unit.withAdj) for (const a of ALL_ADJECTIVES) add(a)
+      }
+    }
+    ids.sort()
+    templateAxisIds.set(t.id, ids)
+  }
+  return ids
+}
+
+function templateGains(t: Template, known: Set<string>): Map<string, number> {
+  // ключ: известные слова СРЕДИ слов осей шаблона (+ requires)
+  const axis = templateAxisWordIds(t)
+  let key = ''
+  for (const id of axis) if (known.has(id)) key += id + '|'
+  let byKey = templateGainsCache.get(t.id)
+  if (!byKey) {
+    byKey = new Map()
+    templateGainsCache.set(t.id, byKey)
+  }
+  const hit = byKey.get(key)
+  if (hit) return hit
+  const gains = gainsTemplate(t, known)
+  // ограничиваем кеш на шаблон: составы известных слов сменяют друг друга
+  if (byKey.size > 6) byKey.clear()
+  byKey.set(key, gains)
+  return gains
+}
+
 function opportunityGains(known: Set<string>): Map<string, number> {
   const key = setKey(known)
   const hit = gainsCache.get(key)
@@ -308,7 +364,7 @@ function opportunityGains(known: Set<string>): Map<string, number> {
   const totals = new Map<string, number>()
   for (const t of templates) {
     if (!templateReady(t, known)) continue
-    for (const [wordId, gain] of gainsTemplate(t, known)) {
+    for (const [wordId, gain] of templateGains(t, known)) {
       totals.set(wordId, (totals.get(wordId) ?? 0) + gain)
     }
   }

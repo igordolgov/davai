@@ -17,12 +17,14 @@ import {
   mergeExamRecords,
 } from '../../shared/exam-core'
 import {
+  EXAMS,
   EXAM_MIN_POOL,
   EXAM_QUESTIONS,
   examGate,
   examKindBag,
   examPool,
 } from '../../shared/exam'
+import { ES } from '../../shared/i18n/es'
 import { mergeProgress } from '../../app/composables/useProgress'
 import { makeExercise } from '../../shared/practice'
 import { ALL_WORDS, getWord } from '../../shared/data/words'
@@ -121,6 +123,16 @@ describe('экзамен B1 (порог 1–120 кумулятивно)', () => 
   it('пользователь b2 сохраняет доступ к экзамену b1 (ординал не запирает младшие)', () => {
     const p = withTouched(a1Words.map((w) => w.id), 'b2')
     expect(examGate(p, 'b1').reason).not.toBe('level')
+  })
+
+  // Карточка экзамена рендерит t(`exam.${id}.title`) и t(`exam.${id}.desc`):
+  // новый реестр без ключей i18n показал бы сырой ключ на /exam
+  // (жалоба пользователя: «подсказки с уровня b1 на русском» — дыра B1).
+  it('у каждого экзамена реестра есть ключи i18n title/desc', () => {
+    for (const def of EXAMS) {
+      expect(ES[`exam.${def.id}.title`], `exam.${def.id}.title`).toBeTruthy()
+      expect(ES[`exam.${def.id}.desc`], `exam.${def.id}.desc`).toBeTruthy()
+    }
   })
 })
 

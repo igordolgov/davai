@@ -531,6 +531,8 @@ export const ES = {
   'exam.a1.desc': 'Vocabulario básico y presente — lecciones 1–14',
   'exam.a2.title': 'Examen A2',
   'exam.a2.desc': 'Todo el curso: pasado, aspecto, imperativo — lecciones 1–84',
+  'exam.b1.title': 'Examen B1',
+  'exam.b1.desc': 'Umbral: movimiento, aspecto, casos — lecciones 1–120',
   'exam.start': 'Empezar el examen',
   'exam.retake': 'Repetir',
   'exam.toMenu': 'A la lista de exámenes',

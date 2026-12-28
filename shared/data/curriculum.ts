@@ -518,4 +518,103 @@ export const LESSON_WORDS: string[][] = [
   ['n-tsel', 'v-vypolnit', 'v-zabotitsya'],
   // 120. Выпускной B1: Поздравляю! Молодец! Удачи!
   ['ph-pozdravlyayu', 'ph-molodets', 'ph-udachi'],
+
+  // =========================================================
+  // УРОВЕНЬ B2 (121–160): сослагательное и аргументация, глаголы
+  // с предлогами, тематика верхнего порога, идиомы
+  // =========================================================
+  // Грамматическое ядро 121–130: сослагательное, догадка,
+  // коннекторы, уступка, глаголы с предлогами, сроки
+  // 121. Если бы + прошедшее (сослагательное): «Если бы я знал,
+  // я бы позвонил» — Si lo hubiera sabido, habría llamado
+  ['c-esli-by', 'c-esli-by-ne'],
+  // 122. Вежливые желания: я хотел бы, мне бы хотелось, не могли бы вы
+  ['ph-ya-khotel-by', 'ph-mne-by-hotelos', 'ph-ne-mogli-by-vy'],
+  // 123. Догадка о прошлом: «Он, наверное, уже ушёл» — Seguramente ya se habrá ido
+  ['adv-naverno', 'adv-dolzhno-byt', 'adv-vidimo'],
+  // 124. Аргументация I: во-первых, во-вторых, наконец, таким образом
+  ['c-vo-pervyh', 'c-vo-vtoryh', 'adv-nakonets', 'adv-takim-obrazom'],
+  // 125. Не только... но и; однако, тем не менее
+  ['c-ne-tolko', 'c-no-i', 'adv-odnako', 'adv-tem-ne-menee'],
+  // 126. Уступка: хотя, несмотря на + вин., всё-таки
+  ['c-hotya', 'prep-nesmotrya-na', 'adv-vse-taki'],
+  // 127. Глаголы с предлогами I: зависеть от, полагаться на, сомневаться в
+  ['v-zaviset', 'v-polagatsya', 'v-somnevatsya'],
+  // 128. Глаголы с предлогами II: добиваться (+ род.), настаивать на,
+  // отказываться от (пара к отказаться 116)
+  ['v-dobivatsya', 'v-nastivat', 'v-otkazyvatsya'],
+  // 129. Привыкать/привыкнуть к + дат.; обращаться с + тв.
+  ['v-privykat', 'v-privyknut', 'v-obraschatsya'],
+  // 130. Сроки: к + дат. («К пятнице я закончу» — Para el viernes
+  // terminaré); закончить/заканчивать
+  ['prep-k', 'n-konets', 'n-srok', 'v-zakonchit'],
+  // Тематическая волна 131–150
+  // 131. Карьера II: повышение, оклад, премия; уволиться, уволнять
+  ['n-povyshenie', 'n-oklad', 'n-premiya', 'v-uvolitsya', 'v-uvolnyat'],
+  // 132. Бизнес: предприятие, партнёр, сделка, прибыль; вложить/вкладывать
+  ['n-predpriyatie', 'n-partner', 'n-sdelka', 'n-pribyl', 'v-vlozhit', 'v-vlazhivat'],
+  // 133. Финансы II: вклад, налог, ипотека, ставка
+  ['n-vklad', 'n-nalog', 'n-ipoteka', 'n-stavka'],
+  // 134. Происшествия: авария, пожар, страховка, полиция; вызвать/вызывать
+  // авария уже в уроке 71 — здесь происшествия B2
+  ['n-pozhar', 'n-strahovka', 'n-politsiya', 'v-vyzvat', 'v-vyzyvat'],
+  // 135. Политика и общество: правительство, выборы (только мн.ч.),
+  // власть; голосовать
+  ['n-pravitelstvo', 'n-vybory', 'n-vlast', 'v-golosovat'],
+  // 136. Экология: среда, загрязнение, мусор; защищать/защитить
+  ['n-priroda', 'n-zagryaznenie', 'n-musor', 'v-zaschischat', 'v-zaschitit'],
+  // 137. Образование II: поступить/поступать, сдать экзамен,
+  // стипендия, диплом
+  ['v-postupit', 'v-postupat', 'v-sdat', 'n-stipendiya', 'n-diplom'],
+  // 138. Технологии: устройство, приложение; обновить/обновлять,
+  // настроить/настраивать
+  ['n-ustroystvo', 'n-prilozhenie', 'v-obnovit', 'v-obnovlyat', 'v-nastroit', 'v-nastroivat'],
+  // 139. Искусство и кино: выставка, спектакль, режиссёр, роман
+  ['n-vystavka', 'n-spektakl', 'n-rezhisser', 'n-roman'],
+  // 140. Спорт II: тренировка, соревнование, болельщик; победить
+  ['n-trenirovka', 'n-sorevnovanie', 'n-bolelshchik', 'v-pobedit'],
+  // 141. Кухня II: рецепт; варить, запекать, смешивать
+  ['n-retsept', 'v-varit', 'v-zapekat', 'v-smeshivat'],
+  // 142. Закон и право: суд, адвокат, свидетель, преступление, виновный
+  ['n-sud', 'n-advokat', 'n-svidetel', 'n-prestuplenie', 'adj-vinovnyy'],
+  // 143. Документы II: заявление, справка, подпись; подписать
+  // подписать уже в уроке 99
+  ['n-zayavlenie', 'n-spravka', 'n-podpis'],
+  // 144. Глаголы оценки: ценить, оценивать, заслуживать, осуждать
+  ['v-tsenit', 'v-otsenivat', 'v-zasluzhivat', 'v-osuzhdat'],
+  // 145. Изменения: улучшать, ухудшать, увеличивать, сокращать
+  ['v-uluchshat', 'v-uhudshat', 'v-uvelichivat', 'v-sokraschat'],
+  // 146. Прилагательные II: точный, глубокий, широкий, узкий, полезный
+  ['adj-tochnyy', 'adj-glubokiy', 'adj-shirokiy', 'adj-uzkiy', 'adj-poleznyy'],
+  // 147. Абстрактные II: значение, выгода, недостаток
+  ['n-znachenie', 'n-vygoda', 'n-nedostatok'],
+  // 148. Эмоции III: переживать, обижаться; стыд, злой
+  ['v-perezhivat', 'v-obizhatsya', 'n-styd', 'adj-zloy'],
+  // 149. Характер III: упрямый, щедрый, скромный, эгоистичный
+  ['adj-upryamyy', 'adj-shchedryy', 'adj-skromnyy', 'adj-egoistichnyy'],
+  // 150. Общество III: гражданин (мн. граждане), право, обязанность,
+  // сообщество
+  ['n-grazhdanin', 'n-pravo', 'n-obyazannost', 'n-soobschestvo'],
+  // Финальная волна 151–160
+  // 151. Идиомы I: попасть впросак, водить за нос, брать себя в руки
+  ['ph-popast-vprosak', 'ph-vodit-za-nos', 'ph-vzyat-sebya-v-ruki'],
+  // 152. Идиомы II: иметь в виду, дать слово, как рыба в воде
+  ['ph-imet-v-vidu', 'ph-dat-slovo', 'ph-kak-ryba-v-vode'],
+  // 153. Оказаться; разумеется (+ деепричастие в теории урока)
+  ['v-okazatsya', 'adv-razumeetsya'],
+  // 154. Косвенная речь III: обещать, «ли» в косвенном вопросе
+  ['c-li', 'v-sprosit', 'v-obeschat'],
+  // 155. Молва: будто, якобы (без подтверждения)
+  ['c-budto', 'adv-yakoby'],
+  // 156. Пожелания: хоть бы (+ прошедшее), пусть; кончиться
+  ['c-hot-by', 'c-pust', 'v-konchitsya'],
+  // 157. Аргументация II: с одной/с другой стороны, в целом,
+  // на самом деле
+  ['ph-s-odnoy-storony', 'ph-s-drugoy-storony', 'adv-v-tselom', 'adv-na-samom-dele'],
+  // 158. Позволять/позволить, запретить
+  ['v-pozvolit', 'v-pozvolyat', 'v-zapretit'],
+  // 159. Достижения: достичь (достиг), заслужить, результат
+  ['v-dostich', 'v-zasluzhit', 'n-rezultat'],
+  // 160. Выпускной B2: С выпускным! Держу кулаки! Успехов!
+  ['ph-s-vypusknym', 'ph-derzhu-kulaki', 'ph-uspehov'],
 ]

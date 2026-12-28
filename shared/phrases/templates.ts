@@ -1235,6 +1235,107 @@ const ES_ESTAR: Record<EsPerson, string> = {
   '1s': 'estoy', '2s': 'estás', '3s': 'está', '1p': 'estamos', '2p': 'están', '3p': 'están',
 }
 
+/** ВОЛНА B2 (уроки 121–160): пулы слов для новых шаблонов.
+ *  Определены до TEMPLATES — оси юнитов вычисляются при построении
+ *  массива; испанские формы-константы (habría sabido, vendría) —
+ *  таблицы ниже. */
+
+/** Глаголы «если бы знал» — несовершенные, прошедшее по лицу (121) */
+export const B2_SI_VERBS: Word[] = ['v-znat', 'v-moch', 'v-otdochnut', 'v-prochitat'].map(getWord)
+
+/** Глаголы второй части «я бы позвонил» (121) */
+export const B2_COND_VERBS: Word[] = ['v-pozvonit', 'v-priehat', 'v-skazat', 'v-pomoch', 'v-kupit'].map(getWord)
+
+/** Догадки: наверное / должно быть / видимо (123) */
+export const SUPPOSE_MARKERS: Word[] = ['adv-naverno', 'adv-dolzhno-byt', 'adv-vidimo'].map(getWord)
+
+/** Догадка о прошлом: движение прочь/прибытие (123) — испанская
+ *  форма «уже se habrá ido» — таблица ES_HABRA */
+export const B2_SUPPOSE_VERBS: Word[] = ['v-uyti', 'v-vyiti', 'v-priehat', 'v-reshit'].map(getWord)
+
+/** «не только… но и»: несовершенные без дополнения (125) */
+export const B2_NOTONLY_VERBS: Word[] = [
+  'v-chitat', 'v-rabotat', 'v-gulyat', 'v-govorit', 'v-tancevat', 'v-gotovit', 'v-smotret',
+].map(getWord)
+
+/** «несмотря на»: происшествия-препятствия (126) */
+export const B2_DESPITE_NOUNS: Word[] = ['n-dozhd', 'n-sneg', 'n-avariya', 'n-probka'].map(getWord)
+
+/** «несмотря на»: выход/прибытие вопреки (126) */
+export const B2_DESPITE_VERBS: Word[] = ['v-vyiti', 'v-priehat', 'v-poehat'].map(getWord)
+
+/** Сроки «к пятнице» — дни недели (130) */
+export const B2_DEADLINE_DAYS: Word[] = DAYS_ALL
+
+/** Сроки: будущие совершенные с дополнением (130) */
+export const B2_DEADLINE_VERBS: Word[] = ['v-zakonchit', 'v-napisat', 'v-sdelat'].map(getWord)
+
+/** Сроки: документы-дополнения (130) */
+export const B2_DEADLINE_NOUNS: Word[] = ['n-rabota', 'n-anketa', 'n-zayavlenie', 'n-diplom'].map(getWord)
+
+/** «это зависит от…» (127) */
+export const B2_ZAVISIT_NOUNS: Word[] = ['n-pogoda', 'n-vremya', 'n-rabota', 'n-cena-rus'].map(getWord)
+
+/** Манера обращения (129) */
+export const B2_MANNER_ADVS: Word[] = ['adv-khorosho', 'adv-plokho'].map(getWord)
+
+/** «обращаться с…»: люди во мн.ч. (129) */
+export const B2_OBRASCH_NOUNS: Word[] = ['n-klient', 'n-rebenok', 'n-podruga'].map(getWord)
+
+/** Испанское прошедшее сослагательного для «Si + hubiera…» (121) */
+const ES_SI_HUBIERA: Record<string, string> = {
+  'v-znat': 'Si lo hubiera sabido',
+  'v-moch': 'Si hubiera podido',
+  'v-otdochnut': 'Si hubiera descansado',
+  'v-prochitat': 'Si lo hubiera leído',
+}
+
+/** Испанское condicional compuesto «habría llamado» (121) */
+const ES_HABRIA: Record<string, string> = {
+  'v-pozvonit': 'habría llamado',
+  'v-priehat': 'habría venido',
+  'v-skazat': 'habría dicho',
+  'v-pomoch': 'habría ayudado',
+  'v-kupit': 'habría comprado',
+}
+
+/** Испанское «ya habrá + participio» — догадка о прошлом (123) */
+const ES_HABRA: Record<string, string> = {
+  'v-uyti': 'se habrá ido',
+  'v-vyiti': 'habrá salido',
+  'v-priehat': 'habrá llegado',
+  'v-reshit': 'habrá resuelto el problema',
+}
+
+/** Испанское condicional simple для косвенного вопроса «приеду ли я» (154) */
+const ES_COND_LI: Record<string, string> = {
+  'v-pridti': 'vendría',
+  'v-priehat': 'vendría',
+  'v-vernutsya': 'volvería',
+  'v-pozvonit': 'llamaría',
+}
+
+/** Догадки: испанский вариант без альтернативных пар «/» (123) */
+const ES_SUPPOSE: Record<string, string> = {
+  'adv-naverno': 'seguramente',
+  'adv-dolzhno-byt': 'debe de ser',
+  'adv-vidimo': 'por lo visto',
+}
+
+/** Пожелание «хоть бы… кончился» — испанский целиком (156) */
+const ES_OJALA: Record<string, string> = {
+  'n-dozhd': '¡Ojalá pare la lluvia!',
+  'n-sneg': '¡Ojalá pare la nieve!',
+}
+
+/** Испанские мн.ч. с артиклем «a los clientes»: el → los, la → las */
+function esPluralEs(noun: Word): string {
+  const es = esPrimary(noun)
+  if (es.startsWith('el ')) return 'los ' + esPlural(es.slice(3))
+  if (es.startsWith('la ')) return 'las ' + esPlural(es.slice(3))
+  return esPlural(es)
+}
+
 /** Испанский род подлежащего-местоимения (она → f) */
 function esGenderOfPron(pron: Word): 'm' | 'f' {
   return (pron.pronoun?.impliedGender ?? 'm') === 'f' ? 'f' : 'm'
@@ -4409,8 +4510,209 @@ export const TEMPLATES: Template[] = [
       return kind === 'yesno' ? `¿${capitalize(fut)} dentro de ${un} ${esBase(noun)}?` : `${capitalize(core)}.`
     },
   ),
-]
+  // ==========================================================
+  // ВОЛНА B2 (уроки 121–160): сослагательное, догадка, аргументация,
+  // уступка, глаголы с предлогами, сроки, косвенный вопрос «ли»,
+  // пожелания. Русская трудность — «бы» + прошедшее и падежи с
+  // предлогами; испанский глосс — condicional / futuro perfecto
+  // ==========================================================
 
+  // 121. «Если бы я знал, я бы позвонил.» ↔ «Si lo hubiera sabido,
+  // habría llamado» — сослагательное: «бы» в обеих частях
+  tpl('t-esli-by', 121, 'condicional', ['c-esli-by'], ['aff'],
+    [free('v1', B2_SI_VERBS),
+     free('pron', SUBJECT_PRONOUNS),
+     free('v2', (chosen) => B2_COND_VERBS.filter((x) => x.id !== (chosen['v1'] as Word | undefined)?.id))],
+    (fill) => {
+      const v1 = fill['v1'] as Word
+      const pron = fill['pron'] as Word
+      const v2 = fill['v2'] as Word
+      return `Если бы ${pron.ru} ${ruPastOf(v1, pron)}, ${pron.ru} бы ${ruPastOf(v2, pron)}.`
+    },
+    (fill) => {
+      const v1 = fill['v1'] as Word
+      const pron = fill['pron'] as Word
+      const v2 = fill['v2'] as Word
+      const si = ES_SI_HUBIERA[v1.id] ?? 'Si lo hubiera sabido'
+      const habria = ES_HABRIA[v2.id] ?? 'habría llamado'
+      return `${si}, ${pron.es} ${habria}.`
+    },
+  ),
+
+  // 122. «Я хотел бы кофе.» ↔ «Querría un café» — вежливое желание:
+  // прошедшее + бы (род по подлежащему: хотела бы)
+  tpl('t-khotel-by', 122, 'condicional', ['v-khotet'], ['aff'],
+    [free('pron', SUBJECT_PRONOUNS), np('np', WANT_NOUNS, { case: 'acc', dets: 'none', nounFilter: (n) => verbObjCompatible(getWord('v-khotet'), n) })],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      return `${capitalize(pron.ru)} ${ruPastOf(getWord('v-khotet'), pron)} бы ${ruNp(fill, 'np', 'acc')}.`
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const group = esNp(fill, 'np', { bare: true, massBare: true })
+      const person = esPersonOf(pron)
+      const querria: Record<string, string> = {
+        '1s': 'Querría', '2s': 'Querría', '3s': 'Querría',
+        '1p': 'Querríamos', '2p': 'Querrían', '3p': 'Querrían',
+      }
+      return `${querria[person]} ${group}.`
+    },
+  ),
+
+  // 123. «Он, наверное, уже ушёл.» ↔ «Seguramente ya se habrá ido» —
+  // догадка о прошлом: прошедшее против futuro perfecto
+  tpl('t-naverno-uzhe', 123, 'suposición', [], ['aff'],
+    [free('m', SUPPOSE_MARKERS), free('pron', SUBJECT_PRONOUNS),
+     free('v', (chosen) => B2_SUPPOSE_VERBS.filter((x) => x.id !== 'v-priehat' || (chosen['m'] as Word | undefined)?.id !== 'adv-dolzhno-byt'))],
+    (fill) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      return `${capitalize(pron.ru)}, ${m.ru}, уже ${ruPastOf(v, pron)}.`
+    },
+    (fill) => {
+      const m = fill['m'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const habra = ES_HABRA[v.id] ?? 'habrá salido'
+      return `${capitalize(pron.es)}, ${ES_SUPPOSE[m.id] ?? m.es}, ya ${habra}.`
+    },
+  ),
+
+  // 125. «Он не только читает, но и пишет.» ↔ «No solo lee, sino que
+  // también escribe» — коннектор второй части «но и»
+  tpl('t-ne-tolko', 125, 'conectores', ['c-ne-tolko'], ['aff'],
+    [free('pron', SUBJECT_PRONOUNS),
+     free('v1', B2_NOTONLY_VERBS),
+     free('v2', (chosen) => B2_NOTONLY_VERBS.filter((x) => x.id !== (chosen['v1'] as Word | undefined)?.id))],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const v1 = fill['v1'] as Word
+      const v2 = fill['v2'] as Word
+      return `${capitalize(pron.ru)} не только ${ruVerbForm(v1, pron)}, но и ${ruVerbForm(v2, pron)}.`
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const v1 = fill['v1'] as Word
+      const v2 = fill['v2'] as Word
+      return `${capitalize(pron.es)} no solo ${esWordForm(v1, esPersonOf(pron))}, sino que también ${esWordForm(v2, esPersonOf(pron))}.`
+    },
+  ),
+
+  // 126. «Несмотря на дождь, он всё-таки вышел.» ↔ «A pesar de la
+  // lluvia, aun así salió» — уступка: несмотря на + винительный
+  tpl('t-nesmotrya-na', 126, 'conectores', ['prep-nesmotrya-na'], ['aff'],
+    [free('n', B2_DESPITE_NOUNS), free('pron', SUBJECT_PRONOUNS),
+     free('v', (chosen) => B2_DESPITE_VERBS.filter((x) => x.id !== 'v-priehat' || true))],
+    (fill) => {
+      const n = fill['n'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      return `Несмотря на ${ruNounForm(n, 'acc', 'sg')}, ${pron.ru} всё-таки ${ruPastOf(v, pron)}.`
+    },
+    (fill) => {
+      const n = fill['n'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const es = esClean(esPrimary(n))
+      const peso = es.startsWith('el ') ? 'A pesar del ' + es.slice(3) : 'A pesar de ' + es
+      return `${peso}, ${pron.es} aun así ${esPastForm(v.verb?.esInf ?? 'salir', esPersonOf(pron))}.`
+    },
+  ),
+
+  // 127. «Это зависит от погоды.» ↔ «Eso depende del tiempo» —
+  // глагол + от + родительный (проверка падежа)
+  tpl('t-zaviset-ot', 127, 'verbo+preposición', ['v-zaviset'], ['aff', 'neg'],
+    [free('n', B2_ZAVISIT_NOUNS)],
+    (fill, kind) => {
+      const n = fill['n'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      return `Это ${neg}зависит от ${ruNounForm(n, 'gen', 'sg')}.`
+    },
+    (fill, kind) => {
+      const n = fill['n'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const es = esClean(esPrimary(n))
+      const de = es.startsWith('el ') ? 'del ' + es.slice(3) : 'de ' + es
+      return `Eso ${neg}depende ${de}.`
+    },
+  ),
+
+  // 129. «Он хорошо обращается с клиентами.» ↔ «Trata bien a los
+  // clientes» — обращаться С + творительный мн.ч.
+  tpl('t-obraschatsya-s', 129, 'verbo+preposición', ['v-obraschatsya'], ['aff', 'neg'],
+    [free('m', B2_MANNER_ADVS), free('n', B2_OBRASCH_NOUNS)],
+    (fill) => {
+      const m = fill['m'] as Word
+      const n = fill['n'] as Word
+      return `Он ${m.ru} обращается с ${ruNounForm(n, 'instr', 'pl')}.`
+    },
+    (fill, kind) => {
+      const m = fill['m'] as Word
+      const n = fill['n'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      return `${neg}Trata ${m.es} a ${esPluralEs(n)}.`
+    },
+  ),
+
+  // 130. «К пятнице я закончу работу.» ↔ «Para el viernes
+  // terminaré el trabajo» — срок: к + дательный, будущее совершенное
+  tpl('t-k-days', 130, 'tiempo', ['prep-k'], ['aff', 'neg'],
+    [free('n', B2_DEADLINE_DAYS), free('pron', SUBJECT_PRONOUNS),
+     free('v', B2_DEADLINE_VERBS), np('np', B2_DEADLINE_NOUNS, { case: 'acc', dets: 'none' })],
+    (fill, kind) => {
+      const n = fill['n'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'не ' : ''
+      return `К ${ruNounForm(n, 'dat', 'sg')} ${pron.ru} ${neg}${ruVerbForm(v, pron)} ${ruNp(fill, 'np', 'acc')}.`
+    },
+    (fill, kind) => {
+      const n = fill['n'] as Word
+      const pron = fill['pron'] as Word
+      const v = fill['v'] as Word
+      const neg = kind === 'neg' ? 'no ' : ''
+      const obj = esClean(esPrimary(fill['np#noun'] as Word))
+      return `Para ${esClean(esPrimary(n))} ${neg}${esWordForm(v, esPersonOf(pron))} ${obj}.`
+    },
+  ),
+
+  // 154. «Он спросил, приеду ли я завтра.» ↔ «Preguntó si vendría
+  // mañana» — косвенный вопрос с «ли»: время НЕ сдвигается по-русски,
+  // испанский даёт condicional
+  tpl('t-sprosil-li', 154, 'habla indirecta', ['c-li'], ['aff'],
+    [free('pron', SUBJECT_PRONOUNS), free('m', FUT_MARKERS),
+     free('v', B1_SAY_VERBS)],
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const m = fill['m'] as Word
+      const v = fill['v'] as Word
+      // спросил ОН, спрашивают О НЕБЕ «я»: классический косвенный вопрос
+      return `${capitalize(pron.ru)} ${ruPastOf(getWord('v-sprosit'), pron)}, ${ruVerbForm(v, getWord('p-ya'))} ли я ${m.ru}?`
+    },
+    (fill) => {
+      const pron = fill['pron'] as Word
+      const m = fill['m'] as Word
+      const v = fill['v'] as Word
+      const cond = ES_COND_LI[v.id] ?? 'vendría'
+      return `${capitalize(esPastForm('preguntar', esPersonOf(pron)))} si ${cond} ${m.es}.`
+    },
+  ),
+
+  // 156. «Хоть бы дождь кончился!» ↔ «¡Ojalá pare la lluvia!» —
+  // пожелание-сослагание: хоть бы + прошедшее
+  tpl('t-hot-by', 156, 'condicional', ['c-hot-by'], ['aff'],
+    [free('n', ['n-dozhd', 'n-sneg'].map(getWord))],
+    (fill) => {
+      const n = fill['n'] as Word
+      return `Хоть бы ${n.ru} ${ruVerbPast(getWord('v-konchitsya'), 'm', 'sg')}!`
+    },
+    (fill) => {
+      const n = fill['n'] as Word
+      return ES_OJALA[n.id] ?? '¡Ojalá pare la lluvia!'
+    },
+  ),
+]
 
 /** Сезонные наречия для t-seasons: летом/зимой/весной/осенью */
 const SEASON_RU: Record<string, string> = {

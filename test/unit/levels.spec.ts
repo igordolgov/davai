@@ -103,9 +103,12 @@ describe('lessonsOfLevel и hasLessons', () => {
     expect(hasLessons('b1')).toBe(true)
   })
 
-  it('B2 пуст (волна ещё не добавлена) — hasLessons false', () => {
-    expect(lessonsOfLevel('b2')).toHaveLength(0)
-    expect(hasLessons('b2')).toBe(false)
+  it('B2 наполнен (волна 121–160) — hasLessons true', () => {
+    const b2 = lessonsOfLevel('b2')
+    expect(b2).toHaveLength(40)
+    expect(b2[0]!.number).toBe(121)
+    expect(b2.at(-1)!.number).toBe(160)
+    expect(hasLessons('b2')).toBe(true)
   })
 })
 
@@ -115,8 +118,8 @@ describe('levelMaxLesson: пустой уровень ничего не запи
     // уровни доросли до своих планов: гейт = план, а не LESSONS.length
     expect(levelMaxLesson('a2')).toBe(84)
     expect(levelMaxLesson('b1')).toBe(120)
-    // пока B2 пуст — гейт уровня b2 = весь словарь (A1+B1)
-    expect(levelMaxLesson('b2')).toBe(120)
+    // B2 дорос до плана: гейт = 160, не LESSONS.length
+    expect(levelMaxLesson('b2')).toBe(160)
   })
 })
 
@@ -159,12 +162,14 @@ describe('Кумулятивные счётчики слов', () => {
   it('wordsCountOfLevel: a1 — уроки 1–14, a2 — 1–84, b1/b2 — весь словарь', () => {
     expect(wordsCountOfLevel('a1')).toBe(a1Ids.length)
     expect(wordsCountOfLevel('a2')).toBe(a1Ids.length + a2Ids.length)
-    expect(wordsCountOfLevel('b1')).toBe(WORD_COUNT)
+    // B1 = 1088 (весь словарь 1–120? нет: 1088 слов на 160 уроков —
+    // слова B2 вошли, поэтому b1 кумулятивно = слова уроков 1–120)
+    expect(wordsCountOfLevel('b1')).toBe(ALL_WORDS.filter((w) => w.lesson <= 120).length)
     expect(wordsCountOfLevel('b2')).toBe(WORD_COUNT)
   })
 
-  it('wordsOfLevel: b1/b2 = все слова (кумулятивно), a1 — свой диапазон', () => {
-    expect(wordsOfLevel('b1').size).toBe(WORD_COUNT)
+  it('wordsOfLevel: b2 = все слова (кумулятивно), b1 — до урока 120, a1 — свой диапазон', () => {
+    expect(wordsOfLevel('b1').size).toBe(ALL_WORDS.filter((w) => w.lesson <= 120).length)
     expect(wordsOfLevel('b2').size).toBe(WORD_COUNT)
     expect(wordsOfLevel('a1').size).toBe(a1Ids.length)
     expect(wordsOfLevel('a2').size).toBe(a1Ids.length + a2Ids.length)
@@ -181,24 +186,24 @@ describe('Кумулятивные счётчики слов', () => {
 })
 
 describe('progressByLessons: семантика «уроки ЭТОГО уровня»', () => {
-  it('a1 — 14 карточек, a2 — 70, b1 — 36, пустой b2 — 0', () => {
+  it('a1 — 14 карточек, a2 — 70, b1 — 36, b2 — 40', () => {
     const p = emptyProgress()
     expect(progressByLessons(p, 'a1')).toHaveLength(14)
     expect(progressByLessons(p, 'a2')).toHaveLength(70)
     expect(progressByLessons(p, 'b1')).toHaveLength(36)
-    expect(progressByLessons(p, 'b2')).toHaveLength(0)
+    expect(progressByLessons(p, 'b2')).toHaveLength(40)
   })
 })
 
 describe('phraseStatsOfLevel: кумулятивная семантика', () => {
-  it('b1 > a2 (волна открыла фразы), b2 = b1 = глобальный тотал, a1 < a2', () => {
+  it('b1 > a2, b2 > b1 (волна B2 открыла фразы), b2 = глобальный тотал, a1 < a2', () => {
     const p = emptyProgress()
     const a2 = phraseStatsOfLevel(p, 'a2')
     const b1 = phraseStatsOfLevel(p, 'b1')
     const b2 = phraseStatsOfLevel(p, 'b2')
     expect(b1.total).toBeGreaterThan(a2.total)
-    expect(b2.total).toBe(b1.total)
-    expect(b1.total).toBe(totalPhrases())
+    expect(b2.total).toBeGreaterThan(b1.total)
+    expect(b2.total).toBe(totalPhrases())
     const a1 = phraseStatsOfLevel(p, 'a1')
     expect(a1.total).toBeLessThan(a2.total)
   })

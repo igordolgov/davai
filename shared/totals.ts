@@ -1,8 +1,8 @@
 /** Слов в словаре */
-export const WORD_TOTAL = 939
+export const WORD_TOTAL = 1088
 
 /** Шаблонов фраз */
-export const TEMPLATE_TOTAL = 151
+export const TEMPLATE_TOTAL = 161
 
 /** Миллионы комбинаций фраз (формат футера: «3,2»).
  *  Волна 7 (паритет vamos: «профессии с ser», неодушевлённые
@@ -28,5 +28,11 @@ export const TEMPLATE_TOTAL = 151
  *  «стать врачом», t-sobirayus-inf), сложные фразы (t-potomu-chto,
  *  t-chtoby-inf, t-esli-dozhd), косвенная речь и безличные
  *  (t-skazal-chto, t-ne-znayu-gde, t-govoryat-chto, t-kazhetsya),
- *  срок (t-cherez). 5 137 726 → 5 744 328 — округление 5,7 */
-export const PHRASES_MLN = '5,7'
+ *  срок (t-cherez). 5 137 726 → 5 744 328 — округление 5,7
+ *  Волна B2 (уроки 121–160): сослагательное (t-esli-by «если бы
+ *  знал, я бы позвонил», t-khotel-by «хотел бы», t-hot-by «хоть бы»),
+ *  догадка (t-naverno-uzhe), коннекторы (t-ne-tolko, t-nesmotrya-na),
+ *  глаголы с предлогами (t-zaviset-ot, t-obraschatsya-s), сроки
+ *  (t-k-days «к пятнице закончу»), косвенный вопрос «ли»
+ *  (t-sprosil-li). 5 744 328 → 7 196 097 — округление 7,2 */
+export const PHRASES_MLN = '7,2'

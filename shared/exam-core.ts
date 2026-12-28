@@ -16,7 +16,7 @@ export const EXAM_QUESTIONS = 20
 export const EXAM_PASS_PERCENT = 80
 
 /** Идентификатор экзамена */
-export type ExamId = 'a1' | 'a2'
+export type ExamId = 'a1' | 'a2' | 'b1'
 
 /**
  * Лимит времени на вопрос экзамена, секунды (зеркало vamos a2c76e9).
@@ -57,6 +57,8 @@ export const EXAM_TIMEOUT_NEXT_MS = 3000
 export const EXAM_BONUS_XP: Record<ExamId, number> = {
   a1: 100,
   a2: 150,
+  // B1 — порог: материал шире (движение, виды, падежи), бонус выше
+  b1: 200,
 }
 
 /** Процент верных ответов попытки (0..100, округление к ближайшему) */

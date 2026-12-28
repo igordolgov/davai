@@ -1593,6 +1593,328 @@ const refCherez: RefTopic = {
   ],
 }
 
+/** ============================================================
+ *  Волна B2 (уроки 121–160): сослагательное, догадка, коннекторы,
+ *  глаголы с предлогами, сроки, деепричастие, «ли», пожелания,
+ *  идиомы — русская специфика верхнего порога (зеркало структуры
+ *  B1-волн справочника; в испанском этих форм нет или они другие)
+ *  ============================================================ */
+
+const refEsliBy: RefTopic = {
+  id: 'ref-esli-by',
+  title: 'Si + pluscuamperfecto ruso: «если бы»',
+  titleRu: 'Если бы: сослагательное',
+  level: 'b2',
+  lesson: 121,
+  summary: 'Если бы я знал, я бы позвонил (Si lo hubiera sabido, habría llamado); если бы не дождь',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Конструкция', 'Русский', 'Испанский'],
+      rows: [
+        ['если бы + прошедшее', 'Если бы я знал…', 'Si lo hubiera sabido…'],
+        ['…бы + прошедшее', '…я бы позвонил', '…habría llamado'],
+        ['если бы не + род.', 'Если бы не дождь…', 'Si no fuera por la lluvia…'],
+        ['сравнение', 'Если пойдёт дождь… (реально)', 'Si llueve… (конструкция 96)'],
+      ],
+    },
+    { kind: 'points', items: [
+      '«бы» стоит в ОБОИХ частях: Если бы знал, я бы позвонил — el «бы» duplica al habría/hubiera español.',
+      'Глагол в обеих частях — в ПРОШЕДШЕМ: для русского это прошедшее, для испанского — pluscuamperfecto + condicional compuesto.',
+      '«если бы не» + родительный — «если бы не дождь, я бы поехал»: blame prevention.',
+      'Не путать с реальным условием урока 96: Если пойдёт дождь (si llueve) — там будущее!',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Если бы я знал, я бы позвонил', es: 'Si lo hubiera sabido, habría llamado' },
+      { ru: 'Если бы у меня было время, я бы приехал', es: 'Si hubiera tenido tiempo, habría venido' },
+      { ru: 'Если бы не ты, я бы всё потерял', es: 'Si no fuera por ti, lo habría perdido todo' },
+    ] },
+  ],
+}
+
+const refNavernoUzhe: RefTopic = {
+  id: 'ref-naverno-uzhe',
+  title: 'Suposición sobre el pasado: «наверное, уже…»',
+  titleRu: 'Догадка о прошлом',
+  level: 'b2',
+  lesson: 123,
+  summary: 'Он, наверное, уже ушёл (Seguramente ya se habrá ido); должно быть; видимо',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Русский', 'Испанский', 'Оттенок'],
+      rows: [
+        ['наверное, уже + прошедшее', 'seguramente ya habrá + participio', 'обычная догадка'],
+        ['должно быть', 'debe de ser / probablemente', 'логический вывод'],
+        ['видимо', 'por lo visto', 'по видимым признакам'],
+        ['наверное + будущее', 'probablemente + futuro', 'о будущем (не о прошлом)'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Догадка о ПРОШЛОМ: прошедшее время без вспомогательных — Он, наверное, уже ушёл.',
+      'Испанский ставит futuro perfecto (habrá salido); русский прошедшее проще: в этом и ловушка.',
+      'Вводные слова выделяются запятыми: Он, наверное, уже спит.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Он, наверное, уже ушёл', es: 'Seguramente ya se habrá ido' },
+      { ru: 'Она, должно быть, забыла', es: 'Probablemente haya olvidado' },
+      { ru: 'Они, видимо, опоздали', es: 'Por lo visto, llegaron tarde' },
+    ] },
+  ],
+}
+
+const refKonnektory: RefTopic = {
+  id: 'ref-konnektory',
+  title: 'Conectores de argumentación',
+  titleRu: 'Коннекторы аргументации',
+  level: 'b2',
+  lesson: 125,
+  summary: 'во-первых / во-вторых / наконец; не только… но и; несмотря на; тем не менее; в целом',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Функция', 'Русский', 'Испанский'],
+      rows: [
+        ['перечисление', 'во-первых, во-вторых, наконец', 'en primer lugar, en segundo lugar, por último'],
+        ['добавление', 'не только… но и; также', 'no solo… sino que también; además'],
+        ['противопоставление', 'однако, тем не менее', 'sin embargo, no obstante'],
+        ['уступка', 'хотя; несмотря на', 'aunque; a pesar de'],
+        ['вывод', 'таким образом; в целом', 'de este modo; en general'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Вводные коннекторы выделяются запятыми: Однако, было поздно.',
+      '«не только… но и» — жёсткая пара: вторая часть всегда с «и».',
+      '«несмотря на» + винительный, «хотя» + целая фраза: Несмотря на дождь / Хотя шёл дождь.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Он не только читает, но и пишет', es: 'No solo lee, sino que también escribe' },
+      { ru: 'Несмотря на дождь, мы всё-таки вышли', es: 'A pesar de la lluvia, aun así salimos' },
+      { ru: 'Во-первых, это дорого; во-вторых, далеко', es: 'En primer lugar, es caro; en segundo lugar, está lejos' },
+    ] },
+  ],
+}
+
+const refVerbPrep: RefTopic = {
+  id: 'ref-verb-prep',
+  title: 'Verbos con preposición: caso obligatorio',
+  titleRu: 'Глаголы с предлогом и падежом',
+  level: 'b2',
+  lesson: 128,
+  summary: 'зависеть от (+ род.), сомневаться в (+ предл.), настаивать на (+ предл.), добиваться (+ род.), привыкнуть к (+ дат.)',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Глагол', 'Падеж', 'Пример', 'Испанский'],
+      rows: [
+        ['зави́сеть', 'от + род.', 'Это зависит от пого́ды', 'depende del tiempo'],
+        ['полага́ться', 'на + вин.', 'На меня́ можно положи́ться', 'puedes contar conmigo'],
+        ['сомнева́ться', 'в + предл.', 'Я сомнева́юсь в э́том', 'dudo de esto'],
+        ['добива́ться', '+ род.', 'добива́ться успе́ха', 'luchar por el éxito'],
+        ['наста́ивать', 'на + предл.', 'наста́ивать на своём', 'insistir en lo suyo'],
+        ['отка́зываться', 'от + род.', 'отка́зываться от предложе́ния', 'renunciar a la oferta'],
+        ['привыкну́ть', 'к + дат.', 'Я привы́к к хо́лоду', 'me acostumbré al frío'],
+        ['обраща́ться', 'с + тв.', 'обраща́ться с клие́нтами', 'tratar a los clientes'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Испанский предлог и русский часто НЕ совпадают: depender DE = зависеть ОТ; dudar DE = сомневаться В.',
+      'Падеж после глагола — как в испанском артикль-контракция: учить целиком глагол + предлог.',
+      'добиваться + родительный БЕЗ предлога: добиваться успеха (luchar por el éxito).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Это зависит от погоды', es: 'Eso depende del tiempo' },
+      { ru: 'Я привык к холоду', es: 'Me acostumbré al frío' },
+      { ru: 'Он настаивает на своём', es: 'Insiste en lo suyo' },
+    ] },
+  ],
+}
+
+const refKSrok: RefTopic = {
+  id: 'ref-k-srok',
+  title: 'Plazos: «к + dativo»',
+  titleRu: 'К + дательный: срок',
+  level: 'b2',
+  lesson: 130,
+  summary: 'К пятнице я закончу (Para el viernes terminaré); к концу месяца; к вечеру',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Русский', 'Испанский', 'Смысл'],
+      rows: [
+        ['к пя́тнице', 'para el viernes', 'срок: к этому дню — готово'],
+        ['к конце́ ме́сяца', 'para fin de mes', 'срок'],
+        ['к ве́черу', 'para la tarde', 'приблизительное время'],
+        ['в пя́тницу (предл. 33)', 'el viernes', 'когда именно происходит'],
+      ],
+    },
+    { kind: 'points', items: [
+      '«к» + дательный: к пя́тнице, к конце́ — día límite, no momento.',
+      'В главном — будущее СОВЕРШЕННОЕ: К пятнице я закончу отчёт.',
+      'Испанское «para el viernes» — то же слово para; не путать с «в пятницу» (el viernes, день события).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'К пятнице я закончу отчёт', es: 'Para el viernes terminaré el informe' },
+      { ru: 'К концу месяца я всё заплачу', es: 'Para fin de mes lo pagaré todo' },
+      { ru: 'Он вернётся к вечеру', es: 'Volverá para la tarde' },
+    ] },
+  ],
+}
+
+const refNesmotrya: RefTopic = {
+  id: 'ref-nesmotrya',
+  title: 'Concesión: «хотя» y «несмотря на»',
+  titleRu: 'Уступка: хотя / несмотря на',
+  level: 'b2',
+  lesson: 126,
+  summary: 'Хотя шёл дождь (Aunque llovía); Несмотря на дождь (A pesar de la lluvia); всё-таки',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Конструкция', 'Русский', 'Испанский'],
+      rows: [
+        ['хотя + фраза', 'Хотя шёл дождь, мы вышли', 'Aunque llovía, salimos'],
+        ['несмотря на + вин.', 'Несмотря на дождь, мы вышли', 'A pesar de la lluvia, salimos'],
+        ['всё-таки', 'мы всё-таки вышли', 'salimos aun así'],
+        ['вопреки + дат.', 'вопреки прогно́зу', 'contra el pronóstico'],
+      ],
+    },
+    { kind: 'points', items: [
+      '«хотя» соединяет ЦЕЛУЮ фразу с глаголом; «несмотря на» — только имя: Но́ в «несмотря на шёл дождь» нельзя!',
+      '«несмотря на» + ВИНИТЕЛЬНЫЙ: несмотря на дождь (как «через дождь»).',
+      '«всё-таки» усиливает уступку: вопреки всему — всё-таки получилось.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Несмотря на дождь, мы всё-таки вышли', es: 'A pesar de la lluvia, aun así salimos' },
+      { ru: 'Хотя он устал, он помог нам', es: 'Aunque estaba cansado, nos ayudó' },
+      { ru: 'Вопреки прогнозу, день был тёплый', es: 'Contra el pronóstico, el día fue cálido' },
+    ] },
+  ],
+}
+
+const refDeepr: RefTopic = {
+  id: 'ref-deepr',
+  title: 'Gerundio ruso: «говоря, читая»',
+  titleRu: 'Деепричастие: одновременное действие',
+  level: 'b2',
+  lesson: 153,
+  summary: 'Он читал, слушая музыку (Leía escuchando música); говоря по-русски',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Глагол', 'Деепричастие', 'Испанский'],
+      rows: [
+        ['говори́ть', 'говоря́', 'hablando'],
+        ['чита́ть', 'чита́я', 'leyendo'],
+        ['слушать', 'слу́шая', 'escuchando'],
+        ['рабо́тать', 'рабо́тая', 'trabajando'],
+      ],
+    },
+    { kind: 'points', items: [
+      'От глагола несовершенного вида: основа настоящего + -я: говоря́, чита́я.',
+      'Деепричастие = ОДНОВРЕМЕННОЕ действие с главным глаголом: Он читал, слушая музыку.',
+      'В испанском это gerundio (-ando/-endo) — совпадает по смыслу, но русский образует форму иначе.',
+      'У совершенного вида деепричастие на -в: прочитав (después de leer) — одновременности нет!',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Он читал, слушая музыку', es: 'Leía escuchando música' },
+      { ru: 'Говоря по-русски, я не думаю о грамматике', es: 'Hablando en ruso, no pienso en la gramática' },
+    ] },
+  ],
+}
+
+const refKosvLi: RefTopic = {
+  id: 'ref-kosv-li',
+  title: 'Pregunta indirecta: «ли»',
+  titleRu: '«Ли» и время в косвенной речи',
+  level: 'b2',
+  lesson: 154,
+  summary: 'Он спросил, приеду ли я (Preguntó si vendría); обещал, что приедет (prometió que vendría)',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Прямой вопрос', 'Косвенный', 'Испанский'],
+      rows: [
+        ['Ты приедешь?', 'Он спросил, приеду ли я', 'Preguntó si vendría'],
+        ['Будет ли дождь?', 'Я не знаю, будет ли дождь', 'No sé si lloverá'],
+        ['«приеду ли» — порядок', 'вопрос-слово + ЛИ', '—'],
+      ],
+    },
+    { kind: 'points', items: [
+      '«ли» ставится СРАЗУ ПОСЛЕ слова-вопроса: приеду ЛИ я; дождь ЛИ будет.',
+      'Русское время в косвенной речи НЕ сдвигается: приеду → сказал, что приедет.',
+      'Испанский сдвигает: vendré → dijo que vendría (condicional) — выгода для испаноговорящего: русских правил меньше.',
+      '«обещать, что + будущее»: Он обещал, что приедет.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Он спросил, приеду ли я завтра', es: 'Preguntó si vendría mañana' },
+      { ru: 'Он обещал, что приедет', es: 'Prometió que vendría' },
+    ] },
+  ],
+}
+
+const refHotBy: RefTopic = {
+  id: 'ref-hot-by',
+  title: 'Deseos: «хоть бы» y «пусть»',
+  titleRu: 'Пожелания: хоть бы / пусть',
+  level: 'b2',
+  lesson: 156,
+  summary: 'Хоть бы дождь кончился! (¡Ojalá pare la lluvia!); Пусть будет так! (¡Que sea así!)',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Конструкция', 'Русский', 'Испанский'],
+      rows: [
+        ['хоть бы + прошедшее', 'Хоть бы дождь кончился!', '¡Ojalá pare la lluvia!'],
+        ['хоть бы + будущее', 'Хоть бы приехали!', '¡Ojalá vengan!'],
+        ['пусть + будущее', 'Пусть будет так!', '¡Que sea así!'],
+        ['пускай (то же)', 'Пускай они придут', 'Que vengan'],
+      ],
+    },
+    { kind: 'points', items: [
+      '«хоть бы» — сильное желание (часто нетерпеливое): как испанское Ojalá + subjuntivo.',
+      'Глагол в прошедшем: Хоть бы дождь кончился (событие ещё НЕ произошло).',
+      '«пусть» — разрешение или поручение: Пусть они придут (Que vengan).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Хоть бы дождь кончился!', es: '¡Ojalá pare la lluvia!' },
+      { ru: 'Пусть будет так!', es: '¡Que sea así!' },
+    ] },
+  ],
+}
+
+const refIdiomy: RefTopic = {
+  id: 'ref-idiomy',
+  title: 'Modismos B2',
+  titleRu: 'Идиомы верхнего порога',
+  level: 'b2',
+  lesson: 151,
+  summary: 'попасть впросак (meter la pata); водить за нос (tomar el pelo); иметь в виду (referirse a)',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Идиома', 'Буквально', 'Испанский'],
+      rows: [
+        ['попасть впросак', 'попасть в неудобное положение', 'meter la pata / quedar mal'],
+        ['водить за нос', 'обманывать (показывая нос)', 'tomar el pelo / engañar'],
+        ['брать себя в руки', 'контролировать себя', 'controlarse'],
+        ['иметь в виду', 'подразумевать', 'querer decir / referirse a'],
+        ['дать слово', 'пообещать', 'prometer'],
+        ['как рыба в воде', 'свободно', 'como pez en el agua'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Идиомы НЕ переводятся дословно: учить парой целиком.',
+      'попасть впросак — прошедшее от «попасть»: Он попал впросак (metió la pata).',
+      'дать слово = обещать (не «dar la palabra» в значении разрешить говорить).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Он попал впросак', es: 'Metió la pata' },
+      { ru: 'Я не это имел в виду', es: 'No me refería a eso' },
+    ] },
+  ],
+}
+
 /** Todos los temas (orden = niveles y lecciones) */
 export const REFERENCE_TOPICS: RefTopic[] = [
   // Alfabeto y lectura — la base, al principio de la lista
@@ -1645,6 +1967,18 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refDatKomu,
   refTvorKem,
   refCherez,
+  // Волна B2 (уроки 121–160): сослагательное, коннекторы, предлоги,
+  // сроки, деепричастие, «ли», пожелания, идиомы
+  refEsliBy,
+  refNavernoUzhe,
+  refKonnektory,
+  refVerbPrep,
+  refNesmotrya,
+  refKSrok,
+  refDeepr,
+  refKosvLi,
+  refHotBy,
+  refIdiomy,
 ]
 
 /** Tema por identificador */

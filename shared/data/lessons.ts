@@ -191,6 +191,55 @@ export const LESSONS: Lesson[] = [
   { number: 118, titleEs: 'Peticiones y explicaciones', hintEs: 'Он объясни́т (explicará); Извини́сь! (Disculpate); повтори́те, пожа́луйста' },
   { number: 119, titleEs: 'Promesas y metas', hintEs: 'це́ль (meta); Я вы́полню зада́ние (cumpliré); Она́ забо́тится о се́мье (cuida de…)' },
   { number: 120, titleEs: 'Graduación B1', hintEs: 'Поздравля́ю! (¡Felicidades!) Молоде́ц! (¡Bien hecho!) У́дачи! (¡Suerte!)' },
+
+  // =========================================================
+  // УРОВЕНЬ B2 (121–160): сослагательное, аргументация, глаголы
+  // с предлогами, тематика верхнего порога, идиомы
+  // =========================================================
+  // Грамматическое ядро 121–130: сослагательное, догадка,
+  // коннекторы, уступка, глаголы с предлогами, сроки
+  { number: 121, titleEs: 'Condicional: si + pasado', hintEs: 'Если бы я знал, я бы позвонил (Si lo hubiera sabido, habría llamado); Если бы не дождь…' },
+  { number: 122, titleEs: 'Cortesía II: querría', hintEs: 'Я хотел бы кофе (Querría un café); Мне бы хотелось; Не могли бы вы помочь?' },
+  { number: 123, titleEs: 'Suposición sobre el pasado', hintEs: 'Он, наверное, уже ушёл (Seguramente ya se habrá ido); должно быть; видимо' },
+  { number: 124, titleEs: 'Argumentación I: enumerar', hintEs: 'Во-первых… во-вторых… наконец (En primer lugar…); таким образом' },
+  { number: 125, titleEs: 'No solo… sino también', hintEs: 'Он не только читает, но и пишет (No solo lee, sino que también escribe); однако; тем не менее' },
+  { number: 126, titleEs: 'Concesión: aunque, a pesar de', hintEs: 'Хотя было поздно… (Aunque era tarde); Несмотря на дождь (A pesar de la lluvia); всё-таки' },
+  { number: 127, titleEs: 'Verbos con preposición I', hintEs: 'Это зависит от погоды (depende del tiempo); Я сомневаюсь в этом (dudo de eso); полагаться на' },
+  { number: 128, titleEs: 'Verbos con preposición II', hintEs: 'Добиваться успеха (luchar por el éxito); настаивать на своём (insistir); отказываться от' },
+  { number: 129, titleEs: 'Acostumbrarse y tratar', hintEs: 'Я привык к холоду (Me acostumbré al frío); обращаться с клиентами (tratar a los clientes)' },
+  { number: 130, titleEs: 'Plazos: para + fecha', hintEs: 'К пятнице я закончу отчёт (Para el viernes terminaré el informe); к концу месяца; срок' },
+  // Тематическая волна 131–150
+  { number: 131, titleEs: 'Carrera II', hintEs: 'повыше́ние (el ascenso); Он уволился (Renunció); окла́д, пре́мия; Его уволили (Lo despidieron)' },
+  { number: 132, titleEs: 'Negocios', hintEs: 'партнёр (el socio), сделка (el trato); Он вложил деньги (Invirtió dinero); при́быль' },
+  { number: 133, titleEs: 'Finanzas II', hintEs: 'вклад (el depósito), нало́г (el impuesto), ипотека (la hipoteca), ста́вка (la tasa)' },
+  { number: 134, titleEs: 'Accidentes y emergencias', hintEs: 'пожа́р (el incendio); вызвать полицию (llamar a la policía); страховка (el seguro)' },
+  { number: 135, titleEs: 'Política y sociedad', hintEs: 'прави́тельство (el gobierno), вы́боры (las elecciones); Я голосовал (Voté); власть' },
+  { number: 136, titleEs: 'Ecología', hintEs: 'приро́да (la naturaleza), загрязне́ние (la contaminación); Защитим природу!' },
+  { number: 137, titleEs: 'Estudios II: entrar en la universidad', hintEs: 'Он поступил в университет (Entró a la universidad); сдать экзамен (aprobar); стипендия' },
+  { number: 138, titleEs: 'Tecnología II', hintEs: 'устройство (el dispositivo), приложение (la app); обновить (actualizar); настроить' },
+  { number: 139, titleEs: 'Arte y cine', hintEs: 'выставка (la exposición), спектакль (la obra); режиссёр (el director); роман (la novela)' },
+  { number: 140, titleEs: 'Deporte II', hintEs: 'трениро́вка (el entrenamiento), соревнование (la competencia); Наша команда победит!' },
+  { number: 141, titleEs: 'Cocina II: recetas', hintEs: 'реце́пт (la receta); варить (hervir), запекать (hornear), смешивать (mezclar)' },
+  { number: 142, titleEs: 'Ley y justicia', hintEs: 'суд (el juicio), адвокат (el abogado), свидетель (el testigo); Он виновен (Es culpable)' },
+  { number: 143, titleEs: 'Documentos II', hintEs: 'заявление (la solicitud), справка (el certificado), подпись (la firma)' },
+  { number: 144, titleEs: 'Verbos de valoración', hintEs: 'Я ценю твою помощь (Valoro tu ayuda); заслуживать (merecer); осуждать (condenar)' },
+  { number: 145, titleEs: 'Verbos de cambio', hintEs: 'улучшать (mejorar), ухудшать (empeorar); Цены увеличиваются (Los precios aumentan)' },
+  { number: 146, titleEs: 'Adjetivos II', hintEs: 'то́чный (exacto), глубо́кий (profundo), широ́кий (ancho), узкий (angosto), поле́зный (útil)' },
+  { number: 147, titleEs: 'Conceptos II', hintEs: 'значе́ние (el significado), вы́года (la ventaja), недоста́ток (la desventaja)' },
+  { number: 148, titleEs: 'Emociones III', hintEs: 'Я переживаю (Me preocupo); Не обижайся! (¡No te ofendas!); Мне стыдно (Me da vergüenza)' },
+  { number: 149, titleEs: 'Carácter III', hintEs: 'упря́мый (terco), ще́дрый (generoso), скро́мный (modesto), эгоисти́чный (egoísta)' },
+  { number: 150, titleEs: 'Sociedad III', hintEs: 'гражда́нин (el ciudadano — мн.ч. гражда́не); пра́во (el derecho), обязанность (la obligación)' },
+  // Финальная волна 151–160
+  { number: 151, titleEs: 'Modismos I', hintEs: 'попа́сть впросак (meter la pata); води́ть за нос (tomar el pelo); брать себя в руки' },
+  { number: 152, titleEs: 'Modismos II', hintEs: 'иметь в виду (referirse a); дать слово (prometer); как рыба в воде' },
+  { number: 153, titleEs: 'Gerundio ruso: -я', hintEs: 'Говоря по-русски… (Hablando ruso); Он читал, слушая музыку; Оказалось, что…' },
+  { number: 154, titleEs: 'Estilo indirecto III: «ли»', hintEs: 'Он спросил, приеду ли я (Preguntó si vendría); Он обещал, что приедет' },
+  { number: 155, titleEs: 'Rumor: «будто»', hintEs: 'Говорят, будто он уехал (Dicen que se fue); я́кобы (supuestamente)' },
+  { number: 156, titleEs: 'Deseos: «хоть бы»', hintEs: 'Хоть бы дождь кончился! (¡Ojalá pare la lluvia!); Пусть будет так! (¡Que sea así!)' },
+  { number: 157, titleEs: 'Argumentación II', hintEs: 'С одной стороны… с другой стороны (Por un lado… por otro); в целом; на самом деле' },
+  { number: 158, titleEs: 'Permitir y prohibir', hintEs: 'Мне позволили войти (Me permitieron entrar); Запрещено курить (Prohibido fumar)' },
+  { number: 159, titleEs: 'Logros', hintEs: 'Он достиг цели (Alcanzó la meta); заслужить доверие (merecer la confianza); результат' },
+  { number: 160, titleEs: 'Graduación B2', hintEs: 'С выпускным! (¡Feliz graduación!) Держу кулаки! (¡Cruzo los dedos!) Успехов! (¡Éxitos!)' },
 ]
 
 /** Метаданные урока по номеру */

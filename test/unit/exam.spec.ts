@@ -2,7 +2,8 @@
 // test/unit/exam.spec.ts — экзамен-режим (/exam) (зеркало vamos):
 // пул материала, гейты, набор типов вопросов, запись попытки,
 // слияние при синке и бейджи «Examen aprobado».
-// Реестры davai: A1 = уроки 1–14, весь курс = 1–84.
+// Реестры davai: A1 = уроки 1–14, A2 = весь курс 1–84 (кумулятивно),
+// B1 = уроки 1–120 кумулятивно (экзамен порога B1).
 // ============================================================
 
 import { describe, expect, it } from 'vitest'
@@ -32,7 +33,7 @@ const NOW = 1_700_000_000_000
 const A1_LAST = A1_LAST_LESSON
 
 /** Прогресс, где слова «встречались» (одна верная попытка) */
-function withTouched(ids: string[], level: 'a1' | 'a2' | undefined = undefined): Progress {
+function withTouched(ids: string[], level: 'a1' | 'a2' | 'b1' | undefined = undefined): Progress {
   const p = emptyProgress()
   for (const id of ids) {
     p.words[id] = { correct: 1, wrong: 0 }
@@ -92,6 +93,34 @@ describe('exam pool и гейты', () => {
     const pool = examPool(p, 'a1')
     expect(pool.length).toBe(EXAM_MIN_POOL)
     expect(pool.every((w) => w.lesson <= A1_LAST)).toBe(true)
+  })
+})
+
+describe('экзамен B1 (порог 1–120 кумулятивно)', () => {
+  it('выученный A1-материал даёт открытый гейт b1, если уровень включён', () => {
+    const p = withTouched(a1Words.map((w) => w.id), 'b1')
+    const gate = examGate(p, 'b1')
+    expect(gate.ok).toBe(true)
+    expect(gate.count).toBe(a1Words.length)
+  })
+
+  it('уровень не включён — reason level (ординалы: a2 < b1)', () => {
+    const p = withTouched(a1Words.map((w) => w.id), 'a2')
+    const gate = examGate(p, 'b1')
+    expect(gate.ok).toBe(false)
+    expect(gate.reason).toBe('level')
+  })
+
+  it('пул b1 не выходит за урок 120: слова B2 не просачиваются', () => {
+    const p = withTouched(ALL_WORDS.map((w) => w.id), 'b1')
+    const pool = examPool(p, 'b1')
+    expect(pool.every((w) => w.lesson <= 120)).toBe(true)
+    expect(pool.length).toBe(ALL_WORDS.filter((w) => w.lesson <= 120).length)
+  })
+
+  it('пользователь b2 сохраняет доступ к экзамену b1 (ординал не запирает младшие)', () => {
+    const p = withTouched(a1Words.map((w) => w.id), 'b2')
+    expect(examGate(p, 'b1').reason).not.toBe('level')
   })
 })
 

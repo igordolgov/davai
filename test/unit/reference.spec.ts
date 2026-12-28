@@ -153,6 +153,37 @@ describe('guía: alfabeto y lectura', () => {
   })
 })
 
+describe('guía: la ola B2 trae 10 chuletas (121–160)', () => {
+  it('exactamente 10 temas de nivel b2, lessons 121–160 con teoría', () => {
+    const b2 = REFERENCE_TOPICS.filter((t) => t.level === 'b2')
+    expect(b2.length).toBe(10)
+    const ids = b2.map((t) => t.id)
+    for (const must of [
+      'ref-esli-by', 'ref-naverno-uzhe', 'ref-konnektory', 'ref-verb-prep',
+      'ref-nesmotrya', 'ref-k-srok', 'ref-deepr', 'ref-kosv-li',
+      'ref-hot-by', 'ref-idiomy',
+    ]) {
+      expect(ids, must).toContain(must)
+    }
+    for (const t of b2) {
+      expect(t.lesson, t.id).toBeGreaterThanOrEqual(121)
+      expect(t.lesson, t.id).toBeLessThanOrEqual(160)
+      const lesson = LESSONS.find((l) => l.number === t.lesson)
+      expect(lesson, `${t.id}: lección ${t.lesson} existe`).toBeDefined()
+      expect(LESSON_THEORY[t.lesson!], `${t.id}: teoría`).toBeDefined()
+    }
+  })
+
+  it('contraste con el español: «если бы» no promete futuro (121 real, no plan)', () => {
+    const topic = getRefTopic('ref-esli-by')
+    expect(topic).toBeDefined()
+    const text = JSON.stringify(topic!.blocks)
+    expect(text).toContain('habría')
+    // «если бы» — сослагательное, не реальное условие урока 96
+    expect(text).toContain('Если бы я знал')
+  })
+})
+
 describe('teoría de lecciones', () => {
   it('cubre todas las lecciones', () => {
     for (const l of LESSONS) {

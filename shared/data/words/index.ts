@@ -71,6 +71,8 @@ import { ADVS_FONDO, CONJ_FONDO, DAYS, LANGUAGES_WAVE7B, MONTHS, STATES_WAVE7B, 
 import { MISC_WAVE9, VERBS_ALTERNANCIA, VERBS_CONDICIONAL } from './expansion5'
 import { B1_VERBS } from './b1-verbs'
 import { B1_WORDS } from './b1'
+import { B2_VERBS } from './b2-verbs'
+import { B2_WORDS } from './b2'
 // Лёгкая часть переехала в ../pos — re-export для совместимости
 // (тесты и ленивые страницы импортируют как раньше)
 export { POS_LABELS } from '../../pos'
@@ -158,6 +160,10 @@ function buildAllWords(): Word[] {
     // пороговая тематика — см. b1-verbs.ts / b1.ts
     ...B1_VERBS,
     ...B1_WORDS,
+    // Волна B2 (уроки 121–160): сослагательное, коннекторы, глаголы
+    // с предлогами, верхний порог — см. b2-verbs.ts / b2.ts
+    ...B2_VERBS,
+    ...B2_WORDS,
     // Расширение A1–A2 (уроки 26–41)
     ...NOUNS_FAMILY2,
     ...NOUNS_ANIMALS,

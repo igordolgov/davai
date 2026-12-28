@@ -362,6 +362,9 @@ export function plNomForm(word: Word): string {
   if (word.plCases?.nom) return word.plCases.nom
   if (word.nounPlural) return word.nounPlural
   if (indeclinable(word)) return word.ru
+  // pluralOnly (деньги, выборы): база УЖЕ мн.ч. — косвенные строим
+  // из неё, им./вин. — сама база («выборыы» не бывает)
+  if (word.pluralOnly) return word.ru
   const base = word.ru
   if (PLURAL_EXCEPTIONS[base]) return PLURAL_EXCEPTIONS[base]
   return regularPluralNom(base, word.gender ?? 'm')

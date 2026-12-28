@@ -369,6 +369,41 @@ export function adjNounCompatible(adj: Word, noun: Word): boolean {
   return adjSemCompatible(adj, noun)
 }
 
+// ============================================================
+// КЕШ СПИСКА СОВМЕСТИМЫХ ПРИЛАГАТЕЛЬНЫХ ПО СУЩЕСТВИТЕЛЬНОМУ
+// (зеркало vamos 4688112: compatibleAdjsOf + ADJ_BY_NOUN_CACHE).
+// Горячие оси free('adj', …) пересчитывают фильтр ALL_ADJECTIVES
+// на каждый (глагол × дополнение × кандидат) прохода прироста,
+// а уникальных существительных ~120: список кешируется по noun.id,
+// поверх остаётся только шаблонный фильтр (порядковые).
+// ============================================================
+const ADJ_BY_NOUN_CACHE = new Map<string, Word[]>()
+
+/** Список прилагательных, совместимых с существительным (кешируется) */
+export function compatibleAdjsOf(noun: Word): Word[] {
+  const hit = ADJ_BY_NOUN_CACHE.get(noun.id)
+  if (hit) return hit
+  const out = ALL_ADJECTIVES.filter((a) => adjNounCompatible(a, noun))
+  ADJ_BY_NOUN_CACHE.set(noun.id, out)
+  return out
+}
+
+// Порядковые как предикат вещей — «Машина не первая», «Маланга первая» —
+// не говорим; у людей («Мы вторые») отдельная ось t-pron-adj (аудит фраз).
+// Список «совместимые И НЕ порядковые» тоже кешируется: горячие оси
+// иначе перестраивают .filter(notOrdinal) на каждом узле прохода
+const ADJ_NON_ORD_CACHE = new Map<string, Word[]>()
+
+/** Список прилагательных, совместимых с существительным и не порядковых */
+export function compatibleNonOrdAdjsOf(noun: Word): Word[] {
+  const hit = ADJ_NON_ORD_CACHE.get(noun.id)
+  if (hit) return hit
+  const notOrdinal = (a: Word) => !ORDINAL_ADJ_IDS.has(a.id)
+  const out = compatibleAdjsOf(noun).filter(notOrdinal)
+  ADJ_NON_ORD_CACHE.set(noun.id, out)
+  return out
+}
+
 /** Глаголы для «Я хочу + инфинитив» (без модальных, «нравиться» и возвратных:
  *  у последних частица в инфинитиве должна согласоваться с лицом —
  *  «Quiero ducharme», не «ducharse» — они только в своих шаблонах) */
@@ -1610,8 +1645,7 @@ export const TEMPLATES: Template[] = [
       if (!noun) return ALL_ADJECTIVES
       // порядковые как предикат вещей — «Машина не первая», «Маланга первая» —
       // не говорим; у людей («Мы вторые») отдельная ось t-pron-adj (аудит фраз)
-      const notOrdinal = (a: Word) => !ORDINAL_ADJ_IDS.has(a.id)
-      return ALL_ADJECTIVES.filter((a) => adjNounCompatible(a, noun) && notOrdinal(a))
+      return compatibleNonOrdAdjsOf(noun)
     })],
     (fill, kind) => {
       const group = ruNp(fill, 'np')
@@ -3422,8 +3456,7 @@ export const TEMPLATES: Template[] = [
     [np('np', ['n-mama', 'n-papa', 'n-brat', 'n-sestra', 'n-drug', 'n-podruga', 'n-rebenok', 'n-muzhchina', 'n-zhenshchina'].map(getWord), { number: 'sg', dets: 'none', case: 'nom' }), free('v', ['v-chitat', 'v-pisat', 'v-gotovit', 'v-est', 'v-pit', 'v-slushat', 'v-smotret', 'v-liubit'].map(getWord)), np('o', OBJ_NOUNS, { dets: 'none', case: 'acc', nounFilter: (n, chosen) => verbObjCompatible(chosen['v'] as Word, n) }), free('adj', (chosen) => {
       const noun = chosen['o#noun'] as Word | null
       if (!noun) return ALL_ADJECTIVES
-      const notOrdinal = (a: Word) => !ORDINAL_ADJ_IDS.has(a.id)
-      return ALL_ADJECTIVES.filter((a) => adjNounCompatible(a, noun) && notOrdinal(a))
+      return compatibleNonOrdAdjsOf(noun)
     })],
     (fill, kind) => {
       const subj = ruPlain(fill['np#noun'] as Word)

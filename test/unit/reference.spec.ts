@@ -59,6 +59,20 @@ describe('guía: estructura', () => {
     expect(getRefTopic('ref-genero')?.level).toBe('a1')
     expect(getRefTopic('ref-pasado')?.level).toBe('a2')
   })
+
+  it('tres pasados (marcador): тема урока 84 с теорией (зеркало хвоста 7d171d6)', () => {
+    const topic = getRefTopic('ref-tres-pasados')
+    expect(topic).toBeDefined()
+    expect(topic!.level).toBe('a2')
+    expect(topic!.lesson).toBe(84)
+    // тема ссылается на урок с теорией (инвариант mirror vamos 768d6d3)
+    expect(LESSON_THEORY[84]?.points.length).toBeGreaterThan(0)
+    // в теме есть маркеры урока: «на этой неделе» (perfecto) и «вчера»
+    const cells = topic!.blocks.flatMap((b) => (b.kind === 'table' ? b.rows.flat() : []))
+    expect(cells.some((c) => c.includes('на этой неделе'))).toBe(true)
+    expect(cells.some((c) => c.includes('Descansé'))).toBe(true)
+    expect(cells.some((c) => c.includes('Todavía no'))).toBe(true)
+  })
 })
 
 describe('guía: alfabeto y lectura', () => {

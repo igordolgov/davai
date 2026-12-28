@@ -85,7 +85,9 @@ const mobileNav = [
   footer.mt-auto.border-t.border-base-300.bg-base-100.hidden(class="lg:block py-1")
     .max-w-6xl.mx-auto.px-4.flex.justify-between.text-xs(class="2xl:max-w-[90rem] xl:max-w-7xl text-base-content/50")
       span {{ t('footer.tagline') }}
-      span {{ t('footer.stats', { words: wordCount, templates: templateCount, mln: totalMln }) }}
+      span.flex.items-center.gap-3
+        NuxtLink(to="/faq" class="hover:text-primary") {{ t('nav.faq') }}
+        span {{ t('footer.stats', { words: wordCount, templates: templateCount, mln: totalMln }) }}
 
   // Мобильная нижняя навигация (крупные иконки + safe-area для iPhone)
   nav.fixed.bottom-0.inset-x-0.border-t.border-base-300.z-40.px-2(class="lg:hidden pb-[env(safe-area-inset-bottom)] bg-base-100/95 backdrop-blur-md")

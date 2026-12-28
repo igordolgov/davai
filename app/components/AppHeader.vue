@@ -169,6 +169,10 @@ header.navbar.shadow-sm.sticky.top-0.z-40(class="bg-base-200/90 backdrop-blur-md
         NuxtLink(to="/opportunities") {{ t('nav.opportunities') }}
       li(class="hidden xl:block")
         NuxtLink(to="/achievements") {{ t('nav.achievements') }}
+      // ЧаВо: как и «Возможности»/«Достижения» — только на xl+ (с девятым
+      // пунктом меню не влезало в 1024px); на мобильном вход через Настройки
+      li(class="hidden xl:block")
+        NuxtLink(to="/faq") {{ t('nav.faq') }}
 
   // Переключатели (правая часть). Настройки — иконка в правом углу:
   // видна и на мобильном, и на десктопе (раньше были только в нижней

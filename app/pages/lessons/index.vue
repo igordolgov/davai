@@ -2,17 +2,18 @@
 // ============================================================
 // lessons.vue — список уроков с прогрессом.
 //
-// УРОВНИ: A1 (уроки 1–14) доступен всегда; A2 (15+) —
-// по переключателю «A1 / A2». Выбор хранится в прогрессе
-// (settings.level): в A2-уроках — прошедшее время, сравнения,
-// здоровье, транспорт, одежда; пока уровень не включён, его
-// уроки и слова не показываются и не попадают в практику.
+// УРОВНИ: цикл по LEVELS (A1/A2/B1/B2 — зеркало каркаса уровней
+// vamos ab8196d). A1 (уроки 1–14) доступен всегда; A2 (15–84) —
+// по переключателю; B1/B2 — границы под волны контента, уровень
+// без уроков неактивен (disabled). Выбор хранится в прогрессе
+// (settings.level): пока уровень не включён, его уроки и слова
+// не показываются и не попадают в практику.
 // ============================================================
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
 import { progressByLessons } from '#shared/stats'
-import { lessonsOfLevel, type LevelId } from '#shared/data/lessons'
+import { lessonsOfLevel, LEVELS, hasLessons, type LevelId } from '#shared/data/lessons'
 import LessonCard from '~/components/LessonCard.vue'
 
 const t = useT()
@@ -22,14 +23,35 @@ onMounted(() => {
 })
 
 // Текущий уровень: из настроек (a1 по умолчанию). ref-зеркало для
-// переключателя — рендер не ждёт записи в прогресс
+// переключателя — рендер не ждёт записи в прогресс. Прогресс читается
+// асинхронно (ensureLoaded в onMounted): до загрузки зеркало держит
+// дефолт; когда данные пришли и пользователь ещё не трогал
+// переключатель — зеркало следует за настройками (иначе пользователь
+// a2 после перезагрузки видит нажатой A1)
 const shownLevel = ref<LevelId>(progress.value.settings.level ?? 'a1')
+let levelTouched = false
+watch(() => progress.value.settings.level, (lvl) => {
+  if (!levelTouched && progressReady.value && lvl) shownLevel.value = lvl
+})
 
 function onLevel(e: Event) {
   const value = (e.target as HTMLInputElement).value as LevelId
+  levelTouched = true
   shownLevel.value = value
   setProgressSetting('level', value)
 }
+
+function hasLessonsOf(lvl: LevelId): boolean {
+  return hasLessons(lvl)
+}
+
+// Подзаголовок уровня: ключи i18n lessons.subtitle (a1) / subtitleA2 /
+// subtitleB1 / subtitleB2
+const subtitleKey = computed(() => {
+  if (shownLevel.value === 'a1') return 'lessons.subtitle'
+  if (shownLevel.value === 'a2') return 'lessons.subtitleA2'
+  return `lessons.subtitle${shownLevel.value.toUpperCase()}`
+})
 
 const lessons = computed(() => progressByLessons(progress.value, shownLevel.value))
 const lessonsMeta = computed(() => lessonsOfLevel(shownLevel.value))
@@ -39,22 +61,20 @@ const totalKnown = computed(() => lessons.value.reduce((acc, l) => acc + l.known
 <template lang="pug">
 .flex.items-center.justify-between.gap-2.flex-wrap
   h1.text-2xl.font-bold.text-primary {{ t('lessons.title') }}
-  // Переключатель уровня: A1 — база, A2 — продолжение (скелетон —
+  // Переключатель уровня: цикл по LEVELS (A1…B2); уровни без уроков
+  // неактивны — волна контента ещё не добавлена (скелетон —
   // до загрузки прогресса выбранный уровень неизвестен)
   .join.join-sm.border.border-base-300.rounded-lg.overflow-hidden(role="group" :aria-label="t('lessons.level')" v-if="progressReady")
     button.join-item.btn.btn-sm(
-      :class="shownLevel === 'a1' ? 'btn-primary' : 'btn-ghost'"
-      value="a1"
+      v-for="lvl in LEVELS" :key="lvl"
+      :class="shownLevel === lvl ? 'btn-primary' : 'btn-ghost'"
+      :disabled="!hasLessonsOf(lvl)"
+      :value="lvl"
       @click="onLevel"
-    ) A1
-    button.join-item.btn.btn-sm(
-      :class="shownLevel === 'a2' ? 'btn-primary' : 'btn-ghost'"
-      value="a2"
-      @click="onLevel"
-    ) A2
+    ) {{ lvl.toUpperCase() }}
   .skeleton.h-9.w-24.rounded-lg(v-else='')
 
-p(class="text-base-content/60 mb-2") {{ shownLevel === 'a1' ? t('lessons.subtitle') : t('lessons.subtitleA2') }}
+p(class="text-base-content/60 mb-2") {{ t(subtitleKey) }}
 
 // Колонки: телефон 2, планшет 3, десктоп 5–6 — на 1024px пять
 // колонок дают 3 ряда вместо 4, и вся сетка уроков A1 влезает

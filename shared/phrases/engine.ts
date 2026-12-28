@@ -13,7 +13,7 @@
 import type { GramNumber, RuCase, Word } from '../types'
 import type { Fill, PhraseKind, Template, Unit } from './schema'
 import { phraseKey } from './schema'
-import { ALL_ADJECTIVES, adjNounCompatible, SUBJECT_PRONOUNS, DETERMINERS_ALL } from './templates'
+import { ALL_ADJECTIVES, adjNounCompatible, compatibleAdjsOf, SUBJECT_PRONOUNS, DETERMINERS_ALL } from './templates'
 import { ruNp, esNp } from './templates'
 
 // ============================================================
@@ -159,12 +159,15 @@ function npDetsFor(unit: Extract<Unit, { kind: 'np' }>, noun: Word, known: Set<s
   }
 }
 
-/** Прилагательные, совместимые с существительным (без проверки known) */
+/** Прилагательные, совместимые с существительным (без проверки known).
+ *  Список берётся из МОДУЛЬНОГО кеша templates (compatibleAdjsOf —
+ *  общий для всех вызовов countTemplate; зеркало vamos 4688112),
+ *  memo.rawAdjs остаётся как per-call слой по оси */
 function compatibleAdjs(unit: Extract<Unit, { kind: 'np' }>, noun: Word, memo: CountMemo): Word[] {
   const key = unit.role + '|' + noun.id
   const hit = memo.rawAdjs.get(key)
   if (hit) return hit
-  const out = ALL_ADJECTIVES.filter((a) => adjCompatible(a, noun))
+  const out = compatibleAdjsOf(noun)
   memo.rawAdjs.set(key, out)
   return out
 }

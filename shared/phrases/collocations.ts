@@ -306,8 +306,24 @@ export const ADJ_NOUN_DENY: Record<string, readonly string[]> = {
   'a-korotkiy': ['n-dver', 'n-okno'],
 }
 
-/** Прилагательное семантически сочетается с существительным? */
+/** Прилагательное семантически сочетается с существительным?
+ *  Кеш пар: чистая функция по трём таблицам, но за один проход прироста
+ *  вызывается сотни тысяч раз (кандидаты × узлы × ось adj), а уникальных
+ *  пар всего O(|ADJ|×|NOUN|) — ключ Map дешевле цепочки проверок
+ *  (зеркало vamos 4688112: adjSemCompatible + ADJ_SEM_CACHE) */
+const ADJ_SEM_CACHE = new Map<string, boolean>()
 export function adjSemCompatible(adj: Word, noun: Word): boolean {
+  const key = `${adj.id}|${noun.id}`
+  const hit = ADJ_SEM_CACHE.get(key)
+  if (hit !== undefined) return hit
+  const out = adjSemCompatibleCalc(adj, noun)
+  if (ADJ_SEM_CACHE.size > 300_000) ADJ_SEM_CACHE.clear()
+  ADJ_SEM_CACHE.set(key, out)
+  return out
+}
+
+/** Чистое ядро совместимости — без кеша (белые списки) */
+function adjSemCompatibleCalc(adj: Word, noun: Word): boolean {
   if (ADJ_NOUN_DENY[adj.id]?.includes(noun.id)) return false
   if (ADJ_NOUN_EXCEPTIONS[adj.id]?.includes(noun.id)) return true
   const allowed = ADJ_NOUN_CLASSES[adj.id]
@@ -559,9 +575,19 @@ export function verbObjAllowedNouns(verb: Word, nouns: Word[]): Word[] {
   )
 }
 
-/** Глагол сочетается с существительным-дополнением? */
+/** Глагол сочетается с существительным-дополнением?
+ *  Кеш пар — предикат фильтра nounFilter горячих осей verbObj:
+ *  за проход прироста тысячи повторов на ~320 уникальных пар
+ *  (зеркало vamos 4688112) */
+const VERB_OBJ_PAIR_CACHE = new Map<string, boolean>()
 export function verbObjCompatible(verb: Word, noun: Word): boolean {
-  return verbObjAllowedNouns(verb, [noun]).length > 0
+  const key = `${verb.id}|${noun.id}`
+  const hit = VERB_OBJ_PAIR_CACHE.get(key)
+  if (hit !== undefined) return hit
+  const out = verbObjAllowedNouns(verb, [noun]).length > 0
+  if (VERB_OBJ_PAIR_CACHE.size > 200_000) VERB_OBJ_PAIR_CACHE.clear()
+  VERB_OBJ_PAIR_CACHE.set(key, out)
+  return out
 }
 
 /**

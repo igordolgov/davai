@@ -8,6 +8,8 @@
 // leen la página y los tests.
 // ============================================================
 
+import type { LevelId } from './lessons'
+
 /** Ejemplo: frase rusa + español */
 export interface RefExample {
   ru: string
@@ -45,8 +47,8 @@ export interface RefTopic {
   id: string
   title: string
   titleRu: string
-  /** Nivel del tema */
-  level: 'a1' | 'a2'
+  /** Nivel del tema (LevelId — b1/b2 появятся с волнами контента) */
+  level: LevelId
   /** Lección relacionada (pista «repasar lección N») */
   lesson?: number
   /** Resumen de una línea para la tarjeta */
@@ -1008,7 +1010,42 @@ const refCortesia: RefTopic = {
   ],
 }
 
-// Два прошедших в одной фразе (урок 78): фон + эпизод.
+// Три прошедших: маркер решает (урок 84).
+// Зеркало ref-tres-pasados (урок 80 vamos → урок 84 davai):
+// «Tres pasados: el marcador decide»
+const refTresPasados: RefTopic = {
+  id: 'ref-tres-pasados',
+  title: 'Tres pasados: el marcador decide',
+  titleRu: 'Три прошедших: маркер времени решает',
+  level: 'a2',
+  lesson: 84,
+  summary: 'русская форма одна (отдыхал), испанский выбирает обстоятельство: период идёт → he descansado, период закрыт → descansé',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Маркер', 'Русский', 'Испанский (глосс)'],
+      rows: [
+        ['период ещё идёт: сегодня, на этой неделе, в этом месяце', 'На этой неделе я отдыхал', 'He descansado esta semana (perfecto)'],
+        ['период закрыт: вчера, на прошлой неделе, в 2020-м', 'Вчера я отдыхал', 'Descansé ayer (indefinido)'],
+        ['«ещё не» — всегда с perfecto', 'Я ещё не ел', 'Todavía no he comido'],
+        ['«на днях» — закрытый эпизод', 'На днях я вернулся', 'El otro día volví (indefinido)'],
+      ],
+    },
+    { kind: 'points', items: [
+      'В русском одна форма прошедшего (отдыхал) — разницу несёт не глагол, а ОБСТОЯТЕЛЬСТВО времени. Ищи маркер, потом выбирай форму.',
+      'Период, который ещё идёт (эта неделя, этот месяц, сегодня) — perfecto: he + причастие. Период, который закрылся (вчера, в 2020-м) — indefinido.',
+      '«Ещё не» всегда с perfecto: Todavía no he comido — действие пока не случилось.',
+      'Один и тот же глагол получает разные формы только из-за маркера: He descansado esta semana, pero Descansé ayer.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'На этой неделе я отдыхал', es: 'Esta semana yo he descansado' },
+      { ru: 'Вчера я отдыхал', es: 'Ayer yo descansé' },
+      { ru: 'Я ещё не ел', es: 'Todavía no he comido' },
+      { ru: 'На днях я вернулся', es: 'El otro día yo volví' },
+    ] },
+  ],
+}
+// Два прошедших в одной фразе (урок 79): фон + эпизод.
 // Зеркало ref-dos-pasados (урок 75 vamos)
 const refDosPasados: RefTopic = {
   id: 'ref-dos-pasados',
@@ -1150,9 +1187,10 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refRescate,
   refCortesia,
   refDosPasados,
-  // Волна 9 (уроки 80–84): чередования и условное «бы»
+  // Волна 9 (уроки 80–84): чередования, условное «бы», маркеры трёх прошедших
   refAlternancias,
   refCondicional,
+  refTresPasados,
 ]
 
 /** Tema por identificador */

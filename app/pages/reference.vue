@@ -12,7 +12,7 @@ import { useT } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
 import { REFERENCE_TOPICS } from '#shared/data/reference'
 import type { RefBlock, RefTopic } from '#shared/data/reference'
-import { lessonLevel, type LevelId } from '#shared/data/lessons'
+import { lessonLevel, LEVEL_ORDER, LEVELS, type LevelId } from '#shared/data/lessons'
 import { speakRu } from '~/composables/useSpeech'
 import EmptyState from '~/components/EmptyState.vue'
 import RefTopicBody from '~/components/RefTopicBody.vue'
@@ -25,10 +25,15 @@ onMounted(() => {
 
 const userLevel = computed<LevelId>(() => (progress.value.settings.level ?? 'a1') as LevelId)
 
-// Filtros: nivel (A2 oculto hasta activarlo en lecciones), búsqueda.
-// LEVEL_FILTERS se declara aquí y no en la plantilla: las expresiones
-// de v-for no admiten sintaxis TS («as const» rompe la compilación de Vite)
-const LEVEL_FILTERS = ['all', 'a1', 'a2'] as const
+// Filtros: nivel (los niveles mayores se ocultan hasta activarlos en
+// lecciones — LEVEL_ORDER), búsqueda. La lista de niveles se construye
+// de los temas reales del manual: aparecerá B1 — aparecerá el botón
+// (espejo vamos ab8196d). LEVEL_FILTERS se declara aquí y no en la
+// plantilla: las expresiones de v-for no admiten sintaxis TS
+const LEVEL_FILTERS: Array<LevelId | 'all'> = [
+  'all',
+  ...LEVELS.filter((lv) => REFERENCE_TOPICS.some((topic) => topic.level === lv)),
+]
 const levelFilter = ref<LevelId | 'all'>('all')
 const query = ref('')
 const openId = ref<string | null>(null)
@@ -36,7 +41,7 @@ const openId = ref<string | null>(null)
 const topics = computed<RefTopic[]>(() => {
   const q = query.value.trim().toLowerCase()
   return REFERENCE_TOPICS.filter((topic) => {
-    if (userLevel.value !== 'a2' && topic.level === 'a2') return false
+    if (LEVEL_ORDER[topic.level] > LEVEL_ORDER[userLevel.value]) return false
     if (levelFilter.value !== 'all' && topic.level !== levelFilter.value) return false
     if (!q) return true
     const haystack = [topic.title, topic.titleRu, topic.summary, ...blocksText(topic.blocks)].join(' ').toLowerCase()
@@ -146,7 +151,7 @@ function onModalClose() {
 }
 
 const levelLabel = (lv: LevelId | 'all') =>
-  lv === 'all' ? t('reference.levelAll') : lv === 'a1' ? 'A1' : 'A2'
+  lv === 'all' ? t('reference.levelAll') : lv.toUpperCase()
 </script>
 
 <template lang="pug">
@@ -160,7 +165,7 @@ p(class="mb-2 text-base-content/60") {{ t('reference.subtitle') }}
       v-for="lv in LEVEL_FILTERS"
       :key="lv"
       :class="{ 'btn-primary': levelFilter === lv }"
-      :disabled="lv === 'a2' && userLevel !== 'a2'"
+      :disabled="lv !== 'all' && LEVEL_ORDER[lv] > LEVEL_ORDER[userLevel]"
       @click="levelFilter = lv"
     ) {{ levelLabel(lv) }}
   label.input.input-sm.input-bordered.flex.items-center.gap-2.w-full(class="sm:w-56")

@@ -154,22 +154,53 @@ export function getLesson(number: number): Lesson | undefined {
 }
 
 // ============================================================
-// Уровни: A1 — уроки 1–14 (база, настоящее время), A2 — уроки 15+
-// (прошедшее время, сравнения, здоровье, транспорт, одежда, числа).
-// A2 скрыт переключателем на странице уроков (settings.level):
-// пока он выключен, уроки и слова A2 не показываются и не
-// попадают в практику.
+// Уровни: A1 — уроки 1–14 (база, настоящее время), A2 — уроки 15–84
+// (прошедшее время, сравнения, здоровье, транспорт, одежда, числа,
+// императив, условное «бы», три прошедших). Границы B1/B2 — план
+// наполнения: волны контента русско-испанского курса (зеркало каркаса
+// уровней vamos ab8196d; контент добавляется волнами, каркас держит
+// структуру заранее). Уровни старше A1 скрыты переключателем на
+// странице уроков (settings.level): пока уровень не включён, его уроки
+// и слова не показываются и не попадают в практику. Уровень без
+// контента (lessonsOfLevel пуст) неактивен в переключателе и нигде
+// не запирает материал — levelMaxLesson даёт границу всего курса.
 // ============================================================
 
 /** Идентификатор уровня */
-export type LevelId = 'a1' | 'a2'
+export type LevelId = 'a1' | 'a2' | 'b1' | 'b2'
+
+/** Все уровни в порядке изучения */
+export const LEVELS = ['a1', 'a2', 'b1', 'b2'] as const
+
+/** Порядок уровня — для сравнений «выше/ниже» (гейты, фильтры) */
+export const LEVEL_ORDER: Record<LevelId, number> = { a1: 1, a2: 2, b1: 3, b2: 4 }
+
+/** Верхний уровень курса (кумулятивные счётчики по умолчанию) */
+export const TOP_LEVEL = LEVELS[LEVELS.length - 1]
 
 /** Последний урок уровня A1 (A2 начинается с урока 15) */
 export const A1_LAST_LESSON = 14
 
+/** Последний урок уровня A2 (B1 начнётся с урока 85) */
+export const A2_LAST_LESSON = 84
+
+/** Границы наполнения B1/B2 (волны контента: уроки 85–120, 121–160) */
+export const B1_LAST_LESSON = 120
+export const B2_LAST_LESSON = 160
+
+const LEVEL_LAST_LESSON: Record<LevelId, number> = {
+  a1: A1_LAST_LESSON,
+  a2: A2_LAST_LESSON,
+  b1: B1_LAST_LESSON,
+  b2: B2_LAST_LESSON,
+}
+
 /** Уровень урока по номеру */
 export function lessonLevel(number: number): LevelId {
-  return number <= A1_LAST_LESSON ? 'a1' : 'a2'
+  if (number <= A1_LAST_LESSON) return 'a1'
+  if (number <= A2_LAST_LESSON) return 'a2'
+  if (number <= B1_LAST_LESSON) return 'b1'
+  return 'b2'
 }
 
 /** Уроки конкретного уровня в порядке изучения */
@@ -177,9 +208,21 @@ export function lessonsOfLevel(level: LevelId): Lesson[] {
   return LESSONS.filter((l) => lessonLevel(l.number) === level)
 }
 
-/** Верхняя граница номеров уроков для уровня (для гейтов практики) */
+/** Есть ли у уровня уроки (пустой уровень неактивен в переключателе) */
+export function hasLessons(level: LevelId): boolean {
+  return lessonsOfLevel(level).length > 0
+}
+
+/** Верхняя граница номеров уроков для уровня (для гейтов практики).
+ *  Пустой уровень (контент ещё не добавлен) даёт границу всего курса —
+ *  гейты не запирают материал раньше времени. */
 export function levelMaxLesson(level: LevelId): number {
-  return level === 'a1' ? A1_LAST_LESSON : LESSONS.length
+  return Math.min(LEVEL_LAST_LESSON[level], LESSONS.length)
+}
+
+/** Номер входит в диапазон «до уровня включительно» (кумулятивно) */
+export function isLevelOrEarlier(number: number, level: LevelId): boolean {
+  return LEVEL_ORDER[lessonLevel(number)] <= LEVEL_ORDER[level]
 }
 
 /** Слова, отсортированные по урокам и исходному порядку словаря */

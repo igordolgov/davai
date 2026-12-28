@@ -117,7 +117,7 @@ const examCards = computed(() => {
     // плюрализм слова ({n} palabra/palabras)
     let gateText = ''
     if (!gate.ok) {
-      if (gate.reason === 'level') gateText = t('exam.gateLevel')
+      if (gate.reason === 'level') gateText = t('exam.gateLevel', { level: def.level.toUpperCase() })
       else if (gate.reason === 'few') {
         const w = pluralEs(gate.count, 'palabra', 'palabras')
         gateText = t('exam.gateFew', { n: gate.count, w, m: exam.value!.EXAM_MIN_POOL })

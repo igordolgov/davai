@@ -13,7 +13,7 @@ import { enumerateTemplate, countTemplate } from '#shared/phrases/engine'
 import { knownSet, phraseStats, unlockKeys, myPhrases, type MinePhrase } from '#shared/stats'
 import { spokenTotal } from '#shared/progress-core'
 import { spokenMatchesAnswer } from '#shared/speech'
-import { lessonLevel, type LevelId } from '#shared/data/lessons'
+import { lessonLevel, LEVEL_ORDER, type LevelId } from '#shared/data/lessons'
 import { PHRASE_GROUPS, KIND_LABELS } from '#shared/phrases/schema'
 import type { PhraseGroup, PhraseKind } from '#shared/phrases/schema'
 import { useSpeechRecognition } from '~/composables/useSpeechRecognition'
@@ -116,8 +116,11 @@ const micStateText = computed(() => {
 // по порядку шаблонов счёт может быть 0 (нужны детерминаторы и т.п.),
 // а фразы при этом открываются в более поздних шаблонах.
 const activeTemplate = computed(() => {
-  // Уровень: шаблоны A2 (уроки 15+) скрыты, пока уровень A2 выключен
-  const templates = allTemplates().filter((tpl) => userLevel.value === 'a2' || lessonLevel(tpl.lesson) === 'a1')
+  // Уровень: шаблоны старших уровней скрыты, пока их уровень не включён
+  // (сравнение по ординалам)
+  const templates = allTemplates().filter(
+    (tpl) => LEVEL_ORDER[lessonLevel(tpl.lesson)] <= LEVEL_ORDER[userLevel.value],
+  )
   const eligible = templates.filter((tpl) => tpl.requires.every((id) => known.value.has(id)))
   const byGroup = eligible.filter((tpl) => groupFilter.value === 'all' || tpl.group === groupFilter.value)
   const byKind = byGroup.filter((tpl) => kindFilter.value === 'all' || tpl.variants.includes(kindFilter.value as never))

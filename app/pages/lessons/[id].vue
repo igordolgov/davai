@@ -5,7 +5,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
 import { useProgress } from '~/composables/useProgress'
-import { getLesson, lessonLevel } from '#shared/data/lessons'
+import { getLesson, lessonLevel, LEVEL_ORDER } from '#shared/data/lessons'
 import { theoryOf } from '#shared/data/lesson-theory'
 import { wordsByLesson } from '#shared/data/words'
 import { knownSet, opportunityFor } from '#shared/stats'
@@ -32,9 +32,11 @@ const theory = computed(() => theoryOf(lessonNumber.value))
 // фолд. Открытие — один клик по карточке теории
 const theoryOpen = ref(false)
 
-// Урок A2 при выключенном уровне: показываем подсказку вместо слов
+// Урок старшего уровня при выключенном уровне: показываем подсказку
+// вместо слов (сравнение по ординалам — пользователь b1 видит и уроки a2)
 const lockedByLevel = computed(() =>
-  lessonLevel(lessonNumber.value) === 'a2' && (progress.value.settings.level ?? 'a1') !== 'a2',
+  LEVEL_ORDER[lessonLevel(lessonNumber.value)] >
+  LEVEL_ORDER[progress.value.settings.level ?? 'a1'],
 )
 
 const knownCount = computed(() => words.value.filter((w) => known.value.has(w.id)).length)
@@ -76,7 +78,7 @@ function toggleStar(id: string, starred: boolean) {
 template(v-if="lesson && lockedByLevel")
   h1.text-2xl.font-bold.text-primary № {{ lesson.number }} — {{ lesson.titleEs }}
   .alert.mt-3(class="bg-info/10 border border-info/40 text-sm")
-    span {{ t('lessons.a2Locked') }}
+    span {{ t('lessons.levelLocked', { level: lessonLevel(lessonNumber.value).toUpperCase() }) }}
   NuxtLink.btn.btn-primary.btn-sm.mt-2(to="/lessons") {{ t('lessons.back') }}
 
 template(v-else-if="lesson")

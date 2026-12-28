@@ -378,6 +378,9 @@ div(:class="installCard ? 'lg:grid lg:grid-cols-2 lg:gap-2 lg:items-start' : ''"
   .card-body(class="p-3 sm:p-4 gap-2")
     h2.card-title.text-lg {{ t('set.about') }}
     p(class="text-sm text-base-content/70") {{ t('set.aboutText') }}
+    // ЧаВо: вход для мобильных (в шапке пункт только на xl+)
+    .mt-1
+      NuxtLink.btn.btn-ghost.btn-sm.text-primary(to="/faq") {{ t('faq.title') }} →
     p(class="hidden lg:block text-xs text-base-content/40") Nuxt 4 · PWA · DaisyUI 5 · Pug · TypeScript · Vitest · node:sqlite
     p(class="text-xs text-base-content/40" v-if="buildLabel") {{ t('set.version') }}: {{ buildLabel }}
 </template>

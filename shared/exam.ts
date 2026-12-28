@@ -20,7 +20,7 @@
 // ============================================================
 
 import type { Progress, Word } from './types'
-import { levelMaxLesson, type LevelId } from './data/lessons'
+import { levelMaxLesson, LEVEL_ORDER, type LevelId } from './data/lessons'
 import { practicePool } from './practice'
 import type { Exercise, ExerciseKind } from './practice'
 import { WORDS_BY_ID } from './data/words'
@@ -103,13 +103,16 @@ export interface ExamGate {
   reason?: 'empty' | 'few' | 'level'
 }
 
-/** Гейт экзамена: достаточно ли материала (и включён ли уровень A2) */
+/** Гейт экзамена: достаточно ли материала (и включён ли уровень) */
 export function examGate(progress: Progress, examId: ExamId): ExamGate {
   const def = examDef(examId)
   if (!def) return { ok: false, count: 0, reason: 'empty' }
-  // Экзамен A2 подтверждает уровень A2 — сам уровень должен быть
-  // включён на странице уроков (settings.level), иначе сдача «на бумаге»
-  if (def.level === 'a2' && progress.settings.level !== 'a2') {
+  // Экзамен подтверждает уровень — сам уровень должен быть включён
+  // на странице уроков (settings.level), иначе сдача «на бумаге».
+  // Сравнение по ординалам, не по равенству: пользователь уровня b1
+  // сохраняет доступ к экзамену a2 (регрессия жёсткой проверки)
+  const activeLevel = progress.settings.level ?? 'a1'
+  if (LEVEL_ORDER[def.level] > LEVEL_ORDER[activeLevel]) {
     return { ok: false, count: 0, reason: 'level' }
   }
   const count = examPool(progress, examId).length

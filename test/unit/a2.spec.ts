@@ -327,6 +327,7 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     expect(A1_LAST_LESSON).toBe(14)
     expect(lessonsOfLevel('a1').length).toBe(14)
     expect(lessonsOfLevel('a2').length).toBe(70)
+    expect(lessonsOfLevel('b1').length).toBe(36)
     expect(levelMaxLesson('a1')).toBe(14)
     expect(levelMaxLesson('a2')).toBe(84)
   })
@@ -352,6 +353,7 @@ describe('A2 DAVAI: уровень и гейтинг', () => {
     expect(lessons.length).toBe(14)
     expect(lessons.find((l) => l.number === 15)).toBeUndefined()
     expect(progressByLessons(p, 'a2').length).toBe(70)
+    expect(progressByLessons(p, 'b1').length).toBe(36)
     void ALL_WORDS
   })
 })

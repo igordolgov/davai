@@ -370,8 +370,8 @@ export interface UnlockKey {
  *  а не «выучи на прошлой неделе» (A2-гейт-маркеры) */
 export function unlockKeys(progress: Progress, limit = 4, level: LevelId = 'a1'): UnlockKey[] {
   const known = knownSet(progress)
-  const groups = new Map<string, { ids: string[]; templates: number; potential: number }>()
   const maxOrder = LEVEL_ORDER[level]
+  const groups = new Map<string, { ids: string[]; templates: number; potential: number }>()
   for (const t of allTemplates()) {
     // шаблоны уровней выше активного не считаются ключами
     if (LEVEL_ORDER[lessonLevel(t.lesson)] > maxOrder) continue

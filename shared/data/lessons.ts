@@ -146,6 +146,51 @@ export const LESSONS: Lesson[] = [
   { number: 82, titleEs: 'Prohibiciones y «давай»', hintEs: 'Не говори́ так бы́стро! (No hables tan rápido); Не кричи́ так!; Дава́й петь! (Vamos a cantar); так (así)' },
   { number: 83, titleEs: 'Invitación con destino', hintEs: 'Дава́й в кино! (Vamos al cine); Дава́й на пло́щадь!; Дава́й домо́й!; Не говори́те так бы́стро, пожа́луйста; це́нтр' },
   { number: 84, titleEs: 'Tres pasados: el marcador decide', hintEs: 'На э́той неде́ле я отдыха́л (he descansado), вчера́ я отдыха́л (descansé); Я ещё не ел (Todavía no he comido); на дня́х (el otro día)' },
+
+  // =========================================================
+  // УРОВЕНЬ B1 (85–120): глаголы движения, видовые пары, падежные
+  // конструкции, сложные предложения и пороговая лексика
+  // =========================================================
+  // Грамматическая волна 85–96: движение и виды — русская
+  // специфика уровня B1 (то, чего нет в испанском)
+  { number: 85, titleEs: 'Verbos de movimiento I: a pie', hintEs: 'Я иду́ (ahora) — Я хожу́ (cada día); Пойду́ в ма́газин (iré); пе́шком' },
+  { number: 86, titleEs: 'Verbos de movimiento II: en vehículo', hintEs: 'Я е́ду (ahora) — Я е́зжу (cada semana); Приезжа́ю каждое ле́то — llego cada verano' },
+  { number: 87, titleEs: 'Movimiento: el prefijo у-', hintEs: 'Он ушёл / Она́ уе́хала (se fue); «из до́ма» — dirección de salida; ухожу́ ра́ньше' },
+  { number: 88, titleEs: 'Movimiento: el prefijo за-', hintEs: 'Зайду́ к врачу́ (pasaré por el médico); Зае́ду за тобо́й (te recojo); вошёл — входи́ть' },
+  { number: 89, titleEs: 'Aspecto I: el par делать/сделать', hintEs: 'Я де́лал (proceso) — Я сде́лал (terminado); уже́ прочита́л книгу (Ya leí el libro)' },
+  { number: 90, titleEs: 'Aspecto II: el futuro', hintEs: 'За́втра я куплю́ хлеб (compraré) — бу́ду покупа́ть (ir a comprar); получу́ зарпла́ту' },
+  { number: 91, titleEs: 'Cantidad: много + genitivo', hintEs: 'У меня́ мно́го книг (tengo muchos libros); мно́го вре́мени (mucho tiempo); ма́ло де́нег' },
+  { number: 92, titleEs: 'Стать + instrumental', hintEs: 'Он хо́чет стать врачо́м (quiere ser médico); Я стал программи́стом' },
+  { number: 93, titleEs: 'Planes: собираться + infinitivo', hintEs: 'Я собира́юсь пое́хать (pienso ir); Он позвони́т (llamará) — пара к звони́ть' },
+  { number: 94, titleEs: 'Causa y consecuencia', hintEs: '…потому́ что… (porque); Идёт дождь, поэ́тому я до́ма (por eso)' },
+  { number: 95, titleEs: 'Objetivos: чтобы', hintEs: 'Я изуча́ю ру́сский, что́бы рабо́тать (aprendo ruso para trabajar)' },
+  { number: 96, titleEs: 'Condición: если + futuro', hintEs: 'Е́сли пойдёт дождь, я оста́нусь до́ма (Si llueve, me quedaré en casa)' },
+  // Тематическая волна 97–113
+  { number: 97, titleEs: 'Números 11–19', hintEs: 'оди́ннадцать…девятна́дцать; Ско́лько тебе́ лет? — Мне пятна́дцать лет' },
+  { number: 98, titleEs: 'Trabajo y entrevista', hintEs: 'резюме́ (CV), вака́нсия, собеседование, о́пыт, до́лжность; Я устро́ился на рабо́ту' },
+  { number: 99, titleEs: 'Profesiones y contratos', hintEs: 'перево́дчик, догово́р (contrato), клие́нт; Он подпи́шет догово́р (firmará)' },
+  { number: 100, titleEs: 'Apartamento y vecinos', hintEs: 'кварти́ра, сосе́д, эта́ж, лифт, аре́нда; Мы живём на пя́том эта́же' },
+  { number: 101, titleEs: 'Dinero y banco', hintEs: 'креди́т, долг (deuda), проце́нт; Я коплю́ на маши́ну (ahorro para el carro)' },
+  { number: 102, titleEs: 'Servicios y turnos', hintEs: 'о́чередь (la fila), услу́га, беспла́тно; Я запишу́сь на приём (pediré cita)' },
+  { number: 103, titleEs: 'Viajes II', hintEs: 'пое́здка, экску́рсия, путеводи́тель; Я фотографи́рую мо́ре (fotografío el mar)' },
+  { number: 104, titleEs: 'Coche y carretera', hintEs: 'парко́вка, запра́вка (gasolinera); Я заправля́ю маши́ну (pongo gasolina)' },
+  { number: 105, titleEs: 'Emociones II', hintEs: 'Я рад (me alegro), гру́стный; Я скуча́ю по тебе́ (te extraño); горжу́сь сыном' },
+  { number: 106, titleEs: 'Relaciones', hintEs: 'знако́миться, встреча́ться, ссо́риться, поми́риться — все «с + instrumental»' },
+  { number: 107, titleEs: 'Carácter II', hintEs: 'че́стный (honesto), ле́нивый (perezoso), надёжный, жа́дный, споко́йный' },
+  { number: 108, titleEs: 'Éxito y riesgo', hintEs: 'шанс (oportunidad), риск, уда́ча (suerte), успе́х (éxito)' },
+  { number: 109, titleEs: 'Reglas y documentos', hintEs: 'ви́за, докуме́нт, разреше́ние (permiso), анке́та; Запо́лните анке́ту' },
+  { number: 110, titleEs: 'Medios y noticias', hintEs: 'но́вость, статья́, журна́л, програ́мма; Я чита́ю но́вости' },
+  { number: 111, titleEs: 'Conceptos abstractos B1', hintEs: 'мы́сль, смысл, причи́на, возмо́жность, слу́чай, реше́ние; реши́ть пробле́му' },
+  { number: 112, titleEs: 'Encuentros y acuerdos', hintEs: 'догова́риваться о це́не (ponerse de acuerdo), встре́ча; Он позо́вёт друзе́й' },
+  { number: 113, titleEs: 'Salud III: en el médico', hintEs: 'здоро́вье (salud), боле́знь; записа́ться на приём — pedir consulta' },
+  // Финальная волна 114–120
+  { number: 114, titleEs: 'Estilo indirecto: «сказал, что»', hintEs: 'Он сказа́л, что прие́дет за́втра (Dijo que vendrá mañana); время не сдвигается' },
+  { number: 115, titleEs: 'Impersonal: Говорят, кажется', hintEs: 'Говоря́т, что он рабо́тает здесь (Dicen que…); Мне ка́жется, что он за́нят (Me parece que…)' },
+  { number: 116, titleEs: 'Opinión y acuerdo', hintEs: 'мне́ние; Я соглашу́сь с тобо́й (acepto); Я предлага́ю по́мощь (propongo); отказа́ться от' },
+  { number: 117, titleEs: 'Tiempo: через + acusativo', hintEs: 'Че́рез час я позвоню́ (dentro de una hora llamaré); Я успе́ю (llegaré a tiempo)' },
+  { number: 118, titleEs: 'Peticiones y explicaciones', hintEs: 'Он объясни́т (explicará); Извини́сь! (Disculpate); повтори́те, пожа́луйста' },
+  { number: 119, titleEs: 'Promesas y metas', hintEs: 'це́ль (meta); Я вы́полню зада́ние (cumpliré); Она́ забо́тится о се́мье (cuida de…)' },
+  { number: 120, titleEs: 'Graduación B1', hintEs: 'Поздравля́ю! (¡Felicidades!) Молоде́ц! (¡Bien hecho!) У́дачи! (¡Suerte!)' },
 ]
 
 /** Метаданные урока по номеру */

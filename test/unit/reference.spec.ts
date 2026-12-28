@@ -73,6 +73,47 @@ describe('guía: estructura', () => {
     expect(cells.some((c) => c.includes('Descansé'))).toBe(true)
     expect(cells.some((c) => c.includes('Todavía no'))).toBe(true)
   })
+
+  it('la ola B1 trae exactamente 13 chuletas de movimiento/aspecto/casos', () => {
+    const b1 = REFERENCE_TOPICS.filter((t) => t.level === 'b1')
+    expect(b1.length).toBe(13)
+    const ids = b1.map((t) => t.id)
+    // движение (5), виды (4), падежи (4)
+    for (const must of [
+      'ref-mov-idti',
+      'ref-mov-ehat',
+      'ref-mov-u',
+      'ref-mov-za',
+      'ref-mov-kuda',
+      'ref-vid-pary',
+      'ref-vid-es',
+      'ref-vid-futuro',
+      'ref-vid-plan',
+      'ref-rod-mnogo',
+      'ref-dat-komu',
+      'ref-tvor-kem',
+      'ref-cherez',
+    ]) {
+      expect(ids, must).toContain(must)
+    }
+    // la pestaña B1 aparece sola: hay temas con level 'b1' y todos los
+    // niveles del curso están representados en la guía
+    const levels = new Set(REFERENCE_TOPICS.map((t) => t.level))
+    expect(levels.has('a1')).toBe(true)
+    expect(levels.has('a2')).toBe(true)
+    expect(levels.has('b1')).toBe(true)
+  })
+
+  it('los temas B1 apuntan a lecciones B1 con teoría', () => {
+    for (const t of REFERENCE_TOPICS.filter((x) => x.level === 'b1')) {
+      expect(t.lesson, t.id).toBeDefined()
+      expect(t.lesson!, t.id).toBeGreaterThanOrEqual(85)
+      expect(t.lesson!, t.id).toBeLessThanOrEqual(120)
+      const lesson = LESSONS.find((l) => l.number === t.lesson)
+      expect(lesson, `${t.id}: lección ${t.lesson} existe`).toBeDefined()
+      expect(LESSON_THEORY[t.lesson!], `${t.id}: teoría`).toBeDefined()
+    }
+  })
 })
 
 describe('guía: alfabeto y lectura', () => {

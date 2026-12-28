@@ -1,5 +1,5 @@
 // ============================================================
-// shared/data/reference.ts — Guía: reglas y chuletas A1–A2 del ruso.
+// shared/data/reference.ts — Guía: reglas y chuletas A1–B1 del ruso.
 //
 // Fuente única de la página «Guía» (/reference): cada tema es una
 // tarjeta con resumen y bloques (texto, puntos, tabla, ejemplos).
@@ -1153,6 +1153,446 @@ const refCondicional: RefTopic = {
   ],
 }
 
+// ============================================================
+// ВОЛНА B1 (уроки 85–120): движение, виды, падежи —
+// 13 тем-шпаргалок пороговой грамматики
+// (зеркало волны B1 справочника vamos 768d6d3: вместо subjuntivo —
+// русская специфика B1, то, чего нет в испанском)
+// ============================================================
+
+// Урок 85: два глагола движения «a pie» — сейчас / регулярно / раз
+const refMovIdti: RefTopic = {
+  id: 'ref-mov-idti',
+  title: 'Movimiento I: a pie — иду / хожу / пойду',
+  titleRu: 'Глаголы движения: идти / ходить',
+  level: 'b1',
+  lesson: 85,
+  summary: 'три слова «ir»: сейчас иду, cada día хожу, una vez пойду — el ruso pregunta SIEMPRE el modo',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Лицо', 'идти́ (ahora)', 'ходи́ть (cada día)', 'пойти́ (una vez, futuro)'],
+      rows: [
+        ['я', 'иду́', 'хожу́', 'пойду́'],
+        ['ты', 'идёшь', 'хо́дишь', 'пойдёшь'],
+        ['он / она', 'идёт', 'хо́дит', 'пойдёт'],
+        ['они', 'иду́т', 'хо́дят', 'пойду́т'],
+      ],
+    },
+    { kind: 'points', items: [
+      'идти́ = ir AHORA, en este momento: Я иду́ в шко́лу (voy andando ahora).',
+      'ходи́ть = ir REGULARMENTE, cada día: Я хожу́ в шко́лу ка́ждый день (asisto a diario).',
+      'пойти́ = ir UNA VEZ, acción futura cerrada: За́втра я пойду́ в ма́газин (mañana iré).',
+      'пе́шком = a pie: Я иду́ пе́шком — al ir a pie se dice иду/хожу, no еду.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Я иду в школу', es: 'Voy a pie a la escuela (ahora)' },
+      { ru: 'Я хожу в школу каждый день', es: 'Voy a la escuela todos los días' },
+      { ru: 'Завтра я пойду в магазин', es: 'Mañana iré a la tienda' },
+    ] },
+  ],
+}
+
+// Урок 86: два глагола движения «en vehículo» + пара приезжать/приехать
+const refMovEhat: RefTopic = {
+  id: 'ref-mov-ehat',
+  title: 'Movimiento II: en vehículo — еду / езжу',
+  titleRu: 'Глаголы движения: ехать / ездить',
+  level: 'b1',
+  lesson: 86,
+  summary: 'е́ду (ahora) — е́зжу (cada semana); приезжа́ю ка́ждое ле́то, но за́втра прие́ду — llego',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Лицо', 'е́хать (ahora)', 'е́здить (regularmente)', 'прие́хать (una vez)'],
+      rows: [
+        ['я', 'е́ду', 'е́зжу', 'прие́ду'],
+        ['ты', 'е́дешь', 'е́здишь', 'прие́дешь'],
+        ['он / она', 'е́дет', 'е́здит', 'прие́дет'],
+        ['они', 'е́дут', 'е́здят', 'прие́дут'],
+      ],
+    },
+    { kind: 'points', items: [
+      'е́хать = ir EN VEHÍCULO ahora: Я е́ду на рабо́ту (voy al trabajo, en marcha).',
+      'е́здить = ir en vehículo REGULARMENTE: Я е́зжу на авто́бусе (voy en guagua a diario).',
+      'приезжа́ть / прие́хать = llegar: приезжа́ю ка́ждое ле́то (vengo cada verano — imperfecto) ↔ за́втра прие́ду (llegaré mañana — una vez).',
+      'El medio de transporte: на + prepositivo: на авто́бусе, на маши́не, на пое́зде.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Я еду на работу на автобусе', es: 'Voy al trabajo en guagua (ahora)' },
+      { ru: 'Я езжу на работу на автобусе', es: 'Voy al trabajo en guagua (cada día)' },
+      { ru: 'Я приезжаю каждое лето', es: 'Vengo cada verano' },
+      { ru: 'Завтра я приеду', es: 'Mañana llegaré' },
+    ] },
+  ],
+}
+
+// Урок 87: приставка у- — направление «от», место ухода в родительном
+const refMovU: RefTopic = {
+  id: 'ref-mov-u',
+  title: 'Movimiento III: el prefijo у- — irse',
+  titleRu: 'Приставка у-: уходить / уехать',
+  level: 'b1',
+  lesson: 87,
+  summary: 'у- = dirección DE salida: ушёл / уе́хала (se fue); «из до́ма» — родительный',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Форма', 'a pie', 'en vehículo'],
+      rows: [
+        ['infinitivo', 'уходи́ть', 'уезжа́ть'],
+        ['ahora (несов.)', 'ухожу́', 'уезжа́ю'],
+        ['pasado (сов.)', 'ушёл / ушла́', 'уе́хал / уе́хала'],
+        ['futuro', 'у́йду', 'уе́ду'],
+      ],
+    },
+    { kind: 'points', items: [
+      'у- añade el sentido «IRSE, alejarse»: уйти́ = irse a pie, уе́хать = irse en vehículo (se fue).',
+      'El lugar DE donde se sale — родительный con из: уйти́ из до́ма (irse DE casa), уе́хать из го́рода.',
+      'ухожу́ / уезжа́ю — imperfecto (se va con regularidad): Он ухо́дит ра́ньше (se va antes).',
+      'Прошедшее ушёл — irregular (шёл + у-); уе́хал — regular.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Он ушёл', es: 'Se fue (a pie)' },
+      { ru: 'Она уехала из Гаваны', es: 'Se fue de La Habana' },
+      { ru: 'Он уходит раньше', es: 'Se va antes (a menudo)' },
+    ] },
+  ],
+}
+
+// Урок 88: приставки за- и в- — «по пути» и «внутрь»
+const refMovZa: RefTopic = {
+  id: 'ref-mov-za',
+  title: 'Movimiento IV: за- (de paso) y в- (entrar)',
+  titleRu: 'Приставки за- и в-',
+  level: 'b1',
+  lesson: 88,
+  summary: 'Зайду́ к врачу́ (к + dativo), зае́ду за тобо́й (за + instrumental), вошёл в ко́мнату',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Конструкция', 'Падеж', 'Пример'],
+      rows: [
+        ['зайти́ К кому́ (persona)', 'к + дат.', 'Зайду́ к врачу́'],
+        ['зайти́ В куда́ (lugar)', 'в + вин.', 'Зайду́ в апте́ку'],
+        ['зае́хать ЗА кем (recoger)', 'за + твор.', 'Зае́ду за тобо́й'],
+        ['войти́ В куда́ (entrar)', 'в + вин.', 'Он вошёл в ко́мнату'],
+      ],
+    },
+    { kind: 'points', items: [
+      'за- = «DE PASO, por el camino»: зайти́ (a pie), зае́хать (en vehículo) — Зайду́ в магази́н по доро́ге.',
+      'La meta de зайти — dos reglas: К + dativo con PERSONA (зайти́ к врачу́), В + acusativo con LUGAR (зайти́ в апте́ку).',
+      'зае́хать ЗА + instrumental = pasar a RECOGER a alguien: Зае́ду за тобо́й в во́семь (te recojo a las ocho).',
+      'войти́ — perfectivo de входи́ть: Он вошёл в ко́мнату (entró en la habitación).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Зайду в аптеку по дороге', es: 'Pasaré por la farmacia de camino' },
+      { ru: 'Заеду за тобой в восемь', es: 'Te recojo a las ocho' },
+      { ru: 'Он вошёл в комнату', es: 'Entró en la habitación' },
+    ] },
+  ],
+}
+
+// Уроки 85–88, свод: предлоги направления и средство движения
+const refMovKuda: RefTopic = {
+  id: 'ref-mov-kuda',
+  title: 'Movimiento V: куда / откуда / на чём',
+  titleRu: 'Предлоги движения',
+  level: 'b1',
+  lesson: 88,
+  summary: 'один вопрос — один предлог и падеж: в + вин. (куда), из + род. (откуда), на + предл. (средство)',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Вопрос', 'Предлог + падеж', 'Пример'],
+      rows: [
+        ['куда́? (dirección)', 'в / на + вин.', 'иду́ в магази́н, е́ду на рабо́ту'],
+        ['отку́да? (salida)', 'из / с + род.', 'из до́ма, из го́рода'],
+        ['к кому́? (persona)', 'к + дат.', 'иду́ к врачу́'],
+        ['за кем? (recoger)', 'за + твор.', 'зае́ду за тобо́й'],
+        ['на чём? (medio)', 'на + предл.', 'на авто́бусе, на маши́не'],
+      ],
+    },
+    { kind: 'points', items: [
+      'El ruso distingue SIEMPRE dirección (винительный) de lugar (предложный): иду́ В магази́н — estoy В магази́не.',
+      'из + genitivo = de dónde salgo; к + dativo = hacia una persona; за + instrumental = a recoger / detrás de.',
+      'El medio de transporte — на + prepositivo SIEMPRE (на авто́бусе), aunque sea «en»: пе́шком = a pie, sin предлог.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Я иду в магазин', es: 'Voy a la tienda (ahora, a pie)' },
+      { ru: 'Я еду на работу на автобусе', es: 'Voy al trabajo en guagua' },
+      { ru: 'Он вышел из дома', es: 'Salió de casa' },
+    ] },
+  ],
+}
+
+// Урок 89: видовая пара — два глагола на одно действие
+const refVidPary: RefTopic = {
+  id: 'ref-vid-pary',
+  title: 'Aspecto I: el par — делать / сделать',
+  titleRu: 'Видовая пара',
+  level: 'b1',
+  lesson: 89,
+  summary: 'imperfectivo = proceso, perfectivo = RESULTADO terminado: уже́ прочита́л — ya terminé',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Пара', 'Несовершенный (proceso)', 'Совершенный (resultado)'],
+      rows: [
+        ['делать', 'Я де́лал (hacía)', 'Я сде́лал (hice y listo)'],
+        ['читать', 'Я чита́л (leía)', 'Я прочита́л (me leí)'],
+        ['покупать', 'Я покупа́л (compraba)', 'Я купи́л (compré)'],
+        ['писать', 'Я пи́сал (escribía)', 'Я написа́л (escribí)'],
+        ['получать', 'Я получа́л (recibía)', 'Я получи́л (recibí)'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Cada acción tiene DOS verbos: el imperfectivo mira el PROCESO, el perfectivo el RESULTADO cerrado.',
+      'El par se forma con prefijo (на-, по-, про-, с-): делать → сделать, писать → написать, читать → прочитать.',
+      'уже́ («ya») pide perfectivo: Я уже́ сде́лал (ya lo hice) — la acción está terminada.',
+      'El perfectivo NO tiene presente: куплю́, получу́, подпи́шу son futuro (ver la chuleta del futuro).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Я делал домашнее задание', es: 'Hacía la tarea (proceso)' },
+      { ru: 'Я сделал домашнее задание', es: 'Hice la tarea (terminado)' },
+      { ru: 'Я уже прочитал книгу', es: 'Ya me leí el libro' },
+    ] },
+  ],
+}
+
+// Урок 89: вид и испанское прошедшее — indefinido ↔ совершенный
+const refVidEs: RefTopic = {
+  id: 'ref-vid-es',
+  title: 'Aspecto II: вид и indefinido / imperfecto',
+  titleRu: 'Вид и испанское прошедшее',
+  level: 'b1',
+  lesson: 89,
+  summary: 'el español marca el TIEMPO, el ruso el RESULTADO: сделал → hice, делал → hacía',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Русский вид', 'Испанское время', 'Пример'],
+      rows: [
+        ['совершенный (resultado)', 'indefinido', 'Я написа́л письмо́ — Escribí la carta'],
+        ['несовершенный (proceso)', 'imperfecto', 'Я писа́л письмо́ — Escribía la carta'],
+        ['уже́ + совершенный', 'ya + indefinido', 'Я уже́ прочита́л — Ya leí'],
+        ['каждый день (hábito)', 'imperfecto', 'Я покупа́л хле́б — Compraba pan'],
+      ],
+    },
+    { kind: 'points', items: [
+      'El español elige entre indefinido/imperfecto; el ruso elige entre ДВА ГЛАГОЛА — el перевод nunca contradice el aspecto.',
+      'Acción cerrada y contada (ayer, una vez, ya) → perfectivo ↔ indefinido.',
+      'Fondo, hábito, proceso (cada día, siempre, de niño) → imperfectivo ↔ imperfecto.',
+      'La pregunta clave: ¿la acción TERMINÓ con resultado? → perfectivo. ¿Cómo era / estaba en curso? → imperfectivo.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Вчера я прочитал статью', es: 'Ayer leí el artículo (indefinido)' },
+      { ru: 'Я читал журнал', es: 'Leía la revista (imperfecto)' },
+      { ru: 'Я уже написал письмо', es: 'Ya escribí la carta' },
+    ] },
+  ],
+}
+
+// Урок 90: будущее двух видов — одна форма против буду + инфинитив
+const refVidFuturo: RefTopic = {
+  id: 'ref-vid-futuro',
+  title: 'Aspecto III: futuro — куплю / буду покупать',
+  titleRu: 'Будущее время двух видов',
+  level: 'b1',
+  lesson: 90,
+  summary: 'perfectivo = UNA palabra (куплю́ = compraré); imperfectivo = бу́ду + infinitivo',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Будущее', 'Как строится', 'Пример'],
+      rows: [
+        ['совершенного вида', 'одна форма', 'Я куплю́ хле́б — Compraré pan'],
+        ['несовершенного вида', 'бу́ду + infinitivo', 'Я бу́ду покупа́ть — Voy a comprar'],
+        ['получить', 'получу́', 'Я получу́ зарпла́ту — Recibiré el sueldo'],
+        ['подписать', 'подпишу́', 'Он подпи́шет догово́р — Firmará el contrato'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Futuro del perfectivo = UNA palabra, sin «буду»: куплю́, получу́, подпи́шу, прие́ду.',
+      'Futuro del imperfectivo = бу́ду + infinitivo: бу́ду покупа́ть, бу́ду де́лать — proceso planeado.',
+      'Elegir por resultado: «compraré (y ya está)» → куплю́; «ir a comprar (proceso)» → бу́ду покупа́ть.',
+      'Los pares del curso: покупа́ть → куплю́, получа́ть → получу́, звони́ть → позвони́ю, объясни́ть → объясню.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Завтра я куплю хлеб', es: 'Mañana compraré pan' },
+      { ru: 'Завтра я буду покупать хлеб', es: 'Mañana voy a comprar pan' },
+      { ru: 'Я получу зарплату в пятницу', es: 'Recibiré el sueldo el viernes' },
+    ] },
+  ],
+}
+
+// Урок 93: планы и намерения — собираюсь + инфинитив
+const refVidPlan: RefTopic = {
+  id: 'ref-vid-plan',
+  title: 'Planes: собираюсь + infinitivo',
+  titleRu: 'Планы: собираться',
+  level: 'b1',
+  lesson: 93,
+  summary: 'Я собира́юсь пое́хать — pienso ir: intención, como «ir a» con voluntad',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Лицо', 'Конструкция', 'Испанский'],
+      rows: [
+        ['я', 'собира́юсь пое́хать', 'pienso ir'],
+        ['ты', 'собира́ешься отдохну́ть', 'piensas descansar'],
+        ['он / она', 'собира́ется купи́ть', 'piensa comprar'],
+        ['мы', 'собира́емся звони́ть', 'pensamos llamar'],
+      ],
+    },
+    { kind: 'points', items: [
+      'собира́юсь + infinitivo = PLAN o intención (pienso / tengo pensado): Я собира́юсь пое́хать в Москву́.',
+      'Reflexivo: собираюсь / собираешься / собирается — la partícula -ся cambia con la persona.',
+      'позвони́ть (perfectivo de звони́ть) pide dativo: позвони́ть ма́ме (llamar a mamá) — ver la chuleta del dativo.',
+      'позвать = llamar EN PERSONA (perfectivo de звать): Он позовёт друзе́й — distinto de позвони́ть (por teléfono).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Я собираюсь поехать в Москву', es: 'Pienso ir a Moscú' },
+      { ru: 'Она собирается отдохнуть', es: 'Piensa descansar' },
+      { ru: 'Я позвоню маме завтра', es: 'Le llamaré a mamá mañana' },
+    ] },
+  ],
+}
+
+// Урок 91: родительный после много / мало / несколько / сколько
+const refRodMnogo: RefTopic = {
+  id: 'ref-rod-mnogo',
+  title: 'Genitivo II: много книг — mucho + genitivo',
+  titleRu: 'Родительный после много',
+  level: 'b1',
+  lesson: 91,
+  summary: 'мно́го / ма́ло / ско́лько + РОДИТЕЛЬНЫЙ: мно́го книг, ма́ло вре́мени, мно́го друзе́й',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Слово', 'Русский', 'Испанский'],
+      rows: [
+        ['мно́го (contables)', 'мно́го книг / друзе́й', 'muchos libros / amigos'],
+        ['мно́го (no contables)', 'мно́го вре́мени / воды́', 'mucho tiempo / agua'],
+        ['ма́ло', 'ма́ло де́нег', 'poco dinero'],
+        ['несколько', 'несколько мину́т', 'unos minutos'],
+        ['ско́лько?', 'ско́лько лет?', '¿cuántos años?'],
+      ],
+    },
+    { kind: 'points', items: [
+      'Después de мно́го / ма́ло / не́сколько / ско́лько el sustantivo va SIEMPRE en РОДИТЕЛЬНЫЙ.',
+      'No contables — genitivo SINGULAR: мно́го вре́мени, мно́го рабо́ты, мно́го воды́.',
+      'де́ньги es plural-only: ма́ло де́нег (genitivo plural).',
+      'у меня́ мно́го + родительный = tengo muchos…: У меня́ мно́го друзе́й (tengo muchos amigos).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'У меня много друзей', es: 'Tengo muchos amigos' },
+      { ru: 'У меня мало времени', es: 'Tengo poco tiempo' },
+      { ru: 'Мало денег, много работы', es: 'Poco dinero, mucho trabajo' },
+    ] },
+  ],
+}
+
+// Уроки 93, 97, 105: дательный — адресат, возраст, скучать по
+const refDatKomu: RefTopic = {
+  id: 'ref-dat-komu',
+  title: 'Dativo II: кому? — звоню маме',
+  titleRu: 'Дательный падеж: адресат',
+  level: 'b1',
+  lesson: 93,
+  summary: 'звоню́ ма́ме, помогу́ дру́гу, Мне пятна́дцать лет, скуча́ю по тебе́ — «a quién»',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Конструкция', 'Русский', 'Испанский'],
+      rows: [
+        ['звони́ть кому́', 'Я звони́ю ма́ме', 'Le llamo a mamá'],
+        ['помога́ть кому́', 'Я помогу́ дру́гу', 'Le ayudo al amigo'],
+        ['возраст', 'Мне пятна́дцать лет', 'Tengo 15 años'],
+        ['скуча́ть по кому́', 'Я скуча́ю по тебе́', 'Te extraño'],
+      ],
+    },
+    { kind: 'points', items: [
+      'El dativo responde ¿A QUIÉN? — destinatario: ма́ма → ма́ме, дру́г → дру́гу, жена́ → жене́.',
+      'позвони́ть / позвони́ть pide dativo SIEMPRE: позвони́те мне (llámenme) — nunca «звонить маму».',
+      'La edad: la persona en dativo (Мне, ему́, ма́ме) + число + лет: Мне двадца́ть лет.',
+      'скуча́ть ПО + dativo: по тебе́, по ма́ме (extrañar a / añorar).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Я звоню маме каждый день', es: 'Le llamo a mamá cada día' },
+      { ru: 'Мне двадцать лет', es: 'Tengo veinte años' },
+      { ru: 'Я скучаю по тебе', es: 'Te extraño' },
+    ] },
+  ],
+}
+
+// Уроки 92, 105, 106: творительный — стать кем, с кем, гордиться кем
+const refTvorKem: RefTopic = {
+  id: 'ref-tvor-kem',
+  title: 'Instrumental II: стать врачом, с друзьями',
+  titleRu: 'Творительный падеж: кем?',
+  level: 'b1',
+  lesson: 92,
+  summary: 'ста́л врачо́м (se hizo médico), с А́ней (con Ana), горжу́сь сы́ном — «кем? / con quién»',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Конструкция', 'Русский', 'Испанский'],
+      rows: [
+        ['стать + твор. (profesión)', 'Он ста́л врачо́м', 'Se hizo médico'],
+        ['хочу стать + твор.', 'Я хочу стать перево́дчиком', 'Quiero ser traductor'],
+        ['с + твор. (compañía)', 'Мы встреча́емся с друзь́ями', 'Nos vemos con amigos'],
+        ['горди́ться + твор.', 'Я горжу́сь сы́ном', 'Estoy orgulloso de mi hijo'],
+      ],
+    },
+    { kind: 'points', items: [
+      'El instrumental responde ¿CÓMO DE QUÉ? = «кем?»: врачо́м, учи́телем, инжене́ром, программи́стом.',
+      'стать + instrumental = «hacerse» — cambio de estado: ста́л врачо́м (antes no era).',
+      'Con compañía: С + instrumental — с дру́гом, с А́ней; los verbos de relaciones lo piden (знако́миться с, встреча́ться с, поми́риться с).',
+      'горди́ться (+ твор. «кем?»): горжу́сь сы́ном; femenino: учи́тельницей, перево́дчицей.',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Он стал врачом', es: 'Se hizo médico' },
+      { ru: 'Я хочу стать переводчиком', es: 'Quiero ser traductor' },
+      { ru: 'Мы встречаемся с друзьями', es: 'Nos vemos con amigos' },
+      { ru: 'Я горжусь сыном', es: 'Estoy orgulloso de mi hijo' },
+    ] },
+  ],
+}
+
+// Урок 117: через + винительный — время и пространство
+const refCherez: RefTopic = {
+  id: 'ref-cherez',
+  title: 'Через + acusativo: dentro de / a través de',
+  titleRu: 'Через + винительный',
+  level: 'b1',
+  lesson: 117,
+  summary: 'че́рез час (dentro de una hora), че́рез го́род (a través de); Я успе́ю (llegaré a tiempo)',
+  blocks: [
+    {
+      kind: 'table',
+      head: ['Значение', 'Русский', 'Испанский'],
+      rows: [
+        ['tiempo: dentro de', 'че́рез час / неде́лю / ме́сяц', 'Dentro de una hora / semana / mes'],
+        ['tiempo + futuro', 'Че́рез час я позвоню́', 'Dentro de una hora llamaré'],
+        ['espacio: a través de', 'че́рез го́род / мо́ст', 'A través de la ciudad / el puente'],
+        ['успе́ть (a tiempo)', 'Я успе́ю на авто́бус', 'Llegaré a tiempo a la guagua'],
+      ],
+    },
+    { kind: 'points', items: [
+      'че́рез + ACUSATIVO para el tiempo «dentro de»: conta hacia adelante desde ahora — че́рез неде́лю (dentro de una semana).',
+      'че́рез con tiempo pide FUTURO (o pasado cerrado): че́рез час я позвоню́; el uso con presente habitual es raro.',
+      'че́рез espacial = «a través de / por encima de»: че́рез го́род, че́рез у́лицу.',
+      'успе́ть = llegar a tiempo (perfectivo): Я успе́ю на по́езд; pasado: Он успе́л (llegó a tiempo).',
+    ] },
+    { kind: 'examples', items: [
+      { ru: 'Через час я позвоню', es: 'Dentro de una hora llamaré' },
+      { ru: 'Через неделю я поеду в отпуск', es: 'Dentro de una semana me iré de vacaciones' },
+      { ru: 'Я успею на автобус', es: 'Llegaré a tiempo a la guagua' },
+    ] },
+  ],
+}
+
 /** Todos los temas (orden = niveles y lecciones) */
 export const REFERENCE_TOPICS: RefTopic[] = [
   // Alfabeto y lectura — la base, al principio de la lista
@@ -1191,6 +1631,20 @@ export const REFERENCE_TOPICS: RefTopic[] = [
   refAlternancias,
   refCondicional,
   refTresPasados,
+  // Волна B1 (уроки 85–120): движение, виды, падежи
+  refMovIdti,
+  refMovEhat,
+  refMovU,
+  refMovZa,
+  refMovKuda,
+  refVidPary,
+  refVidEs,
+  refVidFuturo,
+  refVidPlan,
+  refRodMnogo,
+  refDatKomu,
+  refTvorKem,
+  refCherez,
 ]
 
 /** Tema por identificador */

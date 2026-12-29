@@ -34,7 +34,7 @@ export const NOUNS_FAMILY2: Word[] = [
     plCases: { nom: 'роди́тели', gen: 'роди́телей', dat: 'роди́телям', acc: 'роди́телей', instr: 'роди́телями', prep: 'роди́телях' },
     ruAccent: 'роди́тели',
   }), 'роди́тели'),
-  acc(n('n-pareja', 'пара', 'la pareja', 'f', 26, 'family', { ruAccent: 'па́ра' }), 'па́ра'),
+  acc(n('n-pareja', 'пара', 'la pareja', 'f', 26, 'family', { ruAccent: 'па́ра', animate: false }), 'па́ра'),
 ]
 
 // ============================================================

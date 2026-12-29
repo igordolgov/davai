@@ -146,7 +146,10 @@ export function esPlural(es: string): string {
   })
 }
 
-/** Прилагательное: ru — м.р., es — глосс (м.р.), esF — жен. форма исп. */
+/** Прилагательное: ru — м.р., es — глосс (м.р.), esF — жен. форма исп.
+ *  Составной глосс («exacto / preciso») хранится в es/esF целиком
+ *  (для карточки слова), но таблица форм adjEs строится по ПЕРВОМУ
+ *  варианту: «exacto», «exacta», «exactos» — « / » не для склонения */
 export function a(
   id: string,
   ru: string,
@@ -155,6 +158,8 @@ export function a(
   esF?: string,
   extra: Partial<Word> = {},
 ): Word {
+  const esM = es.split('/')[0].trim()
+  const esFem = (esF ?? esM).split('/')[0].trim()
   return {
     id,
     pos: 'adjective',
@@ -165,7 +170,7 @@ export function a(
     adj: ruA(ru),
     // перевод форм на испанский для модального окна «Formas»:
     // ср.р. в испанском нейтральной формы нет — как у мужской
-    adjEs: { m: es, f: esF ?? es, n: es, pl: esPlural(es) },
+    adjEs: { m: esM, f: esFem, n: esM, pl: esPlural(esM) },
     ...extra,
   }
 }

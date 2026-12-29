@@ -65,9 +65,14 @@ export function esNounWord(noun: Word, number: GramNumber): string {
   return number === 'pl' ? esPlural(base) : base
 }
 
-/** Испанская форма прилагательного: по роду глосса и числу */
+/** Испанская форма прилагательного: по роду глосса и числу.
+ *  Составной глосс («exacto / preciso») и пояснение в скобках
+ *  («rico (sabroso)») в тексте фразы берём ПЕРВЫМ/чистым вариантом:
+ *  «un libro exacto», «sopa rica» — « / » и «(…)» живёт только
+ *  в карточке слова */
 function esAdjWord(adj: Word, nounGender: 'm' | 'f', number: GramNumber): string {
-  const base = nounGender === 'f' && adj.esF ? adj.esF : adj.es
+  const raw = nounGender === 'f' && adj.esF ? adj.esF : adj.es
+  const base = esClean(raw.split('/')[0]).trim()
   return number === 'pl' ? esPlural(base) : base
 }
 
@@ -126,9 +131,26 @@ export function esVerbForm(inf: string, person: EsPerson): string {
   return stem + (ES_ENDINGS[end]?.[p] ?? '')
 }
 
+/** Инфинитив в ТЕКСТЕ фразы: составной глосс «amar / querer» берём
+ *  ПЕРВЫМ вариантом («Sabes amar», «Quiero amar») — « / » живёт
+ *  только в карточке слова; конечная форма conjugates по второму
+ *  (esVerbForm), здесь — наоборот (уметь любить = saber amar) */
+function esInfText(inf: string | undefined): string {
+  return (inf ?? '').split(' / ')[0].trim()
+}
+
 /** ser/tener по лицу местоимения (экспорт — для сканов в тестах) */
 export function esPersonOf(pron: Word): EsPerson {
   return pron.pronoun?.person ?? '1s'
+}
+
+/** Личное «a» перед одушевлённым дополнением — свойство ГЛАГОЛА:
+ *  «любить» (amar / querer a alguien), «учить» (enseñar a alguien).
+ *  Берём из данных: objClasses допускают лица (после исправления
+ *  «enseña el niño» — не говорят, Quiero al amigo — говорят) */
+export function verbWithPersonalA(verb: Word): boolean {
+  const cls = verb.verb?.objClasses ?? []
+  return cls.includes('person') || cls.includes('family')
 }
 function esSer(pron: Word): string { return ES_SER[esPersonOf(pron)] }
 function esHave(pron: Word): string { return ES_TENER[esPersonOf(pron)] }
@@ -211,6 +233,14 @@ function esClean(txt: string): string {
   return txt.replace(/\s*\([^)]*\)\s*/g, ' ').trim()
 }
 
+/** Слияние предлога с именной группой + contracciones:
+ *  a + el → al (al mercado), de + el → del (del mercado).
+ *  (зеркало joinPrepNP vamos; «quiero a el amigo» — не говорят) */
+function esPrepNp(prep: 'a' | 'de', np: string): string {
+  if (np.startsWith('el ')) return prep + 'l' + np.slice(2)
+  return `${prep} ${np}`
+}
+
 /**
  * Испанский перевод именной группы.
  * opts.bare — всегда без артикля (No quiero café);
@@ -260,13 +290,22 @@ export function esNp(
     parts.push(art, bareForm)
   }
   if (adj?.adj) parts.push(esAdjWord(adj, gender, number))
-  // Личный предлог «a» перед одушевлённым дополнением в ед.ч.
-  // («люблю жену» → «Quiero a mi esposa», a + el = al);
-  // во мн.ч. без детерминатора опускаем («Quiero hermanos» избегаем)
-  const animate = noun.nounClass === 'family' || noun.nounClass === 'person'
-  if (opts.personalA && animate && number === 'sg') {
+  // Личный предлог «a» перед одушевлённым дополнением
+  // («люблю жену» → «Quiero a mi esposa», a + el = al).
+  // Любовь к питомцам тоже с «a» («Quiero al gato»); во мн.ч.
+  // «a» остаётся при артикле/определителе («a las familias»,
+  // «a mis amigos»), голое мн.ч. без него («Quiero amigos»)
+  const animate = noun.nounClass === 'family' || noun.nounClass === 'person' ||
+    (opts.personalA === true && noun.nounClass === 'animal')
+  const plDet = number === 'pl' &&
+    /^(los|las|mis|tus|sus|nuestros|nuestras|vuestros|vuestras|estos|estas|esos|esas)\b/i.test(parts[0] ?? '')
+  if (opts.personalA && animate && (number === 'sg' || plDet)) {
     const first = parts[0] ?? ''
-    parts[0] = first === 'el' ? 'al' : `a ${first}`
+    // глосс-путь даёт «el amigo» ЦЕЛИКОМ в одной части, путь
+    // определителя — голый артикль «el»: сливаем и там, и там
+    parts[0] = first === 'el' ? 'al'
+      : first.startsWith('el ') ? 'al ' + first.slice(3)
+      : `a ${first}`
   }
   return parts.join(' ')
 }
@@ -1346,14 +1385,16 @@ export const TEMPLATES: Template[] = [
   tpl('t-greet', 1, 'saludos', [], ['aff'],
     [free('x', GREETINGS)],
     (fill) => (fill['x'] as Word).ruAccent || (fill['x'] as Word).ru,
-    (fill) => esClean(capitalize((fill['x'] as Word).es)),
+    // составной глосс идиомы («Meter la pata / quedar mal») в тексте
+    // фразы берём ПЕРВЫМ вариантом — « / » живёт в карточке слова
+    (fill) => esClean(capitalize((fill['x'] as Word).es.split('/')[0].trim())),
   ),
 
   // 2. Спасательные фразы
   tpl('t-service', 11, 'saludos', [], ['aff'],
     [free('x', SERVICE_PHRASES)],
     (fill) => capitalize((fill['x'] as Word).ru),
-    (fill) => esClean(capitalize((fill['x'] as Word).es)),
+    (fill) => esClean(capitalize((fill['x'] as Word).es.split('/')[0].trim())),
   ),
 
   // 3. Кто это? / Что это?
@@ -1510,7 +1551,7 @@ export const TEMPLATES: Template[] = [
       const verb = fill['v'] as Word
       const querer = esQuerer(pron)
       const neg = kind === 'neg' ? 'no ' : ''
-      const core = `${neg}${querer} ${verb.verb?.esInf}`
+      const core = `${neg}${querer} ${esInfText(verb.verb?.esInf)}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
@@ -1531,7 +1572,7 @@ export const TEMPLATES: Template[] = [
       const verb = fill['v'] as Word
       const poder = esPoder(pron)
       const neg = kind === 'neg' ? 'no ' : ''
-      const core = `${neg}${poder} ${verb.verb?.esInf}`
+      const core = `${neg}${poder} ${esInfText(verb.verb?.esInf)}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
@@ -1540,7 +1581,7 @@ export const TEMPLATES: Template[] = [
   tpl('t-need-inf', 11, 'querer y poder', ['adv-nuzhno'], ['aff'],
     [free('pron', ACTION_PRONOUNS), free('v', INFINITIVE_VERBS)],
     (fill) => capitalize(`${(fill['pron'] as Word).pronoun?.dat} нужно ${(fill['v'] as Word).ru}.`),
-    (fill) => capitalize(`${esNecesitar(fill['pron'] as Word)} ${(fill['v'] as Word).verb?.esInf}.`),
+    (fill) => capitalize(`${esNecesitar(fill['pron'] as Word)} ${esInfText((fill['v'] as Word).verb?.esInf)}.`),
   ),
 
   // 11-b. Мне нужен врач — necesitar + лица и транспорт (выживание):
@@ -1609,14 +1650,18 @@ export const TEMPLATES: Template[] = [
       const esV = esVerbForm(verb.verb?.esInf ?? verb.es, esPersonOf(pron))
       const neg = kind === 'neg' ? 'no ' : ''
       // «любить» + лицо — личный предлог «a» (Quiero a mi esposa);
-      // с остальными глаголами лица не сочетаются (см. objClasses)
+      // с остальными глаголами лица не сочетаются (см. objClasses).
+      // Одушевлённому дополнению «любить» неопределённый артикль не
+      // нужен («люблю кота» → «Quiero al gato», не «a un gato»)
+      const obj = fill['np#noun'] as Word | undefined
+      const animateObj = !!obj && (obj.nounClass === 'family' || obj.nounClass === 'person' || obj.nounClass === 'animal')
       const group = esNp(fill, 'np', {
         massBare: true,
         barePl: true,
         // «saber» с неопределённым артиклем не идиоматичен:
         // «Sé la canción» (определённый), не «Sé una canción»
-        wantUn: kind !== 'neg' && verb.id !== 'v-znat',
-        personalA: verb.id === 'v-liubit',
+        wantUn: kind !== 'neg' && verb.id !== 'v-znat' && !(verbWithPersonalA(verb) && animateObj),
+        personalA: verbWithPersonalA(verb),
       })
       const core = `${neg}${esV} ${group}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
@@ -1860,9 +1905,9 @@ export const TEMPLATES: Template[] = [
       const fem = (pron.pronoun?.impliedGender ?? 'm') === 'f'
       const pl = pron.pronoun?.impliedNumber === 'pl'
       const ser = esSer(pron)
-      // согласование рода И числа: Nosotros somos pequeños, Ellas son fuertes
-      const base = fem && adj.esF ? adj.esF : adj.es
-      const adjEs = pl ? esPlural(base) : base
+      // согласование рода И числа: Nosotros somos pequeños, Ellas son fuertes;
+      // esAdjWord снимает составной глосс («exacto / preciso» → «exacto»)
+      const adjEs = esAdjWord(adj, fem ? 'f' : 'm', pl ? 'pl' : 'sg')
       const neg = kind === 'neg' ? 'no ' : ''
       const skip = pron.es === 'yo' || pron.es === 'tú' || pron.es === 'ustedes'
       const subj = skip ? '' : capitalize(pron.es) + ' '
@@ -2124,7 +2169,9 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const past = esPastForm(v.verb?.esInf ?? '', esPersonOf(pron))
       const neg = kind === 'neg' ? 'no ' : ''
-      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      // «посещал семью» — личное «a» при одушевлённом дополнении
+      // («Visité a la familia», как в t-verb-obj)
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg', personalA: verbWithPersonalA(v) })
       const core = `${neg}${past} ${group} ${m.es}`
       if (kind === 'yesno') return `¿${capitalize(past)} ${group} ${m.es}?`
       return `${capitalize(core)}.`
@@ -2632,7 +2679,8 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const imp = esImpForm(v.verb?.esInf ?? '', esPersonOf(pron))
       const neg = kind === 'neg' ? 'no ' : ''
-      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      // личное «a» при одушевлённом дополнении («VisitaBA a la familia»)
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg', personalA: verbWithPersonalA(v) })
       const core = `${neg}${imp} ${group} ${m.es}`
       if (kind === 'yesno') return `¿${capitalize(imp)} ${group} ${m.es}?`
       return `${capitalize(core)}.`
@@ -2698,7 +2746,8 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const fut = esFutForm(v.verb?.esInf ?? '', esPersonOf(pron))
       const neg = kind === 'neg' ? 'no ' : ''
-      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      // личное «a» при одушевлённом дополнении (как в t-past-obj)
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg', personalA: verbWithPersonalA(v) })
       const core = `${neg}${fut} ${group} ${m.es}`
       if (kind === 'yesno') return `¿${capitalize(fut)} ${group} ${m.es}?`
       return `${capitalize(core)}.`
@@ -2813,7 +2862,7 @@ export const TEMPLATES: Template[] = [
       const pron = fill['pron'] as Word
       const v = fill['v'] as Word
       const fut = esFutForm('poder', esPersonOf(pron))
-      const inf = v.verb?.esInf ?? v.es
+      const inf = esInfText(v.verb?.esInf) || v.es
       const neg = kind === 'neg' ? 'no ' : ''
       if (kind === 'yesno') return `¿${capitalize(fut)} ${inf} ${m.es}?`
       return `${capitalize(neg + fut)} ${inf} ${m.es}.`
@@ -3110,7 +3159,7 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const saber = esVerbForm('saber', esPersonOf(pron))
       const neg = kind === 'neg' ? 'no ' : ''
-      const core = `${neg}${saber} ${v.verb?.esInf}`
+      const core = `${neg}${saber} ${esInfText(v.verb?.esInf)}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
@@ -3130,7 +3179,8 @@ export const TEMPLATES: Template[] = [
       const pron = fill['pron'] as Word
       const v = fill['v'] as Word
       const past = esPastForm(v.verb?.esInf ?? '', esPersonOf(pron))
-      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg' })
+      // личное «a» при одушевлённом дополнении (как в t-past-obj)
+      const group = esNp(fill, 'np', { massBare: true, barePl: true, wantUn: kind !== 'neg', personalA: verbWithPersonalA(v) })
       if (kind === 'neg') return `Todavía no ${past} ${group}.`
       return kind === 'yesno' ? `¿Ya ${past} ${group}?` : `Ya ${past} ${group}.`
     },
@@ -3276,7 +3326,7 @@ export const TEMPLATES: Template[] = [
     (fill, kind) => {
       const v = fill['v'] as Word
       const neg = kind === 'neg' ? 'No hay que ' : 'Hay que '
-      return capitalize(`${neg}${v.verb?.esInf}.`)
+      return capitalize(`${neg}${esInfText(v.verb?.esInf)}.`)
     },
   ),
 
@@ -3297,7 +3347,7 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const have = esHave(pron)
       const neg = kind === 'neg' ? 'no ' : ''
-      const core = `${neg}${have} que ${v.verb?.esInf}`
+      const core = `${neg}${have} que ${esInfText(v.verb?.esInf)}`
       return `${capitalize(core)}.`
     },
   ),
@@ -3318,7 +3368,7 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const voy = esVerbForm('ir', esPersonOf(pron))
       const neg = kind === 'neg' ? 'no ' : ''
-      const core = `${neg}${voy} a ${v.verb?.esInf}`
+      const core = `${neg}${voy} a ${esInfText(v.verb?.esInf)}`
       return kind === 'yesno' ? `¿${capitalize(core)}?` : `${capitalize(core)}.`
     },
   ),
@@ -3337,7 +3387,7 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const dat = ES_DAT_PRON[pron.es] ?? 'me'
       const neg = kind === 'neg' ? 'No ' : ''
-      return `${capitalize(dat)} gusta ${v.verb?.esInf}.`
+      return `${capitalize(dat)} gusta ${esInfText(v.verb?.esInf)}.`
     },
   ),
 
@@ -3509,7 +3559,8 @@ export const TEMPLATES: Template[] = [
       const v = fill['v'] as Word
       const verb = esVerbForm(v.verb?.esInf ?? '', '3s')
       const neg = kind === 'neg' ? 'no ' : ''
-      const core = `${capitalize(subj)} ${neg}${verb} ${esNp(fill, 'o', { massBare: true })}`
+      // «любит» + лицо — личное «a» (Quiere a la familia), как в t-verb-obj
+      const core = `${capitalize(subj)} ${neg}${verb} ${esNp(fill, 'o', { massBare: true, personalA: verbWithPersonalA(v) })}`
       return kind === 'yesno' ? `¿${core}?` : `${core}.`
     },
   ),
@@ -3647,7 +3698,11 @@ export const TEMPLATES: Template[] = [
       const verb = esVerbForm(v.verb?.esInf ?? '', '3s')
       const neg = kind === 'neg' ? 'no ' : ''
       const adjEs = esAdjWord(adj, esGenderOf(noun), 'sg')
-      const group = esNp(fill, 'o', { massBare: true, wantUn: kind !== 'neg' })
+      // «любит» + лицо — личное «a» (как в t-np-v-obj); неопределённый
+      // артикль у одушевлённого дополнения не нужен («люблю кота» →
+      // «Quiero al gato»), для вещей остаётся («учит язык» → «un idioma»)
+      const animateObj = noun.nounClass === 'family' || noun.nounClass === 'person' || noun.nounClass === 'animal'
+      const group = esNp(fill, 'o', { massBare: true, wantUn: kind !== 'neg' && !(verbWithPersonalA(v) && animateObj), personalA: verbWithPersonalA(v) })
       const core = `${subj} ${neg}${verb} ${group} ${adjEs}`
       return kind === 'yesno' ? `¿${core}?` : `${core}.`
     },
@@ -3669,11 +3724,13 @@ export const TEMPLATES: Template[] = [
     (fill, kind) => {
       const subj = capitalize(esNp(fill, 'np'))
       const v = fill['v'] as Word
-      // «знает» о лице — conocer, не saber (зеркало PERSON_VERBS vamos)
+      // «знает» о лице — conocer, не saber (зеркало PERSON_VERBS vamos);
+      // «любит» о лице/питомце — querer с личным «a». Слияние a + el = al:
+      // «quiere a el gato» — не говорят (жалоба пользователя)
       const inf = v.id === 'v-znat' ? 'conocer' : v.verb?.esInf ?? ''
       const verb = esVerbForm(inf, '3s')
       const neg = kind === 'neg' ? 'no ' : ''
-      const core = `${subj} ${neg}${verb} a ${esNp(fill, 'o')}`
+      const core = `${subj} ${neg}${verb} ${esPrepNp('a', esNp(fill, 'o'))}`
       return kind === 'yesno' ? `¿${core}?` : `${core}.`
     },
   ),
@@ -3970,7 +4027,7 @@ export const TEMPLATES: Template[] = [
     },
     (fill, kind) => {
       const v = fill['v2'] as Word
-      const inf = v.verb?.esInf ?? v.es
+      const inf = esInfText(v.verb?.esInf) || v.es
       if (kind === 'neg') return `No me gustaría ${inf}`
       if (kind === 'yesno') return `¿Te gustaría ${inf}?`
       return `Me gustaría ${inf}`
@@ -4006,7 +4063,7 @@ export const TEMPLATES: Template[] = [
       const pron = fill['pron'] as Word
       const v = fill['v2'] as Word
       const verb = esCondForm('deber', esPersonOf(pron))
-      const inf = v.verb?.esInf ?? v.es
+      const inf = esInfText(v.verb?.esInf) || v.es
       if (kind === 'neg') return capitalize(`${pron.es} no ${verb} ${inf}`)
       if (kind === 'yesno') return `¿${capitalize(pron.es)} ${verb} ${inf}?`
       return capitalize(`${pron.es} ${verb} ${inf}`)
@@ -4044,7 +4101,7 @@ export const TEMPLATES: Template[] = [
     },
     (fill, kind) => {
       const v = fill['v2'] as Word
-      const inf = v.verb?.esInf ?? v.es
+      const inf = esInfText(v.verb?.esInf) || v.es
       return kind === 'yesno' ? `¿Vamos a ${inf}?` : capitalize(`vamos a ${inf}`)
     },
   ),

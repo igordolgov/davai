@@ -263,16 +263,16 @@ export const B2_WORDS: Word[] = [
   }), 'по́дпись'),
 
   // --- 146. Прилагательные II ---
-  acc(a('adj-tochnyy', 'точный', 'exacto / preciso', 146, 'exacto', {
+  acc(a('adj-tochnyy', 'точный', 'exacto / preciso', 146, 'exacta / precisa', {
     ruAccent: 'то́чный',
   }), 'то́чный'),
-  acc(a('adj-glubokiy', 'глубокий', 'profundo', 146, 'profundo', {
+  acc(a('adj-glubokiy', 'глубокий', 'profundo', 146, 'profunda', {
     ruAccent: 'глубо́кий',
   }), 'глубо́кий'),
-  acc(a('adj-shirokiy', 'широкий', 'ancho', 146, 'ancho', {
+  acc(a('adj-shirokiy', 'широкий', 'ancho', 146, 'ancha', {
     ruAccent: 'широ́кий',
   }), 'широ́кий'),
-  acc(a('adj-uzkiy', 'узкий', 'angosto / estrecho', 146, 'angosto', {
+  acc(a('adj-uzkiy', 'узкий', 'angosto / estrecho', 146, 'angosta / estrecha', {
     ruAccent: 'у́зкий',
   }), 'у́зкий'),
   acc(a('adj-poleznyy', 'полезный', 'útil', 146, 'útil', {
@@ -295,18 +295,18 @@ export const B2_WORDS: Word[] = [
     esHint: 'Мне стыдно — Me da vergüenza',
     ruAccent: 'стыд',
   }), 'стыд'),
-  acc(a('adj-zloy', 'злой', 'malo / enojado', 148, 'malo', {
+  acc(a('adj-zloy', 'злой', 'malo / enojado', 148, 'mala / enojada', {
     ruAccent: 'зло́й',
   }), 'зло́й'),
 
   // --- 149. Характер III ---
-  acc(a('adj-upryamyy', 'упрямый', 'terco / obstinado', 149, 'terco', {
+  acc(a('adj-upryamyy', 'упрямый', 'terco / obstinado', 149, 'terca / obstinada', {
     ruAccent: 'упря́мый',
   }), 'упря́мый'),
-  acc(a('adj-shchedryy', 'щедрый', 'generoso', 149, 'generoso', {
+  acc(a('adj-shchedryy', 'щедрый', 'generoso', 149, 'generosa', {
     ruAccent: 'ще́дрый',
   }), 'ще́дрый'),
-  acc(a('adj-skromnyy', 'скромный', 'modesto / humilde', 149, 'modesto', {
+  acc(a('adj-skromnyy', 'скромный', 'modesto / humilde', 149, 'modesta / humilde', {
     ruAccent: 'скро́мный',
   }), 'скро́мный'),
   acc(a('adj-egoistichnyy', 'эгоистичный', 'egoísta', 149, 'egoísta', {

@@ -19,7 +19,8 @@
 import { describe, it, expect } from 'vitest'
 import { ALL_WORDS } from '../../shared/data/words'
 import { allTemplates } from '../../shared/phrases/templates'
-import { walkFills } from '../../shared/phrases/engine'
+import { walkFills, walkFillsBounded } from '../../shared/phrases/engine'
+import type { Word } from '../../shared/types'
 import type { Fill, PhraseKind } from '../../shared/phrases/schema'
 
 const ALL = new Set(ALL_WORDS.map((w) => w.id))
@@ -81,6 +82,20 @@ const CHECKS: { name: string; ru?: RegExp; es?: RegExp }[] = [
     name: 'сломанный ES у plural-only глоссов',
     es: /pantalonese|mariscoses|los dinero|las dinero|los pelo|gustan (?:el|los) dinero|duelen (?:el|los) pelo|Estos son los dinero|Los dinero son/,
   },
+  {
+    // СЛИЯНИЕ ПРЕДЛОГА: a + el = al, de + el = del — «quiero a el amigo»
+    // не говорят (жалоба пользователя). Lookbehind отсекает ложные
+    // совпадения вида «piña el mes» (ñ/á не входят в \w в JS-regex)
+    name: 'нет слияния a el / de el',
+    es: /(?<![a-záéíóúñüA-ZÁÉÍÓÚÑÜ])(?:a|A) el\b|(?<![a-záéíóúñüA-ZÁÉÍÓÚÑÜ])(?:de|De) el\b/,
+  },
+  {
+    // УТЕЧКА СОСТАВНОГО ГЛОССА: «X / Y» (и «(пояснение)») живёт в
+    // карточке слова; текст фразы берёт первый/чистый вариант —
+    // «un libro exacto», «Sé amar», «Meter la pata» (аудит фраз)
+    name: 'составной глосс «X / Y» в тексте фразы',
+    es: /\S+ \/ \S+/,
+  },
 ]
 
 /** Один проход по всем фразам: собирает нарушения всех классов */
@@ -124,6 +139,76 @@ describe('жалобы «так не говорят» — зеркальные �
         if (!/убр[а-яё]/.test(ru)) return
         expect(`${t.id}: ${ru}`, ru).toMatch(/дом|полу|ковр|диван|плит/)
       }, { maxLeaves: 60_000 })
+    }
+  }, 300_000)
+
+  // ЛИЧНОЕ «a» + СЕМАНТИКА querer/знать (жалоба пользователя:
+  // «quiero al — это любить, а не знать»):
+  // - «любить» о лице/питомце → querer с личным «a» («Quiere al gato»);
+  //   «учить» о лице → enseñar с «a» («Enseña al niño»); «посещать»
+  //   о лице → visitar с «a» — свойство глагола (verbWithPersonalA)
+  // - «знать» о лице → conocer («Conoce a la mamá»), о факте → saber;
+  //   querer-формы при русском «зна…»-глаголе не генерируются
+  //   (легальная пара «хочу знать» → «Quiero saber» исключена)
+  it('personal-a: одушевлённое дополнение всегда с «a …/al …»', () => {
+    const walk = (t: ReturnType<typeof allTemplates>[number], cb: (fill: Fill, kind: PhraseKind) => void) =>
+      walkFillsBounded(t, ALL, cb, { maxLeaves: 150_000 })
+    for (const t of allTemplates()) {
+      walk(t, (fill, kind) => {
+        let ru = ''
+        let es = ''
+        try {
+          ru = t.render(fill, kind)
+          es = t.es(fill, kind)
+        } catch {
+          return
+        }
+        const v = fill['v'] as Word | undefined
+        const o = (fill['o#noun'] ?? fill['np#noun']) as Word | undefined
+        if (!v?.verb || !o) return
+        const cls = v.verb.objClasses ?? []
+        if (!cls.includes('person') && !cls.includes('family')) return
+        if (o.nounClass !== 'person' && o.nounClass !== 'family' && o.nounClass !== 'animal') return
+        // голое мн.ч. без артикля («Quiero amigos») — «a» не нужна
+        const prim = o.es.split('/')[0].trim()
+        const bare = prim.replace(/^(el|la|los|las)\s+/, '')
+        const stem = (bare.length >= 5 ? bare : bare.replace(/[ao]$/, (c) => (c === 'a' ? 'as' : 'os'))).slice(0, 5)
+        const hasDet = new RegExp(`\\b(?:el|la|los|las|mi|mis|tu|tus|su|sus|un|una|este|esta|estos|estas)\\s*${stem}`, 'i').test(es)
+        if (!hasDet) return
+        expect(
+          `${t.id}: ${ru} → ${es}`,
+          'одушевлённое дополнение без личного «a»',
+        ).toMatch(/\b(?:al|a\s+(?:el|la|los|las|mi|mis|tu|tus|su|sus|un|una|este|esta|estos|estas))\b/i)
+      })
+    }
+  }, 300_000)
+
+  it('семантика: querer не отвечает за «знать», saber/conocer — за «любить»', () => {
+    const quererRe = /\b(?:quiero|quieres|quiere|queremos|quieren|querr)/i
+    const saberRe = /\b(?:sé|sabes|sabe|sabemos|saben|conozco|conoces|conoce|conocemos|conocen)\b/i
+    const znaRu = /(?:^|[^а-яёА-ЯЁ])зна(?:ю|ешь|ет|ем|ете|ют|ть)\b/
+    const lubRu = /(?:^|[^а-яёА-ЯЁ])люб(?:лю|ишь|ит|им|ите|ят|ить|овь)\b/
+    const khotetRu = /(?:^|[^а-яёА-ЯЁ])хо(?:чу|чешь|чет|тим|тите|тят|ть)\b/
+    const umetRu = /(?:^|[^а-яёА-ЯЁ])ум(?:ею|еешь|еет|еем|еете|еют|еть)\b/
+    for (const t of allTemplates()) {
+      walkFillsBounded(t, ALL, (fill: Fill, kind: PhraseKind) => {
+        let ru = ''
+        let es = ''
+        try {
+          ru = t.render(fill, kind)
+          es = t.es(fill, kind)
+        } catch {
+          return
+        }
+        // «хочу знать» → «Quiero saber» — модальный querer легален
+        if (quererRe.test(es) && znaRu.test(ru) && !khotetRu.test(ru)) {
+          expect(`${t.id}: ${ru} → ${es}`, 'querer при русском «зна…»').toBe('')
+        }
+        // «умеешь любить» → «Sabes amar» — saber при «уметь» легален
+        if (saberRe.test(es) && lubRu.test(ru) && !umetRu.test(ru)) {
+          expect(`${t.id}: ${ru} → ${es}`, 'saber/conocer при русском «люби…»').toBe('')
+        }
+      })
     }
   }, 300_000)
 })

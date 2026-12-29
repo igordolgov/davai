@@ -144,12 +144,15 @@ describe('Формы прилагательных: adjAccent / adjEs (модал
   })
 
   it('adjEs: перевод форм на испанский (ср.р. = мужская, мн.ч. на -s)', () => {
+    // Составной глосс («exacto / preciso») в таблице форм — ПЕРВЫМ
+    // вариантом: « / » живёт в карточке слова, формы склоняет primary
+    const primary = (s: string) => s.split('/')[0].trim()
     for (const w of adjectives) {
       const es = w.adjEs
       expect(es, `${w.id}: нет adjEs (модальное окно Formas)`).toBeTruthy()
-      expect(es!.m, `${w.id}/m`).toBe(w.es)
-      expect(es!.f, `${w.id}/f`).toBe(w.esF ?? w.es)
-      expect(es!.n, `${w.id}/n`).toBe(w.es)
+      expect(es!.m, `${w.id}/m`).toBe(primary(w.es))
+      expect(es!.f, `${w.id}/f`).toBe(primary(w.esF ?? w.es))
+      expect(es!.n, `${w.id}/n`).toBe(primary(w.es))
       // Каждое испанское слово формы мн.ч. — на -s/-es (в т.ч. в скобках)
       const words = es!.pl.toLowerCase().match(/[a-záéíóúñü]+/g) ?? []
       expect(words.length > 0 && words.every((x) => x.endsWith('s')), `${w.id}: мн.ч. «${es!.pl}» не на -s/-es`).toBe(true)
@@ -158,6 +161,8 @@ describe('Формы прилагательных: adjAccent / adjEs (модал
     expect(getWord('a-krasivyy').adjEs).toEqual({ m: 'bonito', f: 'bonita', n: 'bonito', pl: 'bonitos' })
     expect(getWord('a-vkusnyy').adjEs!.pl).toBe('ricos (sabrosos)')
     expect(getWord('a-deshevy').adjEs!.f).toBe('barata')
+    // составной глосс B2: формы по первому варианту, род жен. корректен
+    expect(getWord('adj-tochnyy').adjEs).toEqual({ m: 'exacto', f: 'exacta', n: 'exacto', pl: 'exactos' })
   })
 })
 

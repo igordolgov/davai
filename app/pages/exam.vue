@@ -369,21 +369,21 @@ function speakAudio() {
 <template lang="pug">
 h1.text-2xl.font-bold.text-primary {{ t('exam.title') }}
 
-// ============================================================
-// МЕНЮ: карточки экзаменов
-// ============================================================
+//- ============================================================
+//- МЕНЮ: карточки экзаменов
+//- ============================================================
 div(v-if="mode === 'menu' && progressReady")
   p.mt-1(class="text-base-content/60") {{ t('exam.subtitle') }}
   .alert.mt-2(class="bg-info/10 py-2 border border-info/40")
     span.text-sm {{ t('exam.menuHint') }}
   p.text-xs.mt-1(class="text-base-content/50") {{ t('exam.rules') }}
 
-  // Скелетон: тяжёлые модули ещё едут
+  //- Скелетон: тяжёлые модули ещё едут
   .grid.grid-cols-1.gap-2.mt-3(v-if="!ready" aria-busy="true")
     .skeleton.h-36.w-full(v-for="i in 2" :key="i")
 
   .grid.grid-cols-1.gap-2.mt-3.max-w-xl(v-else)
-    // Карточка экзамена: медаль/академическая шапочка, рекорд, гейт
+    //- Карточка экзамена: медаль/академическая шапочка, рекорд, гейт
     .card.bg-base-100.shadow-sm.border.border-base-300(
       v-for="(c, i) in examCards"
       :key="c.def.id"
@@ -394,7 +394,7 @@ div(v-if="mode === 'menu' && progressReady")
         .flex.items-start.gap-3
           .flex.flex-col.items-center.gap-1.shrink-0
             AppIcon(:name="c.def.id === 'a1' ? 'medal' : 'graduation-cap'" class="text-primary text-3xl")
-            // Медаль «aprobado» — экзамен уже засчитан
+            //- Медаль «aprobado» — экзамен уже засчитан
             .badge.badge-success.badge-sm.gap-1(v-if="c.record?.passedAt")
               AppIcon(name="circle-check" class="text-xs")
               | {{ t('exam.passBadge') }}
@@ -405,13 +405,13 @@ div(v-if="mode === 'menu' && progressReady")
               | {{ t('exam.best', { n: c.record?.best ?? 0 }) }} ·
               | {{ t('exam.attempts', { n: c.record?.attempts ?? 0 }) }}
 
-        // Гейт: что мешает сдаче
+        //- Гейт: что мешает сдаче
         .alert.py-2.border(
           v-if="!c.gate.ok"
           class="bg-warning/10 border-warning/40"
         )
           span.text-sm {{ c.gateText }}
-        // Материал готов: счётчик пула + порог сдачи
+        //- Материал готов: счётчик пула + порог сдачи
         template(v-else)
           p.text-xs(class="text-base-content/50")
             | {{ t('exam.poolReady', { n: c.gate.count }) }} ·
@@ -419,16 +419,16 @@ div(v-if="mode === 'menu' && progressReady")
           button.btn.btn-primary.btn-sm.w-full.mt-1(@click="startExam(c.def.id)")
             | {{ (c.record?.attempts ?? 0) > 0 ? t('exam.retake') : t('exam.start') }}
 
-// Скелетон меню до чтения прогресса
+//- Скелетон меню до чтения прогресса
 div(v-else-if="mode === 'menu'" aria-busy="true")
   .skeleton.h-6.w-56.mt-1
   .skeleton.h-10.w-full.mt-2
   .skeleton.h-36.w-full.mt-3
   .skeleton.h-36.w-full.mt-2
 
-// ============================================================
-// СЕССИЯ: строгий экзамен
-// ============================================================
+//- ============================================================
+//- СЕССИЯ: строгий экзамен
+//- ============================================================
 .max-w-xl.mx-auto(
   v-else-if="mode === 'session'"
   class="touch-pan-y select-none"
@@ -436,11 +436,11 @@ div(v-else-if="mode === 'menu'" aria-busy="true")
   @pointerup.passive="onSwipeEnd"
   @pointercancel.passive="onSwipeCancel"
 )
-  // Баннер строгого режима: льгот практики здесь нет
+  //- Баннер строгого режима: льгот практики здесь нет
   .alert.mb-2(class="bg-warning/10 py-2 border border-warning/40")
     span.text-sm.font-medium {{ t('exam.examMode') }}
 
-  // Верхняя строка: «Pregunta N de 20» + счёт
+  //- Верхняя строка: «Pregunta N de 20» + счёт
   .flex.items-center.justify-between.mb-1
     p.text-sm(class="text-base-content/60")
       | {{ t('practice.progress', { n: index + 1, total: exam?.EXAM_QUESTIONS ?? 20 }) }}
@@ -448,16 +448,16 @@ div(v-else-if="mode === 'menu'" aria-busy="true")
       span.font-bold.text-success {{ correctCount }} ✓
       span.ml-2.font-bold.text-error {{ wrongCount }} ✗
 
-  // Полоса прогресса попытки
+  //- Полоса прогресса попытки
   .h-1.rounded-full.overflow-hidden.mb-2(class="bg-base-200/80 h-1.5" role="progressbar" :aria-valuenow="index" aria-valuemin="0" :aria-valuemax="exam?.EXAM_QUESTIONS ?? 20")
     .h-full.rounded-full(class="bg-warning transition-all duration-300" :style="{ width: barWidth }")
 
-  // Таймер вопроса: тонкая тающая линия — «красивый, но не пугающий»
-  // (запрос пользователя): без цифр, без красного и без звука; на
-  // исходе (5 с) линия плавно теплеет до янтарной. Время вышло —
-  // на месте линии спокойная метка, верный ответ показывается, и
-  // экзамен продолжается сам через 3 с (строка постоянной высоты —
-  // карточка не прыгает ни при исчезновении линии, ни при метке)
+  //- Таймер вопроса: тонкая тающая линия — «красивый, но не пугающий»
+  //- (запрос пользователя): без цифр, без красного и без звука; на
+  //- исходе (5 с) линия плавно теплеет до янтарной. Время вышло —
+  //- на месте линии спокойная метка, верный ответ показывается, и
+  //- экзамен продолжается сам через 3 с (строка постоянной высоты —
+  //- карточка не прыгает ни при исчезновении линии, ни при метке)
   .h-4.flex.items-center.mb-2(v-if="current")
     .h-1.rounded-full.overflow-hidden.w-full(
       v-if="lastCorrect === null && !timedOut && limitSec > 0"
@@ -490,8 +490,8 @@ div(v-else-if="mode === 'menu'" aria-busy="true")
       @next="onNext"
     )
 
-    // Цвета плиток в экзамене ВЫКЛЮЧЕНЫ (запрос пользователя):
-    // расцвечивание — подсказка о части речи, экзамен измеряет, а не учит
+    //- Цвета плиток в экзамене ВЫКЛЮЧЕНЫ (запрос пользователя):
+    //- расцвечивание — подсказка о части речи, экзамен измеряет, а не учит
     QuizBuild(
       v-else-if="current.kind === 'build'"
       :key="seq"
@@ -521,8 +521,8 @@ div(v-else-if="mode === 'menu'" aria-busy="true")
       @next="onNext"
     )
 
-    // Аудио: озвучка + выбор перевода (как в практике, без микрофона
-    // до ответа — сравнение с эталоном после проверки)
+    //- Аудио: озвучка + выбор перевода (как в практике, без микрофона
+    //- до ответа — сравнение с эталоном после проверки)
     template(v-else-if="current.kind === 'audio'")
       .card.bg-base-100.shadow-lg.border.border-base-300.w-full.mb-2
         .card-body.p-3.items-center(class="gap-1.5")
@@ -562,21 +562,21 @@ div(v-else-if="mode === 'menu'" aria-busy="true")
         @next="onNext"
       )
 
-// ============================================================
-// ИТОГИ ПОПЫТКИ: процент, порог, рекорд, бонус
-// ============================================================
+//- ============================================================
+//- ИТОГИ ПОПЫТКИ: процент, порог, рекорд, бонус
+//- ============================================================
 .card.bg-base-100.shadow-lg.border.border-base-300.w-full.max-w-md.mx-auto(
   v-else-if="mode === 'result' && outcome"
   class="anim-rise"
 )
   .card-body(class="p-4 sm:p-5 gap-3 items-center text-center")
-    // Баннер: сдан / не сдан
+    //- Баннер: сдан / не сдан
     .alert.w-full.py-2.border(
       :class="outcome.passed ? 'bg-success/10 border-success/40' : 'bg-warning/10 border-warning/40'"
     )
       span.font-semibold {{ outcome.passed ? t('exam.passed') : t('exam.failed') }}
 
-    // Кольцо процента (как в итогах сессии)
+    //- Кольцо процента (как в итогах сессии)
     .relative.h-24.w-24
       .radial-progress.absolute.inset-0(
         style="--value: 100; --thickness: 0.5rem; --size: 100%; opacity: 0.14"
@@ -595,13 +595,13 @@ div(v-else-if="mode === 'menu'" aria-busy="true")
       | {{ t('practice.resultWrong') }}: {{ wrongCount }}
     p.text-sm(class="text-base-content/60") {{ t('exam.time', { t: elapsed }) }}
 
-    // Разбор порога при провале: сколько верных не хватило
+    //- Разбор порога при провале: сколько верных не хватило
     .alert.w-full.py-2.border(v-if="!outcome.passed" class="bg-warning/10 border-warning/40")
       span.text-sm {{ t('exam.failedBanner', { n: exam?.EXAM_PASS_PERCENT ?? 80, m: requiredCorrect, total: exam?.EXAM_QUESTIONS ?? 20 }) }}
 
-    // Разбор по темам (Полиглот: «оценка по каждому уроку»): уроки с
-    // ошибками этой попытки, сверху — где промахов больше. Названия —
-    // реестр уроков (lessons.ts); клик ведёт на страницу урока
+    //- Разбор по темам (Полиглот: «оценка по каждому уроку»): уроки с
+    //- ошибками этой попытки, сверху — где промахов больше. Названия —
+    //- реестр уроков (lessons.ts); клик ведёт на страницу урока
     .w-full.text-left(v-if="weakLessons.length")
       p.text-sm.font-semibold(class="text-base-content/70") {{ t('exam.lessonsTitle') }}
       NuxtLink.flex.items-center.justify-between.gap-2.w-full.mt-1.rounded-lg(
@@ -615,16 +615,16 @@ div(v-else-if="mode === 'menu'" aria-busy="true")
         span.text-xs.shrink-0(class="text-base-content/60") ✓ {{ s.correct }} · ✗ {{ s.wrong }}
     p.text-sm.text-success(v-else-if="wrongCount === 0") {{ t('exam.lessonsClean') }}
 
-    // Новый лучший результат: со ВТОРОЙ попытки — на первой он и так
-    // неизбежен (0 → N) и в радости не нуждается
+    //- Новый лучший результат: со ВТОРОЙ попытки — на первой он и так
+    //- неизбежен (0 → N) и в радости не нуждается
     p.text-success.font-semibold.anim-pop(v-if="outcome.newBest && outcome.record.attempts > 1") {{ t('exam.newBest') }}
 
-    // Разовый бонус за первую сдачу
+    //- Разовый бонус за первую сдачу
     p.flex.items-center.justify-center.gap-1.font-bold.anim-pop(v-if="outcome.bonusXp > 0" class="text-warning")
       AppIcon(name="zap" class="text-lg")
       | {{ t('exam.bonus', { n: outcome.bonusXp }) }}
 
-    // Рекорд попыток
+    //- Рекорд попыток
     p.text-sm(class="text-base-content/50")
       | {{ t('exam.best', { n: outcome.record.best }) }} ·
       | {{ t('exam.attempts', { n: outcome.record.attempts }) }}

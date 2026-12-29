@@ -11,10 +11,13 @@
 // (пересечение постингов) — быстрые повторные запросы; выдачи
 // кэшируются, при вводе — автопоиск с debounce.
 // Модуль тяжёлый (словарь + шаблоны): грузится лениво после
-// первого рендера, индекс строится АСИНХРОННО В ФОНЕ сразу
-// после монтирования (buildThoughtIndexAsync — поток возвращается
-// браузеру между группами шаблонов), к первому запросу обычно
-// уже готов; если пользователь опередил — ждём завершения.
+// первого рендера. Сборка индекса — секунды CPU, поэтому индекс
+// кэшируется на уровне модуля (getThoughtIndexAsync): строится
+// ОДИН РАЗ на сессию — перемонтирование страницы больше не
+// пересобирает его, а между сессиями готовый индекс загружается
+// из IndexedDB (снимок под версией словаря/шаблонов); к первому
+// запросу обычно уже готов, если пользователь опередил — ждём
+// завершения.
 // ============================================================
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
@@ -29,14 +32,15 @@ let building: Promise<ThoughtIndex> | null = null
 
 function ensureIndex(): Promise<ThoughtIndex> | null {
   if (!api.value) return null
-  if (!building) building = api.value.buildThoughtIndexAsync()
+  if (!building) building = api.value.getThoughtIndexAsync()
   return building
 }
 
 onMounted(() => {
   void import('#shared/thought-search').then((m) => {
     api.value = m
-    // Индекс строится в фоне сразу после загрузки страницы
+    // Индекс — из кэша модуля (сессия + IndexedDB): повторные
+    // визиты страницы и новые сессии без пересборки
     void ensureIndex()
   })
 })
@@ -133,9 +137,9 @@ onUnmounted(() => {
 </script>
 
 <template lang="pug">
-// Десктоп: поиск на всю ширину контейнера, выдача — сеткой 3–4
-// колонки: узкая колонка max-w-2xl оставляла две трети ширины
-// пустыми, а 24 результата листались длинным столбиком
+//- Десктоп: поиск на всю ширину контейнера, выдача — сеткой 3–4
+//- колонки: узкая колонка max-w-2xl оставляла две трети ширины
+//- пустыми, а 24 результата листались длинным столбиком
 div.max-w-2xl(class="lg:max-w-none")
   h1.text-2xl.font-bold.text-primary {{ t('th.title') }}
   p(class="text-base-content/60 mb-3") {{ t('th.subtitle') }}
@@ -156,8 +160,8 @@ div.max-w-2xl(class="lg:max-w-none")
 
   p.text-xs(class="text-base-content/50 mb-3") {{ t('th.hint') }}
 
-  // Слова запроса: клик — исключить слово из поиска / вернуть.
-  // Ищем только фразы, где оставшиеся слова есть ВМЕСТЕ
+  //- Слова запроса: клик — исключить слово из поиска / вернуть.
+  //- Ищем только фразы, где оставшиеся слова есть ВМЕСТЕ
   template(v-if="searched && queryWords.length > 1")
     p.text-xs(class="text-base-content/50 mb-1") {{ t('th.chipsHint') }}
     .flex.flex-wrap.gap-2.mb-3
@@ -171,12 +175,12 @@ div.max-w-2xl(class="lg:max-w-none")
         @click="toggleWord(w)"
       ) {{ w }}
 
-  // Индекс ещё строится / идёт поиск
+  //- Индекс ещё строится / идёт поиск
   .alert.mb-2(v-if="searching" class="bg-info/10 py-2 border border-info/40")
     span.text-sm {{ t('th.searching') }}
 
-  // Результаты — каскадом, максимум 9 шагов задержки;
-  // на десктопе — сеткой 3–4 колонки
+  //- Результаты — каскадом, максимум 9 шагов задержки;
+  //- на десктопе — сеткой 3–4 колонки
   template(v-else-if="results.length")
     p.font-semibold.mb-2 {{ t('th.results') }}
     .flex.flex-col.gap-2(class="lg:grid lg:grid-cols-3 2xl:grid-cols-4 lg:gap-2")
@@ -197,7 +201,7 @@ div.max-w-2xl(class="lg:max-w-none")
             ) {{ t('reference.lesson') }} {{ h.lesson }}
             span.text-xs(class="text-base-content/50") {{ h.group }}
 
-  // Ничего не нашлось (после поиска)
+  //- Ничего не нашлось (после поиска)
   .alert.mb-2(v-else-if="searched" class="bg-warning/10 py-2 border border-warning/40")
     span.text-sm {{ t('th.empty') }}
 </template>

@@ -156,7 +156,7 @@ onMounted(() => {
 <template lang="pug">
 .card.bg-base-100.shadow-lg.border.border-base-300.w-full
   .card-body(class="gap-2 sm:gap-3 p-3 sm:p-4")
-    // Задание: вспомни и введи слово
+    //- Задание: вспомни и введи слово
     .text-center
       p(class="text-sm text-base-content/60") {{ t('practice.questionRuEs') }}
       h2.text-xl.font-bold.text-base-content(class="sm:text-2xl")
@@ -166,10 +166,10 @@ onMounted(() => {
           :class="p.hint ? 'font-normal text-base-content/50' : ''"
         ) {{ p.text }}
 
-    // Поле ввода: до проверки — ввод, после — результат. Обе ветки
-    // одной фиксированной высоты h-12, а полоса ответа зарезервирована
-    // (min-h-14, существует и пустой до проверки) — «Comprobar» стоит
-    // на одном месте и до, и после проверки (как «Проверить» на vamos)
+    //- Поле ввода: до проверки — ввод, после — результат. Обе ветки
+    //- одной фиксированной высоты h-12, а полоса ответа зарезервирована
+    //- (min-h-14, существует и пустой до проверки) — «Comprobar» стоит
+    //- на одном месте и до, и после проверки (как «Проверить» на vamos)
     div
       template(v-if="!revealed")
         input.input.input-lg.w-full.text-center.text-xl(
@@ -183,11 +183,11 @@ onMounted(() => {
           spellcheck="false"
           @keyup.enter="check()"
         )
-        // Лестница опор: кнопка/подсказка в зарезервированной строке —
-        // карточка не прыгает при показе ступеней. Пока подсказка не
-        // открыта, строку занимает ПЛАН (SRL, Волна 3): планирование
-        // перед ответом. План — не опора: ответ не раскрывает и живёт
-        // на всех уровнях лестницы; в экзамене строки нет
+        //- Лестница опор: кнопка/подсказка в зарезервированной строке —
+        //- карточка не прыгает при показе ступеней. Пока подсказка не
+        //- открыта, строку занимает ПЛАН (SRL, Волна 3): планирование
+        //- перед ответом. План — не опора: ответ не раскрывает и живёт
+        //- на всех уровнях лестницы; в экзамене строки нет
         .flex.items-center.justify-center.gap-2.min-h-7.mt-1(v-if="!strict")
           p.text-sm.font-medium(class="text-primary/80" v-if="hintText") {{ hintText }}
           p.text-xs(v-else class="text-base-content/40") {{ t('srl.planActive') }}
@@ -197,17 +197,17 @@ onMounted(() => {
       .h-12.flex.items-center.justify-center(v-else)
         p.text-2xl.font-bold(class="animate-feedback" :class="isCorrect ? 'text-success' : 'text-error'")
           | {{ isCorrect ? '✓' : '✗' }} {{ input.trim() }}
-      // Полоса ответа: верный ответ + транскрипция со значком озвучки
-      // (при ошибке — ещё подпись «Верный ответ:»). До проверки держит
-      // пустое место той же высоты — без сдвига кнопки
+      //- Полоса ответа: верный ответ + транскрипция со значком озвучки
+      //- (при ошибке — ещё подпись «Верный ответ:»). До проверки держит
+      //- пустое место той же высоты — без сдвига кнопки
       .min-h-14.flex.flex-col.items-center.justify-center(class="gap-0.5")
         p.text-sm(class="text-base-content/60" v-if="revealed && !isCorrect") {{ t(leadKey) }}
         .flex.items-center.justify-center.gap-2(v-if="revealed")
           span.text-xl.font-bold.text-primary {{ typeAnswer }}
-          // Транскрипция верного ответа со значком озвучки — как звучит
+          //- Транскрипция верного ответа со значком озвучки — как звучит
           RuTranscription(:text="typeAnswer")
 
-    // Кнопка: «Проверить» → «Дальше» на том же месте
+    //- Кнопка: «Проверить» → «Дальше» на том же месте
     button.btn.text-lg(
       ref="btn"
       :class="revealed ? 'btn-primary' : 'bg-green-800 text-white'"
@@ -215,8 +215,8 @@ onMounted(() => {
       @click="revealed ? onNext() : check()"
     ) {{ revealed ? t('practice.next') : t('practice.check') }}
 
-    // SRL-мониторинг: честная метка после верного ответа — ниже
-    // кнопки («Дальше» не сдвигается), в экзамене нет
+    //- SRL-мониторинг: честная метка после верного ответа — ниже
+    //- кнопки («Дальше» не сдвигается), в экзамене нет
     .flex.items-center.justify-center.gap-2(v-if="revealed && isCorrect && !strict && !tagged")
       p.text-xs(class="text-base-content/50") {{ t('srl.tagTitle') }}
       button.btn.btn-ghost.btn-xs(@click="tag(true)") {{ t('srl.knew') }}

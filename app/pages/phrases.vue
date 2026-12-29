@@ -149,7 +149,7 @@ h1.text-2xl.font-bold.text-primary {{ t('phrases.title') }}
 p(class="mb-2 text-base-content/60")
   | {{ t('phrases.subtitle', { known: fmt(stats.known), total: fmt(stats.total) }) }}
 
-// Вкладки: «Todas» (генератор) / «Mías» (личная коллекция 👍)
+//- Вкладки: «Todas» (генератор) / «Mías» (личная коллекция 👍)
 .tabs.tabs-boxed.w-fit.mb-3
   button.tab.tab-sm(:class="tab === 'all' ? 'tab-active' : ''" @click="tab = 'all'")
     | {{ t('phrases.tabAll') }}
@@ -157,10 +157,10 @@ p(class="mb-2 text-base-content/60")
     | {{ t('phrases.tabMine') }}
     span.badge.badge-sm.badge-secondary.ml-1 {{ likedCount }}
 
-// ======================= Вкладка «Mis frases» =======================
+//- ======================= Вкладка «Mis frases» =======================
 template(v-if="tab === 'mine'")
-  // Скелетон: коллекция зависит от прогресса (и индекс переводов
-  // строится при первом открытии) — до готовности показываем строки
+  //- Скелетон: коллекция зависит от прогресса (и индекс переводов
+  //- строится при первом открытии) — до готовности показываем строки
   .flex.flex-col(v-if="!progressReady" class="gap-1.5 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-2" aria-busy="true")
     .card.bg-base-100.shadow-sm.border.border-base-300(class="p-2.5" v-for="i in 5" :key="i")
       .flex.items-start.justify-between.gap-2
@@ -170,7 +170,7 @@ template(v-if="tab === 'mine'")
         .skeleton.h-8.w-8.rounded-full.shrink-0
 
   template(v-else-if="mine.length")
-    // Счётчики коллекции: сколько фраз и сколько уже сказано вслух
+    //- Счётчики коллекции: сколько фраз и сколько уже сказано вслух
     p(class="mb-2 text-sm text-base-content/60")
       | {{ t('phrases.mineTotal', { n: mine.length, m: fmt(spokenCount) }) }}
 
@@ -194,12 +194,12 @@ template(v-if="tab === 'mine'")
                 v-if="p.kind"
                 :class="p.kind === 'neg' ? 'badge-error badge-outline' : 'badge-ghost'"
               ) {{ KIND_LABELS[p.kind].es }}
-              // Счётчик «произнесено вслух» — зелёный, когда > 0
+              //- Счётчик «произнесено вслух» — зелёный, когда > 0
               span.badge.badge-sm(
                 v-if="p.spoken > 0"
                 class="badge-outline badge-success"
               ) {{ t('phrases.spokenBadge', { n: p.spoken }) }}
-          // «Di la frase»: микрофон — произнесите фразу сами
+          //- «Di la frase»: микрофон — произнесите фразу сами
           button.btn.btn-sm(
             v-if="micSupported"
             :class="sayingKey === p.key ? 'btn-error text-white' : 'btn-outline'"
@@ -208,7 +208,7 @@ template(v-if="tab === 'mine'")
             @click="sayPhrase(p)"
           )
             AppIcon(name="mic")
-        // Живая обратная связь микрофона: слушаю / промах с текстом
+        //- Живая обратная связь микрофона: слушаю / промах с текстом
         .text-xs.mt-1(v-if="sayingKey === p.key")
           p(class="text-base-content/60") {{ micStateText }}
           p(v-if="micInterim" class="text-base-content/80 italic") «{{ micInterim }}»
@@ -221,9 +221,9 @@ template(v-if="tab === 'mine'")
 
   EmptyState(v-else :text="t('phrases.mineEmpty')" icon="thumbs-up")
 
-// ======================= Вкладка «Todas» =======================
+//- ======================= Вкладка «Todas» =======================
 template(v-else)
-  // Фильтры
+  //- Фильтры
   .flex.flex-wrap.gap-2.mb-2
     select.select.select-bordered.select-sm.w-full(class="sm:w-52" v-model="groupFilter")
       option(value="all") {{ t('phrases.groupAll') }}
@@ -231,9 +231,9 @@ template(v-else)
     select.select.select-bordered.select-sm.w-full(class="sm:w-48" v-model="kindFilter")
       option(v-for="k in kinds" :key="k" :value="k") {{ kindLabel(k) }}
 
-  // Скелетон списка фраз: активный шаблон и его счётчик зависят от
-  // выученных слов — до загрузки прогресса список «прыгает» из пустого
-  // состояния в заполненный
+  //- Скелетон списка фраз: активный шаблон и его счётчик зависят от
+  //- выученных слов — до загрузки прогресса список «прыгает» из пустого
+  //- состояния в заполненный
   .flex.flex-col(v-if="!progressReady" class="gap-1.5 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-2" aria-busy="true")
     .card.bg-base-100.shadow-sm.border.border-base-300(class="p-2.5" v-for="i in 8" :key="i")
       .flex.items-start.justify-between.gap-2
@@ -247,8 +247,8 @@ template(v-else)
     p(class="mb-2 text-xs text-base-content/50")
       | {{ activeTemplate.id }} · {{ t('phrases.total', { n: fmt(pageData.total) }) }}
 
-    // Страница фраз: на десктопе сетка 3–4 колонки — страница из
-    // десятков фраз не растягивается в один длинный столбик
+    //- Страница фраз: на десктопе сетка 3–4 колонки — страница из
+    //- десятков фраз не растягивается в один длинный столбик
     .flex.flex-col(class="gap-1.5 lg:grid lg:grid-cols-3 xl:grid-cols-4 lg:gap-2")
       PhraseRow.anim-rise(
         v-for="(p, i) in pageData.phrases"
@@ -259,14 +259,14 @@ template(v-else)
         :kind="p.kind"
       )
 
-    // Пагинация
+    //- Пагинация
     .join.mt-3.w-fit(v-if="pageData.total > PAGE_SIZE")
       button.join-item.btn.btn-sm(:disabled="page === 0" @click="page--") ←
       button.join-item.btn.btn-sm.btn-ghost {{ page + 1 }}
       button.join-item.btn.btn-sm(:disabled="(page + 1) * PAGE_SIZE >= pageData.total" @click="page++") →
 
   template(v-else)
-    // Подсказка: какие слова откроют фразы (когда список пуст)
+    //- Подсказка: какие слова откроют фразы (когда список пуст)
     .card.bg-base-100.shadow-sm.border.border-base-300(class="mb-2" v-if="keys.length")
       .card-body(class="gap-2 p-3 sm:p-4")
         h2.card-title.text-base {{ t('phrases.keysTitle') }}

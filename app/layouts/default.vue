@@ -75,13 +75,13 @@ const mobileNav = [
 .min-h-screen.flex.flex-col.bg-base-200
   AppHeader
 
-  // Контент страницы (на десктопе шире — меньше вертикальной прокрутки;
-  // 2xl до 1440px — на широких мониторах контент занимает больше места,
-  // а не сжимается в узкую колонку посреди пустых полей)
+  //- Контент страницы (на десктопе шире — меньше вертикальной прокрутки;
+  //- 2xl до 1440px — на широких мониторах контент занимает больше места,
+  //- а не сжимается в узкую колонку посреди пустых полей)
   main.flex-1.w-full(class="mx-auto px-2.5 sm:px-4 pt-0 pb-24 lg:pb-3 2xl:max-w-360 max-w-5xl lg:max-w-6xl xl:max-w-7xl")
     NuxtPage
 
-  // Липкий футер (прижат к низу на коротких страницах)
+  //- Липкий футер (прижат к низу на коротких страницах)
   footer.mt-auto.border-t.border-base-300.bg-base-100.hidden(class="lg:block py-1")
     .max-w-6xl.mx-auto.px-4.flex.justify-between.text-xs(class="2xl:max-w-[90rem] xl:max-w-7xl text-base-content/50")
       span {{ t('footer.tagline') }}
@@ -89,7 +89,7 @@ const mobileNav = [
         NuxtLink(to="/faq" class="hover:text-primary") {{ t('nav.faq') }}
         span {{ t('footer.stats', { words: wordCount, templates: templateCount, mln: totalMln }) }}
 
-  // Мобильная нижняя навигация (крупные иконки + safe-area для iPhone)
+  //- Мобильная нижняя навигация (крупные иконки + safe-area для iPhone)
   nav.fixed.bottom-0.inset-x-0.border-t.border-base-300.z-40.px-2(class="lg:hidden pb-[env(safe-area-inset-bottom)] bg-base-100/95 backdrop-blur-md")
     .grid.grid-cols-6
       NuxtLink.flex.flex-col.items-center.py-2.text-xs(
@@ -103,8 +103,8 @@ const mobileNav = [
         AppIcon(:name="item.icon" stroke-width="1.8" class="mb-0.5 w-6 h-6")
         span {{ t(item.key) }}
 
-  // PWA-уведомления: новая версия (service worker ждёт активации)
-  // и предложение установки — над нижней навигацией
+  //- PWA-уведомления: новая версия (service worker ждёт активации)
+  //- и предложение установки — над нижней навигацией
   AppPwaNotices
 
   AppToasts

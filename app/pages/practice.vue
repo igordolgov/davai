@@ -788,30 +788,30 @@ const { onSwipeStart, onSwipeEnd, onSwipeCancel } = useSwipeActions({
 </script>
 
 <template lang="pug">
-// Заголовок — только в меню и в итогах: в сессии он съедает пол-экрана
-// на мобильном, а контекст и так есть в строке «осталось N упражнений»
+//- Заголовок — только в меню и в итогах: в сессии он съедает пол-экрана
+//- на мобильном, а контекст и так есть в строке «осталось N упражнений»
 h1.text-2xl.font-bold.text-primary(v-if="mode !== 'session' && mode !== 'mistakes'") {{ t('practice.title') }}
 
-// Баннер режима закрепления урока
+//- Баннер режима закрепления урока
 .alert.mb-2(v-if="lessonFilter" class="bg-primary/10 py-2 border border-primary/40")
   span.text-sm.font-medium {{ t('practice.lessonMode', { n: lessonFilter }) }}
   NuxtLink.btn.btn-ghost.btn-xs(to="/practice") {{ t('practice.lessonAll') }}
 
-// Баннер режима слабых слов (счётчик — слова в пуле сессии)
+//- Баннер режима слабых слов (счётчик — слова в пуле сессии)
 .alert.mb-2(v-if="weakFilter && (weakPool?.length ?? 0) > 0" class="bg-secondary/10 py-2 border border-secondary/40")
   span.text-sm.font-medium {{ t('practice.weakMode', { n: weakPool?.length ?? 0 }) }}
   NuxtLink.btn.btn-ghost.btn-xs(to="/practice") {{ t('practice.lessonAll') }}
 
-// Баннер целевой сессии «Errores de conjugación» (?pool=conj-weak):
-// оси дрилла — с весом по неразобранным ошибкам; явный чип оси важнее
+//- Баннер целевой сессии «Errores de conjugación» (?pool=conj-weak):
+//- оси дрилла — с весом по неразобранным ошибкам; явный чип оси важнее
 .alert.mb-2(v-if="conjWeakFilter" class="bg-error/10 py-2 border border-error/40")
   span.text-sm.font-medium {{ t('practice.conjWeakMode') }}
   NuxtLink.btn.btn-ghost.btn-xs(to="/practice") {{ t('practice.lessonAll') }}
 
-// Пул мал, но материал есть: рекомендуем входной урок, который его
-// пополнит — в меню и на итогах сессии (P3, зеркало vamos). В режимах
-// урока и слабых слов подсказки нет (пул задан); при пустом пуле —
-// баннер входного урока
+//- Пул мал, но материал есть: рекомендуем входной урок, который его
+//- пополнит — в меню и на итогах сессии (P3, зеркало vamos). В режимах
+//- урока и слабых слов подсказки нет (пул задан); при пустом пуле —
+//- баннер входного урока
 .alert.mb-2(
   v-if="(mode === 'menu' || mode === 'result') && poolHint"
   class="bg-info/10 py-2 border border-info/40"
@@ -819,20 +819,20 @@ h1.text-2xl.font-bold.text-primary(v-if="mode !== 'session' && mode !== 'mistake
   span.text-sm {{ t('practice.poolHint', { n: poolHint.count, w: hintWord, m: poolHint.lesson }) }}
   NuxtLink.btn.btn-ghost.btn-xs(:to="'/lessons/' + poolHint.lesson") {{ t('practice.poolHintGo') }}
 
-// Меню выбора типа упражнения: клик по карточке сразу запускает
-// сессию. Стеклянные карточки (.glass-card в main.css):
-// на мобильном 2 колонки, низкая пропорция 2:1 — всё меню
-// вмещается на экран телефона, от sm — 3, от lg — 6: один ряд плиток
-// на всю ширину контейнера (без max-w — иначе по бокам пустота,
-// а квадраты 3×2 не влезают по высоте в 768px)
-// Меню — только после чтения прогресса: до него hasMaterial/entry
-// неизвестны и баннер с плитками «прыгает» в рабочее состояние
+//- Меню выбора типа упражнения: клик по карточке сразу запускает
+//- сессию. Стеклянные карточки (.glass-card в main.css):
+//- на мобильном 2 колонки, низкая пропорция 2:1 — всё меню
+//- вмещается на экран телефона, от sm — 3, от lg — 6: один ряд плиток
+//- на всю ширину контейнера (без max-w — иначе по бокам пустота,
+//- а квадраты 3×2 не влезают по высоте в 768px)
+//- Меню — только после чтения прогресса: до него hasMaterial/entry
+//- неизвестны и баннер с плитками «прыгает» в рабочее состояние
 div.mb-2(v-if="mode === 'menu' && progressReady")
   h2.card-title.text-lg.mb-2(class="sm:text-xl") {{ t('practice.source') }}
-  // Нет пройденного материала — практика начнётся со слов входного
-  // урока (entry), а не покажет глухую стену заблокированных плиток.
-  // Случай «совсем нечего показать» (entry === 0 при пустом пуле)
-  // на практике недостижим — оставляем прежнюю подсказку
+  //- Нет пройденного материала — практика начнётся со слов входного
+  //- урока (entry), а не покажет глухую стену заблокированных плиток.
+  //- Случай «совсем нечего показать» (entry === 0 при пустом пуле)
+  //- на практике недостижим — оставляем прежнюю подсказку
   .alert.mb-2(v-if="!hasMaterial && entry > 0" class="bg-primary/10 py-2 border border-primary/40")
     span.text-sm {{ t('practice.entryLesson', { n: entry }) }}
     NuxtLink.btn.btn-ghost.btn-xs(to="/lessons") {{ t('nav.lessons') }}
@@ -857,29 +857,29 @@ div.mb-2(v-if="mode === 'menu' && progressReady")
     button.glass-card.glass-card--success.anim-fade(type="button" :style="{ '--anim-i': 5 }" :disabled="!engineReady || (!hasMaterial && entry === 0)" :class="{ 'opacity-50': !engineReady || (!hasMaterial && entry === 0) }" @click="startWith('say')")
       AppIcon(name="mic" class="glass-card-icon")
       span.glass-card-label {{ t('practice.say') }}
-    // Спряжения (Conjugato-style дрилл по-русски): одна форма за раз, ось — чипом
+    //- Спряжения (Conjugato-style дрилл по-русски): одна форма за раз, ось — чипом
     button.glass-card.glass-card--accent.anim-fade(type="button" :style="{ '--anim-i': 6 }" :disabled="!engineReady || (!hasMaterial && entry === 0)" :class="{ 'opacity-50': !engineReady || (!hasMaterial && entry === 0) }" @click="startWith('conj')")
       AppIcon(name="letter-text" class="glass-card-icon")
       span.glass-card-label {{ t('practice.conj') }}
 
-  // Поэтапный режим «Сборки фразы»: усложнение по переключателю.
-  // Плитки показываются не все сразу, а шаг за шагом — верное слово
-  // среди похожих (вопросительные с вопросительными, формы глагола
-  // с формами того же глагола). Ниже — переключатель письма
-  // транскрипции (латиница/кириллица): экран выбора источника слов
+  //- Поэтапный режим «Сборки фразы»: усложнение по переключателю.
+  //- Плитки показываются не все сразу, а шаг за шагом — верное слово
+  //- среди похожих (вопросительные с вопросительными, формы глагола
+  //- с формами того же глагола). Ниже — переключатель письма
+  //- транскрипции (латиница/кириллица): экран выбора источника слов
   .flex.flex-col.items-center.gap-1.mt-3.mb-2(v-if="engineReady && (hasMaterial || entry > 0)" class="mx-auto max-w-2xl")
     label.flex.items-center.gap-2.cursor-pointer.select-none
       input.toggle.toggle-sm.toggle-primary(type="checkbox" :checked="stagedBuild" @change="toggleStaged($event)")
       span.text-sm.font-medium {{ t('practice.staged') }}
     p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.stagedHint') }}
-    // Автоозвучка собранной фразы: верная сборка через паузу
-    // произносится целиком (интонация целого, без клика)
+    //- Автоозвучка собранной фразы: верная сборка через паузу
+    //- произносится целиком (интонация целого, без клика)
     label.flex.items-center.gap-2.cursor-pointer.select-none.mt-2
       input.toggle.toggle-sm.toggle-primary(type="checkbox" :checked="buildAutoVoice" @change="toggleBuildVoice($event)")
       span.text-sm.font-medium {{ t('practice.buildVoice') }}
     p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.buildVoiceHint') }}
-    // Письмо транскрипции: латиница (приоритет) / кириллица —
-    // действует во всех упражнениях, карточках и после проверки
+    //- Письмо транскрипции: латиница (приоритет) / кириллица —
+    //- действует во всех упражнениях, карточках и после проверки
     label.flex.items-center.gap-2.cursor-pointer.select-none.mt-2
       span.text-sm.font-medium {{ t('practice.transcLabel') }}
       select.select.select-sm.select-bordered(
@@ -891,14 +891,14 @@ div.mb-2(v-if="mode === 'menu' && progressReady")
         option(value="cyr") {{ t('practice.transcCyr') }}
     //- p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.transcHint') }}
 
-  // Экзамен: строгая проверка уровня — вход из меню практики
-  // (отдельная страница /exam: 20 вопросов без льгот практики)
+  //- Экзамен: строгая проверка уровня — вход из меню практики
+  //- (отдельная страница /exam: 20 вопросов без льгот практики)
   .flex.justify-center.mt-2.mb-1
     NuxtLink.btn.btn-ghost.btn-sm(to="/exam")
       AppIcon(name="medal" class="text-base")
       | {{ t('practice.examLink') }}
 
-// Скелетон меню практики: та же сетка плиток и строки переключателей
+//- Скелетон меню практики: та же сетка плиток и строки переключателей
 div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
   .skeleton.h-6.w-40.mb-2(class="sm:w-52")
   .grid.grid-cols-2.w-full(class="gap-2.5 sm:gap-3 sm:grid-cols-3 lg:grid-cols-7")
@@ -908,10 +908,10 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
     .skeleton.h-3.w-72
     .skeleton.h-9.w-56.mt-2.rounded-lg
 
-// Сессия: свайп после ответа листает к следующему упражнению.
-// touch-pan-y — вертикальную прокрутку ведёт браузер, горизонталь — жест;
-// select-none — drag мышью не выделяет текст (и не срабатывает как свайп
-// из-за выделения); поля ввода остаются выделяемыми (правило в main.css)
+//- Сессия: свайп после ответа листает к следующему упражнению.
+//- touch-pan-y — вертикальную прокрутку ведёт браузер, горизонталь — жест;
+//- select-none — drag мышью не выделяет текст (и не срабатывает как свайп
+//- из-за выделения); поля ввода остаются выделяемыми (правило в main.css)
 .max-w-xl.mx-auto(
   v-else-if="mode === 'session' || mode === 'mistakes'"
   class="touch-pan-y select-none"
@@ -919,23 +919,23 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
   @pointerup.passive="onSwipeEnd"
   @pointercancel.passive="onSwipeCancel"
 )
-  // Верхняя строка сессии. На sm+ — три РАВНЫЕ колонки одного ряда:
-  // «осталось N» слева, реакция на фразу в центре, счёт справа
-  // (flex justify-between прижимал кнопки к краям — grid-cols-3
-  // делит строку поровну). На мобильном (до sm) одна строка не
-  // помещалась ни в одном режиме (скриншоты пользователя): длинное
-  // «осталось N ejercicios», три кнопки реакции или кнопка с
-  // подписью «Ya lo sé» и счёт не влезали в колонки по ~125px на
-  // 390px — grid с minmax(auto, 1fr) раздувал колонку под nowrap-
-  // текст, строка перекашивалась. Разводка на мобильном — два ряда:
-  // сверху тексты («осталось N» и счёт), ниже кнопки реакции во всю
-  // ширину по центру — места хватает в любом режиме. DOM один:
-  // на мобиле — flex-wrap с order (тексты в первый ряд, кнопки
-  // w-full — во второй), на sm+ — сетка на три колонки (order
-  // 1-2-3 = DOM-порядок: авто-раскладка даёт те же ровные колонки).
-  // В «Сборке фразы» кнопки — 👍/👎 и ✎ «Corregir la frase»; в
-  // остальных режимах — ✎ и «Ya lo sé». В повторении ошибок слева —
-  // сколько ошибок осталось исправить
+  //- Верхняя строка сессии. На sm+ — три РАВНЫЕ колонки одного ряда:
+  //- «осталось N» слева, реакция на фразу в центре, счёт справа
+  //- (flex justify-between прижимал кнопки к краям — grid-cols-3
+  //- делит строку поровну). На мобильном (до sm) одна строка не
+  //- помещалась ни в одном режиме (скриншоты пользователя): длинное
+  //- «осталось N ejercicios», три кнопки реакции или кнопка с
+  //- подписью «Ya lo sé» и счёт не влезали в колонки по ~125px на
+  //- 390px — grid с minmax(auto, 1fr) раздувал колонку под nowrap-
+  //- текст, строка перекашивалась. Разводка на мобильном — два ряда:
+  //- сверху тексты («осталось N» и счёт), ниже кнопки реакции во всю
+  //- ширину по центру — места хватает в любом режиме. DOM один:
+  //- на мобиле — flex-wrap с order (тексты в первый ряд, кнопки
+  //- w-full — во второй), на sm+ — сетка на три колонки (order
+  //- 1-2-3 = DOM-порядок: авто-раскладка даёт те же ровные колонки).
+  //- В «Сборке фразы» кнопки — 👍/👎 и ✎ «Corregir la frase»; в
+  //- остальных режимах — ✎ и «Ya lo sé». В повторении ошибок слева —
+  //- сколько ошибок осталось исправить
   .flex.flex-wrap.items-center.mb-1(class="gap-1 sm:grid sm:grid-cols-3")
     p(class="order-1 flex-1 min-w-0 text-sm text-base-content/60 sm:justify-self-start sm:whitespace-nowrap") {{ leftText }}
     .flex.items-center.justify-center(class="order-3 w-full gap-1 min-w-0 sm:order-2 sm:w-auto")
@@ -954,8 +954,8 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
           @click="dislikeCurrent()"
         )
           AppIcon(name="thumbs-down")
-        // «Corregir la frase»: пользователь нашёл неудачную фразу
-        // генератора — диалог ниже под строкой
+        //- «Corregir la frase»: пользователь нашёл неудачную фразу
+        //- генератора — диалог ниже под строкой
         button.btn.btn-md.border-gray-500(
           class="h-7 min-h-0"
           :title="t('practice.fix')"
@@ -981,36 +981,36 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       span(class="font-bold text-success") {{ correctCount }} ✓
       span(class="ml-2 font-bold text-error") {{ wrongCount }} ✗
 
-  // Баннер повторения ошибок: основной прогон закончен, теперь
-  // каждое ошибенное упражнение — до верного ответа
+  //- Баннер повторения ошибок: основной прогон закончен, теперь
+  //- каждое ошибенное упражнение — до верного ответа
   .alert.mb-1(
     v-if="mode === 'mistakes'"
     class="bg-warning/10 py-2 border border-warning/40"
   )
     span.text-sm {{ t('practice.mistakesBanner') }}
 
-  // Полоса прогресса урока + XP сессии: сколько пройдено из 10 (эффект
-  // Зейгарник: недоделанное тянет завершить) и очки за каждое действие —
-  // счётчик справа от полосы растёт с каждым ответом. Тонкая,
-  // transform-free — только width, перерисовка дешёвая
-  // XP-счётчик существует в DOM с самого начала (до первого ответа —
-  // невидимый): строка не добавляется по ходу урока и НЕ сдвигает
-  // карточку упражнения вниз (запрос пользователя), ширина зарезервирована
-  // (min-w-16, justify-end, tabular-nums) — полоса не дёргается при росте
+  //- Полоса прогресса урока + XP сессии: сколько пройдено из 10 (эффект
+  //- Зейгарник: недоделанное тянет завершить) и очки за каждое действие —
+  //- счётчик справа от полосы растёт с каждым ответом. Тонкая,
+  //- transform-free — только width, перерисовка дешёвая
+  //- XP-счётчик существует в DOM с самого начала (до первого ответа —
+  //- невидимый): строка не добавляется по ходу урока и НЕ сдвигает
+  //- карточку упражнения вниз (запрос пользователя), ширина зарезервирована
+  //- (min-w-16, justify-end, tabular-nums) — полоса не дёргается при росте
   .flex.items-center.gap-2.mb-2
     .h-1.rounded-full.overflow-hidden.flex-1(class="h-1.5 bg-base-200/80" role="progressbar" :aria-valuenow="index" aria-valuemin="0" :aria-valuemax="sessionLen")
       .h-full.rounded-full(class="bg-primary transition-all duration-300" :style="{ width: barWidth }")
-    // XP сессии: невидимый до первого ответа, дальше растёт до конца сессии
+    //- XP сессии: невидимый до первого ответа, дальше растёт до конца сессии
     p.flex.items-center.justify-end.gap-1.shrink-0(class="text-xs font-bold text-warning min-w-16 tabular-nums" :class="sessionXp > 0 ? '' : 'invisible'")
       AppIcon(name="zap" class="text-sm")
       | +{{ sessionXp }} XP
 
   template(v-if="current")
-    // Способ ответа в «Conjugaciones»: Escribir / Decir / Elegir —
-    // чип перестраивает текущий вопрос сразу (rebuildConjNow);
-    // хранится в настройках. Рядом — чип автоозвучки верного ответа
-    // (settings.conjAutoVoice); горизонтальный скролл — как у осей:
-    // 4 чипа на 390px впритык
+    //- Способ ответа в «Conjugaciones»: Escribir / Decir / Elegir —
+    //- чип перестраивает текущий вопрос сразу (rebuildConjNow);
+    //- хранится в настройках. Рядом — чип автоозвучки верного ответа
+    //- (settings.conjAutoVoice); горизонтальный скролл — как у осей:
+    //- 4 чипа на 390px впритык
     .flex.gap-1.mb-1.overflow-x-auto(v-if="current.kind === 'conj'" class="pb-1 -mx-1 px-1")
       button.btn.btn-xs.flex-shrink-0(
         v-for="m in conjModeChips"
@@ -1028,10 +1028,10 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       )
         AppIcon(name="volume-2" class="text-sm")
         | {{ t('conj.autoVoice') }}
-    // Чипы осей дрилла спряжений: ось перестраивает текущий вопрос
-    // сразу — тот же глагол, новая форма (rebuildConjNow); запертые
-    // видны (title «после урока N») — видно, что откроется дальше.
-    // Горизонтальный скролл: 5 чипов в одну строку не влезают на 390px
+    //- Чипы осей дрилла спряжений: ось перестраивает текущий вопрос
+    //- сразу — тот же глагол, новая форма (rebuildConjNow); запертые
+    //- видны (title «после урока N») — видно, что откроется дальше.
+    //- Горизонтальный скролл: 5 чипов в одну строку не влезают на 390px
     .flex.gap-1.overflow-x-auto.mb-2(v-if="current.kind === 'conj' && conjAxisChips.length" class="pb-1 -mx-1 px-1")
       button.btn.btn-xs.btn-outline.flex-shrink-0(
         v-for="c in conjAxisChips"
@@ -1042,13 +1042,13 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
         :title="c.ok ? c.label : lockedAxisTitle(c.gate)"
         @click="conjAxisSel = c.id"
       ) {{ c.label }}
-    // Вход упражнения: без анимации — карточка меняется мгновенно.
-    // Подъезд снизу (anim-rise) и каскад вариантов при каждом новом
-    // упражнении выглядели как мелькание и раздражали (запрос
-    // пользователя); ключ seq по-прежнему перемонтирует компонент
-    // с чистым состоянием
-    // Сборка ещё не из чего собирать (новичок): сработал запасной
-    // тест-выбор — объясняем это прямо, а не молча показываем тест
+    //- Вход упражнения: без анимации — карточка меняется мгновенно.
+    //- Подъезд снизу (anim-rise) и каскад вариантов при каждом новом
+    //- упражнении выглядели как мелькание и раздражали (запрос
+    //- пользователя); ключ seq по-прежнему перемонтирует компонент
+    //- с чистым состоянием
+    //- Сборка ещё не из чего собирать (новичок): сработал запасной
+    //- тест-выбор — объясняем это прямо, а не молча показываем тест
     .alert.mb-2(
       v-if="buildFallback && current.kind === 'choice' && mode === 'session'"
       class="bg-warning/10 py-2 border border-warning/40"
@@ -1086,8 +1086,8 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       @next="onNext"
     )
 
-    // Активный перевод (ES → RU): вспомнить слово по-русски и ввести кириллицей.
-    // scaffold — лестница опор по текущему выполнению (ZPD)
+    //- Активный перевод (ES → RU): вспомнить слово по-русски и ввести кириллицей.
+    //- scaffold — лестница опор по текущему выполнению (ZPD)
     QuizActive(
       v-else-if="current.kind === 'active'"
       :key="seq"
@@ -1101,7 +1101,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       @next="onNext"
     )
 
-    // Di la frase: произнести фразу голосом (ES → RU голосом)
+    //- Di la frase: произнести фразу голосом (ES → RU голосом)
     QuizSay(
       v-else-if="current.kind === 'say'"
       :key="seq"
@@ -1117,10 +1117,10 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       @next="onNext"
     )
 
-    // Спряжения: угадай форму русского глагола (Conjugato-style дрилл);
-    // способ ответа — из самого упражнения, чипы способа/оси перестраивают
-    // текущий вопрос сразу (rebuildConjNow — новый ключ seq). scaffold —
-    // лестница опор по текущему выполнению (ZPD, Волна 2)
+    //- Спряжения: угадай форму русского глагола (Conjugato-style дрилл);
+    //- способ ответа — из самого упражнения, чипы способа/оси перестраивают
+    //- текущий вопрос сразу (rebuildConjNow — новый ключ seq). scaffold —
+    //- лестница опор по текущему выполнению (ZPD, Волна 2)
     QuizConj(
       v-else-if="current.kind === 'conj'"
       :key="seq"
@@ -1143,25 +1143,25 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
       @next="onNext"
     )
 
-    // Аудио: озвучка + выбор перевода. Компактная карточка — на мобильном
-    // нужно уместить вместе с вариантами и микрофоном
+    //- Аудио: озвучка + выбор перевода. Компактная карточка — на мобильном
+    //- нужно уместить вместе с вариантами и микрофоном
     template(v-else-if="current.kind === 'audio'")
       .card.bg-base-100.shadow-lg.border.border-base-300.w-full.mb-2
         .card-body.p-3.items-center(class="gap-1.5")
           //- p(class="text-sm text-base-content/60") {{ t('practice.listen') }}
-          // Зона прослушивания/ответа и зона микрофона — ОБЕ существуют
-          // с самого начала и держат высоту: до ответа первая показывает
-          // круглую кнопку 🔊 (48px ≤ 64px), вторая пуста; после ответа
-          // первая — слово с транскрипцией (nowrap — не переносятся),
-          // вторая — микрофон. Карточка не меняет высоту ни на пиксель —
-          // «Siguiente» ниже стоит на одном месте
+          //- Зона прослушивания/ответа и зона микрофона — ОБЕ существуют
+          //- с самого начала и держат высоту: до ответа первая показывает
+          //- круглую кнопку 🔊 (48px ≤ 64px), вторая пуста; после ответа
+          //- первая — слово с транскрипцией (nowrap — не переносятся),
+          //- вторая — микрофон. Карточка не меняет высоту ни на пиксель —
+          //- «Siguiente» ниже стоит на одном месте
           .min-h-16.flex.items-center.justify-center(class="mt-1")
-            // Написание услышанного — после ответа: звук и буквы вместе
+            //- Написание услышанного — после ответа: звук и буквы вместе
             .animate-feedback.flex.flex-col.items-center.gap-1.max-w-full(v-if="lastCorrect !== null && current.speak")
               span.text-xl.font-bold.text-primary.whitespace-nowrap(class="sm:text-2xl") {{ current.speak }}
               RuTranscription(:text="current.speak" class="whitespace-nowrap")
 
-            // Белая иконка на зелёном: рупор + две звуковые волны
+            //- Белая иконка на зелёном: рупор + две звуковые волны
             button.btn.btn-circle.btn-md.btn-success(
               v-if="lastCorrect == null && current.speak"
               @click="speakAudio()" :aria-label="t('practice.listen')"
@@ -1181,8 +1181,8 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
                 path(d="M15.54 8.46a5 5 0 0 1 0 7.07")
                 path(d="M19.07 4.93a10 10 0 0 1 0 14.14")
 
-          // Микрофон: записать себя и сравнить с эталоном. Полоса
-          // зарезервирована (min-h-12) — появляется без сдвига карточки
+          //- Микрофон: записать себя и сравнить с эталоном. Полоса
+          //- зарезервирована (min-h-12) — появляется без сдвига карточки
           .min-h-12.flex.items-center.justify-center
             MicCompare(v-if="lastCorrect !== null && current.speak" :reference="current.speak")
 
@@ -1197,7 +1197,7 @@ div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
         @next="onNext"
       )
 
-// Итоги
+//- Итоги
 SessionResult(
   v-else=''
   :correct="correctCount"
@@ -1210,9 +1210,9 @@ SessionResult(
   @finish="finishToMenu"
 )
 
-// Диалог «Corregir la frase»: два поля — русская фраза (что собирается)
-// и испанский перевод. Правится любая сторона; правка сохраняется
-// в прогрессе и действует во всех последующих упражнениях с этой фразой
+//- Диалог «Corregir la frase»: два поля — русская фраза (что собирается)
+//- и испанский перевод. Правится любая сторона; правка сохраняется
+//- в прогрессе и действует во всех последующих упражнениях с этой фразой
 .modal(v-if="fixOpen" class="modal-open")
   .modal-box.bg-base-100(class="max-w-lg")
     h3.font-bold.text-lg {{ t('practice.fixTitle') }}

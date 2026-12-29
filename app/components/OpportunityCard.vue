@@ -36,7 +36,7 @@ NuxtLink.block(:to="'/lessons/' + word.lesson")
         AppIcon(:name="POS_LABELS[word.pos].icon" class="text-xl")
         span.font-bold.text-primary.text-lg {{ word.ruAccent || word.ru }}
         span.text-sm(class="text-base-content/60") — {{ word.es }}
-        // Куда ведёт клик: урок с этим словом
+        //- Куда ведёт клик: урок с этим словом
         span.badge.badge-secondary.badge-outline.badge-sm(class="ml-auto shrink-0")
           | {{ t('opps.lesson', { n: word.lesson }) }}
       p.text-sm
@@ -45,7 +45,7 @@ NuxtLink.block(:to="'/lessons/' + word.lesson")
           |  — {{ t('opps.newPhrases', { n: newPhrases.toLocaleString('es-ES'), w: phrasesWord(newPhrases) }) }}
       p.text-xs(class="text-base-content/50" v-if="!compact")
         | {{ t('opps.willKnow', { n: totalAfter.toLocaleString('es-ES') }) }}
-      // Живые примеры: «выучишь X → сможешь сказать …»
+      //- Живые примеры: «выучишь X → сможешь сказать …»
       template(v-if="examples && examples.length")
         p.text-xs.font-semibold(class="mt-1 text-base-content/60") {{ t('opps.examples') }}
         .text-xs(class="mt-0.5 space-y-0.5")

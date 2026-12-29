@@ -61,9 +61,9 @@ const totalKnown = computed(() => lessons.value.reduce((acc, l) => acc + l.known
 <template lang="pug">
 .flex.items-center.justify-between.gap-2.flex-wrap
   h1.text-2xl.font-bold.text-primary {{ t('lessons.title') }}
-  // Переключатель уровня: цикл по LEVELS (A1…B2); уровни без уроков
-  // неактивны — волна контента ещё не добавлена (скелетон —
-  // до загрузки прогресса выбранный уровень неизвестен)
+  //- Переключатель уровня: цикл по LEVELS (A1…B2); уровни без уроков
+  //- неактивны — волна контента ещё не добавлена (скелетон —
+  //- до загрузки прогресса выбранный уровень неизвестен)
   .join.join-sm.border.border-base-300.rounded-lg.overflow-hidden(role="group" :aria-label="t('lessons.level')" v-if="progressReady")
     button.join-item.btn.btn-sm(
       v-for="lvl in LEVELS" :key="lvl"
@@ -76,11 +76,11 @@ const totalKnown = computed(() => lessons.value.reduce((acc, l) => acc + l.known
 
 p(class="text-base-content/60 mb-2") {{ t(subtitleKey) }}
 
-// Колонки: телефон 2, планшет 3, десктоп 5–6 — на 1024px пять
-// колонок дают 3 ряда вместо 4, и вся сетка уроков A1 влезает
-// в один экран; на широких мониторах (1440) — шесть
-// Сетка уроков: карточки с прогрессом — только после чтения прогресса,
-// иначе SSR рисует нулевые проценты, а после загрузки они «прыгают»
+//- Колонки: телефон 2, планшет 3, десктоп 5–6 — на 1024px пять
+//- колонок дают 3 ряда вместо 4, и вся сетка уроков A1 влезает
+//- в один экран; на широких мониторах (1440) — шесть
+//- Сетка уроков: карточки с прогрессом — только после чтения прогресса,
+//- иначе SSR рисует нулевые проценты, а после загрузки они «прыгают»
 .grid.grid-cols-2(v-if="progressReady" class="md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-2 lg:gap-3")
   LessonCard.anim-rise(
     v-for="(lesson, i) in lessonsMeta"
@@ -91,7 +91,7 @@ p(class="text-base-content/60 mb-2") {{ t(subtitleKey) }}
     :total="lessons.find((l) => l.number === lesson.number)?.total ?? 0"
   )
 
-// Скелетон сетки уроков — той же раскладки
+//- Скелетон сетки уроков — той же раскладки
 .grid.grid-cols-2(v-else='' aria-busy="true" class="md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-2 lg:gap-3")
   .card.bg-base-100.shadow-sm.border.border-base-300.h-full(v-for="i in 15" :key="i")
     .card-body.p-3(class="gap-1.5")

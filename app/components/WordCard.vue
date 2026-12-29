@@ -284,9 +284,9 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
   class="hover:shadow-md hover:border-primary/40 transition-all duration-200"
 )
   .card-body.p-3(class="gap-1.5 lg:gap-1 lg:p-2.5")
-    // Заголовок: русское слово (с ударением) и пилюли статуса.
-    // Озвучки у слова нет — значок есть у транскрипции ниже (встроен
-    // в RuTranscription: транскрипция и звучание всегда вместе)
+    //- Заголовок: русское слово (с ударением) и пилюли статуса.
+    //- Озвучки у слова нет — значок есть у транскрипции ниже (встроен
+    //- в RuTranscription: транскрипция и звучание всегда вместе)
     .flex.flex-wrap.items-center(class="gap-x-2 gap-y-1")
       h3.font-bold.text-xl.leading-tight.text-primary(class="break-words") {{ word.ruAccent || word.ru }}
       .flex.items-center.gap-1(class="ml-auto shrink-0")
@@ -300,10 +300,10 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
           AppIcon(:name="starred ? 'check' : 'sparkle'" class="mr-1 inline-block align-[-0.15em]")
           | {{ t('words.markKnown') }}
         span.badge.badge-sm.font-medium(:class="statusBadge") {{ statusText }}
-    // Транскрипция произношения — сразу под словом (по левому краю)
+    //- Транскрипция произношения — сразу под словом (по левому краю)
     RuTranscription(:text="word.ruAccent || word.ru")
 
-    // Испанский перевод (+ альтернативные, если есть)
+    //- Испанский перевод (+ альтернативные, если есть)
     p.font-medium(class="text-base-content/85")
       | {{ word.es }}
       span(
@@ -312,12 +312,12 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
       )
         | = {{ word.esAlt.join(', ') }}
 
-    // Примечание на испанском
+    //- Примечание на испанском
     p(v-if="word.esHint" class="text-[0.8125rem] leading-snug text-base-content/55") {{ word.esHint }}
 
-    // Часть речи + грамматика существительного: род РУССКОГО слова —
-    // на испанском, в скобках, серым (по нему выбирается форма
-    // прилагательного); рядом — мн.ч.
+    //- Часть речи + грамматика существительного: род РУССКОГО слова —
+    //- на испанском, в скобках, серым (по нему выбирается форма
+    //- прилагательного); рядом — мн.ч.
     p(class="text-[0.8125rem] text-base-content/60")
       AppIcon(:name="posLabel.icon" class="mr-1 inline-block align-[-0.15em] opacity-80")
       | {{ posSingular }}
@@ -326,8 +326,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         template(v-if="nounInfo.plural")
           | &nbsp;· plural: {{ nounInfo.plural }}
 
-    // Прилагательное: формы (клик по разделу — модальное окно:
-    // формы + транскрипция с озвучкой + перевод на испанский)
+    //- Прилагательное: формы (клик по разделу — модальное окно:
+    //- формы + транскрипция с озвучкой + перевод на испанский)
     div(
       v-if="adjRows.length"
       role="button"
@@ -344,8 +344,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
       p(class="text-[0.8125rem] font-medium") {{ adjFormsLine }}
 
-    // Определитель (мой, этот, наш): формы по родам — клик открывает
-    // окно «Formas» с падежами, транскрипцией и переводом
+    //- Определитель (мой, этот, наш): формы по родам — клик открывает
+    //- окно «Formas» с падежами, транскрипцией и переводом
     div(
       v-if="detFormRows.length"
       role="button"
@@ -362,8 +362,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
       p(class="text-[0.8125rem] font-medium") {{ detFormsLine }}
 
-    // Личное местоимение: косвенные формы — клик открывает окно
-    // «Formas» (меня́/мне/у меня́) с транскрипцией и переводом
+    //- Личное местоимение: косвенные формы — клик открывает окно
+    //- «Formas» (меня́/мне/у меня́) с транскрипцией и переводом
     div(
       v-if="pronounRows.length"
       role="button"
@@ -380,8 +380,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
       p(class="text-[0.8125rem] font-medium") {{ pronounFormsLine }}
 
-    // Числительное с родовыми формами (один/два): клик открывает
-    // окно «Formas» (оди́н · одна́ · одно́) с транскрипцией и переводом
+    //- Числительное с родовыми формами (один/два): клик открывает
+    //- окно «Formas» (оди́н · одна́ · одно́) с транскрипцией и переводом
     div(
       v-if="numFormRows.length"
       role="button"
@@ -398,9 +398,9 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.formsMore') }}
       p(class="text-[0.8125rem] font-medium") {{ numFormsLine }}
 
-    // Глагол: спряжение (настоящее время, все лица). Клик по
-    // разделу — модальное окно: формы + транскрипция с озвучкой
-    // + перевод на испанский
+    //- Глагол: спряжение (настоящее время, все лица). Клик по
+    //- разделу — модальное окно: формы + транскрипция с озвучкой
+    //- + перевод на испанский
     div(
       v-if="conjugationRows.length"
       role="button"
@@ -416,30 +416,30 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         | {{ t('words.conjugation') }}
         span(class="ml-1.5 text-[0.75rem] font-medium text-secondary/75") › {{ t('words.conjugationMore') }}
       .grid.grid-cols-2(class="gap-x-3 gap-y-0.5 sm:grid-cols-3")
-        // min-w-0 + break-words: длинная форма не должна расширять ячейку
-        // и выталкивать грид за край узкой карточки (4–5 колонок на десктопе)
+        //- min-w-0 + break-words: длинная форма не должна расширять ячейку
+        //- и выталкивать грид за край узкой карточки (4–5 колонок на десктопе)
         p(v-for="row in conjugationRows" :key="row.person" class="min-w-0 text-[0.8125rem]")
           span(class="text-base-content/45") {{ row.person }}
           span.font-medium.ml-1(class="break-words") {{ row.form }}
 
-    // Проекция «выучишь — узнаешь»
+    //- Проекция «выучишь — узнаешь»
     p(v-if="unlock && unlock > 0" class="mt-0.5 text-[0.8125rem] text-secondary")
       AppIcon(name="zap" class="mr-1.5 inline-block align-[-0.15em]")
       | {{ t('words.youLearn', { n: unlock.toLocaleString('es-ES'), w: phrasesWord(unlock) }) }}
 
-// Модальное окно Conjugación / Formas: существующая информация
-// (все формы) + транскрипция с озвучкой каждой формы, ниже —
-// перевод на испанский. На телефоне — снизу (удобно большим
-// пальцем), на десктопе — по центру; фон блокируется от прокрутки
-// modal-open — daisyUI 5 требует его для показа div-модалки;
-// v-if монтирует окно только в открытом состоянии
+//- Модальное окно Conjugación / Formas: существующая информация
+//- (все формы) + транскрипция с озвучкой каждой формы, ниже —
+//- перевод на испанский. На телефоне — снизу (удобно большим
+//- пальцем), на десктопе — по центру; фон блокируется от прокрутки
+//- modal-open — daisyUI 5 требует его для показа div-модалки;
+//- v-if монтирует окно только в открытом состоянии
 .modal.modal-bottom.modal-open(v-if="open" class="sm:modal-middle" @click.self="closeSection")
   .modal-box(role="dialog" aria-modal="true" :aria-label="modalAria")
     .flex.items-start(class="gap-2")
       .min-w-0
         h3.font-bold.text-lg.leading-tight.text-primary(class="break-words")
           | {{ modalTitle }}: {{ word.ruAccent || word.ru }}
-        // Транскрипция исходного слова с озвучкой
+        //- Транскрипция исходного слова с озвучкой
         RuTranscription(:text="word.ruAccent || word.ru")
         p(v-if="word.verb" class="mt-0.5 text-[0.8125rem] text-base-content/55")
           | {{ t('words.infinitive') }}: {{ word.verb.esInf || word.es }}
@@ -449,20 +449,20 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
         @click="closeSection"
       ) ✕
 
-    // Глагол: спряжение по лицам (перевод — с испанским местоимением)
+    //- Глагол: спряжение по лицам (перевод — с испанским местоимением)
     .grid(v-if="conjugationRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
       div(v-for="row in conjugationRows" :key="row.person" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
         .flex.flex-wrap.items-baseline(class="gap-x-2")
           span(class="shrink-0 text-[0.8125rem] text-base-content/45") {{ row.person }}
           span.font-medium(class="text-lg leading-snug text-primary") {{ row.form }}
-          // Транскрипция формы с озвучкой (значок внутри RuTranscription)
+          //- Транскрипция формы с озвучкой (значок внутри RuTranscription)
           RuTranscription(:text="row.form")
-        // Ниже — перевод формы на испанский
+        //- Ниже — перевод формы на испанский
         p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.esPerson }} {{ row.es }}
 
-    // Прилагательное: формы по родам — род подписью на испанском,
-    // ниже перевод формы (ср.р. в испанском нейтральной формы нет:
-    // перевод как у мужской)
+    //- Прилагательное: формы по родам — род подписью на испанском,
+    //- ниже перевод формы (ср.р. в испанском нейтральной формы нет:
+    //- перевод как у мужской)
     .grid(v-if="adjRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
       div(v-for="row in adjRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
         .flex.flex-wrap.items-baseline(class="gap-x-2")
@@ -471,8 +471,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
           RuTranscription(:text="row.form")
         p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
 
-    // Определитель: формы по родам — перевод (мн.ч. согласуется:
-    // mi → mis, este → estos)
+    //- Определитель: формы по родам — перевод (мн.ч. согласуется:
+    //- mi → mis, este → estos)
     .grid(v-if="detFormRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
       div(v-for="row in detFormRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
         .flex.flex-wrap.items-baseline(class="gap-x-2")
@@ -481,9 +481,9 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
           RuTranscription(:text="row.form")
         p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
 
-    // Определитель: косвенные падежи — строка на падеж: формы
-    // м.р. · ж.р. · мн.ч. (озвучка всех трёх), ниже перевод
-    // с испанским предлогом (de mi, a mi, con mi, en mi)
+    //- Определитель: косвенные падежи — строка на падеж: формы
+    //- м.р. · ж.р. · мн.ч. (озвучка всех трёх), ниже перевод
+    //- с испанским предлогом (de mi, a mi, con mi, en mi)
     div(v-if="detCaseRows.length" class="mt-4")
       p(class="mb-1 text-[0.8125rem] font-semibold text-base-content/60") {{ t('words.cases') }}
       .grid(class="gap-x-4 gap-y-1 sm:grid-cols-2")
@@ -494,8 +494,8 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
             RuTranscription(:text="row.speak")
           p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
 
-    // Личное местоимение: косвенные формы по падежам и «у меня есть» —
-    // ниже перевод на испанский
+    //- Личное местоимение: косвенные формы по падежам и «у меня есть» —
+    //- ниже перевод на испанский
     .grid(v-if="pronounRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
       div(v-for="row in pronounRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
         .flex.flex-wrap.items-baseline(class="gap-x-2")
@@ -504,7 +504,7 @@ const modalAria = computed(() => (props.word.verb ? t('words.conjugationOpen') :
           RuTranscription(:text="row.form")
         p(v-if="row.es" class="text-[0.875rem] text-secondary") {{ row.es }}
 
-    // Числительное: родовые формы (оди́н → одна́/одно́, два → две)
+    //- Числительное: родовые формы (оди́н → одна́/одно́, два → две)
     .grid(v-if="numFormRows.length" class="gap-x-4 gap-y-1 mt-3 sm:grid-cols-2")
       div(v-for="row in numFormRows" :key="row.key" class="border-b border-base-300/60 pb-1.5 last:border-b-0")
         .flex.flex-wrap.items-baseline(class="gap-x-2")

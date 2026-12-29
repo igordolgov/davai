@@ -500,7 +500,7 @@ onMounted(() => {
 <template lang="pug">
 .card.bg-base-100.shadow-lg.border.border-base-300.w-full
   .card-body(class="gap-2 sm:gap-3 p-3 sm:p-4")
-    // Задание: ось чипом (клик — справка о форме) + инфинитив с ударением + местоимение
+    //- Задание: ось чипом (клик — справка о форме) + инфинитив с ударением + местоимение
     .text-center
       p(class="text-sm text-base-content/60") {{ taskText }}
       button.badge.badge-sm.badge-primary.badge-outline.mb-1.cursor-pointer.inline-flex.items-center(
@@ -518,8 +518,8 @@ onMounted(() => {
         | {{ pron.ru }}
         span(class="ml-1.5 text-sm font-normal text-base-content/45") · {{ pron.es }}
 
-    // ВВОД: режим «Escribir» и запасной путь «Decir». Зона
-    // зарезервирована (min-h), карточка не прыгает при проверке
+    //- ВВОД: режим «Escribir» и запасной путь «Decir». Зона
+    //- зарезервирована (min-h), карточка не прыгает при проверке
     div(v-if="showInput" class="min-h-[104px] flex flex-col justify-center")
       template(v-if="!revealed")
         input.input.input-lg.w-full.text-center.text-xl(
@@ -532,11 +532,11 @@ onMounted(() => {
           spellcheck="false"
           @keyup.enter="effMode === 'say' ? checkSayTyped() : check()"
         )
-        // Лестница опор: кнопка/подсказка в зарезервированной строке
-        // (min-h-7) — карточка не прыгает при показе ступеней. Пока
-        // подсказка не открыта, строку занимает ПЛАН (SRL, Волна 3):
-        // «кто делает? → время → окончание». План — не опора: ответ
-        // не раскрывает и живёт на всех уровнях лестницы
+        //- Лестница опор: кнопка/подсказка в зарезервированной строке
+        //- (min-h-7) — карточка не прыгает при показе ступеней. Пока
+        //- подсказка не открыта, строку занимает ПЛАН (SRL, Волна 3):
+        //- «кто делает? → время → окончание». План — не опора: ответ
+        //- не раскрывает и живёт на всех уровнях лестницы
         .flex.items-center.justify-center.gap-2.min-h-7.mt-1
           p.text-sm.font-medium(class="text-primary/80" v-if="hintText") {{ hintText }}
           p.text-xs(v-else class="text-base-content/40") {{ t('srl.planConj') }}
@@ -549,11 +549,11 @@ onMounted(() => {
         p(class="text-sm text-base-content/60 mt-1" v-if="result === 'wrong'") {{ t(leadKey) }}
         .flex.items-center.justify-center.gap-2.mt-1
           span.text-2xl.font-bold.text-primary {{ answerDisplay }}
-          // Транскрипция верного ответа со значком озвучки — как звучит
+          //- Транскрипция верного ответа со значком озвучки — как звучит
           RuTranscription(:text="answerRu")
         p(class="text-sm mt-1" v-if="explanation" :class="result === 'correct' ? 'text-base-content/60' : 'text-base-content/70'") {{ explanation }}
 
-    // СКАЗАТЬ: микрофон → слушаю → распознано
+    //- СКАЗАТЬ: микрофон → слушаю → распознано
     .flex.flex-col.items-center.gap-2(v-else-if="showMic")
       template(v-if="!revealed")
         button.btn.btn-lg(
@@ -566,15 +566,15 @@ onMounted(() => {
           | {{ t('practice.micListening') }} {{ speechInterim }}
         p.text-xs(v-else-if="!heard" class="text-base-content/40")
           | {{ t('conj.sayHint') }}
-        // Ошибки движка — объясняющие строки
+        //- Ошибки движка — объясняющие строки
         .rounded-xl.text-center(v-if="speechFailed === 'denied'" class="bg-warning/10 p-2 border border-warning/30 w-full")
           p.text-sm {{ t('practice.micUnavailable') }}
         .rounded-xl.text-center(v-else-if="speechFailed === 'nospeech'" class="bg-warning/10 p-2 border border-warning/30 w-full")
           p.text-sm {{ t('practice.micNoSpeech') }}
         .rounded-xl.text-center(v-else-if="speechFailed === 'network'" class="bg-warning/10 p-2 border border-warning/30 w-full")
           p.text-sm {{ t('practice.micNetwork') }}
-        // Распознано, но не совпало: подсветка слов, БЕЗ штрафа —
-        // повторить / засчитать верно / показать ответ
+        //- Распознано, но не совпало: подсветка слов, БЕЗ штрафа —
+        //- повторить / засчитать верно / показать ответ
         .rounded-xl.w-full(v-else-if="heard && compare" class="bg-info/10 p-2 border border-info/30")
           p.text-sm.text-center
             | {{ t('practice.micHeard') }} «{{ heard }}» — {{ t('practice.micNotAnswer') }}
@@ -593,13 +593,13 @@ onMounted(() => {
             button.btn.btn-xs.btn-outline(@click="retrySpeech()") {{ t('practice.micRetry') }}
             button.btn.btn-xs.btn-success(@click="selfAccept()") {{ t('practice.sayAccept') }}
             button.btn.btn-xs.btn-ghost(@click="revealWrong()") {{ t('practice.sayShow') }}
-        // Эталон послушать (пока не говорим). Клик = «повтор за
-        // диктором» → награда +1 вместо +3 (capture — раньше кнопки)
+        //- Эталон послушать (пока не говорим). Клик = «повтор за
+        //- диктором» → награда +1 вместо +3 (capture — раньше кнопки)
         .flex.items-center.justify-center.gap-2(v-if="!speechListening && !heard")
           span.text-xs(class="text-base-content/40") {{ t('practice.micPlayRef') }}
           div(@click.capture="refListened = true")
             RuTranscription(:text="answerRu")
-      // Итог попытки — как во вводе
+      //- Итог попытки — как во вводе
       .text-center.w-full(v-else class="min-h-[104px] flex flex-col justify-center")
         p.text-2xl.font-bold(class="animate-feedback" :class="result === 'correct' ? 'text-success' : 'text-error'")
           | {{ result === 'correct' ? '✓' : '✗' }} {{ heard ?? input.trim() }}
@@ -609,16 +609,16 @@ onMounted(() => {
           RuTranscription(:text="answerRu")
         p(class="text-sm mt-1" v-if="explanation" :class="result === 'correct' ? 'text-base-content/60' : 'text-base-content/70'") {{ explanation }}
 
-    // Переключатель пути: голос ⇄ клавиатура (только когда микрофон
-    // вообще есть — без Web Speech API переключаться не во что).
-    // Вне веток ввода: доступен и в голосе, и в запасном наборе
+    //- Переключатель пути: голос ⇄ клавиатура (только когда микрофон
+    //- вообще есть — без Web Speech API переключаться не во что).
+    //- Вне веток ввода: доступен и в голосе, и в запасном наборе
     button.btn.btn-xs.btn-ghost(
       v-if="!revealed && effMode === 'say' && !isChoice && speechSupported"
       @click="inputMode = inputMode === 'mic' ? 'typed' : 'mic'"
     ) {{ inputMode === 'mic' ? t('conj.sayTypedHint') : t('practice.saySwitchMic') }}
 
-    // ВЫБРАТЬ: 4 варианта — формы того же глагола (лицо и время).
-    // Независимый v-if: showInput / showMic / isChoice взаимоисключающи
+    //- ВЫБРАТЬ: 4 варианта — формы того же глагола (лицо и время).
+    //- Независимый v-if: showInput / showMic / isChoice взаимоисключающи
     template(v-if="isChoice")
       .grid.grid-cols-2(class="gap-1.5 sm:gap-2")
         button.btn.justify-start.text-left.normal-case(
@@ -634,7 +634,7 @@ onMounted(() => {
           span.ml-auto(v-else-if="revealed && i === selected") ✗
           span.ml-auto.invisible(v-else) ✓
 
-      // Результат — зарезервированная зона постоянной высоты
+      //- Результат — зарезервированная зона постоянной высоты
       .min-h-14.flex.items-center.justify-center
         div.text-center.animate-feedback(v-if="revealed")
           template(v-if="isChoiceCorrect")
@@ -647,8 +647,8 @@ onMounted(() => {
             RuTranscription(:text="answerRu")
           p(class="text-sm mt-1" v-if="explanation" :class="isChoiceCorrect ? 'text-base-content/60' : 'text-base-content/70'") {{ explanation }}
 
-    // Кнопка: «Comprobar» → «Siguiente» на том же месте (в «выбрать» до
-    // ответа невидима — зона кнопки резервируется, раскладка не скачет)
+    //- Кнопка: «Comprobar» → «Siguiente» на том же месте (в «выбрать» до
+    //- ответа невидима — зона кнопки резервируется, раскладка не скачет)
     button.btn.text-lg(
       ref="btn"
       v-if="showBottomBtn"
@@ -658,16 +658,16 @@ onMounted(() => {
       @click="onMainButton()"
     ) {{ revealed ? t('practice.next') : t('practice.check') }}
 
-    // SRL-мониторинг: честная метка после верного ответа — ниже
-    // кнопки («Дальше» не сдвигается), во всех способах ответа
+    //- SRL-мониторинг: честная метка после верного ответа — ниже
+    //- кнопки («Дальше» не сдвигается), во всех способах ответа
     .flex.items-center.justify-center.gap-2(v-if="revealed && result === 'correct' && !tagged")
       p.text-xs(class="text-base-content/50") {{ t('srl.tagTitle') }}
       button.btn.btn-ghost.btn-xs(@click="tag(true)") {{ t('srl.knew') }}
       button.btn.btn-ghost.btn-xs(@click="tag(false)") {{ t('srl.guessed') }}
 
-    // Справка о форме (клик по чипу оси, зеркало vamos): модалка с темой
-    // Гида — когда употребляется форма, как строится. Sticky-шапка —
-    // заголовок и крест видны при скролле
+    //- Справка о форме (клик по чипу оси, зеркало vamos): модалка с темой
+    //- Гида — когда употребляется форма, как строится. Sticky-шапка —
+    //- заголовок и крест видны при скролле
     dialog.modal(ref="refModalEl" @close="onRefClose")
       .modal-box(class="max-w-3xl overflow-y-auto")
         .sticky.top-0.z-10.flex.items-start.justify-between.gap-3(

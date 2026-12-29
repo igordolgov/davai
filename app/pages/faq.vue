@@ -29,12 +29,12 @@ const items = computed<FaqItem[]>(() => {
 h1.text-2xl.font-bold.text-primary {{ t('faq.title') }}
 p(class="mb-3 text-base-content/60") {{ t('faq.subtitle') }}
 
-// Поиск по вопросам и ответам — как в Guía
+//- Поиск по вопросам и ответам — как в Guía
 label.input.input-sm.input-bordered.flex.items-center.gap-2.mb-3.max-w-md
   AppIcon(name="search" class="text-base-content/50")
   input(type="search" :placeholder="t('faq.search')" v-model="query" class="w-full")
 
-// Аккордеон вопрос–ответ
+//- Аккордеон вопрос–ответ
 .collapse.collapse-arrow.border.border-base-300.rounded-xl.bg-base-100.mb-2(
   v-for="item in items"
   :key="item.id"

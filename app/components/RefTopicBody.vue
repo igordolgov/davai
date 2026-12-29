@@ -42,16 +42,16 @@ template(v-for="(b, i) in blocks" :key="i")
   p.text-sm(v-if="b.kind === 'text'") {{ b.text }}
   ul.list-disc.list-inside.text-sm.flex.flex-col.gap-1(v-else-if="b.kind === 'points'")
     li(v-for="(item, j) in b.items" :key="j") {{ item }}
-  // Таблица: w-full — заполняет контейнер целиком (раньше была уже
-  // контента и висела слева); text-xs + узкие поля ячеек — на
-  // мобильном таблица умещается по ширине без горизонтальной
-  // прокрутки (жалоба: «некоторые таблицы имеют горизонтальную
-  // прокрутку — неудобно анализировать»); wrap-anywhere наследуется
-  // ячейками, шапке дополнительно разрешён перенос (DaisyUI держит
-  // white-space:nowrap на th — именно nowrap-шапки «Masculino/neutro»
-  // не давали таблице сжаться). Обёртка overflow-x-auto остаётся
-  // страховкой для крайних случаев. sm+ — обычный размер шрифта,
-  // поля DaisyUI и nowrap-шапка как раньше
+  //- Таблица: w-full — заполняет контейнер целиком (раньше была уже
+  //- контента и висела слева); text-xs + узкие поля ячеек — на
+  //- мобильном таблица умещается по ширине без горизонтальной
+  //- прокрутки (жалоба: «некоторые таблицы имеют горизонтальную
+  //- прокрутку — неудобно анализировать»); wrap-anywhere наследуется
+  //- ячейками, шапке дополнительно разрешён перенос (DaisyUI держит
+  //- white-space:nowrap на th — именно nowrap-шапки «Masculino/neutro»
+  //- не давали таблице сжаться). Обёртка overflow-x-auto остаётся
+  //- страховкой для крайних случаев. sm+ — обычный размер шрифта,
+  //- поля DaisyUI и nowrap-шапка как раньше
   .overflow-x-auto(v-else-if="b.kind === 'table'")
     table.table.table-sm.table-zebra(
       class="w-full text-xs sm:text-sm wrap-anywhere"
@@ -62,7 +62,7 @@ template(v-for="(b, i) in blocks" :key="i")
       tbody
         tr(v-for="(row, j) in b.rows" :key="j")
           td(v-for="(cell, k) in row" :key="k" class="px-1.5 py-1 align-top sm:px-3 sm:py-1.5") {{ cell }}
-  // Alfabeto: cuadrícula de letras tocables
+  //- Alfabeto: cuadrícula de letras tocables
   div(v-else-if="b.kind === 'letters'")
     .flex.items-center.gap-1(
       class="mb-1.5 text-xs text-base-content/50"

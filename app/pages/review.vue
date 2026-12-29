@@ -30,10 +30,22 @@ import EmptyState from '~/components/EmptyState.vue'
 
 const router = useRouter()
 const t = useT()
-const { progress, progressReady, ensureLoaded } = useProgress()
+const { progress, progressReady, ensureLoaded, setProgressSetting } = useProgress()
 onMounted(() => {
   void ensureLoaded()
 })
+
+// Озвучка карточек (зеркало vamos cardAutoVoice: запрос пользователя
+// «В Карточках добавь переключатель отключения озвучивания»):
+// переворот произносит русское слово сам; выключенная — тишина,
+// ручной значок озвучки в транскрипции на лице остаётся. Переключатели — в
+// карточке меню (рядом с «Repasar») и в шапке сессии (значок 🔊);
+// настройка синхронизируется, по умолчанию включена
+const cardAutoVoice = computed(() => progress.value.settings.cardAutoVoice !== false)
+
+function toggleCardVoice() {
+  setProgressSetting('cardAutoVoice', !cardAutoVoice.value)
+}
 
 // ============================================================
 // Сессия карточек
@@ -167,6 +179,13 @@ div(v-if="mode === 'menu'" :class="weakColumn ? 'lg:grid lg:grid-cols-12 lg:gap-
           | {{ t('review.start') }} · {{ due }}
         p(class="text-sm text-base-content/60" v-else-if="hasKnown") {{ t('review.allDone') }}
         EmptyState(v-else :text="t('review.empty')" icon="repeat")
+        // Переключатель озвучки: слово произносится при перевороте.
+        // Виден всегда (и без карточек к повторению) — настройка
+        // на месте до начала сессии
+        label.flex.items-center.gap-2.cursor-pointer.select-none.mt-2
+          input.toggle.toggle-sm.toggle-primary(type="checkbox" :checked="cardAutoVoice" @change="toggleCardVoice()")
+          span.text-sm.font-medium {{ t('review.voiceCards') }}
+        p(class="text-xs text-base-content/45") {{ t('review.voiceCardsHint') }}
 
     section.card.bg-base-100.shadow-sm.border.border-base-300.mb-2(v-else aria-busy="true")
       .card-body(class="p-3 sm:p-4 gap-2")
@@ -226,12 +245,16 @@ div(v-if="mode === 'menu'" :class="weakColumn ? 'lg:grid lg:grid-cols-12 lg:gap-
           AppIcon(name="target" class="mr-1.5 inline-block align-[-0.15em]")
           | {{ t('review.conjTrain') }}
 
-// Сессия: карточка + самооценка
+// Сессия: карточка + самооценка; в шапке — значок-переключатель
+// озвучки (жёлтый — включена, контурный — выключена; title/aria)
 .max-w-xl.mx-auto.w-full(v-else-if="mode === 'session'")
-  .flex.items-center.justify-between.mb-2
+  .flex.items-center.justify-between.mb-2(class="gap-2")
     p(class="text-sm text-base-content/60") {{ t('review.progress', { n: hand + 1, total: list.length }) }}
-    button.btn.btn-ghost.btn-xs(@click="finish()") {{ t('practice.finish') }}
-  Flashcard(v-if="current" :key="seq" :word="current" @rate="rate")
+    .flex.items-center(class="gap-1")
+      button.btn.btn-sm(type="button" :class="cardAutoVoice ? 'btn-warning' : 'btn-outline'" :title="t('review.voiceCards')" :aria-label="t('review.voiceCards')" :aria-pressed="cardAutoVoice" @click="toggleCardVoice()")
+        AppIcon(name="volume-2" class="text-sm")
+      button.btn.btn-ghost.btn-xs(@click="finish()") {{ t('practice.finish') }}
+  Flashcard(v-if="current" :key="seq" :word="current" :auto-voice="cardAutoVoice" @rate="rate")
 
 // Итоги сессии: свайп справа налево = «Más tarjetas» (когда есть что повторять)
 .card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-pop(

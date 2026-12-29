@@ -613,7 +613,9 @@ export function setProgressSetting(
     | 'reminderOn'
     | 'reminderTime'
     | 'conjMode'
-    | 'conjAutoVoice',
+    | 'conjAutoVoice'
+    | 'buildAutoVoice'
+    | 'cardAutoVoice',
   value: string | boolean | number,
 ): void {
   // dailyGoal приходит из select строкой/числом — храним числом

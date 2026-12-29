@@ -254,6 +254,18 @@ function toggleStaged(e: Event) {
   setProgressSetting('stagedBuild', (e.target as HTMLInputElement).checked)
 }
 
+// Автоозвучка верной собранной фразы («Construir frases», зеркало
+// vamos buildAutoVoice — запрос пользователя «через 3 секунды как
+// в других режимах, по переключателю»): через паузу после верной
+// сборки фраза произносится целиком. Переключатель — в настройках
+// потока меню Практики; настройка синхронизируется, по умолчанию
+// включена
+const buildAutoVoice = computed(() => progress.value.settings.buildAutoVoice !== false)
+
+function toggleBuildVoice(e: Event) {
+  setProgressSetting('buildAutoVoice', (e.target as HTMLInputElement).checked)
+}
+
 // Цветная подсветка плиток «Сборки фразы» по роли слова — переключатель
 // перенесён в настройки программы (Ajustes): в строке упражнения на
 // мобильном для него не было места. По умолчанию включена (как было до
@@ -860,6 +872,12 @@ div.mb-2(v-if="mode === 'menu' && progressReady")
       input.toggle.toggle-sm.toggle-primary(type="checkbox" :checked="stagedBuild" @change="toggleStaged($event)")
       span.text-sm.font-medium {{ t('practice.staged') }}
     p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.stagedHint') }}
+    // Автоозвучка собранной фразы: верная сборка через паузу
+    // произносится целиком (интонация целого, без клика)
+    label.flex.items-center.gap-2.cursor-pointer.select-none.mt-2
+      input.toggle.toggle-sm.toggle-primary(type="checkbox" :checked="buildAutoVoice" @change="toggleBuildVoice($event)")
+      span.text-sm.font-medium {{ t('practice.buildVoice') }}
+    p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.buildVoiceHint') }}
     // Письмо транскрипции: латиница (приоритет) / кириллица —
     // действует во всех упражнениях, карточках и после проверки
     label.flex.items-center.gap-2.cursor-pointer.select-none.mt-2

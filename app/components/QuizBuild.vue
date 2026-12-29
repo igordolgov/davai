@@ -26,6 +26,9 @@
 // ============================================================
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useT } from '~/composables/useI18n'
+import { useProgress } from '~/composables/useProgress'
+import { speakRu } from '~/composables/useSpeech'
+import { stripAccent } from '#shared/phrases/ru-morph'
 import type { WordTip } from '#shared/data/word-tips'
 import { POS_TILE_COLOR, tileKey } from '#shared/phrases/tile-colors'
 import type { PartOfSpeech } from '#shared/types'
@@ -1383,11 +1386,42 @@ function demoKey(w: string, pos: number): string {
 function check() {
   if (revealed.value || builtWords.value.length === 0) return
   revealed.value = true
+  if (isCorrect.value) scheduleBuiltVoice()
   clearFlights()
   startOrderDemo()
   startMissingDemo()
-  // Без автоматической озвучки после ответа — только ручные кнопки 🔊
+  // Без мгновенной озвучки после ответа — автоозвучка верной сборки
+  // по переключателю (scheduleBuiltVoice, ниже); ручные значки остаются
   emit('answered', isCorrect.value)
+}
+
+// ============================================================
+// АВТООЗВУЧКА ВЕРНОЙ СОБРАННОЙ ФРАЗЫ (зеркало vamos buildAutoVoice;
+// запрос пользователя: «в Конструкторе нет озвучивания верной
+// собранной фразы (через 3 секунды) как в других режимах (по
+// переключателю)» — как в «Conjugaciones», settings.buildAutoVoice,
+// по умолчанию ВКЛ). Порядок «звук — пауза — диктор»: звук верного
+// ответа играется мгновенно (practice.vue onAnswered → playAnswer),
+// фраза целиком — через три секунды: плитки успевают показаться,
+// фраза — дочитаться глазами, потом слышна её интонация.
+// Озвучивается СОБРАННАЯ фраза — БЕЗ ударений (stripAccent: TTS
+// читает «дела́» по словарям чужих языков, чистая форма — по-русски).
+// ТАЙМЕР НЕ ПЕРЕЖИВАЕТ УПРАЖНЕНИЕ: гасится при перемонте
+// (onBeforeUnmount). В экзамене (strict) не действует: экзамен
+// измеряет, а не учит. Выключается переключателем в меню Практики
+// ============================================================
+const { progress } = useProgress()
+const buildAutoVoice = computed(() => progress.value.settings.buildAutoVoice !== false)
+const AUTO_VOICE_DELAY_MS = 3000
+let voiceTimer: ReturnType<typeof setTimeout> | null = null
+
+function scheduleBuiltVoice() {
+  if (!buildAutoVoice.value || props.strict || !built.value) return
+  if (voiceTimer) clearTimeout(voiceTimer)
+  voiceTimer = setTimeout(() => {
+    voiceTimer = null
+    void speakRu(stripAccent(built.value))
+  }, AUTO_VOICE_DELAY_MS)
 }
 
 /** Целевая подсказка про КОНКРЕТНУЮ ошибку. Сравнивает собранную фразу
@@ -1427,6 +1461,10 @@ const hintParts = computed(() => [{ text: props.hint ?? '', hint: false }])
 onBeforeUnmount(() => {
   detachDragListeners()
   window.clearTimeout(suppressClickTimer)
+  if (voiceTimer) {
+    clearTimeout(voiceTimer)
+    voiceTimer = null
+  }
   clearFlights()
   clearDemo()
   clearMissing()

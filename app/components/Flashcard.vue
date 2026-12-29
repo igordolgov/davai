@@ -22,10 +22,24 @@ import { speakRu } from '~/composables/useSpeech'
 import SpeakButton from './SpeakButton.vue'
 import RuTranscription from './RuTranscription.vue'
 
-const props = defineProps<{
-  /** Слово карточки (выученное: из knownSet) */
-  word: Word
-}>()
+// withDefaults: Vue приводит отсутствующий boolean-проп к false —
+// а озвучка переворота должна быть ВКЛЮЧЕНА, когда переключатель
+// не трогали (тот же приём, что colorTiles в QuizBuild)
+const props = withDefaults(
+  defineProps<{
+    /** Слово карточки (выученное: из knownSet) */
+    word: Word
+    /** Озвучка при перевороте (зеркало vamos cardAutoVoice: запрос
+     *  «В Карточках добавь переключатель отключения озвучивания» —
+     *  settings.cardAutoVoice). По умолчанию ВКЛЮЧЕНА: переворот
+     *  произносит русское слово сам (в жесте клика — браузеры не
+     *  блокируют); false — тишина, ручной значок озвучки в
+     *  транскрипции на лице остаётся. Настройка — переключатель на
+     *  странице «Tarjetas» */
+    autoVoice?: boolean
+  }>(),
+  { autoVoice: true },
+)
 
 const emit = defineEmits<{ rate: [ok: boolean] }>()
 
@@ -39,8 +53,10 @@ const front = computed(() => stripAccent(props.word.ruAccent || props.word.ru))
 function flip() {
   if (flipped.value) return
   flipped.value = true
-  // Озвучка русского слова внутри жеста клика — не блокируется
-  void speakRu(front.value)
+  // Озвучка русского слова внутри жеста клика — не блокируется;
+  // выключается переключателем на странице «Tarjetas» (review.vue):
+  // ручной значок озвучки в транскрипции на лице остаётся всегда
+  if (props.autoVoice) void speakRu(front.value)
 }
 
 // ============================================================

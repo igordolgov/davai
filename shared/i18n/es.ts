@@ -235,6 +235,10 @@ export const ES = {
   'practice.staged': 'Palabras por pasos',
   'practice.stagedHint': 'Modo difícil de «Construir frases»: las palabras se abren paso a paso, junto a otras parecidas',
   'practice.stagedStep': 'Paso {n} de {total}',
+  // Автоозвучка собранной фразы («Construir frases», зеркало vamos):
+  // верная сборка через паузу произносится целиком
+  'practice.buildVoice': 'Pronunciar la frase armada',
+  'practice.buildVoiceHint': 'En «Construir frases» la frase correcta se pronuncia entera tres segundos después — oirás la entonación sin pulsar el icono de voz. Desactívalo si molesta.',
   'practice.colorTilesHint': 'Fichas en color: verbo, objeto, pronombre, adverbio, determinante, pregunta y preposición, cada uno de su color',
   'practice.mistakesLeft': 'Quedan por repasar: {n}',
   'practice.mistakesBanner': 'Repetimos errores y suposiciones',
@@ -330,6 +334,9 @@ export const ES = {
   'review.start': 'Repasar',
   'review.allDone': 'Todo listo por hoy — las tarjetas volverán según el horario',
   'review.empty': 'Las tarjetas aparecerán después de las primeras palabras aprendidas — completa una lección',
+  // Озвучка карточек (зеркало vamos cardAutoVoice: переключатель отключения)
+  'review.voiceCards': 'Pronunciar las tarjetas',
+  'review.voiceCardsHint': 'La palabra se pronuncia al girar la tarjeta. Desactívalo — quedará en silencio; el icono de voz en la transcripción queda: siempre podrás escucharla.',
   'review.progress': 'Tarjeta {n} de {total}',
   'review.front': '¿Recuerdas la traducción?',
   'review.flip': 'Toca la tarjeta',

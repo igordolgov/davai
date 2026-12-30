@@ -12,6 +12,8 @@ export const ES = {
   'nav.lessons': 'Lecciones',
   'nav.words': 'Palabras',
   'nav.phrases': 'Frases',
+  // Вход в «Constructor» — 8-я плитка меню Практики (зеркало vamos)
+  'nav.constructor': 'Constructor',
   'nav.practice': 'Práctica',
   'nav.review': 'Repaso',
   'nav.reference': 'Guía',
@@ -160,7 +162,7 @@ export const ES = {
   'words.showMore': 'Mostrar más',
   'words.shownOf': 'Mostrando {shown} de {total}',
 
-  'phrases.title': 'Frases',
+  'phrases.title': 'Constructor',
   'phrases.subtitle': 'Motor combinatorio: {known} de {total} frases rusas disponibles',
   'phrases.groupAll': 'Todos los grupos',
   'phrases.kindAll': 'Todas las variantes',
@@ -177,6 +179,37 @@ export const ES = {
   'phrases.spokenToast': '¡Dicho en voz alta! Sigue así',
   'phrases.keysTitle': 'Cómo abrir frases',
   'phrases.keysIntro': 'Una frase se forma cuando todas sus palabras obligatorias están aprendidas (2 respuestas correctas). Aprende primero:',
+
+  // ── Constructor de frases (зеркало vamos cons.*, вход — плитка в Практике) ──
+  'cons.subtitle': 'Elige el tipo de oración — la app armará una frase con tus palabras aprendidas y mostrará el patrón con distintas palabras',
+  'cons.type.statement': 'Enunciativa',
+  'cons.type.question': 'Interrogativa',
+  'cons.type.negative': 'Negativa',
+  'cons.templatesN': '{n} plant.',
+  'cons.locked': 'Aparecerá cuando aprendas las palabras de las lecciones',
+  'cons.pickTemplate': 'Elige una plantilla',
+  // «Микс шаблонов»: интерливинг, ≤ 2 подряд из одной
+  'cons.mix': 'Mezcla de plantillas',
+  'cons.mixSub': 'Plantilla al azar · construcciones distintas seguidas',
+  // «Шаблон недели»
+  'cons.weekTitle': 'Plantilla de la semana',
+  // Точки прогресса уровней 1–3 (утверждение → отрицание → вопрос)
+  'cons.levelTip': 'Dominio: {n} de 3 · enunciativa → negativa → interrogativa',
+  'cons.legend': 'Las píldoras marcan partes de la oración · grises punteadas: palabra que se insertará de lo aprendido',
+  'cons.count': 'frases: {n}',
+  'cons.random': 'Armar al azar',
+  'cons.otherTemplate': 'Otra plantilla',
+  'cons.lackWords': 'Faltan palabras aprendidas para frases nuevas — aprende algunas más',
+  'cons.empty': 'Todavía no hay frases para este tipo — aprende las palabras de las lecciones',
+  'cons.start': 'Empezar por las lecciones',
+  // Замок masteryGate (данные заведутся в волне 2)
+  'cons.lockedTip': 'Faltan {n} armados correctos',
+  'cons.lockedToast': 'Primero consolida la construcción anterior — faltan {n} armados correctos',
+  // «Фраза дня»
+  'cons.dailyTitle': 'Frase del día',
+  'cons.dailyShare': 'Compartir',
+  'cons.dailyCopied': 'Frase copiada — pégala donde quieras',
+  'cons.allPhrases': 'Todas las frases de la plantilla',
 
   'practice.title': 'Práctica',
   'practice.choice': 'Test de opciones',

@@ -1,0 +1,472 @@
+<script setup lang="ts">
+// ============================================================
+// PhraseConstructor.vue — «Constructor de frases» (зеркало
+// vamos ТЗ v2.0, волна 1): роутинг экранов 1–3. Тип предложения
+// → шаблон → готовая случайная фраза из выученных слов; кнопка
+// «Armar al azar» пересобирает фразу того же шаблона. Палитры
+// слов нет — пользователь наблюдает паттерн в разных лексических
+// вариациях. «Frase del día» и «Plantilla de la semana» —
+// детерминированные выборки суток/недели; «Mezcla de plantillas»
+// — интерливинг конструкций (≤ 2 подряд из одного шаблона).
+//
+// Отличия от vamos (волна 1): без mastery-замков по данным
+// (полей masteryGate в корпусе davai пока нет — замки не
+// рендерятся), без карты задач/целей и фильтров функция/ситуация
+// (реестры заведутся вместе с данными волны 2). UI — es-419;
+// русский виден только как целевой язык (фразы).
+//
+// Состояние хранит буферы недавних фраз (3) и слов (15):
+// генератор никогда не показывает одну и ту же фразу дважды
+// подряд и предпочитает свежие слова. Смена типа/шаблона
+// сбрасывает буферы (ТЗ п. 13).
+// ============================================================
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useT } from '~/composables/useI18n'
+import { useProgress } from '~/composables/useProgress'
+import { knownSet } from '#shared/progress-core'
+import { unlockKeys } from '#shared/stats'
+import {
+  constructorPools,
+  countOfKind,
+  emptyBuffers,
+  firstTypeOf,
+  generateRandomPhrase,
+  goalPool,
+  isoDayKey,
+  isoWeekKey,
+  kindForType,
+  phraseOfTheDay,
+  pickMixTemplate,
+  pushRecent,
+  templateLock,
+  templateOfWeek,
+  templateTitleOf,
+  type ConstructorTile,
+  type ConstructorType,
+  type GeneratedPhrase,
+  type RecentBuffers,
+  type TemplateLock,
+} from '#shared/phrases/constructor'
+// Прогресс шаблонов — уровни 1–3 (точки на плитках) и замки:
+// агрегат по progress.phrases (лёгкий модуль без словаря)
+import { templateProgressOf } from '#shared/phrases/review'
+import { enumerateTemplate } from '#shared/phrases/engine'
+import { allTemplates } from '#shared/phrases/templates'
+import type { Template } from '#shared/phrases/schema'
+import type { LevelId } from '#shared/data/lessons'
+import SentenceTypeTiles from './SentenceTypeTiles.vue'
+import TemplateTiles from './TemplateTiles.vue'
+import GeneratedPhraseView from './GeneratedPhraseView.vue'
+import PhraseRow from './PhraseRow.vue'
+import UnlockKeyCard from './UnlockKeyCard.vue'
+import EmptyState from './EmptyState.vue'
+
+const t = useT()
+const { progress, progressReady, ensureLoaded } = useProgress()
+onMounted(() => {
+  void ensureLoaded()
+})
+
+const known = computed(() => knownSet(progress.value))
+const level = computed<LevelId>(() => (progress.value.settings.level ?? 'a1') as LevelId)
+
+// Экраны: 1 — тип предложения, 2 — шаблон, 3 — фраза
+const step = ref<'type' | 'template' | 'phrase'>('type')
+const type = ref<ConstructorType>('statement')
+const template = ref<Template | null>(null)
+const phrase = ref<GeneratedPhrase | null>(null)
+// Буферы недавних фраз/слов — защита от повторов (ТЗ п. 8.4)
+const recent = reactive<RecentBuffers>(emptyBuffers())
+
+// Пулы шаблонов по типам (фильтры: уровень, выученные слова,
+// собираемость). Пока прогресс не загружен — пустые пулы (скелетон)
+const pools = computed(() =>
+  progressReady.value
+    ? constructorPools(level.value, known.value)
+    : { statement: [], question: [], negative: [] },
+)
+
+const counts = computed<Record<ConstructorType, number>>(() => ({
+  statement: pools.value.statement.length,
+  question: pools.value.question.length,
+  negative: pools.value.negative.length,
+}))
+
+// Плитки шаблонов текущего типа: счётчик фраз выбранного типа.
+// Название плитки — формула конструкции (templateTitleOf:
+// явная t.title или производная по юнитам)
+const tiles = computed<ConstructorTile[]>(() =>
+  pools.value[type.value].map((tpl) => ({
+    template: tpl,
+    count: countOfKind(tpl, known.value, kindForType(tpl, type.value)!),
+  })),
+)
+
+// ── Все фразы шаблона (экран 3, список с пагинацией) ───────
+const PAGE_SIZE = 20
+const page = ref(0)
+const listData = computed(() => {
+  const tpl = template.value
+  if (!tpl) return { phrases: [], total: 0 }
+  return enumerateTemplate(tpl, known.value, page.value * PAGE_SIZE, PAGE_SIZE)
+})
+
+function fmtN(n: number): string {
+  return n.toLocaleString('es-ES')
+}
+
+// Смена типа/шаблона сбрасывает список
+watch([type, template], () => {
+  page.value = 0
+})
+
+// Ключи-подсказки «какие слова откроют фразы» — в пустых состояниях
+const keys = computed(() =>
+  progressReady.value ? unlockKeys(progress.value, 2, level.value) : [],
+)
+
+function toast(text: string, icon?: string) {
+  const w = window as unknown as { __davaiToast?: (text: string, icon?: string) => void }
+  w.__davaiToast?.(text, icon)
+}
+
+/** Случайная сборка: генератор с буферами; null — не хватило слов */
+function randomize() {
+  const tpl = template.value
+  const kind = tpl ? kindForType(tpl, type.value) : null
+  if (!tpl || !kind) return
+  const p = generateRandomPhrase(tpl, known.value, kind, recent)
+  if (!p) {
+    // ТЗ п. 10/13: генератор не собрал новую фразу — спокойный тост,
+    // прежняя фраза остаётся на экране
+    toast(t('cons.lackWords'), 'lightbulb')
+    return
+  }
+  phrase.value = p
+  pushRecent(recent, p)
+}
+
+function pickType(next: ConstructorType) {
+  type.value = next
+  Object.assign(recent, emptyBuffers())
+  template.value = null
+  phrase.value = null
+  step.value = 'template'
+}
+
+function pickTemplate(tpl: Template) {
+  // MasteryGate: замок не пускает в шаблон (плитка видна с замком —
+  // путь вперёд не прячется, но порог не набран)
+  const lock = locks.value[tpl.id]
+  if (lock) {
+    toast(t('cons.lockedToast', { n: lock.threshold - lock.have }), 'lock')
+    return
+  }
+  template.value = tpl
+  Object.assign(recent, emptyBuffers())
+  const kind = kindForType(tpl, type.value)
+  const p = kind ? generateRandomPhrase(tpl, known.value, kind, recent) : null
+  if (!p) {
+    // Редкий случай: счётчик > 0, но сборка не удалась — спокойно
+    // возвращаемся на экран шаблонов; экран фразы не оставляем
+    // в сломанном виде
+    template.value = null
+    phrase.value = null
+    step.value = 'template'
+    toast(t('cons.lackWords'), 'lightbulb')
+    return
+  }
+  rememberTemplate(tpl)
+  phrase.value = p
+  pushRecent(recent, p)
+  step.value = 'phrase'
+}
+
+// ── «Mezcla de plantillas»: фраза из случайного доступного шаблона
+// — интерливинг конструкций. Жёсткое ограничение — ≤ 2 фраз подряд
+// из одного шаблона (pickMixTemplate); буфер помнит шаблоны ВСЕХ
+// сборок сессии — и микса, и ручного выбора ──
+const mixRecent = ref<string[]>([])
+
+/** Общий пул доступных шаблонов всех типов — источник микса и недели */
+const allPool = computed<Template[]>(() => {
+  const seen = new Set<string>()
+  const out: Template[] = []
+  for (const tpl of [...pools.value.statement, ...pools.value.question, ...pools.value.negative]) {
+    if (!seen.has(tpl.id)) {
+      seen.add(tpl.id)
+      out.push(tpl)
+    }
+  }
+  return out
+})
+
+function rememberTemplate(tpl: Template) {
+  mixRecent.value = [...mixRecent.value, tpl.id].slice(-10)
+}
+
+/** Следующая фраза микса: новый шаблон (≤ 2 подряд), случайная сборка */
+function mixNext() {
+  const tpl = pickMixTemplate(playablePool.value, mixRecent.value)
+  const t2 = tpl ? firstTypeOf(tpl) : null
+  const kind = tpl && t2 ? kindForType(tpl, t2) : null
+  if (!tpl || !t2 || !kind) {
+    toast(t('cons.lackWords'), 'lightbulb')
+    return
+  }
+  type.value = t2
+  template.value = tpl
+  Object.assign(recent, emptyBuffers())
+  const p = generateRandomPhrase(tpl, known.value, kind, recent)
+  if (!p) {
+    template.value = null
+    phrase.value = null
+    toast(t('cons.lackWords'), 'lightbulb')
+    return
+  }
+  rememberTemplate(tpl)
+  phrase.value = p
+  pushRecent(recent, p)
+  step.value = 'phrase'
+}
+
+// ── «Plantilla de la semana»: один выделенный шаблон недели среди
+// доступных — детерминированный выбор по ISO-неделе, стабильный
+// в течение недели (не прыгает при смене словаря) ──
+const week = computed<Template | null>(() =>
+  progressReady.value ? templateOfWeek(playablePool.value, isoWeekKey()) : null,
+)
+
+function openWeek() {
+  const tpl = week.value
+  if (!tpl) return
+  const t2 = firstTypeOf(tpl)
+  if (!t2) return
+  type.value = t2
+  pickTemplate(tpl)
+}
+
+// ── «Frase del día»: детерминированная фраза суток — шаблон и
+// сборка стабильны весь день (seeded PRNG, пустые буферы); клик
+// открывает шаблон, кнопка «Compartir» — navigator.share с
+// фолбэком в буфер обмена ──
+const daily = computed<GeneratedPhrase | null>(() =>
+  progressReady.value ? phraseOfTheDay(playablePool.value, known.value, isoDayKey()) : null,
+)
+
+const dailyTemplate = computed<Template | null>(() => {
+  const d = daily.value
+  return d ? allTemplates().find((x) => x.id === d.templateId) ?? null : null
+})
+
+function openDaily() {
+  const d = daily.value
+  const tpl = dailyTemplate.value
+  if (!d || !tpl) return
+  const t2 = firstTypeOf(tpl)
+  if (!t2) return
+  type.value = t2
+  pickTemplate(tpl)
+}
+
+async function shareDaily() {
+  const d = daily.value
+  if (!d) return
+  const text = `${d.ru}\n${d.es}`
+  const nav = navigator as Navigator & { share?: (data: { title?: string; text?: string }) => Promise<void> }
+  if (nav.share) {
+    try {
+      await nav.share({ title: t('cons.dailyTitle'), text })
+      return
+    } catch {
+      // отмена пользователя — не ошибка
+    }
+  }
+  // Фолбэк: async Clipboard (нужен жест и разрешение) → legacy
+  // execCommand (приватный режим Safari, старые браузеры)
+  const copyLegacy = (): boolean => {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      const ok = document.execCommand('copy')
+      ta.remove()
+      return ok
+    } catch {
+      return false
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text)
+    toast(t('cons.dailyCopied'), 'check')
+  } catch {
+    if (copyLegacy()) toast(t('cons.dailyCopied'), 'check')
+  }
+}
+
+// ── Уровни 1–3 (утверждение → отрицание → вопрос): точки прогресса
+// на плитках из агрегата progress.phrases. Пока только индикатор
+// (гейтинг освоения — волна 2) ──
+const levels = computed<Record<string, number>>(() => {
+  if (!progressReady.value) return {}
+  const agg = templateProgressOf(progress.value)
+  const out: Record<string, number> = {}
+  for (const tpl of allPool.value) out[tpl.id] = agg[tpl.id]?.level ?? 1
+  return out
+})
+
+// ── MasteryGate (mastery learning, Bloom): верных сборок на шаблон —
+// сумма correct по вариантам. Замки смотрят на t.masteryGate —
+// данных в корпусе davai пока нет, поэтому map пуст (все открыты) ──
+const masteryCounts = computed<Record<string, number>>(() => {
+  if (!progressReady.value) return {}
+  const agg = templateProgressOf(progress.value)
+  const out: Record<string, number> = {}
+  for (const tp of Object.values(agg)) {
+    out[tp.templateId] =
+      (tp.correct.aff ?? 0) + (tp.correct.neg ?? 0) + (tp.correct.yesno ?? 0) + (tp.correct.qw ?? 0)
+  }
+  return out
+})
+
+const locks = computed<Record<string, TemplateLock>>(() => {
+  const out: Record<string, TemplateLock> = {}
+  for (const tpl of allPool.value) {
+    const lock = templateLock(tpl, masteryCounts.value)
+    if (lock) out[tpl.id] = lock
+  }
+  return out
+})
+
+/** Пул «играбельных» шаблонов для микса и недели — без замков */
+const playablePool = computed<Template[]>(() => allPool.value.filter((tpl) => !locks.value[tpl.id]))
+
+// ── «Arma tú por objetivos» (волна 2): карта коммуникативных целей —
+// шаблоны с goal среди играбельных. Пока данных нет, пул пуст и
+// кнопка не показывается ──
+const goals = computed<Template[]>(() => goalPool(playablePool.value))
+</script>
+
+<template lang="pug">
+div
+  //- Скелетон: пулы зависят от прогресса — до загрузки показываем плитки
+  .flex.flex-col(v-if="!progressReady" aria-busy="true")
+    .skeleton.h-9.w-48.mb-3.rounded-md
+    .grid.grid-cols-3.gap-2
+      .card.bg-base-100.shadow-sm.border.border-base-300(class="h-24" v-for="i in 3" :key="i")
+
+  template(v-else)
+    //- 0 выученных слов: конструктор недоступен — CTA «Empieza por las lecciones»
+    //- (ТЗ п. 15). NuxtLink вместо EmptyState-текста: действие сразу
+    template(v-if="known.size === 0")
+      EmptyState(:text="t('cons.empty')" icon="sprout")
+      .flex.justify-center
+        NuxtLink.btn.btn-primary(to="/lessons") {{ t('cons.start') }}
+      //- Ключи: какими словами откроются первые фразы
+      .card.bg-base-100.shadow-sm.border.border-base-300.mt-4(v-if="keys.length")
+        .card-body(class="gap-2 p-3 sm:p-4")
+          h2.card-title.text-base {{ t('phrases.keysTitle') }}
+          p(class="text-sm text-base-content/60") {{ t('phrases.keysIntro') }}
+          .grid.grid-cols-1(class="gap-2 lg:gap-3 md:grid-cols-2")
+            UnlockKeyCard(
+              v-for="k in keys"
+              :key="k.words.map((w) => w.id).join('+')"
+              :unlock="k"
+            )
+
+    template(v-else)
+      //- Экран 1: тип предложения
+      template(v-if="step === 'type'")
+        //- «Frase del día»: детерминированная фраза суток —
+        //- клик открывает шаблон, кнопка «Compartir» — Web Share / буфер
+        .card.bg-base-100.shadow-sm.w-full.mb-2(class="p-3 border border-primary/30")
+          .flex.flex-wrap.items-center.gap-2
+            span.badge.badge-sm.badge-outline.badge-primary.flex.items-center.gap-1
+              AppIcon(name="sparkle" class="w-3 h-3")
+              | {{ t('cons.dailyTitle') }}
+            span.badge.badge-ghost.badge-sm(v-if="dailyTemplate") {{ dailyTemplate.group }}
+          button.block.w-full.text-left(@click="openDaily" :aria-label="t('cons.dailyTitle')")
+            p.font-semibold.text-lg.leading-snug(class="mt-1.5") {{ daily?.ru }}
+            p.text-sm(class="mt-0.5 text-base-content/60") {{ daily?.es }}
+          .flex.justify-end.mt-0
+            button.btn.btn-xs.btn-ghost.flex.items-center(@click="shareDaily")
+              AppIcon(name="share" class="w-4 h-4")
+              | {{ t('cons.dailyShare') }}
+
+        //- «Plantilla de la semana»: один выделенный шаблон недели —
+        //- фокус вместо всех плиток сразу; выбор детерминированный по неделе
+        button.card.bg-base-100.shadow-sm.w-full.text-left(
+          v-if="week"
+          class="mb-2 p-3 border border-primary/30 hover:border-primary transition"
+          :aria-label="t('cons.weekTitle')"
+          @click="openWeek"
+        )
+          .flex.flex-wrap.items-center.gap-2
+            span.badge.badge-sm.badge-outline.badge-primary.flex.items-center.gap-1
+              AppIcon(name="calendar" class="w-3 h-3")
+              | {{ t('cons.weekTitle') }}
+            span.badge.badge-ghost.badge-sm {{ week.group }}
+          TemplateTitle(:title="templateTitleOf(week)" class="mt-1.5")
+        SentenceTypeTiles(:counts="counts" @pick="pickType")
+
+        //- «Mezcla de plantillas»: случайный шаблон из доступных —
+        //- интерливинг конструкций, ≤ 2 подряд из одной
+        button.card.bg-base-100.shadow-sm.w-full.text-left(
+          class="mt-2 p-3 border border-base-300 hover:border-primary transition"
+          @click="mixNext"
+        )
+          .flex.items-center.gap-3
+            AppIcon(name="puzzle" class="text-primary text-xl shrink-0")
+            div
+              .font-semibold.text-sm {{ t('cons.mix') }}
+              .text-xs(class="text-base-content/50") {{ t('cons.mixSub') }}
+
+      //- Экран 2: шаблон (пустой пул — подсказка-заглушка с ключами)
+      template(v-else-if="step === 'template'")
+        TemplateTiles(v-if="tiles.length" :tiles="tiles" :levels="levels" :locks="locks" :title="t('cons.pickTemplate')" @pick="pickTemplate" @back="step = 'type'")
+        div(v-else)
+          button.btn.btn-ghost.btn-sm.btn-circle(aria-label="←" @click="step = 'type'") ←
+          EmptyState(:text="t('cons.empty')" icon="message-circle")
+          .card.bg-base-100.shadow-sm.border.border-base-300(v-if="keys.length")
+            .card-body(class="gap-2 p-3 sm:p-4")
+              h2.card-title.text-base {{ t('phrases.keysTitle') }}
+              p(class="text-sm text-base-content/60") {{ t('phrases.keysIntro') }}
+              .grid.grid-cols-1(class="gap-2 lg:gap-3 md:grid-cols-2")
+                UnlockKeyCard(
+                  v-for="k in keys"
+                  :key="k.words.map((w) => w.id).join('+')"
+                  :unlock="k"
+                )
+
+      //- Экран 3: готовая фраза + ВСЕ ФРАЗЫ ШАБЛОНА (список с
+      //- пагинацией — наблюдение паттерна в вариациях и спокойный
+      //- просмотр того, что уже собирается)
+      template(v-else-if="step === 'phrase' && phrase")
+        GeneratedPhraseView(:phrase="phrase" @random="randomize" @mix="mixNext" @other="step = 'template'" @back="step = 'type'")
+
+        .mt-5
+          .flex.items-baseline.justify-between.flex-wrap.gap-1
+            h2.text-base.font-semibold {{ t('cons.allPhrases') }}
+            span.text-xs(class="text-base-content/50") {{ t('phrases.total', { n: fmtN(listData.total) }) }}
+          //- Название конструкции пилюлями (TemplateTitle — в одну строку)
+          TemplateTitle(:title="templateTitleOf(template!)" class="mt-1")
+
+          .flex.flex-col.mt-2(class="gap-1.5 lg:gap-2 lg:grid lg:grid-cols-3 xl:grid-cols-4")
+            PhraseRow.anim-rise(
+              v-for="(p, i) in listData.phrases"
+              :key="p.key"
+              :style="{ '--anim-i': Math.min(i, 8) }"
+              :es="p.es"
+              :ru="p.ru"
+              :kind="p.kind"
+            )
+
+          //- Пагинация
+          .join.mt-3.w-fit(v-if="listData.total > PAGE_SIZE")
+            button.join-item.btn.btn-sm(:disabled="page === 0" @click="page--") ←
+            button.join-item.btn.btn-sm.btn-ghost {{ page + 1 }}
+            button.join-item.btn.btn-sm(:disabled="(page + 1) * PAGE_SIZE >= listData.total" @click="page++") →
+</template>

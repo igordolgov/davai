@@ -516,6 +516,16 @@ body {
   border-color: rgba(5, 150, 105, 0.9);
 }
 
+/* Прилагательное пилюлей в формуле Конструктора (TemplateTitle):
+   фиолетовый — та же легенда, что у «Сборки фразы» (зеркало
+   vamos .word-tile--adj, приглушённый вариант — пилюля меньше
+   и не должна спорить с плитками фразы) */
+.word-tile--adj {
+  background: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
+  border-color: rgba(124, 58, 237, 0.42);
+}
+
 /* Определения — фиолетовый: прилагательные (хороший), определители
    (мой, этот), числительные (два). Раньше роли не имели цвета вовсе */
 .word-tile--attr {
@@ -592,6 +602,12 @@ body {
   background: rgba(52, 211, 153, 0.36);
   color: #d1fae5;
   border-color: rgba(52, 211, 153, 0.85);
+}
+
+[data-theme='davai-dark'] .word-tile--adj {
+  background: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+  border-color: rgba(167, 139, 250, 0.5);
 }
 
 [data-theme='davai-dark'] .word-tile--attr {

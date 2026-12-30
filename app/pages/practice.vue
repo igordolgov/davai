@@ -866,7 +866,10 @@ div.mb-2(v-if="mode === 'menu' && progressReady")
     NuxtLink.btn.btn-ghost.btn-xs(to="/lessons") {{ t('nav.lessons') }}
   .alert.mb-2(v-else-if="engineReady && !hasMaterial" class="bg-primary/10 py-2 border border-primary/40")
     span.text-sm {{ t('practice.needLesson') }}
-  .grid.grid-cols-2.w-full(class="gap-2.5 sm:gap-3 sm:grid-cols-3 lg:grid-cols-7")
+  //- Сетка источников. lg:grid-cols-8 — теперь 8 плиток (7 режимов +
+  //- «Constructor»): одна строка на десктопе. На sm 2 ряда по 4,
+  //- на мобильном 4 ряда по 2 — меню остаётся компактным.
+  .grid.grid-cols-2.w-full(class="gap-2.5 sm:gap-3 sm:grid-cols-4 lg:grid-cols-8")
     button.glass-card.glass-card--success.anim-fade(type="button" :style="{ '--anim-i': 0 }" :disabled="!engineReady || (!hasMaterial && entry === 0)" :class="{ 'opacity-50': !engineReady || (!hasMaterial && entry === 0) }" @click="startWith('choice')")
       AppIcon(name="circle-check" class="glass-card-icon")
       span.glass-card-label {{ t('practice.choice') }}
@@ -889,6 +892,20 @@ div.mb-2(v-if="mode === 'menu' && progressReady")
     button.glass-card.glass-card--accent.anim-fade(type="button" :style="{ '--anim-i': 6 }" :disabled="!engineReady || (!hasMaterial && entry === 0)" :class="{ 'opacity-50': !engineReady || (!hasMaterial && entry === 0) }" @click="startWith('conj')")
       AppIcon(name="letter-text" class="glass-card-icon")
       span.glass-card-label {{ t('practice.conj') }}
+    //- «Constructor» (зеркало vamos 5fc6bd7): 8-я плитка — NuxtLink
+    //- на страницу /phrases, а не кнопка-режим: сессия не запускается,
+    //- поэтому disabled не нужен (страница сама показывает пустое
+    //- состояние при 0 слов). no-underline — гасим подчёркивание ссылки;
+    //- цвет плитки — primary (терракота), чтобы визуально отличалась
+    //- от соседей (у «Conjugar» — accent-янтарь, у «Mixto» — primary;
+    //- от «Mixto» отличается иконкой и не запускает сессию).
+    NuxtLink.glass-card.glass-card--primary.anim-fade(
+      to="/phrases"
+      :style="{ '--anim-i': 7 }"
+      class="no-underline"
+    )
+      AppIcon(name="hammer" class="glass-card-icon")
+      span.glass-card-label {{ t('nav.constructor') }}
 
   //- Поэтапный режим «Сборки фразы»: усложнение по переключателю.
   //- Плитки показываются не все сразу, а шаг за шагом — верное слово
@@ -929,8 +946,8 @@ div.mb-2(v-if="mode === 'menu' && progressReady")
 //- Скелетон меню практики: та же сетка плиток и строки переключателей
 div.mb-2(v-else-if="mode === 'menu'" aria-busy="true")
   .skeleton.h-6.w-40.mb-2(class="sm:w-52")
-  .grid.grid-cols-2.w-full(class="gap-2.5 sm:gap-3 sm:grid-cols-3 lg:grid-cols-7")
-    .skeleton.w-full(v-for="i in 7" :key="i" class="aspect-[2/1] sm:aspect-square")
+  .grid.grid-cols-2.w-full(class="gap-2.5 sm:gap-3 sm:grid-cols-4 lg:grid-cols-8")
+    .skeleton.w-full(v-for="i in 8" :key="i" class="aspect-[2/1] sm:aspect-square")
   .flex.flex-col.items-center.gap-1.mt-3.mb-2(class="mx-auto max-w-2xl")
     .skeleton.h-5.w-36
     .skeleton.h-3.w-72

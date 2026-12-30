@@ -73,6 +73,21 @@ describe('useSwipeActions', () => {
     expect(hits).toBe(0)
   })
 
+  it('drag, начавшийся в зоне [data-swipe-ignore], — не свайп (плитки Construir)', () => {
+    // Зеркало vamos (жалоба пользователя: перестановка слов вызывала
+    // мгновенный переход к следующей фразе). Горизонтальный drag плитки
+    // не листает; жест с обычной зоны работает как раньше
+    let hits = 0
+    const s = useSwipeActions({ onLeft: () => hits++ })
+    const tile = { closest: (sel: string) => (sel.includes('data-swipe-ignore') ? {} : null) }
+    s.onSwipeStart(pt(200, 100, tile))
+    s.onSwipeEnd(pt(120, 100))
+    expect(hits).toBe(0)
+    s.onSwipeStart(pt(200, 100))
+    s.onSwipeEnd(pt(120, 100))
+    expect(hits).toBe(1)
+  })
+
   it('pointercancel сбрасывает незавершённый жест', () => {
     let hits = 0
     const s = useSwipeActions({ onLeft: () => hits++ })

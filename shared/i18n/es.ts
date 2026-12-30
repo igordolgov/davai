@@ -261,6 +261,7 @@ export const ES = {
   'practice.lessonMode': 'Refuerzo de la lección {n}',
   'practice.lessonAll': 'Toda la práctica',
   'practice.weakMode': 'Refuerzo de palabras débiles ({n})',
+  'practice.progressMode': 'Refuerzo de palabras en curso ({n}) — una respuesta correcta completa la palabra',
   'practice.repeat': 'Repaso',
   'practice.question': '¿Cómo se traduce?',
   'practice.questionRuEs': '¿Cómo se dirá en ruso?',

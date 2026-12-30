@@ -139,7 +139,7 @@ describe('QuizBuild: перелёт плиток в тестовом окруж�
     const spy = vi
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       .mockImplementation(function (this: HTMLElement) {
-        const built = this.closest('[aria-label="Собранная фраза"]')
+        const built = this.closest('[aria-label="Frase armada"]')
         const top = built ? 0 : 100
         return {
           x: 0, y: top, left: 0, right: 50, top, bottom: top + 36,
@@ -188,7 +188,7 @@ describe('QuizBuild: перелёт плиток в тестовом окруж�
     const spy = vi
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       .mockImplementation(function (this: HTMLElement) {
-        const built = this.closest('[aria-label="Собранная фраза"]')
+        const built = this.closest('[aria-label="Frase armada"]')
         const top = built ? 0 : 100
         return {
           x: 0, y: top, left: 0, right: 50, top, bottom: top + 36,

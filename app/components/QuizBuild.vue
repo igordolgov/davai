@@ -1511,7 +1511,8 @@ onBeforeUnmount(() => {
     //- ключ = слово+вхождение: узлы ПЕРЕСТАВЛЯЮТСЯ и доезжают FLIP-ом
     .border.border-dashed.border-base-300.rounded-2xl.p-2.flex.flex-wrap.gap-1.items-center.relative(
       class="bg-base-200/50 min-h-[94px] sm:min-h-[102px]"
-      aria-label="Собранная фраза"
+      aria-label="Frase armada"
+      data-swipe-ignore="true"
       ref="buildZone"
     )
       template(v-for="(item, pos) in demoList" :key="demo ? demoKey(item.w, pos) : pos")

@@ -49,7 +49,7 @@ let restored: Array<() => void> = []
 function installLayoutMocks() {
   const gcs = window.getComputedStyle.bind(window)
   const gcsSpy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element) => {
-    if (el.getAttribute?.('aria-label') === 'Собранная фраза') {
+    if (el.getAttribute?.('aria-label') === 'Frase armada') {
       return {
         paddingLeft: '8px',
         paddingRight: '8px',
@@ -64,9 +64,9 @@ function installLayoutMocks() {
   const rctSpy = vi
     .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
     .mockImplementation(function (this: HTMLElement) {
-      if (this.getAttribute('aria-label') === 'Собранная фраза') return ZONE as DOMRect
+      if (this.getAttribute('aria-label') === 'Frase armada') return ZONE as DOMRect
       const pos = this.getAttribute('data-pos')
-      if (pos !== null && this.closest('[aria-label="Собранная фраза"]')) {
+      if (pos !== null && this.closest('[aria-label="Frase armada"]')) {
         // rect учитывает текущий transform плитки (как в браузере):
         // компонент освежает базу по правилу base = rect − transform
         const m = (this.getAttribute('style') ?? '').match(

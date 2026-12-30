@@ -15,7 +15,7 @@ import type { EnumeratedPhrase } from './phrases/engine'
 import type { Template, PhraseKind, Fill } from './phrases/schema'
 import { stripAccent } from './phrases/ru-morph'
 import { CONJ_AXES, type ConjAxis } from './conj'
-import { knownSet, normalizePhraseKey } from './progress-core'
+import { knownSet, normalizePhraseKey, inProgressWords } from './progress-core'
 
 // Лёгкая часть переехала в ./progress-core — re-export для совместимости
 // (тесты и ленивые страницы импортируют как раньше)
@@ -83,6 +83,26 @@ export function weakWords(progress: Progress, limit = Infinity): WeakWord[] {
       a.word.lesson - b.word.lesson ||
       a.word.id.localeCompare(b.word.id),
   )
+  return out.slice(0, limit)
+}
+
+/**
+ * Слова «в процессе» как объекты Word — пул целевой сессии
+ * /practice?pool=progress (карточка «Palabras en curso» на главной;
+ * зеркало vamos). Слово «в процессе»: есть верные ответы, порог
+ * «выучено» ещё не набран (и не помечено «Ya lo sabía»). Один верный
+ * ответ в сессии доводит такое слово до порога — оно покидает список,
+ * счётчик на главной видимо уменьшается. Сортировка по урокам — от
+ * ранних к поздним (стабильный порядок, как у weakWords).
+ */
+export function inProgressWordList(progress: Progress, limit = Infinity): Word[] {
+  const out: Word[] = []
+  for (const id of inProgressWords(progress)) {
+    const word = findWord(id)
+    if (!word) continue // слово удалено из словаря — счётчики не важны
+    out.push(word)
+  }
+  out.sort((a, b) => a.lesson - b.lesson || a.id.localeCompare(b.id))
   return out.slice(0, limit)
 }
 

@@ -12,6 +12,7 @@ import {
   ruNounForm,
   ruAccusative,
   ruDative,
+  ruPlural,
 } from '../../shared/phrases/ru-morph'
 
 describe('Морфология: регрессия аудита форм', () => {
@@ -74,5 +75,34 @@ describe('Морфология: регрессия аудита форм', () =>
     // в davai формы заданы в sgCases — регрессия на случай удаления
     expect(ruDative(getWord('n-policia'))).toBe('полице́йскому')
     expect(ruDative(getWord('n-vannaya'))).toBe('ванной')
+  })
+
+  it('аудит мн.ч. и род.мн. по словарю (зеркало vamos bbfe0db — русский — целевой язык davai)', () => {
+    // мн.ч.: ударные -а у м.р., беглые, субстантивированные, неисчислимые
+    // (формы из исключений — без ударений, как в vamos; ударение ставят
+    // данные слов с ruAccent/plCases)
+    expect(ruPlural(getWord('n-khleb'))).toBe('хлеба')
+    expect(ruPlural(getWord('n-sneg'))).toBe('снега')
+    expect(ruPlural(getWord('n-veter'))).toBe('ветра')
+    expect(ruPlural(getWord('n-adres'))).toBe('адреса')
+    expect(ruPlural(getWord('n-sosed'))).toBe('соседи')
+    expect(ruPlural(getWord('n-rusia-nac'))).toBe('россияне')
+    expect(ruPlural(getWord('n-arbol'))).toBe('дере́вья')
+    expect(ruPlural(getWord('n-lago'))).toBe('озёра')
+    expect(ruPlural(getWord('n-vannaya'))).toBe('ванные')
+    expect(ruPlural(getWord('n-boca'))).toBe('рты')
+    expect(ruPlural(getWord('n-rodilla'))).toBe('колени')
+    expect(ruPlural(getWord('n-frijol'))).toBe('фасо́ль')
+    expect(ruPlural(getWord('n-zanahoria'))).toBe('морко́вь')
+    expect(ruPlural(getWord('n-enfermera'))).toBe('медсёстры')
+    // род. мн.ч.: срез им. мн.ч. давал «решени/соседов/ротов/колен»
+    expect(ruGenitivePlural(getWord('n-reshenie'))).toBe('решений')
+    expect(ruGenitivePlural(getWord('n-zagryaznenie'))).toBe('загрязнений')
+    expect(ruGenitivePlural(getWord('n-sosed'))).toBe('соседей')
+    expect(ruGenitivePlural(getWord('n-boca'))).toBe('ртов')
+    expect(ruGenitivePlural(getWord('n-rodilla'))).toBe('коленей')
+    expect(ruGenitivePlural(getWord('n-rusia-nac'))).toBe('россиян')
+    expect(ruGenitivePlural(getWord('n-arbol'))).toBe('дере́вьев')
+    expect(ruGenitivePlural(getWord('n-lago'))).toBe('озёр')
   })
 })

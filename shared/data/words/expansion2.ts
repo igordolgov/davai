@@ -109,7 +109,8 @@ export const NOUNS_FOOD3: Word[] = [
   acc(n('n-maiz', 'кукуруза', 'el maíz', 'f', 46, 'food', { ruAccent: 'кукуру́за' }), 'кукуру́за'),
   acc(n('n-frijol', 'фасоль', 'el frijol', 'f', 46, 'food', {
     ruAccent: 'фасо́ль',
-    plCases: { nom: 'фасоли', gen: 'фасолей', dat: 'фасолям', acc: 'фасоли', instr: 'фасолями', prep: 'фасолях' },
+    // неисчислимое по-русски: мн.ч. как ед.ч. (не «фасоли»; зеркало vamos bbfe0db)
+    plCases: { nom: 'фасо́ль', gen: 'фасоле́й', dat: 'фасоля́м', acc: 'фасо́ль', instr: 'фасоля́ми', prep: 'фасоля́х' },
   }), 'фасо́ль'),
   acc(n('n-nut', 'нут', 'el garbanzo', 'm', 46, 'food', { singularOnly: true, ruAccent: 'нут' }), 'нут'),
   acc(n('n-chechevitsa', 'чечевица', 'la lenteja', 'f', 46, 'food', { singularOnly: true, ruAccent: 'чече́вица' }), 'чече́вица'),

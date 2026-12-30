@@ -114,6 +114,26 @@ describe('guía: estructura', () => {
       expect(LESSON_THEORY[t.lesson!], `${t.id}: teoría`).toBeDefined()
     }
   })
+
+  it('bloques timeline (зеркало vamos): темы видов подсвечивают свою часть шкалы', () => {
+    const TENSE_IDS = new Set(['past-imp', 'past-perf', 'present', 'fut-perf', 'fut-imp'])
+    // у тем про вид есть блок timeline с корректной подсветкой
+    const withTimeline = REFERENCE_TOPICS.filter((t) =>
+      t.blocks.some((b) => b.kind === 'timeline'),
+    )
+    for (const must of ['ref-vid-pary', 'ref-vid-es', 'ref-vid-futuro']) {
+      expect(withTimeline.map((t) => t.id), must).toContain(must)
+    }
+    for (const t of withTimeline) {
+      for (const b of t.blocks) {
+        if (b.kind !== 'timeline') continue
+        if (b.highlight !== undefined) {
+          expect(b.highlight.length, t.id).toBeGreaterThan(0)
+          for (const id of b.highlight) expect(TENSE_IDS.has(id), `${t.id}: ${id}`).toBe(true)
+        }
+      }
+    }
+  })
 })
 
 describe('guía: alfabeto y lectura', () => {

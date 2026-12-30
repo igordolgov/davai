@@ -21,6 +21,19 @@ export type PhraseKind = 'aff' | 'neg' | 'yesno' | 'qw'
 
 export const KIND_ORDER: PhraseKind[] = ['aff', 'neg', 'yesno']
 
+// ============================================================
+// ВРЕМЕНА НА ЛИНИИ ВРЕМЕНИ (зеркало vamos: TenseId/TENSE_ORDER;
+// у каждого времени постоянный цвет, подсветка «где я во времени»).
+// Русская шкала: видовые пары прош./буд. вокруг настоящего —
+// НСВ «делал» → СВ «сделал» → «делаю» → СВ «сделаю» → НСВ
+// «буду делать». Идентификаторы — роли на шкале; подписи точек
+// (русские слова целевого языка) и переводы (es) — в TimeLine.vue
+// и i18n.
+// ============================================================
+export type TenseId = 'past-imp' | 'past-perf' | 'present' | 'fut-perf' | 'fut-imp'
+
+export const TENSE_ORDER: TenseId[] = ['past-imp', 'past-perf', 'present', 'fut-perf', 'fut-imp']
+
 /** Названия вариантов (интерфейс — испанский) */
 export const KIND_LABELS: Record<PhraseKind, { es: string }> = {
   aff: { es: 'afirmativas' },

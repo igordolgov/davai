@@ -85,8 +85,9 @@ export const NOUNS_ANIMALS: Word[] = [
 // ============================================================
 export const NOUNS_NATURE: Word[] = [
   acc(n('n-arbol', 'дерево', 'el árbol', 'n', 28, 'thing', {
+    // pl: дере́вья (не «дерева́» — регулярка с.р. на -о; зеркало vamos):
     // Р. мн. «деревьев» — с «ь» (деревьев, не «деревев»)
-    plCases: { nom: 'дерева́', gen: 'дере́вьев', dat: 'дерева́м', acc: 'дерева́', instr: 'дерева́ми', prep: 'дерева́х' },
+    plCases: { nom: 'дере́вья', gen: 'дере́вьев', dat: 'дере́вьям', acc: 'дере́вья', instr: 'дере́вьями', prep: 'дере́вьях' },
     ruAccent: 'де́рево',
   }), 'де́рево'),
   acc(n('n-flor', 'цветок', 'la flor', 'm', 28, 'thing', {
@@ -118,7 +119,8 @@ export const NOUNS_FOOD2: Word[] = [
   acc(n('n-papa-rus', 'картошка', 'la papa', 'f', 29, 'food', { ruAccent: 'карто́шка' }), 'карто́шка'),
   acc(n('n-cebolla', 'лук', 'la cebolla', 'm', 29, 'food', { singularOnly: true, ruAccent: 'лук' }), 'лук'),
   acc(n('n-zanahoria', 'морковь', 'la zanahoria', 'f', 29, 'food', {
-    plCases: { nom: 'морко́ви', gen: 'морко́вей', dat: 'морко́вям', acc: 'морко́ви', instr: 'морко́вями', prep: 'морко́вях' },
+    // неисчислимое по-русски: мн.ч. как ед.ч. (не «моркови»; зеркало vamos bbfe0db)
+    plCases: { nom: 'морко́вь', gen: 'морко́вей', dat: 'морко́вям', acc: 'морко́вь', instr: 'морко́вями', prep: 'морко́вях' },
     ruAccent: 'морко́вь',
   }), 'морко́вь'),
   acc(n('n-pastel', 'торт', 'el pastel', 'm', 29, 'food', { ruAccent: 'торт' }), 'торт'),

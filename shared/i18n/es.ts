@@ -572,6 +572,16 @@ export const ES = {
   'exam.lessonsLesson': 'Lección {n}',
   'exam.lessonsClean': 'Ningún error: nivel parejo en todas las temas',
 
+  // Línea del tiempo (зеркало vamos): escala de aspecto/tiempo del ruso
+  'timeline.title': 'La línea del tiempo',
+  'timeline.note': 'Todos los tiempos en una sola línea. Lo resaltado es el tiempo de que se trata: «делал» — proceso de siempre, «сделал» — terminado ayer, «делаю» — ahora, «сделаю» — terminado mañana, «буду делать» — mañana, en proceso',
+  'timeline.now': 'ahora',
+  'timeline.t.past-imp': 'de siempre (imperfecto)',
+  'timeline.t.past-perf': 'terminado (ayer)',
+  'timeline.t.present': 'ahora mismo',
+  'timeline.t.fut-perf': 'terminado (mañana)',
+  'timeline.t.fut-imp': 'en proceso (mañana)',
+
 
   'footer.tagline': '¡Davai! — ruso para hispanohablantes · Nuxt 4 + PWA',
   'footer.stats': '{words} palabras · {templates} plantillas · {mln} millones de frases',

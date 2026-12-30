@@ -9,6 +9,7 @@
 // ============================================================
 
 import type { LevelId } from './lessons'
+import type { TenseId } from '../phrases/schema'
 
 /** Ejemplo: frase rusa + español */
 export interface RefExample {
@@ -41,6 +42,7 @@ export type RefBlock =
   | { kind: 'table'; head: string[]; rows: string[][] }
   | { kind: 'examples'; items: RefExample[] }
   | { kind: 'letters'; items: RefLetter[] }
+  | { kind: 'timeline'; highlight?: TenseId[] }
 
 /** Tema de la guía */
 export interface RefTopic {
@@ -1357,6 +1359,8 @@ const refVidPary: RefTopic = {
       { ru: 'Я сделал домашнее задание', es: 'Hice la tarea (terminado)' },
       { ru: 'Я уже прочитал книгу', es: 'Ya me leí el libro' },
     ] },
+    // Линия времени (зеркало vamos): пара прош. НСВ/СВ + настоящее
+    { kind: 'timeline', highlight: ['past-imp', 'past-perf', 'present'] },
   ],
 }
 
@@ -1390,6 +1394,8 @@ const refVidEs: RefTopic = {
       { ru: 'Я читал журнал', es: 'Leía la revista (imperfecto)' },
       { ru: 'Я уже написал письмо', es: 'Ya escribí la carta' },
     ] },
+    // Линия времени (зеркало vamos): контраст прошлых видов с исп. прошедшим
+    { kind: 'timeline', highlight: ['past-imp', 'past-perf'] },
   ],
 }
 
@@ -1423,6 +1429,8 @@ const refVidFuturo: RefTopic = {
       { ru: 'Завтра я буду покупать хлеб', es: 'Mañana voy a comprar pan' },
       { ru: 'Я получу зарплату в пятницу', es: 'Recibiré el sueldo el viernes' },
     ] },
+    // Линия времени (зеркало vamos): пара будущих видов
+    { kind: 'timeline', highlight: ['fut-perf', 'fut-imp'] },
   ],
 }
 

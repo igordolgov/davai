@@ -13,6 +13,7 @@ import { onMounted, ref } from 'vue'
 import type { RefBlock, RefLetter } from '#shared/data/reference'
 import { speechAvailable } from '~/composables/useSpeech'
 import SpeakButton from './SpeakButton.vue'
+import TimeLine from './TimeLine.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -93,4 +94,6 @@ template(v-for="(b, i) in blocks" :key="i")
         span.text-sm.font-medium {{ lang === 'ru' ? ex.ru : ex.es }}
         span.text-xs(class="text-base-content/60") {{ lang === 'ru' ? ex.es : ex.ru }}
       SpeakButton(:text="lang === 'ru' ? ex.ru : ex.es")
+  //- Линия времени (зеркало vamos): шкала видов с подсветкой темы
+  TimeLine(v-else-if="b.kind === 'timeline'" :highlight="b.highlight")
 </template>

@@ -14,6 +14,11 @@
   themes: false;
 }
 
+/* Вариант dark: для утилит Tailwind (TimeLine-цвета и др.) — привязка
+   к data-theme="davai-dark" на <html>, НЕ к prefers-color-scheme ОС
+   (тема переключается вручную в приложении). Зеркало vamos. */
+@custom-variant dark (&:where([data-theme="davai-dark"], [data-theme="davai-dark"] *));
+
 /* ============================================================
    Светлая тема: тёплая кремовая база, терракотовый primary,
    бирюзовый secondary, янтарный accent.

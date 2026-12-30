@@ -1402,8 +1402,10 @@ function check() {
 // переключателю)» — как в «Conjugaciones», settings.buildAutoVoice,
 // по умолчанию ВКЛ). Порядок «звук — пауза — диктор»: звук верного
 // ответа играется мгновенно (practice.vue onAnswered → playAnswer),
-// фраза целиком — через три секунды: плитки успевают показаться,
-// фраза — дочитаться глазами, потом слышна её интонация.
+// фраза целиком — через полсекунды: плитки показываются мгновенно,
+// короткая пауза — и слышна интонация целой фразы (снижение паузы
+// 3 с → 0,5 с — зеркало vamos 9c68915/8dfad62/cf19ec1 по просьбе
+// пользователя: «Reduce AUTO_VOICE_DELAY_MS»).
 // Озвучивается СОБРАННАЯ фраза — БЕЗ ударений (stripAccent: TTS
 // читает «дела́» по словарям чужих языков, чистая форма — по-русски).
 // ТАЙМЕР НЕ ПЕРЕЖИВАЕТ УПРАЖНЕНИЕ: гасится при перемонте
@@ -1412,7 +1414,7 @@ function check() {
 // ============================================================
 const { progress } = useProgress()
 const buildAutoVoice = computed(() => progress.value.settings.buildAutoVoice !== false)
-const AUTO_VOICE_DELAY_MS = 3000
+const AUTO_VOICE_DELAY_MS = 500
 let voiceTimer: ReturnType<typeof setTimeout> | null = null
 
 function scheduleBuiltVoice() {

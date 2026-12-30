@@ -51,11 +51,13 @@ describe('QuizBuild: автоозвучка верной собранной фр
     vi.useRealTimers()
   })
 
-  it('верная сборка: через 3 с фраза произносится целиком (без ударений)', async () => {
+  it('верная сборка: через 0,5 с фраза произносится целиком (без ударений) — снижение паузы 3 с → 0,5 с (зеркало vamos cf19ec1); проверяем ГРАНИЦУ: 400 мс — тихо, 500 мс — голос', async () => {
     const w = mount(QuizBuild, { props: { ...BASE } })
     await buildCorrect(w)
     expect(speakRuMock).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(3000)
+    await vi.advanceTimersByTimeAsync(400)
+    expect(speakRuMock).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(100)
     expect(speakRuMock).toHaveBeenCalledTimes(1)
     expect(speakRuMock).toHaveBeenCalledWith('Я читаю книгу')
   })

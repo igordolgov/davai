@@ -1,0 +1,123 @@
+// ============================================================
+// test/components/quiz-choice-autovoice.spec.ts — автоозвучка
+// правильного ответа в «Test de opciones» (зеркало vamos
+// choiceAutoVoice; запрос пользователя: «Добавь автоозвучку
+// правильного ответа (по переключателю) в Тест-выбор как в
+// Сборке фразы» — settings.choiceAutoVoice, по умолчанию ВКЛ):
+// 1) верный ответ (ES → RU) — правильный РУССКИЙ вариант (ударная
+//    форма из вариантов) произносится через 0,7 с (граница:
+//    600 мс — тихо, 700 мс — голос);
+// 2) неверный ответ — правильный вариант тоже произносится
+//    («Верный ответ» слышен сразу);
+// 3) переключатель ВЫКЛ (settings.choiceAutoVoice = false) — тишина;
+// 4) экзамен (strict) — тишина: экзамен измеряет, а не учит;
+// 5) RU → ES — тишина: испанская озвучка убрана (русский синтез
+//    коверкал испанский текст), ruAnswer пуст;
+// 6) аудио-упражнение (без answerRu) — тишина: ответ — это и есть
+//    вопрос;
+// 7) перемонт до паузы — тишина: таймер гасится при размонтировании.
+// ============================================================
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import QuizChoice from '../../app/components/QuizChoice.vue'
+import { resetProgress, useProgress } from '../../app/composables/useProgress'
+
+const { speakRuMock } = vi.hoisted(() => ({ speakRuMock: vi.fn() }))
+vi.mock('~/composables/useSpeech', () => ({
+  speakRu: speakRuMock,
+  speechAvailable: () => true,
+  unlockSpeech: () => {},
+}))
+
+const BASE = {
+  questionEs: 'uno',
+  options: ['оди́н', 'два́', 'три́', 'четы́ре'],
+  answerIndex: 2,
+  answerRu: 'три',
+} as const
+
+/** Кнопка-вариант с данным текстом (до раскрытия других кнопок нет) */
+function optionButton(w: ReturnType<typeof mount>, text: string) {
+  const b = w.findAll('button').find((x) => x.text().includes(text))
+  expect(b, `вариант «${text}» не найден`).toBeTruthy()
+  return b!
+}
+
+describe('QuizChoice: автоозвучка правильного ответа', () => {
+  beforeEach(() => {
+    resetProgress()
+    speakRuMock.mockClear()
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('верный ответ (ES → RU): правильный вариант произносится после паузы', async () => {
+    const w = mount(QuizChoice, { props: { ...BASE } })
+    await optionButton(w, 'три́').trigger('click')
+    expect(speakRuMock).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(600)
+    expect(speakRuMock).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(100)
+    expect(speakRuMock).toHaveBeenCalledTimes(1)
+    // ударная форма из вариантов (options[answerIndex]), не answerRu
+    expect(speakRuMock).toHaveBeenCalledWith('три́')
+  })
+
+  it('неверный ответ: правильный вариант тоже произносится', async () => {
+    const w = mount(QuizChoice, { props: { ...BASE } })
+    await optionButton(w, 'оди́н').trigger('click')
+    await vi.advanceTimersByTimeAsync(700)
+    expect(speakRuMock).toHaveBeenCalledTimes(1)
+    expect(speakRuMock).toHaveBeenCalledWith('три́')
+  })
+
+  it('переключатель ВЫКЛ (settings.choiceAutoVoice = false) — тишина', async () => {
+    const { setProgressSetting } = useProgress()
+    setProgressSetting('choiceAutoVoice', false)
+    const w = mount(QuizChoice, { props: { ...BASE } })
+    await optionButton(w, 'три́').trigger('click')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(speakRuMock).not.toHaveBeenCalled()
+  })
+
+  it('экзамен (strict) — без озвучки: экзамен измеряет, а не учит', async () => {
+    const w = mount(QuizChoice, { props: { ...BASE, strict: true } })
+    await optionButton(w, 'три́').trigger('click')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(speakRuMock).not.toHaveBeenCalled()
+  })
+
+  it('RU → ES — тишина: испанская озвучка убрана (ruAnswer пуст)', async () => {
+    const w = mount(QuizChoice, {
+      props: {
+        questionRu: 'один',
+        options: ['uno', 'dos', 'tres', 'cuatro'],
+        answerIndex: 2,
+        answerEs: 'tres',
+      },
+    })
+    await optionButton(w, 'tres').trigger('click')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(speakRuMock).not.toHaveBeenCalled()
+  })
+
+  it('аудио-упражнение (без answerRu) — тишина: ответ — это и есть вопрос', async () => {
+    const w = mount(QuizChoice, {
+      props: { options: BASE.options, answerIndex: BASE.answerIndex },
+    })
+    await optionButton(w, 'три́').trigger('click')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(speakRuMock).not.toHaveBeenCalled()
+  })
+
+  it('перемонт до паузы — таймер погашен, тишина', async () => {
+    const w = mount(QuizChoice, { props: { ...BASE } })
+    await optionButton(w, 'три́').trigger('click')
+    await vi.advanceTimersByTimeAsync(100)
+    w.unmount()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(speakRuMock).not.toHaveBeenCalled()
+  })
+})

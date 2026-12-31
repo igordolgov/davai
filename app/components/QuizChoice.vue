@@ -14,14 +14,19 @@
 // ИСПАНСКАЯ ОЗВУЧКА УБРАНА: русский синтез речи коверкал
 // испанский текст («русский диктор»), поэтому испанский вопрос
 // не озвучивается вовсе (просьба пользователя).
+// Правильный РУССКИЙ ответ (ES → RU) произносится сам
+// (settings.choiceAutoVoice, по умолчанию ВКЛ; переключатель в меню
+// практики) — как в «Construir frases»; RU → ES и аудио молчат.
 // В строке «¡Correcto!» слова больше нет: русское слово с
 // транскрипцией и озвучкой видно рядом с вопросом — дубль в
 // фидбеке только путал (просьба пользователя).
 // ============================================================
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
 import RuTranscription from './RuTranscription.vue'
+import { useProgress } from '~/composables/useProgress'
+import { speakRu } from '~/composables/useSpeech'
 
 const props = defineProps<{
   questionEs?: string
@@ -54,9 +59,11 @@ function choose(index: number) {
   if (revealed.value) return
   selected.value = index
   revealed.value = true
-  // Без автоматической озвучки после ответа: пользователь сам решает,
-  // слушать ли слово ещё раз (кнопка 🔊). Автоозвучка здесь звучала
-  // плохо — особенно в аудио-упражнении, где варианты русские
+  // Озвучка правильного ответа — авто-блок ниже (watch revealed).
+  // Раньше автоматической озвучки здесь не было вовсе («звучала
+  // плохо — особенно в аудио-упражнении»): запрос вернул её ПО
+  // ПЕРЕКЛЮЧАТЕЛЮ, как в «Construir frases». RU → ES и аудио-упражнение
+  // молчат сами — ruAnswer там пуст
   const correct = index === props.answerIndex
   emit('answered', correct)
 }
@@ -72,6 +79,41 @@ const isCorrect = computed(() => selected.value === props.answerIndex)
 const ruAnswer = computed(() => {
   if (props.questionRu || !props.answerRu) return ''
   return props.options[props.answerIndex] ?? props.answerRu
+})
+
+// ============================================================
+// АВТООЗВУЧКА ПРАВИЛЬНОГО ОТВЕТА (зеркало vamos choiceAutoVoice;
+// запрос пользователя: «Добавь автоозвучку правильного ответа (по
+// переключателю) в Тест-выбор как в Сборке фразы»): по умолчанию ВКЛ.
+// Произносится ПРАВИЛЬНЫЙ РУССКИЙ ОТВЕТ (ruAnswer — ударная форма
+// из вариантов, ES → RU) через короткую паузу: похвала успевает
+// показаться; при НЕверном ответе тоже — «Верный ответ» слышен
+// сразу, 🔊 нажимать не нужно. RU → ES МОЛЧИТ: ruAnswer пуст, а
+// испанский текст в русском синтезе звучит неправильно (испанская
+// озвучка убрана — прежнее решение); аудио-упражнение тоже молчит
+// (answerRu туда не передаётся). В экзамене (strict) не действует:
+// экзамен измеряет, а не учит. Таймер гасится при перемонте
+// упражнения (onBeforeUnmount) — с автопереходом голос не звучит
+// ПОСЛЕ смены упражнения
+// ============================================================
+const { progress } = useProgress()
+const choiceAutoVoice = computed(() => progress.value.settings.choiceAutoVoice !== false)
+
+const AUTO_VOICE_DELAY_MS = 700
+let voiceTimer: ReturnType<typeof setTimeout> | null = null
+
+watch(revealed, (v) => {
+  if (!v || !choiceAutoVoice.value || props.strict || !ruAnswer.value) return
+  const text = ruAnswer.value
+  if (voiceTimer) clearTimeout(voiceTimer)
+  voiceTimer = setTimeout(() => {
+    voiceTimer = null
+    void speakRu(text)
+  }, AUTO_VOICE_DELAY_MS)
+})
+
+onBeforeUnmount(() => {
+  if (voiceTimer) clearTimeout(voiceTimer)
 })
 
 /** Пояснение выбранного неверного варианта: «где» — это «dónde» */

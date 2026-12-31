@@ -274,6 +274,19 @@ function toggleBuildVoice(e: Event) {
   setProgressSetting('buildAutoVoice', (e.target as HTMLInputElement).checked)
 }
 
+// Автоозвучка правильного ответа («Test de opciones», зеркало
+// vamos choiceAutoVoice — запрос пользователя «как в Сборке фразы,
+// по переключателю»): правильный русский вариант произносится сам
+// после проверки — и при верном, и при неверном ответе
+// (RU → ES и аудио-упражнение молчат: испанская озвучка убрана).
+// Переключатель — рядом с «Озвучкой собранной фразы»; по умолчанию
+// включена
+const choiceAutoVoice = computed(() => progress.value.settings.choiceAutoVoice !== false)
+
+function toggleChoiceVoice(e: Event) {
+  setProgressSetting('choiceAutoVoice', (e.target as HTMLInputElement).checked)
+}
+
 // Цветная подсветка плиток «Сборки фразы» по роли слова — переключатель
 // перенесён в настройки программы (Ajustes): в строке упражнения на
 // мобильном для него не было места. По умолчанию включена (как было до
@@ -923,6 +936,12 @@ div.mb-2(v-if="mode === 'menu' && progressReady")
       input.toggle.toggle-sm.toggle-primary(type="checkbox" :checked="buildAutoVoice" @change="toggleBuildVoice($event)")
       span.text-sm.font-medium {{ t('practice.buildVoice') }}
     p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.buildVoiceHint') }}
+    //- Автоозвучка правильного ответа («Test de opciones»): зеркало
+    //- vamos choiceAutoVoice, по умолчанию включена
+    label.flex.items-center.gap-2.cursor-pointer.select-none.mt-2
+      input.toggle.toggle-sm.toggle-primary(type="checkbox" :checked="choiceAutoVoice" @change="toggleChoiceVoice($event)")
+      span.text-sm.font-medium {{ t('practice.choiceVoice') }}
+    p.text-xs.text-center(class="max-w-md text-base-content/50") {{ t('practice.choiceVoiceHint') }}
     //- Письмо транскрипции: латиница (приоритет) / кириллица —
     //- действует во всех упражнениях, карточках и после проверки
     label.flex.items-center.gap-2.cursor-pointer.select-none.mt-2

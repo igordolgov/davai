@@ -272,6 +272,11 @@ export const ES = {
   // верная сборка через паузу произносится целиком
   'practice.buildVoice': 'Pronunciar la frase armada',
   'practice.buildVoiceHint': 'En «Construir frases» la frase correcta se pronuncia entera tres segundos después — oirás la entonación sin pulsar el icono de voz. Desactívalo si molesta.',
+
+  // Автоозвучка правильного ответа («Test de opciones», зеркало vamos):
+  // правильный русский вариант произносится сам после проверки
+  'practice.choiceVoice': 'Pronunciar la respuesta correcta',
+  'practice.choiceVoiceHint': 'En «Test de opciones» la respuesta correcta en ruso se pronuncia sola al comprobar — aciertes o no (el icono de voz queda igual). Sin voz en RU → ES ni en el ejercicio de audio ni en el examen.',
   'practice.colorTilesHint': 'Fichas en color: verbo, objeto, pronombre, adverbio, determinante, pregunta y preposición, cada uno de su color',
   'practice.mistakesLeft': 'Quedan por repasar: {n}',
   'practice.mistakesBanner': 'Repetimos errores y suposiciones',

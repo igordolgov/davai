@@ -219,8 +219,16 @@ function rate(r: SelfRating) {
         p.chest-hint(class="text-xs text-base-content/60 mt-1 px-3 text-center") {{ rewardHint }}
         p.chest-phrase(class="text-xs text-base-content/60 mt-1") {{ chestPhrase }}
 
-    .flex.gap-2(class="mt-1.5")
+    //- Три кнопки: на узком экране переносятся (flex-wrap).
+    //- «Escuchar en el coche» замыкает цикл практика → плеер: только
+    //- что собранные фразы сразу уходят в «Escuchar al volante»
+    //- (/listen; зеркало vamos). Размер как у соседних кнопок ряда —
+    //- btn-sm выбился бы по высоте
+    .flex.gap-2.flex-wrap.justify-center(class="mt-1.5")
       button.btn.btn-primary(@click="emit('again')") {{ t('practice.again') }}
+      NuxtLink.btn.btn-outline(to="/listen" class="gap-2")
+        AppIcon(name="volume-2" class="w-4 h-4")
+        | {{ t('practice.listenInCar') }}
       button.btn.btn-ghost(@click="emit('finish')") {{ t('practice.toDashboard') }}
 
     //- Подсказка жеста: свайп обнаруживается плохо — честно показываем

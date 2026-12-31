@@ -2,14 +2,20 @@
 // test/components/session-result.spec.ts — итог сессии (davai):
 // проценты и кнопки; свайп справа налево по карточке = «Otra
 // sesión» (дубль основной кнопки); короткий жест — не срабатывает.
+// Кнопка «Escuchar en el coche» замыкает цикл практика → плеер
+// (/listen; зеркало vamos).
 // ============================================================
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import SessionResult from '../../app/components/SessionResult.vue'
 
+// NuxtLink — автоимпорт Nuxt (вне приложения не резолвится):
+const STUBS = { NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } }
+
 function result() {
   return mount(SessionResult, {
     props: { correct: 7, wrong: 3, newWords: [{ ru: 'дом', es: 'casa' }] },
+    global: { stubs: STUBS },
   })
 }
 
@@ -29,6 +35,13 @@ describe('SessionResult', () => {
     await w.findAll('button').find((b) => b.text() === 'Al inicio')!.trigger('click')
     expect(w.emitted('again')).toHaveLength(1)
     expect(w.emitted('finish')).toHaveLength(1)
+  })
+
+  it('кнопка «Escuchar en el coche» ведёт в /listen — цикл практика → плеер', () => {
+    const w = result()
+    const link = w.find('a[href="/listen"]')
+    expect(link.exists()).toBe(true)
+    expect(link.text()).toContain('Escuchar en el coche')
   })
 
   it('свайп справа налево по карточке = «Otra sesión»', async () => {
@@ -76,6 +89,7 @@ describe('SessionResult: сундук (переменное подкреплен
   it('клик по сундуку открывает случайную награду (XP/бустер/заморозка)', async () => {
     const w = mount(SessionResult, {
       props: { correct: 7, wrong: 3, newWords: [], chest: true },
+      global: { stubs: STUBS },
     })
     const chest = w.findAll('button').find((b) => b.text().includes('Abre el cofre'))
     expect(chest).toBeDefined()
@@ -92,6 +106,7 @@ describe('SessionResult: сундук (переменное подкреплен
   it('повторный клик по открытому сундуку не перевыбирает награду', async () => {
     const w = mount(SessionResult, {
       props: { correct: 7, wrong: 3, newWords: [], chest: true },
+      global: { stubs: STUBS },
     })
     await w.findAll('button').find((b) => b.text().includes('Abre el cofre'))!.trigger('click')
     const after = w.text()
@@ -108,6 +123,7 @@ describe('SessionResult: сундук (переменное подкреплен
   it('открытие анимированное: крышка откинута, искры, одна из фраз сундука', async () => {
     const w = mount(SessionResult, {
       props: { correct: 7, wrong: 3, newWords: [], chest: true },
+      global: { stubs: STUBS },
     })
     await w.findAll('button').find((b) => b.text().includes('Abre el cofre'))!.trigger('click')
     // Открытый сундук: блок с откинутой крышкой и шестью искрами
@@ -129,6 +145,7 @@ describe('SessionResult: сундук (переменное подкреплен
   it('bajo el premio hay explicación de lo que significa (запрос пользователя)', async () => {
     const w = mount(SessionResult, {
       props: { correct: 7, wrong: 3, newWords: [], chest: true },
+      global: { stubs: STUBS },
     })
     await w.findAll('button').find((b) => b.text().includes('Abre el cofre'))!.trigger('click')
     // Пояснение конкретно для выпавшего вида награды (одна из трёх)

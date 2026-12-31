@@ -138,3 +138,24 @@ export function useSound() {
 
   return { soundOn, playCorrect, playWrong, playXp, playChest, playAnswer }
 }
+
+// ============================================================
+// playChime — короткий сигнал перед фразой в режиме «Escuchar al
+// volante» (/listen; зеркало vamos). Возвращает Promise, резолвится
+// после звука (~220 мс) — плеер ждёт перед запуском речи.
+//
+// НЕ зависит от settings.soundOn: chime — не отклик на ответ,
+// а навигационный ориентир в дороге. Без него водитель не понимает,
+// когда сейчас заговорит голос. Если понадобится — добавим
+// отдельную настройку settings.listenChime (дефолт true).
+// ============================================================
+export function playChime(): Promise<void> {
+  return new Promise((resolve) => {
+    const ac = ensureCtx()
+    if (!ac) { resolve(); return }
+    // Одна мягкая нота — 880 Гц, тихая (0.09), 180 мс
+    tone(ac, 880, 0, 0.18, 'sine', 0.09)
+    // Резолвимся после затухания — плеер ждёт и запускает речь
+    setTimeout(resolve, 220)
+  })
+}

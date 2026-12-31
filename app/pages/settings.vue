@@ -235,6 +235,29 @@ function onGoalRing(e: Event) {
   setProgressSetting('goalRingOn', (e.target as HTMLInputElement).checked)
 }
 
+// ============================================================
+// «Escuchar al volante» (/listen, зеркало vamos): темп плеера —
+// паузы до перевода и между фразами, формат ru-es/ru-only, скорость
+// речи. Значения читает композабл useListen через computed на
+// settings.listen* — настройка применяется на лету, даже посреди
+// сессии
+// ============================================================
+function onListenRecall(e: Event) {
+  setProgressSetting('listenRecallMs', Number((e.target as HTMLSelectElement).value))
+}
+
+function onListenGap(e: Event) {
+  setProgressSetting('listenGapMs', Number((e.target as HTMLSelectElement).value))
+}
+
+function onListenPattern(e: Event) {
+  setProgressSetting('listenPattern', (e.target as HTMLSelectElement).value)
+}
+
+function onListenRate(e: Event) {
+  setProgressSetting('listenRate', Number((e.target as HTMLSelectElement).value))
+}
+
 function onReset() {
   resetProgress()
   confirmReset.value = false
@@ -310,6 +333,52 @@ h1.text-2xl.font-bold.text-primary.mb-1 {{ t('set.title') }}
         option(v-for="h in REMINDER_OPTIONS" :key="h" :value="h") {{ h }}
     button.btn.btn-outline.btn-xs.w-fit.mt-1(v-if="reminderNeedPermission" @click="askNotifications()") {{ t('set.reminderAllow') }}
     p(v-else-if="reminderDenied" class="text-xs text-base-content/50 mt-1") {{ t('set.reminderDenied') }}
+
+//- «Escuchar al volante» (/listen; зеркало vamos): темп плеера.
+//- Четыре селекта — пауза до перевода, пауза между фразами, формат,
+//- скорость речи. Раскладка как у «Времени напоминания»: label
+//- слева, select справа
+.card.bg-base-100.shadow-sm.border.border-base-300.mb-2.anim-rise
+  .card-body(class="p-3 sm:p-4 gap-2")
+    h2.card-title.text-lg
+      AppIcon(name="volume-2" class="mr-1 inline-block align-[-0.15em]")
+      | {{ t('listen.settingsTitle') }}
+    p(class="text-sm text-base-content/60") {{ t('listen.settingsHint') }}
+    label.form-control.flex.flex-row.items-center.justify-between.gap-3(class="mt-2 max-w-xs")
+      span.label-text(class="pb-0 whitespace-nowrap") {{ t('listen.recallPause') }}
+      select.select.select-bordered.select-sm(
+        :value="progress.settings.listenRecallMs ?? 2500"
+        @change="onListenRecall($event)"
+      )
+        option(:value="1500") {{ t('listen.recallFast') }}
+        option(:value="2500") {{ t('listen.recallNormal') }}
+        option(:value="4000") {{ t('listen.recallSlow') }}
+    label.form-control.flex.flex-row.items-center.justify-between.gap-3(class="max-w-xs")
+      span.label-text(class="pb-0 whitespace-nowrap") {{ t('listen.gapPause') }}
+      select.select.select-bordered.select-sm(
+        :value="progress.settings.listenGapMs ?? 3500"
+        @change="onListenGap($event)"
+      )
+        option(:value="2000") {{ t('listen.gapShort') }}
+        option(:value="3500") {{ t('listen.gapNormal') }}
+        option(:value="5000") {{ t('listen.gapLong') }}
+    label.form-control.flex.flex-row.items-center.justify-between.gap-3(class="max-w-xs")
+      span.label-text(class="pb-0 whitespace-nowrap") {{ t('listen.pattern') }}
+      select.select.select-bordered.select-sm(
+        :value="progress.settings.listenPattern ?? 'ru-es'"
+        @change="onListenPattern($event)"
+      )
+        option(value="ru-es") {{ t('listen.patternRuEs') }}
+        option(value="ru-only") {{ t('listen.patternRuOnly') }}
+    label.form-control.flex.flex-row.items-center.justify-between.gap-3(class="max-w-xs")
+      span.label-text(class="pb-0 whitespace-nowrap") {{ t('listen.rate') }}
+      select.select.select-bordered.select-sm(
+        :value="progress.settings.listenRate ?? 0.92"
+        @change="onListenRate($event)"
+      )
+        option(:value="0.85") {{ t('listen.rateSlow') }}
+        option(:value="0.92") {{ t('listen.rateNormal') }}
+        option(:value="1") {{ t('listen.rateFast') }}
 
 //- Импорт/экспорт прогресса + сброс прогресса.
 //- На десктопе встаёт рядом с карточкой установки PWA (если она есть)

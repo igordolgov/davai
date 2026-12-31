@@ -91,6 +91,16 @@ const reviewCount = computed(() => inProgressWords(progress.value).length)
 // карточки выученных слов)
 const srsDue = computed(() => srsDueCount(progress.value, Date.now()))
 
+// ── «Escuchar al volante»: есть ли что проигрывать ───────────
+// Карточка-вход на /listen показывается только если у пользователя
+// есть ХОТЯ БЫ ОДНА практикованная фраза — источник очереди
+// buildListenQueue фильтрует progress.phrases по practiced > 0.
+// Иначе — не показываем: клик вёл бы в EmptyState (как у новичка,
+// который ещё не дошёл до сборки фраз)
+const hasListenMaterial = computed(() =>
+  Object.values(progress.value.phrases ?? {}).some((p) => (p.practiced ?? 0) > 0),
+)
+
 // Дневная цель: ответов сегодня / цель (кольцо в приветствии).
 // Ответы = практика и карточки «Повторения» — см. shared/daily.ts
 const todayAnswers = computed(() => dailyAnswers(progress.value.daily))
@@ -329,6 +339,23 @@ div(:aria-busy="!progressReady")
           h2.card-title.text-sm {{ t('dash.srsDue', { n: srsDue }) }}
           span.btn.btn-primary.btn-sm {{ t('dash.reviewStart') }}
 
+      //- «Escuchar al volante»: пассивный аудио-режим (страница /listen;
+      //- зеркало vamos). Показывается только если есть практикованные
+      //- фразы (источник очереди buildListenQueue — progress.phrases с
+      //- practiced > 0). Новичку карточка не показывается: иначе клик
+      //- вёл бы в EmptyState. Те же стили, что у соседних карточек
+      NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.block.anim-rise(
+        to="/listen"
+        :style="{ '--anim-i': 3 }"
+        v-if="hasListenMaterial"
+        class="transition-colors hover:shadow-md hover:border-primary"
+      )
+        .card-body(class="flex-row justify-between items-center gap-2 p-3")
+          h2.card-title.text-sm.flex.items-center.gap-2
+            AppIcon(name="volume-2" class="text-primary text-base shrink-0")
+            span {{ t('dash.listen') }}
+          span.btn.btn-primary.btn-sm {{ t('dash.listenStart') }}
+
       //- Экзамен: строгая проверка уровня. На мобиле две надписи —
       //- ПОЛОВИНЫ ШИРИНЫ каждая (grid-cols-2 на мобиле: flex-row сжимал
       //- их в одну уродливую строку); на десктопе карточка узкая
@@ -336,7 +363,7 @@ div(:aria-busy="!progressReady")
       //- тихий ghost
       NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.block.anim-rise(
         to="/exam"
-        :style="{ '--anim-i': 3 }"
+        :style="{ '--anim-i': 4 }"
         class="hover:shadow-md hover:border-primary transition-colors"
       )
         .card-body(class="lg:flex lg:flex-col lg:justify-between items-center lg:items-start gap-2 lg:gap-1 grid grid-cols-2 p-3")
@@ -349,7 +376,7 @@ div(:aria-busy="!progressReady")
       //- «статистика — отдельно и по запросу»)
       NuxtLink.card.bg-base-100.shadow-sm.border.border-base-300.block.anim-rise(
         to="/progress"
-        :style="{ '--anim-i': 4 }"
+        :style="{ '--anim-i': 5 }"
         class="transition-colors hover:shadow-md hover:border-primary"
       )
         .card-body(class="flex-row justify-between items-center gap-2 p-3")
@@ -359,7 +386,7 @@ div(:aria-busy="!progressReady")
           span.btn.btn-ghost.btn-sm {{ t('dash.progressOpen') }}
     template(v-else)
       .card.bg-base-100.shadow-sm.border.border-base-300(
-        v-for="i in 4"
+        v-for="i in 5"
         :key="`act-ph-${i}`"
       )
         .card-body(class="flex-row justify-between items-center gap-2 p-3")

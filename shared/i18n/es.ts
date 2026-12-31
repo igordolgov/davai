@@ -35,6 +35,11 @@ export const ES = {
   'dash.review': 'Palabras en curso: {n}',
   'dash.reviewStart': 'Repasar',
   'dash.srsDue': 'Tarjetas para repasar: {n}',
+  // «Escuchar al volante» (/listen): карточка-вход на дашборде
+  // (зеркало vamos dash.listen; показывается только при наличии
+  // практикованных фраз — источник очереди buildListenQueue)
+  'dash.listen': 'Escuchar al volante',
+  'dash.listenStart': 'Arrancamos',
   'dash.exam': 'Examen: comprobación del nivel',
   'dash.examHint': '20 preguntas sin pistas',
   'dash.goal': 'Meta del día',
@@ -361,6 +366,36 @@ export const ES = {
   'practice.again': 'Otra sesión',
   'practice.swipeHint': 'Desliza a la izquierda — «Otra sesión»',
   'practice.toDashboard': 'Al inicio',
+  // Кнопка в итогах сессии → /listen: замыкает цикл «практика → плеер»
+  'practice.listenInCar': 'Escuchar en el coche',
+
+  // «Escuchar al volante» (/listen, зеркало vamos listen.*):
+  // плеер и его настройки. Изучаемый язык — русский, перевод —
+  // испанский (инверсия языков относительно vamos)
+  'listen.play': 'Escuchar',
+  'listen.pause': 'Pausa',
+  'listen.prev': 'Atrás',
+  'listen.next': 'Saltar',
+  'listen.empty': 'Todavía no hay nada que escuchar — practica frases en Práctica o en Constructor',
+  'listen.toPractice': 'A la práctica',
+  'listen.toConstructor': 'Al constructor',
+  'listen.settingsTitle': 'Escuchar al volante',
+  'listen.settingsHint': 'Pausas del modo de audio: cuánto esperar antes de la traducción y entre frases',
+  'listen.recallPause': 'Pausa antes de la traducción',
+  'listen.recallFast': '1,5 s — rápido',
+  'listen.recallNormal': '2,5 s — normal',
+  'listen.recallSlow': '4 s — con calma',
+  'listen.gapPause': 'Pausa entre frases',
+  'listen.gapShort': '2 s — ritmo intenso',
+  'listen.gapNormal': '3,5 s — normal',
+  'listen.gapLong': '5 s — con margen',
+  'listen.pattern': 'Formato',
+  'listen.patternRuEs': 'Ruso → pausa → español',
+  'listen.patternRuOnly': 'Solo ruso (pausa para pensar)',
+  'listen.rate': 'Velocidad de la voz',
+  'listen.rateSlow': 'Lenta',
+  'listen.rateNormal': 'Normal',
+  'listen.rateFast': 'Rápida',
   'practice.needWords': 'Primero aprende palabras en las lecciones — la práctica aparecerá enseguida',
 
   // Повторение (флешки-SRS + слабые слова)

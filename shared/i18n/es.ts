@@ -396,6 +396,7 @@ export const ES = {
   'listen.rateSlow': 'Lenta',
   'listen.rateNormal': 'Normal',
   'listen.rateFast': 'Rápida',
+  'listen.showText': 'Mostrar el texto',
   'practice.needWords': 'Primero aprende palabras en las lecciones — la práctica aparecerá enseguida',
 
   // Повторение (флешки-SRS + слабые слова)

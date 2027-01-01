@@ -652,7 +652,8 @@ export function setProgressSetting(
     | 'listenRecallMs'
     | 'listenGapMs'
     | 'listenPattern'
-    | 'listenRate',
+    | 'listenRate'
+    | 'listenShowText',
   value: string | boolean | number,
 ): void {
   // dailyGoal приходит из select строкой/числом — храним числом

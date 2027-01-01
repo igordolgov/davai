@@ -339,7 +339,6 @@ const TOKEN_COLOR: Partial<Record<Word['pos'], string>> = {
   noun: 'noun',
   adjective: 'adj',
   preposition: 'prep',
-  determiner: 'prep',
   pronoun: 'pronoun',
   adverb: 'adverb',
 }

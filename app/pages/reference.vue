@@ -89,7 +89,9 @@ function blocksText(blocks: RefBlock[]): string[] {
     else if (b.kind === 'points') out.push(...b.items)
     else if (b.kind === 'table') out.push(...b.rows.flat())
     else if (b.kind === 'letters') out.push(...b.items.flatMap((l) => [l.letter, l.name, l.hint, l.example, l.exampleTr]))
-    else out.push(...b.items.flatMap((ex) => [ex.es, ex.ru]))
+    else if (b.kind === 'examples') out.push(...b.items.flatMap((ex) => [ex.es, ex.ru]))
+    // kind === 'timeline' — только подсветки, текста нет: в blocksText
+    // не попадает (раньше else читал b.items у timeline — падение в рантайме)
   }
   return out
 }

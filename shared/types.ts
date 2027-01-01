@@ -12,6 +12,7 @@
 // ============================================================
 
 import type { LevelId } from './data/lessons'
+import type { PhraseReviewState } from './phrases/review'
 
 /** Части речи, по которым организованы слова и уроки */
 export type PartOfSpeech =
@@ -397,6 +398,13 @@ export interface Progress {
   version: 1
   /** Слова: id → статистика ответов */
   words: Record<string, WordProgress>
+  /** SM-2-расписание повторения ФРАЗ (зеркало vamos phraseReviews):
+   *  ключ фразы (templateId|indexes|kind — та же гранулярность, что у
+   *  progress.phrases) → состояние. Пока davai не пишет SM-2 по фразам
+   *  (поле необязательное и пустое), но очередь «Escuchar conduciendo»
+   *  уже читает due-фразы (useListen) — при появлении записи SM-2
+   *  приоритет заработает без изменения схемы */
+  phraseReviews?: Record<string, PhraseReviewState>
   /** Фразы: ключ → статистика практики */
   phrases: Record<string, PhraseProgress>
   /** Фразы, отмеченные «уже выучил»: нормализованное русское предложение

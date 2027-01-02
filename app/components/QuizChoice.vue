@@ -16,12 +16,15 @@
 // не озвучивается вовсе (просьба пользователя).
 // Правильный РУССКИЙ ответ (ES → RU) произносится сам
 // (settings.choiceAutoVoice, по умолчанию ВКЛ; переключатель в меню
-// практики) — как в «Construir frases»; RU → ES и аудио молчат.
+// практики) — как в «Construir frases». Русский вопрос (RU → ES)
+// звучит и ДО выбора, и после — зеркало оранжевого испанского
+// вопроса в vamos (запрос пользователя); аудио молчит (ответ — и
+// есть вопрос).
 // В строке «¡Correcto!» слова больше нет: русское слово с
 // транскрипцией и озвучкой видно рядом с вопросом — дубль в
 // фидбеке только путал (просьба пользователя).
 // ============================================================
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useT } from '~/composables/useI18n'
 import type { WordTip } from '#shared/data/word-tips'
 import RuTranscription from './RuTranscription.vue'
@@ -88,9 +91,12 @@ const ruAnswer = computed(() => {
 // Произносится ПРАВИЛЬНЫЙ РУССКИЙ ОТВЕТ (ruAnswer — ударная форма
 // из вариантов, ES → RU) через короткую паузу: похвала успевает
 // показаться; при НЕверном ответе тоже — «Верный ответ» слышен
-// сразу, 🔊 нажимать не нужно. RU → ES МОЛЧИТ: ruAnswer пуст, а
-// испанский текст в русском синтезе звучит неправильно (испанская
-// озвучка убрана — прежнее решение); аудио-упражнение тоже молчит
+// сразу, 🔊 нажимать не нужно. RU → ES: ruAnswer пуст — после
+// выбора произносится сам вопрос (новое русское слово слышно и до,
+// и после выбора — зеркало оранжевого испанского вопроса в vamos,
+// запрос пользователя). ИСПАНСКИЙ ТЕКСТ НЕ ОЗВУЧИВАЕТСЯ вовсе
+// (прежнее решение: русский синтез коверкал испанский) — испанские
+// варианты и answerEs молчат. Аудио-упражнение молчит само
 // (answerRu туда не передаётся). В экзамене (strict) не действует:
 // экзамен измеряет, а не учит. Таймер гасится при перемонте
 // упражнения (onBeforeUnmount) — с автопереходом голос не звучит
@@ -100,11 +106,18 @@ const { progress } = useProgress()
 const choiceAutoVoice = computed(() => progress.value.settings.choiceAutoVoice !== false)
 
 const AUTO_VOICE_DELAY_MS = 700
+const QUESTION_VOICE_DELAY_MS = 500
 let voiceTimer: ReturnType<typeof setTimeout> | null = null
+let questionTimer: ReturnType<typeof setTimeout> | null = null
 
 watch(revealed, (v) => {
-  if (!v || !choiceAutoVoice.value || props.strict || !ruAnswer.value) return
-  const text = ruAnswer.value
+  if (!v) return
+  // Ответ пришёл раньше «до»-озвучки — гасим её: после ответа
+  // звучит только «после»-озвучка (иначе одно слово два раза подряд)
+  if (questionTimer) { clearTimeout(questionTimer); questionTimer = null }
+  if (!choiceAutoVoice.value || props.strict) return
+  const text = ruAnswer.value || props.questionRu
+  if (!text) return
   if (voiceTimer) clearTimeout(voiceTimer)
   voiceTimer = setTimeout(() => {
     voiceTimer = null
@@ -112,8 +125,33 @@ watch(revealed, (v) => {
   }, AUTO_VOICE_DELAY_MS)
 })
 
+// ============================================================
+// АВТООЗВУЧКА ВОПРОСА ДО ВЫБОРА (запрос пользователя: «оранжевые
+// слова со значком динамика (новые, сверху) не автоозвучиваются —
+// они должны озвучиваться и до выбора и после»; зеркало vamos — там
+// звучит испанский вопрос ES → RU, здесь русский вопрос RU → ES):
+// новое русское слово произносится при появлении упражнения, ДО
+// выбора испанского перевода — как в аудио-упражнении (фраза
+// звучит сразу). Подсказкой не служит: произношение не выдаёт
+// перевод. В ES → RU молчит: вопрос испанский, а правильный
+// русский ответ озвучивать до выбора нельзя — он и есть ответ.
+// Тот же переключатель choiceAutoVoice и тишина на экзамене
+// (strict). Быстрый выбор до паузы гасит таймер (см. watch
+// revealed). Упражнение перемонтируется с :key="seq" — onMounted
+// срабатывает на каждом новом вопросе
+// ============================================================
+onMounted(() => {
+  const text = props.questionRu
+  if (!text || props.strict || !choiceAutoVoice.value) return
+  questionTimer = setTimeout(() => {
+    questionTimer = null
+    void speakRu(text)
+  }, QUESTION_VOICE_DELAY_MS)
+})
+
 onBeforeUnmount(() => {
   if (voiceTimer) clearTimeout(voiceTimer)
+  if (questionTimer) clearTimeout(questionTimer)
 })
 
 /** Пояснение выбранного неверного варианта: «где» — это «dónde» */

@@ -231,10 +231,12 @@ export function ph(id: string, ru: string, es: string, lesson: number, extra: Pa
 
 /** Форма с ударением: acc('кофе','ко́фе') — комбинированное ударение U+0301.
  *  У прилагательных заодно строит формы с ударением (Formas):
- *  acc(a('a-bolshoy',…), 'большо́й') → adjAccent { больша́я, большо́е, больши́е } */
+ *  acc(a('a-bolshoy',…), 'большо́й') → adjAccent { больша́я, большо́е, больши́е }.
+ *  Заданное вручную adjAccent (в extra) приоритетнее: у «третий»
+ *  ruAAcc наследует неверный стем ruA («тре́тяя») — формы в данных */
 export function acc(word: Word, accent: string): Word {
   const out: Word = { ...word, ruAccent: accent }
-  if (word.pos === 'adjective' && word.adj) out.adjAccent = ruAAcc(accent)
+  if (word.pos === 'adjective' && word.adj) out.adjAccent = word.adjAccent ?? ruAAcc(accent)
   return out
 }
 

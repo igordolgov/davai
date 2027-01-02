@@ -394,7 +394,14 @@ export const ADJECTIVES_EMOTIONS: Word[] = [
 export const ORDINALS: Word[] = [
   acc(a('a-primero-rus', 'первый', 'primero', 40, 'primera', { ruAccent: 'пе́рвый' }), 'пе́рвый'),
   acc(a('a-segundo-rus', 'второй', 'segundo', 40, 'segunda', { ruAccent: 'второ́й' }), 'второ́й'),
-  acc(a('a-tercero-rus', 'третий', 'tercero', 40, 'tercera', { ruAccent: 'тре́тий' }), 'тре́тий'),
+  // «третий» — мягкая основа на «-ь»: третья/третье/третьи (ruA()
+  // срезает «-ий» и даёт «третяя» — так не говорят); формы — явно,
+  // с ударением для модального окна Formas
+  acc(a('a-tercero-rus', 'третий', 'tercero', 40, 'tercera', {
+    ruAccent: 'тре́тий',
+    adj: { m: 'третий', f: 'третья', n: 'третье', pl: 'третьи' },
+    adjAccent: { m: 'тре́тий', f: 'тре́тья', n: 'тре́тье', pl: 'тре́тьи' },
+  }), 'тре́тий'),
   acc(a('a-ultimo-rus', 'последний', 'último', 40, 'última', { ruAccent: 'после́дний' }), 'после́дний'),
 ]
 

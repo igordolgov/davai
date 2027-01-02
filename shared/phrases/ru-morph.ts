@@ -57,6 +57,10 @@ const PLURAL_EXCEPTIONS: Record<string, string> = {
   медсестра: 'медсёстры',
   рот: 'рты',              // беглая «о» (не «роты» — жалоба «болят рты»)
   колено: 'колени',        // не «колена»
+  // составные: «дни рождения», не «день рождении» (регулярное
+  // правило срезало «я» всей строки — зеркало vamos, аудит форм;
+  // сорвалось в tile-roles: плитка «рождении» без роли)
+  'день рождения': 'дни рождения',
 }
 
 /** Нерегулярные формы род. мн.ч. */
@@ -157,6 +161,7 @@ const GEN_PLURAL_EXCEPTIONS: Record<string, string> = {
   рот: 'ртов',             // беглая «о» (не «ротов»)
   колено: 'коленей',       // числительные и «нет»
   россиянин: 'россиян',    // как «господин → господ»
+  'день рождения': 'дней рождения', // зеркало vamos
 }
 
 // ============================================================
@@ -203,6 +208,89 @@ function flayStem(base: string): string {
 }
 
 // ============================================================
+// Составные существительные словаря («испанский язык», «Новый
+// год», «день рождения»): голова склоняется сама, определение
+// согласуется как прилагательное (зеркало vamos: compoundParts/
+// adjGenSg/compoundAcc). Без этого регулярные правила применялись
+// ко ВСЕЙ строке: «день рождении», «русский языки», «Новый года»,
+// «испанский языка» — русский здесь ЦЕЛЕВОЙ язык, ошибки видит
+// пользователь (сорвалось в tile-roles: плитка без роли).
+// «день рождения» — замороженная конструкция (род.п. «рождения»
+// не склоняется): формы — в таблицах исключений ниже
+// ============================================================
+
+/** [определение, голова] по последнему пробелу */
+function compoundParts(raw: string): [string, string] | null {
+  const i = raw.lastIndexOf(' ')
+  return i > 0 ? [raw.slice(0, i), raw.slice(i + 1)] : null
+}
+
+/** Определение — прилагательное? («испанский», «Новый») — в
+ *  отличие от замороженного род.п. «рождения» в «день рождения» */
+function isAdjModifier(mod: string): boolean {
+  return /(ый|ий|ой|ая|яя|ое|ее)$/i.test(mod)
+}
+
+/** Замороженная конструкция: голова «день» склоняется, «рождения»
+ *  неизменно. Ед.ч.: «дня рождения», «дню рождения», «с днём
+ *  рождения» (сам предлог — из шаблона) */
+const PHRASE_SG_EXCEPTIONS: Record<string, Partial<Record<RuCase, string>>> = {
+  'день рождения': {
+    gen: 'дня рождения',
+    dat: 'дню рождения',
+    instr: 'днём рождения',
+    prep: 'дне рождения',
+  },
+}
+
+/** …и косвенные мн.ч.: «днями рождения», не «дни рождениями» */
+const PHRASE_PL_EXCEPTIONS: Record<string, Partial<Record<RuCase, string>>> = {
+  'день рождения': {
+    dat: 'дням рождения',
+    instr: 'днями рождения',
+    prep: 'днях рождения',
+  },
+}
+
+/** Словарные формы прилагательного из формы м.р. («испанский»):
+ *  испанская/испанское/испанские — то же, что ruA() в helpers
+ *  словаря, но локально (phrases-слой не импортирует data-слой) */
+function adjFormsFromM(mForm: string): AdjectiveForms {
+  const lower = mForm.toLowerCase()
+  const stem = lower.slice(0, -2)
+  const last = stem.slice(-1)
+  const velar = 'кгх'.includes(last)
+  const sib = 'жшчщ'.includes(last)
+  const end = lower.slice(-2)
+  if (end === 'ий') {
+    return {
+      m: lower,
+      f: stem + (sib || velar ? 'ая' : 'яя'),
+      n: stem + (velar ? 'ое' : 'ее'),
+      pl: stem + 'ие',
+    }
+  }
+  if (end === 'ой') {
+    return { m: lower, f: stem + 'ая', n: stem + 'ое', pl: stem + (sib || velar ? 'ие' : 'ые') }
+  }
+  return { m: lower, f: stem + 'ая', n: stem + 'ое', pl: stem + 'ые' }
+}
+
+/** Согласованное определение составного слова («испанского» в
+ *  «испанского языка»): падеж/род/число — от ГОЛОВЫ; заглавная
+ *  сохраняется («Нового года») */
+function compoundModForm(
+  mod: string,
+  cas: RuCase,
+  head: Word,
+  number: GramNumber,
+  anim: boolean,
+): string {
+  const form = ruAdjForm(adjFormsFromM(mod), cas, head.gender ?? 'm', number, anim)
+  return mod[0] !== mod.toLowerCase()[0] ? form[0]!.toUpperCase() + form.slice(1) : form
+}
+
+// ============================================================
 // Склонение существительных
 // ============================================================
 
@@ -224,6 +312,19 @@ function sgForm(word: Word, cas: RuCase): string {
   // Нерегулярные формы — приоритет
   const manual = word.sgCases?.[cas]
   if (manual) return manual
+
+  // Замороженная конструкция («дня рождения», «днём рождения»)
+  const phrase = PHRASE_SG_EXCEPTIONS[base]?.[cas]
+  if (phrase) return phrase
+
+  // Составное с прилагательным: голова склоняется, определение
+  // согласуется («испанского языка», «Нового года», «русскому языку»)
+  const cpSg = compoundParts(base)
+  if (cpSg && isAdjModifier(cpSg[0])) {
+    const [mod, head] = cpSg
+    const headWord: Word = { ...word, ru: head }
+    return `${compoundModForm(mod, cas, headWord, 'sg', anim)} ${sgForm(headWord, cas)}`
+  }
 
   if (g === 'n') {
     // средний род: -о/-е; несклоняемые (кофе, меню, кино) — через sgCases
@@ -365,10 +466,33 @@ function plForm(word: Word, cas: RuCase): string {
   // Нерегулярные формы мн.ч. — приоритет
   const manual = word.plCases?.[cas]
   if (manual) return manual
+  // Косвенные замороженной конструкции («днями рождения»)
+  const phrasePl = PHRASE_PL_EXCEPTIONS[word.ru]?.[cas]
+  if (phrasePl) return phrasePl
   // Несклоняемое: во всех падежах база
   if (indeclinable(word)) return word.ru
-  const plNom = plNomForm(word)
   const anim = isAnimate(word)
+  // Составное с прилагательным: голова склоняется во мн.ч.,
+  // определение согласуется («испанские языки», «испанских языков»,
+  // «Новых годов»); род.п. — через plGen с ПОЛНЫМ словом, чтобы
+  // исключения полной базы («дней рождения») имели приоритет
+  const cpPl = compoundParts(word.ru)
+  if (cpPl && isAdjModifier(cpPl[0])) {
+    const [mod, head] = cpPl
+    const headWord: Word = { ...word, ru: head }
+    const headPlNom = plNomForm(headWord)
+    switch (cas) {
+      case 'nom': return `${compoundModForm(mod, 'nom', headWord, 'pl', anim)} ${headPlNom}`
+      case 'gen': return `${compoundModForm(mod, 'gen', headWord, 'pl', anim)} ${plGen(headPlNom, word)}`
+      case 'dat': return `${compoundModForm(mod, 'dat', headWord, 'pl', anim)} ${plCase(headPlNom, 'ам', 'ям', headWord)}`
+      case 'acc': return anim
+        ? `${compoundModForm(mod, 'gen', headWord, 'pl', anim)} ${plGen(headPlNom, word)}`
+        : `${compoundModForm(mod, 'nom', headWord, 'pl', anim)} ${headPlNom}`
+      case 'instr': return `${compoundModForm(mod, 'instr', headWord, 'pl', anim)} ${plCase(headPlNom, 'ами', 'ями', headWord)}`
+      case 'prep': return `${compoundModForm(mod, 'prep', headWord, 'pl', anim)} ${plCase(headPlNom, 'ах', 'ях', headWord)}`
+    }
+  }
+  const plNom = plNomForm(word)
   switch (cas) {
     case 'nom': return plNom
     case 'gen': return plGen(plNom, word)
@@ -389,6 +513,14 @@ export function plNomForm(word: Word): string {
   if (word.pluralOnly) return word.ru
   const base = word.ru
   if (PLURAL_EXCEPTIONS[base]) return PLURAL_EXCEPTIONS[base]
+  // Составное с прилагательным: «испанские языки», «Новые года» —
+  // не «испанский языки» (регулярка всей строки)
+  const cpNom = compoundParts(base)
+  if (cpNom && isAdjModifier(cpNom[0])) {
+    const [mod, head] = cpNom
+    const headWord: Word = { ...word, ru: head }
+    return `${compoundModForm(mod, 'nom', headWord, 'pl', false)} ${plNomForm(headWord)}`
+  }
   return regularPluralNom(base, word.gender ?? 'm')
 }
 
@@ -494,9 +626,16 @@ function adjType(adj: AdjectiveForms): 'hard' | 'soft' | 'stressed' {
   return 'hard' // -ый
 }
 
+/** Мягкая основа на «-ь» у порядкового «третий» (третьего/третьим):
+ *  срез «-ий» теряет «ь» — «третего» не говорят */
+const ADJ_STEM_EXCEPTIONS: Record<string, string> = {
+  'третий': 'треть',
+}
+
 /** Основа прилагательного (без окончания м.р.) */
 function adjStem(adj: AdjectiveForms): string {
   const m = adj.m
+  if (ADJ_STEM_EXCEPTIONS[m]) return ADJ_STEM_EXCEPTIONS[m]!
   if (m.endsWith('ый') || m.endsWith('ой') || m.endsWith('ий')) return m.slice(0, -2)
   return m
 }
@@ -514,11 +653,17 @@ export function ruAdjForm(
 ): string {
   const type = adjType(adj)
   const stem = adjStem(adj)
-  const soft = type === 'soft' // -ий: свежий — косвенные -его/-им/-ем
-  // шипящие и заднеязычные основы ведут себя как мягкие в косвенных:
-  // большой → больших/большим, хороший → хороших/хорошим
+  // Заднеязычная основа (-кий/-гий/-хий): косвенные ед.ч. ТВЁРДЫЕ,
+  // как у -ый («маленького/маленькому/маленьком», «русского»), но
+  // мн.ч. и твор. — «ие/им/ими» (маленькие, маленьким, маленькими).
+  // Раньше любой -ий вёлся как мягкий: «маленькего», «лёгкего»,
+  // «высокего», «маленькей» — так не говорят (аудит форм)
   const lastStem = stem.slice(-1)
-  const softish = soft || 'жшчщкгх'.includes(lastStem)
+  const velar = 'кгх'.includes(lastStem)
+  const soft = type === 'soft' && !velar // -ий: свежий — косвенные -его/-им/-ем
+  // шипящие ведут себя как мягкие в косвенных:
+  // хороший → хороших/хорошим
+  const softish = soft || velar || 'жшчщ'.includes(lastStem)
 
   if (number === 'pl') {
     switch (cas) {
@@ -546,7 +691,8 @@ export function ruAdjForm(
       case 'gen': return stem + (soft ? 'его' : 'ого')
       case 'dat': return stem + (soft ? 'ему' : 'ому')
       case 'acc': return adj.n
-      case 'instr': return stem + (soft ? 'им' : 'ым')
+      // у заднеязычных твор. на «-им» (маленьким), не «-ым»
+      case 'instr': return stem + (soft || velar ? 'им' : 'ым')
       case 'prep': return stem + (soft ? 'ем' : 'ом')
     }
   }
@@ -556,7 +702,8 @@ export function ruAdjForm(
     case 'gen': return stem + (soft ? 'его' : 'ого')
     case 'dat': return stem + (soft ? 'ему' : 'ому')
     case 'acc': return animate ? stem + (soft ? 'его' : 'ого') : adj.m
-    case 'instr': return stem + (soft ? 'им' : 'ым')
+    // у заднеязычных твор. на «-им» (русским), не «-ым»
+    case 'instr': return stem + (soft || velar ? 'им' : 'ым')
     case 'prep': return stem + (soft ? 'ем' : 'ом')
   }
 }

@@ -629,10 +629,17 @@ export function wordForms(w: Word): string[] {
   if (w.pos === 'noun') {
     const anim = w.animate ?? (w.nounClass === 'person' || w.nounClass === 'family' || w.nounClass === 'animal')
     for (const cas of RU_CASES as RuCase[]) {
-      if (!w.pluralOnly) out.push(ruNounForm(w, cas, 'sg'))
+      // Составные («дни рождения», «испанского языка»): плитки сборки —
+      // ОТДЕЛЬНЫЕ слова, падежные формы тоже делим на токены — иначе
+      // «испанского» оставалась бы бесцветной
+      const pushForm = (f: string): void => {
+        out.push(f)
+        if (f.includes(' ')) out.push(...f.split(' '))
+      }
+      if (!w.pluralOnly) pushForm(ruNounForm(w, cas, 'sg'))
       // plCases у singularOnly («чай» → «десять чаёв» в заказе) — формы
       // счёта обязаны находить роль, иначе плитка «чаёв» бесцветная
-      if (!w.singularOnly || w.plCases) out.push(ruNounForm(w, cas, 'pl'))
+      if (!w.singularOnly || w.plCases) pushForm(ruNounForm(w, cas, 'pl'))
     }
     void anim
   }
